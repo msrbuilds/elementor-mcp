@@ -2,6 +2,10 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [Unreleased]
+
+- New in Pro: **Usage Telemetry module.** Applying a template or copying a prompt sends an anonymous usage event (type, slug and category) to emcptools.com, which feeds the usage counts in the library. The new Usage Telemetry module on the Modules screen is on by default; turn it off and no usage event leaves the site. The on-site activity counter and the global counts on the Templates screen keep working.
+
 ## [3.22.2] - 2026-11-24
 
 > Three fixes, two of them from GitHub issues, and the Black Friday sale notice.

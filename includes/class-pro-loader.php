@@ -652,6 +652,14 @@ final class EMCP_Tools_Pro_Loader {
 			}
 		}
 
+		$telemetry_path = self::path( 'includes/modules/class-telemetry-module.php' );
+		if ( '' !== $telemetry_path ) {
+			require_once $telemetry_path;
+			if ( class_exists( 'EMCP_Tools_Telemetry_Module' ) ) {
+				$registry->register( new EMCP_Tools_Telemetry_Module() );
+			}
+		}
+
 		$migrate_path = self::path( 'includes/modules/class-migrate-module.php' );
 		if ( '' !== $migrate_path ) {
 			require_once $migrate_path;
