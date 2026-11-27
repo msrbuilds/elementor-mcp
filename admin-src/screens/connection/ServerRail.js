@@ -315,7 +315,17 @@ export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 										</span>{ ' ' }
 										{ eventLabel( e ) }
 										{ e.client ? ' · ' + e.client : '' }
-										{ e.agent ? ' · ' + e.agent : '' }
+										{ e.count > 1 ? ' × ' + e.count : '' }
+										{ e.agent
+											? ' · ' +
+												sprintf(
+													/* translators: %s: user agent the app sent. */ __(
+														'reported as %s',
+														'emcp-tools'
+													),
+													e.agent
+												)
+											: '' }
 									</li>
 								) ) }
 							</ul>

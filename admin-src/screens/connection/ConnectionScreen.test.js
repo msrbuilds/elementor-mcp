@@ -139,6 +139,9 @@ describe( 'ConnectionScreen', () => {
 			within( apps ).getByText( /Unknown app at sign-in/ )
 		).toBeInTheDocument();
 		expect( within( apps ).getByText( /Registered/ ) ).toBeInTheDocument();
+		expect(
+			within( apps ).getAllByText( /reported as Codex/ )
+		).toHaveLength( 2 );
 		expect( within( apps ).getAllByText( /abcd1234/ ) ).toHaveLength( 2 );
 	} );
 

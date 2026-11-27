@@ -128,7 +128,7 @@ class EMCP_Tools_OAuth_Authorize {
 		// so they are reported separately. Nothing is disclosed by doing so: the
 		// caller supplied both values.
 		if ( '' === $client_id || null === $client ) {
-			EMCP_Tools_OAuth_Events::add( 'authorize', 'unknown_client', $client_id );
+			EMCP_Tools_OAuth_Events::add_untrusted( 'authorize', 'unknown_client', $client_id );
 			self::error_page(
 				__( 'This site does not recognise the app making this connection request.', 'emcp-tools' ),
 				self::stale_client_hint( $client_id )
@@ -187,7 +187,7 @@ class EMCP_Tools_OAuth_Authorize {
 		$redirect_uri = (string) ( $p['redirect_uri'] ?? '' );
 		$client       = self::lookup_client( $client_id );
 		if ( null === $client ) {
-			EMCP_Tools_OAuth_Events::add( 'authorize', 'unknown_client', $client_id );
+			EMCP_Tools_OAuth_Events::add_untrusted( 'authorize', 'unknown_client', $client_id );
 			self::error_page(
 				__( 'This site does not recognise the app making this connection request.', 'emcp-tools' ),
 				self::stale_client_hint( $client_id )

@@ -262,6 +262,7 @@ final class EMCP_Tools_Admin_Connection_Data {
 					'result' => (string) ( $e['result'] ?? '' ),
 					'client' => (string) ( $e['client'] ?? '' ),
 					'agent'  => (string) ( $e['agent'] ?? '' ),
+					'count'  => max( 1, (int) ( $e['count'] ?? 1 ) ),
 				);
 			},
 			EMCP_Tools_OAuth_Events::recent()
