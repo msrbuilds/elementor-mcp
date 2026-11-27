@@ -323,6 +323,10 @@ trait EMCP_Tools_Admin_Connection_Trait {
 		if ( $root_ok && $rest_ok ) {
 			return array( 'ok' => true, 'message' => __( 'OAuth discovery is publicly reachable through both standard well-known URLs and REST aliases.', 'emcp-tools' ), 'checks' => $checks );
 		}
+		$blocked = in_array( $checks['rest_authorization_server']['status'], array( 401, 403 ), true ) || in_array( $checks['rest_protected_resource']['status'], array( 401, 403 ), true );
+		if ( ! $rest_ok && $blocked ) {
+			return array( 'ok' => false, 'message' => __( 'The REST API refuses visitors who are not logged in, so an AI app cannot register or sign in. A security plugin or host rule restricting the REST API to logged-in users usually causes this. EMCP exempts its own public sign-in routes from such plugins; if a rule still blocks them, allow these routes for signed-out visitors: /wp-json/emcp-tools/oauth/v1/register, /token, /revoke, /authorization-server, /protected-resource and /.well-known/*.', 'emcp-tools' ), 'checks' => $checks );
+		}
 		if ( ! $root_ok && $rest_ok ) {
 			return array( 'ok' => false, 'message' => __( 'EMCP OAuth routes work, but the public .well-known URLs do not return EMCP metadata. A CDN/host may be intercepting them, or another plugin may own the shared paths. Review the failed values, then bypass or rewrite those routes before reconnecting the client.', 'emcp-tools' ), 'checks' => $checks );
 		}
