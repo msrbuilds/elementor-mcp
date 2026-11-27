@@ -101,6 +101,14 @@ class EMCP_Tools_OAuth_Clients {
 			$result['redirect_uris'],
 			get_current_user_id()
 		);
+		if ( is_wp_error( $client ) ) {
+			EMCP_Tools_OAuth_Events::add( 'register', 'failed' );
+			return new WP_REST_Response(
+				array( 'error' => 'server_error', 'error_description' => 'The registration could not be saved. Try again.' ),
+				500
+			);
+		}
+		EMCP_Tools_OAuth_Events::add( 'register', 'ok', (string) $client['client_id'] );
 
 		return new WP_REST_Response(
 			array(

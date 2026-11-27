@@ -128,9 +128,10 @@ class EMCP_Tools_OAuth_Authorize {
 		// so they are reported separately. Nothing is disclosed by doing so: the
 		// caller supplied both values.
 		if ( '' === $client_id || null === $client ) {
+			EMCP_Tools_OAuth_Events::add( 'authorize', 'unknown_client', $client_id );
 			self::error_page(
 				__( 'This site does not recognise the app making this connection request.', 'emcp-tools' ),
-				self::stale_client_hint()
+				self::stale_client_hint( $client_id )
 			);
 		}
 		if ( '' === $redirect_uri || ! self::redirect_registered( $client, $redirect_uri ) ) {
@@ -186,9 +187,10 @@ class EMCP_Tools_OAuth_Authorize {
 		$redirect_uri = (string) ( $p['redirect_uri'] ?? '' );
 		$client       = self::lookup_client( $client_id );
 		if ( null === $client ) {
+			EMCP_Tools_OAuth_Events::add( 'authorize', 'unknown_client', $client_id );
 			self::error_page(
 				__( 'This site does not recognise the app making this connection request.', 'emcp-tools' ),
-				self::stale_client_hint()
+				self::stale_client_hint( $client_id )
 			);
 		}
 		if ( ! self::redirect_registered( $client, $redirect_uri ) ) {
@@ -437,8 +439,14 @@ class EMCP_Tools_OAuth_Authorize {
 		);
 	}
 
-	private static function stale_client_hint(): string {
-		return __( 'This usually means the app is reconnecting with a registration this site no longer recognises. In your AI app, remove this MCP connector and add it again to start a fresh connection.', 'emcp-tools' );
+	private static function stale_client_hint( string $client_id = '' ): string {
+		$hint = __( 'This usually means the app is reconnecting with a registration this site no longer recognises. In your AI app, remove this MCP connector and add it again to start a fresh connection.', 'emcp-tools' );
+		$code = class_exists( 'EMCP_Tools_OAuth_Events' ) ? EMCP_Tools_OAuth_Events::short( $client_id ) : '';
+		if ( '' === $code ) {
+			return $hint;
+		}
+		/* translators: %s: first characters of the app's client id. */
+		return $hint . ' ' . sprintf( __( 'App code: %s. A site admin can compare it with the recent sign-in events on the Connection screen.', 'emcp-tools' ), $code );
 	}
 
 	/**

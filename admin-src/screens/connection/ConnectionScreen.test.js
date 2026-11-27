@@ -100,6 +100,55 @@ describe( 'ConnectionScreen', () => {
 		expect( within( rail ).getByText( data.endpoint ) ).toBeInTheDocument();
 	} );
 
+	it( 'lists recent sign-in events under the connected apps (#209)', () => {
+		window.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=emcp-tools-connection'
+		);
+		render(
+			<AppProviders>
+				<ConnectionScreen
+					data={ {
+						...data,
+						oauthEvents: [
+							{
+								when: '2026-11-28 10:01',
+								stage: 'authorize',
+								result: 'unknown_client',
+								client: 'abcd1234',
+								agent: 'Codex',
+							},
+							{
+								when: '2026-11-28 10:00',
+								stage: 'register',
+								result: 'ok',
+								client: 'abcd1234',
+								agent: 'Codex',
+							},
+						],
+					} }
+				/>
+			</AppProviders>
+		);
+		const apps = screen.getByRole( 'region', { name: 'Connected apps' } );
+		expect(
+			within( apps ).getByText( 'Recent sign-in events' )
+		).toBeInTheDocument();
+		expect(
+			within( apps ).getByText( /Unknown app at sign-in/ )
+		).toBeInTheDocument();
+		expect( within( apps ).getByText( /Registered/ ) ).toBeInTheDocument();
+		expect( within( apps ).getAllByText( /abcd1234/ ) ).toHaveLength( 2 );
+	} );
+
+	it( 'shows no event list when there are no events', () => {
+		mount();
+		expect(
+			screen.queryByText( 'Recent sign-in events' )
+		).not.toBeInTheDocument();
+	} );
+
 	it( 'names another plugin copy of the MCP Adapter and offers the official one', () => {
 		window.history.replaceState(
 			{},

@@ -139,9 +139,9 @@ class EMCP_Tools_OAuth_Store {
 	 * @param string   $name          Human-readable client name.
 	 * @param string[] $redirect_uris Registered redirect URIs.
 	 * @param int      $user_id       Authorizing user id (audit).
-	 * @return array{client_id:string,client_name:string,redirect_uris:string[]}
+	 * @return array{client_id:string,client_name:string,redirect_uris:string[]}|WP_Error WP_Error `client_not_saved` when the row was not stored.
 	 */
-	public static function create_client( string $name, array $redirect_uris, int $user_id = 0 ): array {
+	public static function create_client( string $name, array $redirect_uris, int $user_id = 0 ) {
 		global $wpdb;
 		$uris = array_values( array_unique( array_filter( array_map( 'strval', $redirect_uris ) ) ) );
 
@@ -158,7 +158,7 @@ class EMCP_Tools_OAuth_Store {
 
 		$client_id = EMCP_Tools_OAuth_Util::generate_client_id();
 
-		$wpdb->insert(
+		$saved = $wpdb->insert(
 			self::clients_table(),
 			array(
 				'client_id'     => $client_id,
@@ -169,6 +169,11 @@ class EMCP_Tools_OAuth_Store {
 			),
 			array( '%s', '%s', '%s', '%d', '%d' )
 		);
+		// Never hand out an id the table does not hold (#209): the app would
+		// cache it and every later sign-in would fail as an unknown app.
+		if ( false === $saved || null === self::get_client( $client_id ) ) {
+			return new WP_Error( 'client_not_saved', 'The client registration could not be saved.' );
+		}
 
 		return array(
 			'client_id'     => $client_id,
@@ -857,7 +862,11 @@ class EMCP_Tools_OAuth_Store {
 		if ( false === self::revoke_client_locked( $client_id ) ) {
 			return false;
 		}
-		return (bool) $wpdb->delete( self::clients_table(), array( 'client_id' => $client_id ), array( '%s' ) );
+		$deleted = (bool) $wpdb->delete( self::clients_table(), array( 'client_id' => $client_id ), array( '%s' ) );
+		if ( $deleted && class_exists( 'EMCP_Tools_OAuth_Events' ) ) {
+			EMCP_Tools_OAuth_Events::add( 'delete', 'deleted', $client_id );
+		}
+		return $deleted;
 	}
 
 	/**
@@ -887,6 +896,20 @@ class EMCP_Tools_OAuth_Store {
 		// authorize page on a loop and could never reconnect. An authorized
 		// client is now kept forever; only the admin (Connected apps) or the
 		// gateway teardown removes it.
+		if ( class_exists( 'EMCP_Tools_OAuth_Events' ) ) {
+			$doomed = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT c.client_id FROM %i c LEFT JOIN %i t ON t.client_id = c.client_id WHERE t.id IS NULL AND c.authorized_at = 0 AND c.created_at < %d LIMIT 20',
+					$clients,
+					$tokens,
+					$now - self::ORPHAN_CLIENT_GRACE
+				),
+				ARRAY_A
+			);
+			foreach ( (array) $doomed as $row ) {
+				EMCP_Tools_OAuth_Events::add( 'gc', 'deleted', (string) ( $row['client_id'] ?? '' ) );
+			}
+		}
 		$wpdb->query(
 			$wpdb->prepare(
 				"DELETE c FROM %i c

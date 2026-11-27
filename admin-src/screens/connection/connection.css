@@ -387,3 +387,13 @@
 	font-size: 13px;
 	font-weight: 500;
 }
+
+.eui-conn__events {
+	margin-block-start: 12px;
+	font-size: 13px;
+}
+
+.eui-conn__events ul {
+	margin: 8px 0;
+	padding-inline-start: 16px;
+}

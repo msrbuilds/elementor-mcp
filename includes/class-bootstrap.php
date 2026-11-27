@@ -255,6 +255,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-marketplace-installs.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-settings-sync.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-store.php';
+		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-events.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-metadata.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-clients.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-authorize.php';

@@ -97,7 +97,7 @@ class EMCP_Tools_Gateway_Credential {
 				return $id;
 			}
 			$client = EMCP_Tools_OAuth_Store::create_client( self::CLIENT_NAME, $uris, 0 );
-			return (string) ( $client['client_id'] ?? '' );
+			return is_array( $client ) ? (string) ( $client['client_id'] ?? '' ) : '';
 		} finally {
 			EMCP_Tools_OAuth_Store::release_client_registration_lock( self::CLIENT_NAME, $uris );
 		}
