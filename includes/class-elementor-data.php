@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Every save below consults the editor sync bridge; load it with the data layer.
 require_once __DIR__ . '/class-elementor-editor-sync.php';
+require_once __DIR__ . '/class-revision-meta-guard.php';
 require_once __DIR__ . '/class-element-manager.php';
 
 /**
@@ -315,6 +316,19 @@ class EMCP_Tools_Data {
 	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function save_page_data( int $post_id, array $data ) {
+		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $data ) {
+			return $this->save_page_data_unguarded( $post_id, $data );
+		} );
+	}
+
+	/**
+	 * save_page_data() without the revision meta guard (#212).
+	 *
+	 * @param int   $post_id The post ID.
+	 * @param array $data    The element tree.
+	 * @return bool|\WP_Error
+	 */
+	private function save_page_data_unguarded( int $post_id, array $data ) {
 		$document = $this->get_document( $post_id );
 
 		if ( is_wp_error( $document ) ) {
@@ -516,6 +530,19 @@ class EMCP_Tools_Data {
 	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function save_page_settings( int $post_id, array $settings ) {
+		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $settings ) {
+			return $this->save_page_settings_unguarded( $post_id, $settings );
+		} );
+	}
+
+	/**
+	 * save_page_settings() without the revision meta guard (#212).
+	 *
+	 * @param int   $post_id  The post ID.
+	 * @param array $settings The page settings.
+	 * @return bool|\WP_Error
+	 */
+	private function save_page_settings_unguarded( int $post_id, array $settings ) {
 		$document = $this->get_document( $post_id );
 
 		if ( is_wp_error( $document ) ) {
