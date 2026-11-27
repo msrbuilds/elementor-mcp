@@ -4,7 +4,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI || 'http://localhost:18880' !== home_url(
 global $wpdb;
 $checks = 0;
 $check = static function ( $ok, $label ) use ( &$checks ) { if ( ! $ok ) { throw new RuntimeException( $label ); } ++$checks; WP_CLI::log( 'PASS ' . $label ); };
-$check( '7.9.2' === LSCWP_V && class_exists( 'LiteSpeed\\Purge' ), 'actual qualified LiteSpeed plugin loaded' );
+$check( EMCP_Tools_Version_Gate::accepts( LSCWP_V, EMCP_Tools_Litespeed_Api::TESTED_VERSION ) && class_exists( 'LiteSpeed\\Purge' ), 'actual qualified LiteSpeed plugin loaded' );
 $conf = LiteSpeed\Conf::cls(); $conf->load_options();
 $check( 1 === (int) $conf->conf( LiteSpeed\Base::O_CACHE ), 'native cache configuration enabled' );
 $saved = array(); foreach ( array( 'show_on_front', 'page_on_front' ) as $key ) { $saved[ $key ] = get_option( $key ); }

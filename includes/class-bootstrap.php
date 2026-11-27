@@ -264,6 +264,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/class-change-log.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-lease.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-query-capture.php';
+		require_once EMCP_TOOLS_DIR . 'includes/class-version-gate.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-api.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-writer.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/redirection/class-redirection-integration.php';

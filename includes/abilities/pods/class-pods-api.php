@@ -2,11 +2,13 @@
 /** Bounded native Pods access for ordinary post/meta storage. */
 defined( 'ABSPATH' ) || exit;
 final class EMCP_Tools_Pods_Api {
+	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
+	public const TESTED_VERSION = '3.3.9.2';
 	const TYPES = array( 'text', 'paragraph', 'number', 'boolean' );
 	public static function active(): bool { return defined( 'PODS_VERSION' ) && class_exists( 'Pods' ) && function_exists( 'pods_api' ); }
 	public static function allowed(): bool { return current_user_can( 'manage_options' ) && function_exists( 'pods_is_admin' ) && pods_is_admin(); }
 	public static function error( string $code, string $message ): WP_Error { return new WP_Error( $code, $message ); }
-	public static function ready() { return ! self::active() ? self::error( 'plugin_inactive', 'Activate Pods first.' ) : ( '3.3.9.2' === PODS_VERSION ? true : self::error( 'unsupported_version', 'This adapter is qualified against Pods 3.3.9.2.' ) ); }
+	public static function ready() { return ! self::active() ? self::error( 'plugin_inactive', 'Activate Pods first.' ) : ( EMCP_Tools_Version_Gate::accepts( PODS_VERSION, self::TESTED_VERSION ) ? true : self::error( 'unsupported_version', EMCP_Tools_Version_Gate::message( 'Pods', self::TESTED_VERSION ) ) ); }
 	public static function protected_name( string $name ): bool { return (bool) preg_match( '/^(?:_|wp_|emcp_|elementor|acf_)/', $name ) || in_array( $name, array( 'attachment', 'revision', 'nav_menu_item', 'user', 'users', 'comment', 'comments', 'settings' ), true ); }
 	public static function pod( string $name ) {
 		$pod = pods_api()->load_pod( array( 'name' => $name, 'bypass_cache' => true ) );

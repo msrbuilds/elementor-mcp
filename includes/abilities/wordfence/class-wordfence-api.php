@@ -2,12 +2,14 @@
 /** Read-only, credential-free native Wordfence inspection. */
 defined( 'ABSPATH' ) || exit;
 final class EMCP_Tools_Wordfence_Api {
+	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
+	public const TESTED_VERSION = '9.0.2';
 	public static function active(): bool { return defined( 'WORDFENCE_VERSION' ) && class_exists( 'wfConfig' ); }
 	public static function allowed(): bool { return current_user_can( 'manage_options' ) && ( ! self::active() || wfUtils::isAdmin() ); }
 	public static function error( string $code, string $message ): WP_Error { return new WP_Error( $code, $message ); }
 	public static function ready() {
 		if ( ! self::active() ) { return self::error( 'plugin_inactive', 'Activate Wordfence first.' ); }
-		if ( '9.0.2' !== WORDFENCE_VERSION || ! class_exists( 'wfIssues' ) || ! class_exists( 'wfBlock' ) ) { return self::error( 'unsupported_version', 'This Wordfence version has not been qualified.' ); }
+		if ( ! EMCP_Tools_Version_Gate::accepts( WORDFENCE_VERSION, self::TESTED_VERSION ) || ! class_exists( 'wfIssues' ) || ! class_exists( 'wfBlock' ) ) { return self::error( 'unsupported_version', EMCP_Tools_Version_Gate::message( 'Wordfence', self::TESTED_VERSION ) ); }
 		if ( is_multisite() ) { return self::error( 'unsupported_environment', 'This adapter currently supports single sites.' ); }
 		return true;
 	}

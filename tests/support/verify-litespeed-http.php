@@ -8,7 +8,7 @@ try {
 	if ( ! wp_is_application_passwords_available() ) { $test->use_oauth(); }
 	$test->initialize(); $read = $test->tool( 'litespeed-read' ); $write = $test->tool( 'litespeed-write' );
 	$call = static function ( $tool, $operation, $args = array() ) use ( $test, &$history ) { $reply = $test->rpc( 'tools/call', array( 'name' => $tool, 'arguments' => array( 'operation' => $operation, 'arguments' => (object) $args ) ) ); $data = EMCP_Local_Mcp_Test::data( $reply ); if ( ! empty( $data['change_id'] ) ) { $history[] = $data['change_id']; } return $reply; };
-	$status = EMCP_Local_Mcp_Test::data( $call( $read, 'status' ) ); $test->check( '7.9.2' === ( $status['version'] ?? '' ), 'real plugin version read over MCP' );
+	$status = EMCP_Local_Mcp_Test::data( $call( $read, 'status' ) ); $test->check( LSCWP_V === ( $status['version'] ?? '' ), 'real plugin version read over MCP' );
 	$test->check( $ols === $status['purge_supported'], 'actual server capability reported truthfully' );
 	$cli = EMCP_Tools_Litespeed_Api::read( 'status', array() ); $test->check( ! $cli['purge_supported'] && 'unknown_cli' === $cli['server'], 'CLI cannot claim real server invalidation' );
 	wp_set_current_user( get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0]->ID );
@@ -47,7 +47,7 @@ try {
 	}
 	update_option( 'emcp_tools_strict_schemas', '1' );
 	$strict = array_fill_keys( array_keys( EMCP_Tools_Litespeed_Integration::fields() ), null );
-	$r = EMCP_Local_Mcp_Test::data( $call( $read, 'status', $strict ) ); $test->check( '7.9.2' === ( $r['version'] ?? '' ), 'strict null placeholders supported' );
+	$r = EMCP_Local_Mcp_Test::data( $call( $read, 'status', $strict ) ); $test->check( LSCWP_V === ( $r['version'] ?? '' ), 'strict null placeholders supported' );
 	update_option( 'emcp_tools_strict_schemas', '0' );
 	update_option( 'emcp_tools_disabled_tools', array_merge( (array) get_option( 'emcp_tools_disabled_tools' ), array( 'emcp-tools/litespeed-write' ) ) );
 	$bad = $call( $write, 'purge-page-cache', array( 'confirm' => true ) ); $test->check( ! empty( $bad['result']['isError'] ) || isset( $bad['error'] ), 'disabled write refused over MCP' );

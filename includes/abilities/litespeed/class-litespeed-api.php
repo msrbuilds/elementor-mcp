@@ -2,12 +2,14 @@
 /** Native page-cache inspection and bounded invalidation. */
 defined( 'ABSPATH' ) || exit;
 final class EMCP_Tools_Litespeed_Api {
+	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
+	public const TESTED_VERSION = '7.9.2';
 	public static function active(): bool { return defined( 'LSCWP_V' ) && class_exists( 'LiteSpeed\\Conf' ); }
 	public static function allowed(): bool { return current_user_can( 'manage_options' ); }
 	public static function error( string $code, string $message ): WP_Error { return new WP_Error( $code, $message ); }
 	public static function ready() {
 		if ( ! self::active() ) { return self::error( 'plugin_inactive', 'Activate LiteSpeed Cache first.' ); }
-		if ( '7.9.2' !== LSCWP_V || ! is_callable( array( 'LiteSpeed\\Purge', 'purge_all_lscache' ) ) ) { return self::error( 'unsupported_version', 'This LiteSpeed Cache version has not been qualified.' ); }
+		if ( ! EMCP_Tools_Version_Gate::accepts( LSCWP_V, self::TESTED_VERSION ) || ! is_callable( array( 'LiteSpeed\\Purge', 'purge_all_lscache' ) ) ) { return self::error( 'unsupported_version', EMCP_Tools_Version_Gate::message( 'LiteSpeed Cache', self::TESTED_VERSION ) ); }
 		if ( is_multisite() ) { return self::error( 'unsupported_environment', 'This adapter currently supports single sites.' ); }
 		return true;
 	}

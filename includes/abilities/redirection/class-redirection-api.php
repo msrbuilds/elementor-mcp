@@ -3,6 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 
 final class EMCP_Tools_Redirection_Api {
+	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
+	public const TESTED_VERSION = '5.10.1';
 
 	public static function active(): bool {
 		return defined( 'REDIRECTION_VERSION' ) && class_exists( 'Red_Item' ) && class_exists( 'Red_Group' ) && class_exists( 'Redirection_Capabilities' );
@@ -16,8 +18,8 @@ final class EMCP_Tools_Redirection_Api {
 		if ( ! self::active() ) {
 			return self::error( 'plugin_inactive', __( 'Activate Redirection to use this integration.', 'emcp-tools' ) );
 		}
-		if ( '5.10.1' !== REDIRECTION_VERSION ) {
-			return self::error( 'unsupported_version', __( 'This integration is qualified for Redirection 5.10.1. Other versions need qualification.', 'emcp-tools' ) );
+		if ( ! EMCP_Tools_Version_Gate::accepts( REDIRECTION_VERSION, self::TESTED_VERSION ) ) {
+			return self::error( 'unsupported_version', EMCP_Tools_Version_Gate::message( 'Redirection', self::TESTED_VERSION ) );
 		}
 		global $wpdb;
 		foreach ( array( 'redirection_items', 'redirection_groups', 'redirection_logs', 'redirection_404' ) as $suffix ) {

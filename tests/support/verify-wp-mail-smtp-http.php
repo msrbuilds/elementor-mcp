@@ -13,7 +13,7 @@ try {
 	if ( false === file_put_contents( $mu, $source ) ) { throw new RuntimeException( 'Cannot create scoped local fixture.' ); }
 	$test->initialize(); $read = $test->tool( 'wp-mail-smtp-read' ); $write = $test->tool( 'wp-mail-smtp-write' );
 	$call = static function ( $tool, $operation, $args = array() ) use ( $test, &$history ) { $reply = $test->rpc( 'tools/call', array( 'name' => $tool, 'arguments' => array( 'operation' => $operation, 'arguments' => (object) $args ) ) ); $data = EMCP_Local_Mcp_Test::data( $reply ); if ( ! empty( $data['change_id'] ) ) { $history[] = $data['change_id']; } return $reply; };
-	$status = EMCP_Local_Mcp_Test::data( $call( $read, 'status' ) ); $test->check( '4.10.3' === ( $status['version'] ?? '' ), 'MCP reads installed native version' );
+	$status = EMCP_Local_Mcp_Test::data( $call( $read, 'status' ) ); $test->check( WPMS_PLUGIN_VER === ( $status['version'] ?? '' ), 'MCP reads installed native version' );
 	$args = array( 'request_id' => $id, 'recipient' => $recipient, 'confirm' => true );
 	$sent = EMCP_Local_Mcp_Test::data( $call( $write, 'send-test', $args ) ); $test->check( 'accepted' === ( $sent['state'] ?? '' ), 'Real MCP test accepted by SMTP sink' );
 	$again = EMCP_Local_Mcp_Test::data( $call( $write, 'send-test', $args ) ); $test->check( $again === $sent, 'Fresh HTTP process recovers receipt without resending' );

@@ -2,13 +2,15 @@
 /** Native CPT UI schema access. No arbitrary option or executable configuration surface. */
 defined( 'ABSPATH' ) || exit;
 final class EMCP_Tools_Cptui_Api {
+	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
+	public const TESTED_VERSION = '1.19.3';
 	const SUPPORTS = array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'author', 'comments', 'page-attributes' );
 	public static function active(): bool { return defined( 'CPTUI_VERSION' ) && function_exists( 'cptui_update_post_type' ); }
 	public static function allowed(): bool { return current_user_can( 'manage_options' ) && current_user_can( apply_filters( 'cptui_required_capabilities', 'manage_options' ) ); }
 	public static function error( string $code, string $message ): WP_Error { return new WP_Error( $code, $message ); }
 	public static function ready() {
 		if ( ! self::active() ) { return self::error( 'plugin_inactive', 'Activate Custom Post Type UI first.' ); }
-		return '1.19.3' === CPTUI_VERSION ? true : self::error( 'unsupported_version', 'This adapter is qualified against CPT UI 1.19.3.' );
+		return EMCP_Tools_Version_Gate::accepts( CPTUI_VERSION, self::TESTED_VERSION ) ? true : self::error( 'unsupported_version', EMCP_Tools_Version_Gate::message( 'Custom Post Type UI', self::TESTED_VERSION ) );
 	}
 	public static function rows( string $kind ): array {
 		// MCP stdio can outlive native admin requests. Never version a stale options cache.

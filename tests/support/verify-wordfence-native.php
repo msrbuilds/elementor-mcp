@@ -3,7 +3,7 @@
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || 'http://localhost:18880' !== home_url() || 'local' !== wp_get_environment_type() ) { throw new RuntimeException( 'Isolated local fixture only.' ); }
 global $wpdb;
 $checks = 0; $check = static function ( $ok, $label ) use ( &$checks ) { if ( ! $ok ) { throw new RuntimeException( $label ); } ++$checks; WP_CLI::log( 'PASS ' . $label ); };
-$check( '9.0.2' === WORDFENCE_VERSION, 'real Wordfence version' );
+$check( EMCP_Tools_Version_Gate::accepts( WORDFENCE_VERSION, EMCP_Tools_Wordfence_Api::TESTED_VERSION ), 'real Wordfence version' );
 $check( ! wfCentral::isConnected() && ! wfConfig::get( 'apiKey', false, false ), 'fixture has no remote licence or Central connection' );
 wp_set_current_user( get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0]->ID );
 $check( wfUtils::isAdmin(), 'native administrator permission' );
