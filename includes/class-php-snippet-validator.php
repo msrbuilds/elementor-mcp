@@ -378,6 +378,9 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		}
 
 		$count = count( $sig );
+		// Open braces, innermost last. Each holds the function name of an
+		// `if ( ! function_exists( 'name' ) ) {` guard it opened, or '' (#208).
+		$braces = array();
 		for ( $i = 0; $i < $count; $i++ ) {
 			$t    = $sig[ $i ];
 			$id   = $t['id'];
@@ -385,6 +388,14 @@ class EMCP_Tools_PHP_Snippet_Validator {
 			$line = $t['line'];
 			$prev = $i > 0 ? $sig[ $i - 1 ] : null;
 			$next = $i + 1 < $count ? $sig[ $i + 1 ] : null;
+
+			if ( null === $id && '{' === $text ) {
+				$braces[] = self::guard_name( $sig, $i );
+			} elseif ( in_array( $id, array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ), true ) ) {
+				$braces[] = '';
+			} elseif ( null === $id && '}' === $text ) {
+				array_pop( $braces );
+			}
 
 			// Backtick shell execution: `...`
 			if ( null === $id && '`' === $text ) {
@@ -540,6 +551,11 @@ class EMCP_Tools_PHP_Snippet_Validator {
 				if ( '__emcp_snippet_validate' === $named['text'] ) {
 					continue;
 				}
+				// Declared directly inside its own function_exists() guard: a
+				// second run skips the declaration, so it cannot fatal (#208).
+				if ( T_FUNCTION === $id && $braces && strtolower( $named['text'] ) === end( $braces ) ) {
+					continue;
+				}
 				$result['findings'][] = self::finding(
 					'warning',
 					'definition',
@@ -548,7 +564,11 @@ class EMCP_Tools_PHP_Snippet_Validator {
 						__( 'Declares the name %s. A snippet body runs again every time its hook fires, and a second run cannot redeclare the same name, so this fatals on any hook that fires more than once per request. Use an inline function, or guard it with function_exists().', 'emcp-tools' ),
 						$named['text']
 					),
-					$line
+					$line,
+					T_FUNCTION === $id
+						/* translators: %s: declared function name */
+						? sprintf( __( "Wrap it in if ( ! function_exists( '%s' ) ) { ... }, or pass a closure straight to add_action() or add_filter().", 'emcp-tools' ), $named['text'] )
+						: __( 'Guard it with class_exists() (or interface_exists(), trait_exists()), or move it into a plugin.', 'emcp-tools' )
 				);
 				continue;
 			}
@@ -562,14 +582,60 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 * @param string $rule     Machine rule id.
 	 * @param string $message  Human message.
 	 * @param int    $line     1-based line in the snippet (0 = whole snippet).
+	 * @param string $hint     How to rewrite the code; the rule's default when empty (#208).
 	 * @return array
 	 */
-	private static function finding( string $severity, string $rule, string $message, int $line ): array {
+	private static function finding( string $severity, string $rule, string $message, int $line, string $hint = '' ): array {
 		return array(
 			'severity' => $severity,
 			'rule'     => $rule,
 			'message'  => $message,
 			'line'     => max( 0, $line ),
+			'hint'     => '' !== $hint ? $hint : self::hint( $rule ),
 		);
+	}
+
+	/**
+	 * A one-line rewrite for a rule, so an agent can fix the code in one step (#208).
+	 *
+	 * @param string $rule Rule id.
+	 */
+	private static function hint( string $rule ): string {
+		switch ( $rule ) {
+			case 'variable_function':
+				return __( 'Pass the closure straight to add_action() or add_filter(), or inline its body in a foreach over the inputs, instead of calling it through a variable.', 'emcp-tools' );
+			case 'close_tag':
+				return __( 'Delete the ?> and print HTML with echo or a heredoc.', 'emcp-tools' );
+			case 'include':
+				return __( 'Put the code from that file in the snippet itself.', 'emcp-tools' );
+			case 'dynamic_instantiation':
+				return __( 'Name the class directly: new My_Class().', 'emcp-tools' );
+			default:
+				return '';
+		}
+	}
+
+	/**
+	 * The function name when the `{` at $i opens `if ( ! function_exists( 'name' ) )`, else ''.
+	 *
+	 * @param array $sig Significant tokens.
+	 * @param int   $i   Index of the `{`.
+	 */
+	private static function guard_name( array $sig, int $i ): string {
+		$at = static function ( int $k ) use ( $sig ) {
+			return $k >= 0 && isset( $sig[ $k ] ) ? $sig[ $k ] : array( 'id' => false, 'text' => '' );
+		};
+		// if ( ! function_exists ( 'name' ) ) {   read backwards from the brace.
+		if ( ')' !== $at( $i - 1 )['text'] || ')' !== $at( $i - 2 )['text'] || T_CONSTANT_ENCAPSED_STRING !== $at( $i - 3 )['id'] || '(' !== $at( $i - 4 )['text'] ) {
+			return '';
+		}
+		$fn = $at( $i - 5 );
+		if ( 'function_exists' !== strtolower( ltrim( (string) $fn['text'], '\\' ) ) ) {
+			return '';
+		}
+		if ( '!' !== $at( $i - 6 )['text'] || '(' !== $at( $i - 7 )['text'] || T_IF !== $at( $i - 8 )['id'] ) {
+			return '';
+		}
+		return strtolower( trim( (string) $at( $i - 3 )['text'], "'\"" ) );
 	}
 }

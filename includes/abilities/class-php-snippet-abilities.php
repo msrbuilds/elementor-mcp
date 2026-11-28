@@ -93,6 +93,7 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 							'rule'     => array( 'type' => 'string' ),
 							'message'  => array( 'type' => 'string' ),
 							'line'     => array( 'type' => 'integer' ),
+							'hint'     => array( 'type' => 'string' ),
 						),
 					),
 				),
