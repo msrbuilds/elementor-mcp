@@ -21,7 +21,7 @@ final class EMCP_Tools_Version_Gate {
 	 * @param string $tested  Oldest qualified version.
 	 */
 	public static function accepts( string $version, string $tested ): bool {
-		if ( '' === trim( $version ) || ! version_compare( $version, $tested, '>=' ) ) {
+		if ( '' === trim( $version ) || ! version_compare( self::trim_zeros( $version ), self::trim_zeros( $tested ), '>=' ) ) {
 			return false;
 		}
 		return self::major( $version ) === self::major( $tested );
@@ -37,6 +37,11 @@ final class EMCP_Tools_Version_Gate {
 		/* translators: 1: plugin name, 2: version, 3: major version number. */
 		$text = function_exists( '__' ) ? __( '%1$s %2$s or a later %3$s.x release is required.', 'emcp-tools' ) : '%1$s %2$s or a later %3$s.x release is required.';
 		return sprintf( $text, $plugin, $tested, (string) self::major( $tested ) );
+	}
+
+	/** 2.4.0 and 2.4 are the same release; version_compare() calls the shorter one lower. */
+	private static function trim_zeros( string $version ): string {
+		return (string) preg_replace( '/^(\d+(?:\.\d+)*?)(?:\.0+)+$/', '$1', trim( $version ) );
 	}
 
 	private static function major( string $version ): int {

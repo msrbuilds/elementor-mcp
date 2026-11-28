@@ -9,8 +9,10 @@
  *
  * Anyone can open the sign-in page with a made-up client id, so those failures
  * go to their own smaller list, at most one write every THROTTLE seconds, with
- * repeats of the same code merged into one entry. They can never push out the
- * registration and removal events. The user agent is whatever the caller sent.
+ * repeats of the same code merged into one entry; they never push out the main
+ * list. In the main list, repeats of the same event and code within
+ * MERGE_WINDOW (an app re-registering on every reconnect) merge too, so they
+ * cannot flush removal events. The user agent is whatever the caller sent.
  *
  * @package EMCP_Tools
  */
@@ -34,8 +36,15 @@ final class EMCP_Tools_OAuth_Events {
 	 * @param string $client_id Client id; only short() of it is kept.
 	 */
 	public static function add( string $stage, string $result, string $client_id = '' ): void {
+		$now    = time();
 		$events = self::read( self::OPTION );
-		array_unshift( $events, self::entry( $stage, $result, $client_id, time() ) );
+		$entry  = self::entry( $stage, $result, $client_id, $now );
+		if ( isset( $events[0] ) && self::same( $events[0], $entry ) && $now - (int) ( $events[0]['time'] ?? 0 ) < self::MERGE_WINDOW ) {
+			$events[0]['count'] = (int) ( $events[0]['count'] ?? 1 ) + 1;
+			$events[0]['time']  = $now;
+		} else {
+			array_unshift( $events, $entry );
+		}
 		update_option( self::OPTION, array_slice( $events, 0, self::KEEP ), false );
 	}
 
@@ -55,8 +64,7 @@ final class EMCP_Tools_OAuth_Events {
 			return;
 		}
 		$entry = self::entry( $stage, $result, $client_id, $now );
-		if ( is_array( $head ) && $now - (int) ( $head['time'] ?? 0 ) < self::MERGE_WINDOW
-			&& $head['stage'] === $entry['stage'] && $head['result'] === $entry['result'] && $head['client'] === $entry['client'] ) {
+		if ( is_array( $head ) && $now - (int) ( $head['time'] ?? 0 ) < self::MERGE_WINDOW && self::same( $head, $entry ) ) {
 			$events[0]['count'] = (int) ( $head['count'] ?? 1 ) + 1;
 			$events[0]['time']  = $now;
 		} else {
@@ -83,6 +91,10 @@ final class EMCP_Tools_OAuth_Events {
 		$events = array_merge( self::read( self::OPTION ), self::read( self::OPTION_UNTRUSTED ) );
 		usort( $events, static function ( $a, $b ) { return (int) ( $b['time'] ?? 0 ) <=> (int) ( $a['time'] ?? 0 ); } );
 		return $events;
+	}
+
+	private static function same( array $a, array $b ): bool {
+		return ( $a['stage'] ?? null ) === $b['stage'] && ( $a['result'] ?? null ) === $b['result'] && ( $a['client'] ?? null ) === $b['client'];
 	}
 
 	private static function entry( string $stage, string $result, string $client_id, int $now ): array {

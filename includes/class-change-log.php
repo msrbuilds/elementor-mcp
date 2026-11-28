@@ -234,6 +234,23 @@ class EMCP_Tools_Change_Log {
 	}
 
 	/**
+	 * Mark a change as unrecorded from outside record() (#212 review): the
+	 * change happened and History threw. Never throws.
+	 *
+	 * @param array $entry The entry that could not be stored.
+	 */
+	public static function mark_unrecorded( array $entry ): void {
+		try {
+			self::not_recorded( $entry );
+		} catch ( \Throwable $e ) {
+			// The flag is best effort: the store that failed may fail again.
+			if ( class_exists( 'EMCP_Tools_Request_Context' ) ) {
+				EMCP_Tools_Request_Context::flag_ledger_not_recorded();
+			}
+		}
+	}
+
+	/**
 	 * The change happened but its undo record did not persist (spec 9.1 step 2):
 	 * its blob is deleted, the MCP log row says so, the History banner counts it.
 	 *

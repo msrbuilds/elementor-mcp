@@ -32,7 +32,7 @@ final class HistorySafetyTest extends \PHPUnit\Framework\TestCase {
 			'meta-handler-failure', 'attachment-missing-backup', 'attachment-id-collision', 'post-id-collision',
 			'page-settings-native-noop', 'page-settings-native-drop',
 			'journal-completion-failure', 'journal-record-failure',
-			'journal-delete-failure', 'journal-clear-failure', 'journal-cap-failure', 'page-settings-journal-failure',
+			'journal-delete-failure', 'journal-clear-failure', 'journal-cap-failure', 'page-settings-journal-failure', 'page-data-journal-throw', 'page-settings-journal-throw',
 			'generic-attachment-delete', 'legacy-generic-attachment-delete', 'blob-generic-attachment-delete',
 			'created-page-undo', 'created-page-conflict', 'created-upload-undo', 'created-upload-conflict',
 			'created-upload-delete-failure', 'created-upload-retry', 'created-record-failure', 'created-suppression',

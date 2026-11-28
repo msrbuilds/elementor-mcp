@@ -118,7 +118,7 @@ class EMCP_Tools_OAuth_Authorize {
 	// ---------------------------------------------------------------------
 
 	private static function handle_get(): void {
-		$params       = self::request_params( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public authorization endpoint; params validated below, no state mutation on GET.
+		$params       = self::request_params( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public authorization endpoint; params validated below, the only write on GET is the throttled unknown-app diagnostic (EMCP_Tools_OAuth_Events::add_untrusted).
 		$client_id    = (string) ( $params['client_id'] ?? '' );
 		$redirect_uri = (string) ( $params['redirect_uri'] ?? '' );
 		$client       = self::lookup_client( $client_id );

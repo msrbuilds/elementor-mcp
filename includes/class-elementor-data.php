@@ -493,21 +493,27 @@ class EMCP_Tools_Data {
 				}
 			}
 			$emcp_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $post_id ) : '';
-			if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
-				EMCP_Tools_Change_Recorder::record_elementor(
-					$post_id,
-					$emcp_before,
-					sprintf( 'Edited Elementor page #%d', $post_id ),
-					trim( $emcp_title . ' (#' . $post_id . ')' )
-				);
-			} else {
-				EMCP_Tools_Change_Log::record( array(
-					'domain'   => 'elementor',
-					'action'   => 'page-edit',
-					'target'   => trim( $emcp_title . ' (#' . $post_id . ')' ),
-					'summary'  => sprintf( 'Edited Elementor page #%d', $post_id ),
-					'rollback' => array( 'type' => 'elementor-data', 'post_id' => $post_id, 'before' => $emcp_before ),
-				) );
+			// The page is already saved: a History failure must not turn this
+			// into an error, or the agent retries a change that happened (#212).
+			try {
+				if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
+					EMCP_Tools_Change_Recorder::record_elementor(
+						$post_id,
+						$emcp_before,
+						sprintf( 'Edited Elementor page #%d', $post_id ),
+						trim( $emcp_title . ' (#' . $post_id . ')' )
+					);
+				} else {
+					EMCP_Tools_Change_Log::record( array(
+						'domain'   => 'elementor',
+						'action'   => 'page-edit',
+						'target'   => trim( $emcp_title . ' (#' . $post_id . ')' ),
+						'summary'  => sprintf( 'Edited Elementor page #%d', $post_id ),
+						'rollback' => array( 'type' => 'elementor-data', 'post_id' => $post_id, 'before' => $emcp_before ),
+					) );
+				}
+			} catch ( \Throwable $e ) {
+				EMCP_Tools_Change_Log::mark_unrecorded( array( 'target' => trim( $emcp_title . ' (#' . $post_id . ')' ), 'action' => 'page-edit' ) );
 			}
 		}
 
@@ -594,14 +600,20 @@ class EMCP_Tools_Data {
 			}
 		}
 		if ( $before !== $after && class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
-			$history_id = EMCP_Tools_Change_Recorder::record_post_fields(
-				$post_id,
-				array( 'meta_rows' => array( '_elementor_page_settings' => $before ) ),
-				sprintf( 'Updated Elementor page settings #%d', $post_id ),
-				'Elementor page #' . $post_id,
-				'elementor',
-				'page-settings'
-			);
+			try {
+				$history_id = EMCP_Tools_Change_Recorder::record_post_fields(
+					$post_id,
+					array( 'meta_rows' => array( '_elementor_page_settings' => $before ) ),
+					sprintf( 'Updated Elementor page settings #%d', $post_id ),
+					'Elementor page #' . $post_id,
+					'elementor',
+					'page-settings'
+				);
+			} catch ( \Throwable $e ) {
+				// Saved, but History threw: answer with the honest error below (#212).
+				EMCP_Tools_Change_Log::mark_unrecorded( array( 'target' => 'Elementor page #' . $post_id, 'action' => 'page-settings' ) );
+				$history_id = '';
+			}
 			if ( '' === $history_id && ! EMCP_Tools_Change_Log::$suppress ) {
 				return new \WP_Error( 'history_record_failed', __( 'The page settings were saved, but their History entry could not be persisted.', 'emcp-tools' ) );
 			}

@@ -15,6 +15,9 @@ final class VersionGateTest extends TestCase {
 			array( '5.0.0', '4.10.3', false ),
 			array( '5.0.0-RC1', '4.10.3', false ),
 			array( '', '4.10.3', false ),
+			array( '2.4', '2.4.0', true ),
+			array( '2.4.0', '2.4', true ),
+			array( '2.3.9', '2.4.0', false ),
 		);
 	}
 

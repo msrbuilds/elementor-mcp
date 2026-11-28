@@ -82,8 +82,18 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( self::multisite() ) {
 			return new WP_Error( 'multisite_unsupported', __( 'Discovery files are available on single sites only.', 'emcp-tools' ) );
 		}
-		$root    = self::root( $root );
-		$source  = $source ?? self::live_source();
+		$root   = self::root( $root );
+		$source = $source ?? self::live_source();
+		// Clients look for the files at the origin root; a WordPress that lives
+		// in a subfolder has no place to put them (#review, Lite #1).
+		if ( '' !== trim( (string) wp_parse_url( (string) ( $source['home'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'home_in_subfolder', __( 'This site lives in a subfolder of its domain, so discovery files would have to go in the folder above WordPress. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		// Plain permalinks put the issuer at the bare origin, so the files would
+		// take the shared paths other OAuth plugins answer (ticket 156).
+		if ( '' === trim( (string) wp_parse_url( (string) $source['issuer'], PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'plain_permalinks', __( 'Discovery files need pretty permalinks. Choose any structure other than Plain under Settings, Permalinks.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
 		$targets = self::targets( $source );
 		$owned   = self::owned();
 		$refused = array();
@@ -100,7 +110,13 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 				array( 'status' => 409, 'paths' => $refused )
 			);
 		}
+		// Files written for an earlier issuer stay tracked, so remove() still finds them.
 		$files = array();
+		foreach ( $owned as $rel => $sha ) {
+			if ( self::safe_rel( $rel ) && ! isset( $targets[ $rel ] ) && is_file( $root . '/' . $rel ) ) {
+				$files[ $rel ] = $sha;
+			}
+		}
 		foreach ( $targets as $rel => $doc ) {
 			$abs   = $root . '/' . $rel;
 			$bytes = (string) wp_json_encode( $doc, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT );
@@ -126,21 +142,27 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( ! $owned || self::multisite() ) {
 			return 0;
 		}
-		$root   = self::root( $root );
-		$source = $source ?? self::live_source();
-		$files  = array();
+		$root     = self::root( $root );
+		$source   = $source ?? self::live_source();
+		$files    = array();
+		$replaced = array();
 		foreach ( $owned as $rel => $sha ) {
+			if ( ! self::safe_rel( $rel ) ) {
+				continue;
+			}
 			$abs = $root . '/' . $rel;
 			if ( is_file( $abs ) && ! is_link( $abs ) && hash_equals( $sha, (string) hash_file( 'sha256', $abs ) ) ) {
 				unlink( $abs ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 				self::prune_dirs( $root, dirname( $rel ) );
+				$replaced[ self::kind( $rel ) ] = true;
 			} elseif ( is_file( $abs ) ) {
 				$files[ $rel ] = $sha; // Edited by hand: tracked, never touched again.
 			}
+			// A file the admin deleted is not written again.
 		}
 		$n = 0;
 		foreach ( self::targets( $source ) as $rel => $doc ) {
-			if ( isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
+			if ( empty( $replaced[ self::kind( $rel ) ] ) || isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
 				continue;
 			}
 			$abs   = $root . '/' . $rel;
@@ -152,6 +174,25 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		self::save( (string) $source['issuer'], $files );
 		return $n;
+	}
+
+	/** Which document a relative path holds: the first part after .well-known/. */
+	private static function kind( string $rel ): string {
+		$parts = explode( '/', $rel );
+		return (string) ( $parts[1] ?? '' );
+	}
+
+	/** Whether a stored relative path stays inside the root (the option is data, not trusted). */
+	private static function safe_rel( string $rel ): bool {
+		if ( 0 !== strpos( $rel, '.well-known/' ) ) {
+			return false;
+		}
+		foreach ( explode( '/', $rel ) as $part ) {
+			if ( '' === $part || '.' === $part || '..' === $part || false !== strpos( $part, '\\' ) || false !== strpos( $part, ':' ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** refresh() for hooks: never throws, never prints. */
@@ -193,6 +234,9 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		$root  = self::root( $root );
 		$n     = 0;
 		foreach ( $owned as $rel => $sha ) {
+			if ( ! self::safe_rel( $rel ) ) {
+				continue;
+			}
 			$abs = $root . '/' . $rel;
 			if ( is_file( $abs ) && ! is_link( $abs ) && hash_equals( $sha, (string) hash_file( 'sha256', $abs ) ) ) {
 				unlink( $abs ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
@@ -273,8 +317,15 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		update_option( self::OPTION, array( 'issuer' => $issuer, 'files' => $files ), false );
 	}
 
+	/** The folder the site's home URL serves: get_home_path(), which differs from ABSPATH when WordPress has its own directory. */
 	private static function root( string $root ): string {
-		return rtrim( wp_normalize_path( '' !== $root ? $root : ABSPATH ), '/' );
+		if ( '' === $root ) {
+			if ( ! function_exists( 'get_home_path' ) && is_file( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			$root = function_exists( 'get_home_path' ) ? get_home_path() : ABSPATH;
+		}
+		return rtrim( wp_normalize_path( $root ), '/' );
 	}
 
 	private static function multisite(): bool {
@@ -283,6 +334,7 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 
 	private static function live_source(): array {
 		return array(
+			'home'     => home_url( '/' ),
 			'issuer'   => EMCP_Tools_OAuth_Metadata::issuer(),
 			'resource' => EMCP_Tools_OAuth_Metadata::resource(),
 			'as'       => EMCP_Tools_OAuth_Metadata::authorization_server_document(),

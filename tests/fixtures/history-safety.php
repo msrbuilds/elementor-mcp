@@ -10,7 +10,11 @@ class WP_Error {
 }
 function __( $s, $domain = '' ) { return $s; }
 function is_wp_error( $v ) { return $v instanceof WP_Error; }
-function wp_json_encode( $v ) { return json_encode( $v ); }
+function wp_json_encode( $v ) {
+	// '-journal-throw' cases: History's own encoding of a before-image throws (#212 review).
+	if ( ! empty( $GLOBALS['fail']['history_throw'] ) && is_array( $v ) && ( array_key_exists( 'before', $v ) || array_key_exists( 'meta_rows', $v ) ) ) { throw new RuntimeException( 'history down' ); }
+	return json_encode( $v );
+}
 function maybe_serialize( $v ) { return is_array( $v ) || is_object( $v ) ? serialize( $v ) : (string) $v; }
 function get_current_user_id() { return 1; }
 function current_user_can( $cap, ...$args ) { return true; }
@@ -86,6 +90,8 @@ $wpdb = new class {
 };
 $posts[42] = (object) array( 'ID' => 42, 'post_title' => 'Title', 'post_content' => 'Content', 'post_status' => 'draft', 'post_author' => 1 );
 $case = $argv[1];
+if ( str_ends_with( $case, '-journal-throw' ) ) { $fail['history_throw'] = true; }
+if ( 'page-data-journal-throw' === $case ) { function wp_get_upload_dir() { return array( 'basedir' => sys_get_temp_dir() . '/emcp-no-uploads' ); } require_once ABSPATH . 'includes/class-atomic-props.php'; require_once ABSPATH . 'includes/class-id-generator.php'; require_once ABSPATH . 'includes/class-element-factory.php'; }
 if ( str_starts_with( $case, 'page-create-' ) ) {
 	function sanitize_text_field( $s ) { return $s; }
 	function sanitize_key( $s ) { return $s; }
@@ -292,8 +298,20 @@ if ( null !== $rb ) {
 	if ( $original ) { $meta[42]['_elementor_page_settings'] = $original; }
 	if ( 'page-settings-failure' === $case ) { $fail['meta'] = true; }
 	if ( 'page-settings-journal-failure' === $case ) { $fail['journal'] = true; }
+	if ( 'page-data-journal-throw' === $case ) {
+		$meta[42]['_elementor_data'] = array( '[]' );
+		$r = $data->save_page_data( 42, array( array( 'id' => 'abc1234', 'elType' => 'container', 'settings' => array(), 'elements' => array() ) ) );
+		check( true === $r, 'A throwing History record failed a page write it had stored' );
+		check( false !== strpos( (string) ( $meta[42]['_elementor_data'][0] ?? '' ), 'abc1234' ), 'The page write was not stored' );
+		check( ! class_exists( 'EMCP_Tools_Request_Context' ) || 'not_recorded' === EMCP_Tools_Request_Context::take_ledger(), 'The unrecorded change was not flagged' );
+		echo "PASS
+";
+		exit( 0 );
+	}
 	$r = $data->save_page_settings( 42, array( 'custom_css' => 'page-settings-native-noop' === $case ? 'a{color:blue}' : 'a{color:red}' ) );
-	if ( 'page-settings-journal-failure' === $case ) {
+	if ( 'page-settings-journal-throw' === $case ) {
+		check( is_wp_error( $r ) && 'history_record_failed' === $r->get_error_code(), 'A throwing History record escaped as an exception or reported plain success' );
+	} elseif ( 'page-settings-journal-failure' === $case ) {
 		check( is_wp_error( $r ) && 'history_record_failed' === $r->get_error_code(), 'Saved settings without history reported ordinary success' );
 	} elseif ( 'page-settings-native-noop' === $case ) {
 		check( true === $r && array() === EMCP_Tools_Change_Log::all(), 'Genuine no-op was rejected or recorded' );

@@ -899,7 +899,7 @@ class EMCP_Tools_OAuth_Store {
 		if ( class_exists( 'EMCP_Tools_OAuth_Events' ) ) {
 			$doomed = $wpdb->get_results(
 				$wpdb->prepare(
-					'SELECT c.client_id FROM %i c LEFT JOIN %i t ON t.client_id = c.client_id WHERE t.id IS NULL AND c.authorized_at = 0 AND c.created_at < %d LIMIT 20',
+					'SELECT c.client_id FROM %i c LEFT JOIN %i t ON t.client_id = c.client_id WHERE t.id IS NULL AND c.authorized_at = 0 AND c.created_at < %d LIMIT 200',
 					$clients,
 					$tokens,
 					$now - self::ORPHAN_CLIENT_GRACE

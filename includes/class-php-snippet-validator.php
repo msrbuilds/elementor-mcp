@@ -380,7 +380,8 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		$count = count( $sig );
 		// Open braces, innermost last. Each holds the function name of an
 		// `if ( ! function_exists( 'name' ) ) {` guard it opened, or '' (#208).
-		$braces = array();
+		$braces   = array();
+		$declared = array();
 		for ( $i = 0; $i < $count; $i++ ) {
 			$t    = $sig[ $i ];
 			$id   = $t['id'];
@@ -394,6 +395,11 @@ class EMCP_Tools_PHP_Snippet_Validator {
 			} elseif ( in_array( $id, array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ), true ) ) {
 				$braces[] = '';
 			} elseif ( null === $id && '}' === $text ) {
+				foreach ( array_keys( $declared ) as $key ) {
+					if ( 0 === strpos( $key, count( $braces ) . ':' ) ) {
+						unset( $declared[ $key ] );
+					}
+				}
 				array_pop( $braces );
 			}
 
@@ -553,7 +559,10 @@ class EMCP_Tools_PHP_Snippet_Validator {
 				}
 				// Declared directly inside its own function_exists() guard: a
 				// second run skips the declaration, so it cannot fatal (#208).
-				if ( T_FUNCTION === $id && $braces && strtolower( $named['text'] ) === end( $braces ) ) {
+				// Only the first declaration: a second one in the same guard fatals on its first run.
+				$guarded = count( $braces ) . ':' . strtolower( $named['text'] );
+				if ( T_FUNCTION === $id && $braces && strtolower( $named['text'] ) === end( $braces ) && ! isset( $declared[ $guarded ] ) ) {
+					$declared[ $guarded ] = true;
 					continue;
 				}
 				$result['findings'][] = self::finding(

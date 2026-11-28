@@ -160,9 +160,17 @@ final class EMCP_Tools_OAuth_Rest_Exemption {
 
 	/** The REST route of the current request, before the server has parsed it. */
 	private static function current_route(): string {
+		// Compare the route exactly as WordPress will dispatch it: no slash
+		// normalising, so `//emcp-tools/...` never counts as a public route.
 		$wp = $GLOBALS['wp'] ?? null;
 		if ( is_object( $wp ) && ! empty( $wp->query_vars['rest_route'] ) ) {
-			return '/' . ltrim( (string) $wp->query_vars['rest_route'], '/' );
+			return self::slashed( (string) $wp->query_vars['rest_route'] );
+		}
+		// WP::parse_request() reads POST before GET.
+		foreach ( array( $_POST, $_GET ) as $source ) { // phpcs:ignore WordPress.Security.NonceVerification
+			if ( isset( $source['rest_route'] ) && is_string( $source['rest_route'] ) && '' !== $source['rest_route'] ) {
+				return self::slashed( wp_unslash( $source['rest_route'] ) );
+			}
 		}
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( '' === $uri ) {
@@ -172,12 +180,17 @@ final class EMCP_Tools_OAuth_Rest_Exemption {
 		if ( '' !== $query ) {
 			parse_str( $query, $vars );
 			if ( ! empty( $vars['rest_route'] ) && is_string( $vars['rest_route'] ) ) {
-				return '/' . ltrim( $vars['rest_route'], '/' );
+				return self::slashed( $vars['rest_route'] );
 			}
 		}
-		$prefix = '/' . trim( function_exists( 'rest_get_url_prefix' ) ? rest_get_url_prefix() : 'wp-json', '/' ) . '/';
+		$prefix = '/' . trim( function_exists( 'rest_get_url_prefix' ) ? rest_get_url_prefix() : 'wp-json', '/' );
 		$path   = (string) parse_url( $uri, PHP_URL_PATH );
-		$at     = strpos( $path, $prefix );
-		return false === $at ? '' : '/' . ltrim( substr( $path, $at + strlen( $prefix ) ), '/' );
+		$at     = strpos( $path, $prefix . '/' );
+		return false === $at ? '' : self::slashed( substr( $path, $at + strlen( $prefix ) ) );
+	}
+
+	/** A route with exactly the one leading slash WordPress adds, never more removed. */
+	private static function slashed( string $route ): string {
+		return '/' === substr( $route, 0, 1 ) ? $route : '/' . $route;
 	}
 }
