@@ -320,15 +320,16 @@ trait EMCP_Tools_Admin_Connection_Trait {
 
 		$root_ok = $checks['well_known_protected_resource']['ok'] && $checks['well_known_authorization_server']['ok'];
 		$rest_ok = $checks['rest_protected_resource']['ok'] && $checks['rest_authorization_server']['ok'];
+		$files = class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) ? array( 'written' => EMCP_Tools_OAuth_Static_Discovery::written(), 'paths' => EMCP_Tools_OAuth_Static_Discovery::describe() ) : null;
 		if ( $root_ok && $rest_ok ) {
-			return array( 'ok' => true, 'message' => __( 'OAuth discovery is publicly reachable through both standard well-known URLs and REST aliases.', 'emcp-tools' ), 'checks' => $checks );
+			return array( 'ok' => true, 'message' => __( 'OAuth discovery is publicly reachable through both standard well-known URLs and REST aliases.', 'emcp-tools' ), 'checks' => $checks, 'discovery_files' => $files && $files['written'] ? $files : null );
 		}
 		$blocked = in_array( $checks['rest_authorization_server']['status'], array( 401, 403 ), true ) || in_array( $checks['rest_protected_resource']['status'], array( 401, 403 ), true );
 		if ( ! $rest_ok && $blocked ) {
 			return array( 'ok' => false, 'message' => __( 'The REST API refuses visitors who are not logged in, so an AI app cannot register or sign in. A security plugin or host rule restricting the REST API to logged-in users usually causes this. EMCP exempts its own public sign-in routes from such plugins; if a rule still blocks them, allow these routes for signed-out visitors: /wp-json/emcp-tools/oauth/v1/register, /token, /revoke, /authorization-server, /protected-resource and /.well-known/*.', 'emcp-tools' ), 'checks' => $checks );
 		}
 		if ( ! $root_ok && $rest_ok ) {
-			return array( 'ok' => false, 'message' => __( 'EMCP OAuth routes work, but the public .well-known URLs do not return EMCP metadata. A CDN/host may be intercepting them, or another plugin may own the shared paths. Review the failed values, then bypass or rewrite those routes before reconnecting the client.', 'emcp-tools' ), 'checks' => $checks );
+			return array( 'ok' => false, 'message' => __( 'EMCP OAuth routes work, but the public .well-known URLs do not return EMCP metadata. A CDN/host may be intercepting them, or another plugin may own the shared paths. If the host answers those URLs itself (SiteGround does), create discovery files: EMCP writes the two documents as plain files at those paths, keeps them up to date and removes them on uninstall.', 'emcp-tools' ), 'checks' => $checks, 'discovery_files' => $files ? $files : null );
 		}
 
 		return array( 'ok' => false, 'message' => __( 'OAuth discovery is not reachable. Review the failed checks and confirm the REST API, HTTPS, permalink routing, and CDN/WAF rules.', 'emcp-tools' ), 'checks' => $checks );

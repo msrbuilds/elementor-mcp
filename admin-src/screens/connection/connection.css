@@ -397,3 +397,9 @@
 	margin: 8px 0;
 	padding-inline-start: 16px;
 }
+
+.eui-conn__discovery-files ul {
+	margin: 8px 0;
+	padding-inline-start: 16px;
+	overflow-wrap: anywhere;
+}

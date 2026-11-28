@@ -100,6 +100,22 @@ export function FirstCallStep( {
 		}
 	};
 
+	const discoveryFiles = async ( action ) => {
+		setTesting( true );
+		try {
+			setTest(
+				await request( API + '/discovery-files', {
+					method: 'POST',
+					data: { action },
+				} )
+			);
+		} catch ( e ) {
+			setTest( { ok: false, message: errorMessage( e ) } );
+		} finally {
+			setTesting( false );
+		}
+	};
+
 	if ( 'matched' === state.phase ) {
 		const m = state.match;
 		return (
@@ -208,6 +224,44 @@ export function FirstCallStep( {
 				<Notice tone={ test.ok ? 'success' : 'error' }>
 					{ test.message }
 				</Notice>
+			) }
+			{ test && test.discovery_files && (
+				<div className="eui-conn__discovery-files">
+					{ ! test.discovery_files.written && (
+						<>
+							<p>
+								{ __(
+									'EMCP writes these files in the site folder, each a copy of the address next to it:',
+									'emcp-tools'
+								) }
+							</p>
+							<ul>
+								{ test.discovery_files.paths.map( ( f ) => (
+									<li key={ f.path }>
+										<code>{ '/' + f.path }</code>
+										{ ' ← ' }
+										<code>{ f.source }</code>
+									</li>
+								) ) }
+							</ul>
+						</>
+					) }
+					<Button
+						onClick={ () =>
+							discoveryFiles(
+								test.discovery_files.written
+									? 'remove'
+									: 'write'
+							)
+						}
+						loading={ testing }
+						disabled={ testing }
+					>
+						{ test.discovery_files.written
+							? __( 'Remove discovery files', 'emcp-tools' )
+							: __( 'Create discovery files', 'emcp-tools' ) }
+					</Button>
+				</div>
 			) }
 		</div>
 	);

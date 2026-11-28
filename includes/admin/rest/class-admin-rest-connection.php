@@ -53,6 +53,7 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 			)
 		);
 		$this->route( 'connection/oauth-discovery', array( 'methods' => 'POST', 'callback' => array( $this, 'oauth_discovery' ) ) );
+		$this->route( 'connection/discovery-files', array( 'methods' => 'POST', 'callback' => array( $this, 'discovery_files' ), 'args' => array( 'action' => array( 'type' => 'string', 'enum' => array( 'write', 'remove' ), 'required' => true ) ) ) );
 		$this->route(
 			'connection/setup',
 			array(
@@ -156,6 +157,24 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	}
 
 	public function oauth_discovery( $request ) {
+		$report = $this->admin()->oauth_discovery_report();
+		return is_wp_error( $report ) ? $report : new WP_REST_Response( $report );
+	}
+
+	/**
+	 * Write or remove the static OAuth discovery files (emcp-lite#1), then run the check again.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function discovery_files( $request ) {
+		if ( ! class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) || ! class_exists( 'EMCP_Tools_OAuth_Server' ) || ! EMCP_Tools_OAuth_Server::is_enabled() ) {
+			return new WP_Error( 'emcp_oauth_off', __( 'Enable OAuth before writing discovery files.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		$result = 'remove' === $request->get_param( 'action' ) ? EMCP_Tools_OAuth_Static_Discovery::remove() : EMCP_Tools_OAuth_Static_Discovery::write();
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
 		$report = $this->admin()->oauth_discovery_report();
 		return is_wp_error( $report ) ? $report : new WP_REST_Response( $report );
 	}

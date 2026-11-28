@@ -262,6 +262,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-token.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-bearer.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-rest-exemption.php';
+		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-static-discovery.php';
 		require_once EMCP_TOOLS_DIR . 'includes/oauth/class-oauth-server.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-change-log.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-lease.php';

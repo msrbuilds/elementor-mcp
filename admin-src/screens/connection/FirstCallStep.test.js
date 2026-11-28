@@ -114,6 +114,62 @@ describe( 'FirstCallStep', () => {
 		expect( props.onRestart ).toHaveBeenCalled();
 	} );
 
+	it( 'offers discovery files when the host answers /.well-known/ itself (emcp-lite#1)', async () => {
+		apiFetch.mockResolvedValue( { waiting: true, seen_failures: [] } );
+		render(
+			<AppProviders>
+				<FirstCallStep { ...props } method="oauth" conn={ {} } />
+			</AppProviders>
+		);
+		for ( let i = 0; i < 4; i++ ) {
+			await tick();
+		}
+		const paths = [
+			{
+				path: '.well-known/oauth-authorization-server/wp-json/emcp-tools/oauth/v1',
+				source: 'https://site.test/wp-json/emcp-tools/oauth/v1/authorization-server',
+			},
+			{
+				path: '.well-known/oauth-protected-resource/wp-json/mcp/emcp-tools-server',
+				source: 'https://site.test/wp-json/emcp-tools/oauth/v1/protected-resource',
+			},
+		];
+		apiFetch.mockResolvedValueOnce( {
+			ok: false,
+			message: 'Intercepted',
+			discovery_files: { written: false, paths },
+		} );
+		const user = userEvent.setup( {
+			advanceTimers: jest.advanceTimersByTime,
+		} );
+		await user.click(
+			screen.getByRole( 'button', { name: 'Run a server test' } )
+		);
+		expect(
+			await screen.findByText( /oauth-protected-resource\/wp-json/ )
+		).toBeInTheDocument();
+		apiFetch.mockResolvedValueOnce( {
+			ok: true,
+			message: 'Reachable now',
+			discovery_files: { written: true, paths },
+		} );
+		await user.click(
+			screen.getByRole( 'button', { name: 'Create discovery files' } )
+		);
+		expect( apiFetch ).toHaveBeenLastCalledWith(
+			expect.objectContaining( {
+				path: '/emcp-tools/v1/admin/connection/discovery-files',
+				data: { action: 'write' },
+			} )
+		);
+		expect(
+			await screen.findByText( 'Reachable now' )
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole( 'button', { name: 'Remove discovery files' } )
+		).toBeInTheDocument();
+	} );
+
 	it( 'the server test for an application password posts the credentials', async () => {
 		apiFetch
 			.mockResolvedValueOnce( { waiting: true, seen_failures: [] } )

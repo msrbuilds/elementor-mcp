@@ -202,6 +202,14 @@ class EMCP_Tools_Uninstaller {
 				}
 			}
 		}
+		// OAuth discovery files EMCP wrote into the web root (emcp-lite#1); edited ones stay.
+		if ( ! class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) && is_file( __DIR__ . '/oauth/class-oauth-static-discovery.php' ) ) {
+			require_once __DIR__ . '/oauth/class-oauth-static-discovery.php';
+		}
+		if ( class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) ) {
+			EMCP_Tools_OAuth_Static_Discovery::remove();
+		}
+
 		// Since 3.22.1 filesystem tool backups live in wp-content/emcp-fs-backups-{hex}.
 		foreach ( (array) glob( rtrim( wp_normalize_path( WP_CONTENT_DIR ), '/' ) . '/emcp-fs-backups-*', GLOB_ONLYDIR ) as $emcp_dir ) {
 			if ( is_file( $emcp_dir . '/.emcp-fs-backups' ) ) {

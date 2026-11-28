@@ -71,6 +71,8 @@ class EMCP_Tools_OAuth_Server {
 		add_action( 'rest_api_init', array( 'EMCP_Tools_OAuth_Token', 'register_routes' ) );
 		// Keep the public sign-in routes reachable when REST is restricted to logged-in users (#210).
 		EMCP_Tools_OAuth_Rest_Exemption::init();
+		// Static discovery files an admin wrote for hosts that answer /.well-known/ (emcp-lite#1).
+		EMCP_Tools_OAuth_Static_Discovery::init();
 		// The authorize + consent endpoint is served as a normal front-end
 		// request (not REST) so WordPress cookie auth works in the browser.
 		EMCP_Tools_OAuth_Authorize::init();
