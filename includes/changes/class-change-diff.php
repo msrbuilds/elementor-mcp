@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Change_Diff {
 
 	const MAX_BYTES = 262144;
-	const TYPES     = array( 'elementor-data', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create' );
+	const TYPES     = array( 'elementor-data', 'elementor-text', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create' );
 	const NOT_SET   = '(not set)';
 
 	/**
@@ -50,6 +50,8 @@ final class EMCP_Tools_Change_Diff {
 		switch ( $rb['type'] ) {
 			case 'elementor-data':
 				return self::json( $rb['before'] ?? array(), self::elementor_now( (int) ( $rb['post_id'] ?? 0 ) ) );
+			case 'elementor-text':
+				return self::json( $rb['before']['elementor_data'] ?? array(), self::elementor_now( (int) ( $rb['post_id'] ?? 0 ) ) );
 			case 'option':
 				return self::options( (array) ( $rb['values'] ?? array() ) );
 			case 'post-fields':
