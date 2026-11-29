@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Every save below consults the editor sync bridge; load it with the data layer.
 require_once __DIR__ . '/class-elementor-editor-sync.php';
+require_once __DIR__ . '/class-elementor-cache.php';
 require_once __DIR__ . '/class-revision-meta-guard.php';
 require_once __DIR__ . '/class-element-manager.php';
 
