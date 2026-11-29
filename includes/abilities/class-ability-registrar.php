@@ -341,6 +341,13 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $funnelkit_automations->get_ability_names() );
 		}
 
+		// Find and replace (Pro, 3.23.0): find-text and replace-text, with the licence and Elementor.
+		if ( class_exists( 'EMCP_Tools_Find_Replace_Abilities' ) && EMCP_Tools_Find_Replace_Abilities::available() ) {
+			$find_replace = new EMCP_Tools_Find_Replace_Abilities();
+			$find_replace->register();
+			$this->ability_names = array_merge( $this->ability_names, $find_replace->get_ability_names() );
+		}
+
 		// Polylang (3.19.0): languages, linked translations and page text, while Polylang is active.
 		if ( class_exists( 'EMCP_Tools_Polylang_Integration' ) && EMCP_Tools_Polylang_Integration::polylang_active() ) {
 			$polylang = new EMCP_Tools_Polylang_Integration();

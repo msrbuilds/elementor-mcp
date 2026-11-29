@@ -98,6 +98,10 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/translatepress/class-translatepress-history.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
+		// Find and replace (3.23.0): the locked restore and History undo run from the admin History screen.
+		'includes/find-replace/class-find-replace-db.php',
+		'includes/find-replace/class-find-replace.php',
+		'includes/find-replace/class-find-replace-history.php',
 		// Tutor LMS (3.19.0): History undoes outside the MCP surface; the lesson guard runs on every save.
 		'includes/abilities/class-captured-json.php',
 		'includes/abilities/tutor/class-tutor-history.php',
@@ -157,6 +161,12 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/page-text/class-page-text-elementor.php',
 		'includes/page-text/class-page-text-blocks.php',
 		'includes/page-text/class-page-text.php',
+		// Find and replace (3.23.0): matching, capture, scope, plans and the two tools.
+		'includes/find-replace/class-find-replace-matcher.php',
+		'includes/find-replace/class-find-replace-capture.php',
+		'includes/find-replace/class-find-replace-scope.php',
+		'includes/find-replace/class-find-replace-plan.php',
+		'includes/abilities/class-find-replace-abilities.php',
 		'includes/abilities/polylang/class-polylang-api.php',
 		'includes/abilities/polylang/class-polylang-copier.php',
 		'includes/abilities/polylang/class-polylang-integration.php',
@@ -498,6 +508,10 @@ final class EMCP_Tools_Pro_Loader {
 		}
 		if ( class_exists( 'EMCP_Tools_Polylang_History' ) ) {
 			EMCP_Tools_Polylang_History::boot();
+		}
+		// Find and replace History (3.23.0): undo from the admin History screen and WP-CLI.
+		if ( class_exists( 'EMCP_Tools_Find_Replace_History' ) ) {
+			EMCP_Tools_Find_Replace_History::boot();
 		}
 		if ( class_exists( 'EMCP_Tools_Polylang_Sync_Guard' ) ) {
 			EMCP_Tools_Polylang_Sync_Guard::boot();

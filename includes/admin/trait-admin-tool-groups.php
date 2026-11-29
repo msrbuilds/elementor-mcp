@@ -343,6 +343,11 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 		return array( 'emcp-tools/translatepress-read', 'emcp-tools/translatepress-write' );
 	}
 
+	/** Find and replace (Pro, 3.23.0): registered only with the licence and Elementor. */
+	public static function find_replace_tool_slugs(): array {
+		return array( 'emcp-tools/find-text', 'emcp-tools/replace-text' );
+	}
+
 	/** The Polylang integration's conditional dispatcher slugs (3.19.0). */
 	public static function polylang_tool_slugs(): array {
 		return array( 'emcp-tools/polylang-read', 'emcp-tools/polylang-write' );

@@ -968,6 +968,7 @@ class EMCP_Tools_Admin {
 				self::funnelkit_tool_slugs(),
 				self::funnelkit_automations_tool_slugs(),
 				self::polylang_tool_slugs(),
+				self::find_replace_tool_slugs(),
 				self::translatepress_tool_slugs(),
 				self::tablepress_tool_slugs(),
 				self::tutor_tool_slugs(),

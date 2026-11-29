@@ -234,6 +234,15 @@ includes/abilities/mailpoet/class-mailpoet-history.php
 includes/abilities/mailpoet/class-mailpoet-integration.php
 includes/abilities/mailpoet/class-mailpoet-writer.php
 includes/abilities/mailpoet/ops
+includes/find-replace
+includes/find-replace/class-find-replace.php
+includes/find-replace/class-find-replace-capture.php
+includes/find-replace/class-find-replace-db.php
+includes/find-replace/class-find-replace-history.php
+includes/find-replace/class-find-replace-matcher.php
+includes/find-replace/class-find-replace-plan.php
+includes/find-replace/class-find-replace-scope.php
+includes/abilities/class-find-replace-abilities.php
 includes/page-text
 includes/page-text/class-page-text.php
 includes/page-text/class-page-text-blocks.php

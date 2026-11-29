@@ -1798,6 +1798,24 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'find_replace'     => array(
+				'platform' => 'elementor',
+				'pro'      => true,
+				'label'    => __( 'Find and Replace', 'emcp-tools' ),
+				'note'     => __( 'Find literal text across Elementor pages, preview a replacement, then replace it page by page. Each page gets its own History entry that undo restores exactly. Links, templates and global widgets are opt-in.', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/find-text'    => array(
+						'label'       => __( 'Find Text', 'emcp-tools' ),
+						'description' => __( 'Every Elementor widget setting that holds a text, with excerpts, what can be replaced and what was skipped.', 'emcp-tools' ),
+						'badges'      => array( 'read-only' ),
+					),
+					'emcp-tools/replace-text' => array(
+						'label'       => __( 'Replace Text', 'emcp-tools' ),
+						'description' => __( 'Dry run first, then replaces the text page by page with one undoable History entry per page.', 'emcp-tools' ),
+						'badges'      => array( 'destructive' ),
+					),
+				),
+			),
 			'page'             => array(
 				'platform' => 'elementor',
 				'label' => __( 'Page Management', 'emcp-tools' ),
