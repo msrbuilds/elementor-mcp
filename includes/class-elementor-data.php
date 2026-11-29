@@ -459,6 +459,14 @@ class EMCP_Tools_Data {
 				);
 			}
 
+			/**
+			 * Fires right before the direct write replaces whatever the native save stored, so
+			 * code tracking this call's own writes can forget the earlier values.
+			 *
+			 * @since 3.23.0
+			 * @param int $post_id Post ID.
+			 */
+			do_action( 'emcp_tools_elementor_data_fallback', $post_id );
 			update_post_meta( $post_id, '_elementor_data', wp_slash( $json ) );
 
 			// Ensure Elementor meta flags are set.

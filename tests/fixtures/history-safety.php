@@ -10,6 +10,7 @@ class WP_Error {
 }
 function __( $s, $domain = '' ) { return $s; }
 function is_wp_error( $v ) { return $v instanceof WP_Error; }
+function do_action( $hook, ...$args ) {}
 function wp_json_encode( $v ) {
 	// '-journal-throw' cases: History's own encoding of a before-image throws (#212 review).
 	if ( ! empty( $GLOBALS['fail']['history_throw'] ) && is_array( $v ) && ( array_key_exists( 'before', $v ) || array_key_exists( 'meta_rows', $v ) ) ) { throw new RuntimeException( 'history down' ); }
