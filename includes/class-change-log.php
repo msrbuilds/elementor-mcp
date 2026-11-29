@@ -63,6 +63,18 @@ class EMCP_Tools_Change_Log {
 	/** @var callable[] Work for after the running transaction commits. */
 	private static $after_commit = array();
 
+	/** @var callable[] Checks run after the transaction's work and before its COMMIT. */
+	private static $before_commit = array();
+
+	/** @var callable[] Work for after the running transaction ends, however it ends. */
+	private static $after_exit = array();
+
+	/** @var EMCP_Tools_Lease|null Lease store for rollback leases (tests); null is the options table. */
+	private static $rollback_lease = null;
+
+	/** @var string Owner of the leases the running rollback holds, '' when none. */
+	private static $rollback_owner = '';
+
 	/** @var WP_Error|null Why the last delete() or clear() did nothing. */
 	private static $last_error = null;
 
@@ -137,16 +149,102 @@ class EMCP_Tools_Change_Log {
 		if ( ! $tx->supported() || ! $tx->begin() ) {
 			return new WP_Error( 'not_transactional', __( 'History cannot run this change in a database transaction right now: its table is not ready or does not support transactions. Try again once the History upgrade has finished.', 'emcp-tools' ) );
 		}
-		self::$in_tx        = true;
-		self::$after_commit = array();
+		$exit   = array();
+		$result = self::run_transaction( $tx, $fn, $rollback_only, $exit );
+		// Snapshot taken before running: a callback may start another transaction().
+		foreach ( $exit as $work ) {
+			try {
+				$result = $work( $result );
+			} catch ( \Throwable $e ) {
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					error_log( 'EMCP Tools: a callback after a History transaction failed: ' . get_class( $e ) . ': ' . $e->getMessage() );
+				}
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Check run after the transaction's work succeeded and right before its COMMIT. A WP_Error,
+	 * or a throw (transaction_failed), rolls the transaction back and becomes its result.
+	 *
+	 * @since 3.23.0
+	 * @param callable $fn (): true|WP_Error.
+	 */
+	public static function before_commit( callable $fn ): void {
+		if ( self::$in_tx ) {
+			self::$before_commit[] = $fn;
+		}
+	}
+
+	/**
+	 * Work for after the running transaction has committed or rolled back, whatever ended it.
+	 * Each callback receives the transaction's result and returns the result transaction()
+	 * hands back; it may start its own transaction. Outside a transaction it runs at once.
+	 *
+	 * @since 3.23.0
+	 * @param callable $fn ( mixed $result ): mixed.
+	 */
+	public static function after_exit( callable $fn ): void {
+		if ( ! self::$in_tx ) {
+			$fn( null );
+			return;
+		}
+		self::$after_exit[] = $fn;
+	}
+
+	/** Use a lease for rollback leases (tests); null returns to the options table. @since 3.23.0 */
+	public static function use_rollback_lease( ?EMCP_Tools_Lease $lease ): void {
+		self::$rollback_lease = $lease;
+	}
+
+	/** The lease that rollback leases go through. @since 3.23.0 */
+	public static function rollback_lease(): EMCP_Tools_Lease {
+		if ( null === self::$rollback_lease ) {
+			self::$rollback_lease = new EMCP_Tools_Lease();
+		}
+		return self::$rollback_lease;
+	}
+
+	/** Owner of the leases the running rollback holds ('' when none). @since 3.23.0 */
+	public static function rollback_lease_owner(): string {
+		return self::$rollback_owner;
+	}
+
+	/**
+	 * transaction() body: the work, the before_commit checks, COMMIT or ROLLBACK and the
+	 * after_commit queue. Hands back the after_exit queue through $exit.
+	 *
+	 * @return mixed|WP_Error
+	 */
+	private static function run_transaction( object $tx, callable $fn, bool $rollback_only, array &$exit ) {
+		self::$in_tx         = true;
+		self::$after_commit  = array();
+		self::$before_commit = array();
+		self::$after_exit    = array();
 		try {
 			$result = $fn();
+			if ( ! is_wp_error( $result ) && ! $rollback_only ) {
+				$checks              = self::$before_commit;
+				self::$before_commit = array();
+				foreach ( $checks as $check ) {
+					$verdict = $check();
+					if ( is_wp_error( $verdict ) ) {
+						$result = $verdict;
+						break;
+					}
+				}
+			}
 		} catch ( \Throwable $e ) {
 			$result = new WP_Error( 'transaction_failed', $e->getMessage() );
 		}
-		self::$in_tx        = false;
-		$queue              = self::$after_commit;
-		self::$after_commit = array();
+		self::$in_tx         = false;
+		$queue               = self::$after_commit;
+		$exit                = self::$after_exit;
+		self::$after_commit  = array();
+		self::$before_commit = array();
+		self::$after_exit    = array();
 		if ( is_wp_error( $result ) || $rollback_only ) {
 			$tx->rollback();
 			return $result;
@@ -484,6 +582,27 @@ class EMCP_Tools_Change_Log {
 	}
 
 	/**
+	 * Clear an entry's rolled-back mark, only while it is marked (a reconciliation found the
+	 * undo's write did not persist although its mark did).
+	 *
+	 * @since 3.23.0
+	 * @param string $id Entry id.
+	 */
+	public static function unmark_rolled_back( string $id ): bool {
+		$entry = self::get( $id );
+		if ( null === $entry || empty( $entry['rolled_back'] ) ) {
+			return false;
+		}
+		return true === self::store()->update(
+			$id,
+			array(
+				'rolled_back'    => false,
+				'rolled_back_at' => null,
+			)
+		);
+	}
+
+	/**
 	 * Flag an entry as rolled back.
 	 *
 	 * @param string $id Entry id.
@@ -677,6 +796,44 @@ class EMCP_Tools_Change_Log {
 		if ( is_wp_error( $authorization ) ) {
 			return $authorization;
 		}
+		// Leases an add-on names for this undo, taken before its transaction and never waiting,
+		// so they commit at once and a foreign ROLLBACK cannot remove them.
+		$keys = function_exists( 'apply_filters' ) ? (array) apply_filters( 'emcp_tools_change_rollback_leases', array(), $entry ) : array();
+		$keys = array_values( array_unique( array_filter( array_map( 'strval', $keys ) ) ) );
+		sort( $keys );
+		if ( ! $keys ) {
+			return self::rollback_checked( $entry, $id, $rb, $force );
+		}
+		$lease = self::rollback_lease();
+		$owner = 'rollback-' . self::uid();
+		$taken = array();
+		foreach ( $keys as $key ) {
+			if ( ! $lease->acquire( $key, $owner, 120 ) ) {
+				foreach ( $taken as $held ) {
+					$lease->release( $held, $owner );
+				}
+				return new WP_Error( 'busy', __( 'Another process is changing this item. Try the undo again in a moment.', 'emcp-tools' ), array( 'status' => 409 ) );
+			}
+			$taken[] = $key;
+		}
+		$prior                = self::$rollback_owner;
+		self::$rollback_owner = $owner;
+		try {
+			return self::rollback_checked( $entry, $id, $rb, $force );
+		} finally {
+			self::$rollback_owner = $prior;
+			foreach ( $taken as $held ) {
+				$lease->release( $held, $owner );
+			}
+		}
+	}
+
+	/**
+	 * rollback_now() after authorization and leases: blockers, the conflict guard, the restore.
+	 *
+	 * @return array|WP_Error
+	 */
+	private static function rollback_checked( array $entry, string $id, array $rb, bool $force ) {
 		$blocker = self::rollback_blocker( $entry );
 		if ( is_wp_error( $blocker ) ) {
 			return $blocker;

@@ -254,6 +254,186 @@ switch ( $argv[1] ) {
 		check( array( 'begin', 'commit' ) === $tx->statements, 'statements: ' . json_encode( $tx->statements ) );
 		break;
 
+	case 'before-commit-error':
+		$id  = '';
+		$out = EMCP_Tools_Change_Log::transaction( static function () use ( $record, &$id ) {
+			$id = $record();
+			EMCP_Tools_Change_Log::before_commit( static function () {
+				return new WP_Error( 'x', 'refused' );
+			} );
+			return array( 'ok' => true );
+		} );
+		check( is_wp_error( $out ) && 'x' === $out->get_error_code(), 'not the before_commit error: ' . json_encode( $out ) );
+		check( array( 'begin', 'rollback' ) === $tx->statements, 'statements: ' . json_encode( $tx->statements ) );
+		check( null === EMCP_Tools_Change_Log::get( $id ), 'the entry recorded inside survived' );
+		break;
+
+	case 'before-commit-throws':
+		$out = EMCP_Tools_Change_Log::transaction( static function () {
+			EMCP_Tools_Change_Log::before_commit( static function () {
+				throw new RuntimeException( 'late' );
+			} );
+			return array( 'ok' => true );
+		} );
+		check( is_wp_error( $out ) && 'transaction_failed' === $out->get_error_code(), 'not transaction_failed' );
+		check( array( 'begin', 'rollback' ) === $tx->statements, 'statements: ' . json_encode( $tx->statements ) );
+		break;
+
+	case 'before-commit-ok':
+		$order = array();
+		$out   = EMCP_Tools_Change_Log::transaction( static function () use ( &$order, $tx ) {
+			EMCP_Tools_Change_Log::before_commit( static function () use ( &$order, $tx ) {
+				$order[] = 'a:' . implode( ',', $tx->statements );
+				return true;
+			} );
+			EMCP_Tools_Change_Log::before_commit( static function () use ( &$order ) {
+				$order[] = 'b';
+				return true;
+			} );
+			return array( 'ok' => true );
+		} );
+		check( array( 'ok' => true ) === $out, 'value: ' . json_encode( $out ) );
+		check( array( 'a:begin', 'b' ) === $order, 'order: ' . json_encode( $order ) );
+		check( array( 'begin', 'commit' ) === $tx->statements, 'statements: ' . json_encode( $tx->statements ) );
+		break;
+
+	case 'after-exit-commit':
+		$out = EMCP_Tools_Change_Log::transaction( static function () use ( $tx ) {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( $tx ) {
+				check( array( 'begin', 'commit' ) === $tx->statements, 'after_exit ran before the commit' );
+				check( false === EMCP_Tools_Change_Log::in_transaction(), 'still in a transaction' );
+				return $r + array( 'seen' => true );
+			} );
+			return array( 'ok' => true );
+		} );
+		check( array( 'ok' => true, 'seen' => true ) === $out, 'value: ' . json_encode( $out ) );
+		break;
+
+	case 'after-exit-error':
+		$out = EMCP_Tools_Change_Log::transaction( static function () {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) {
+				check( is_wp_error( $r ) && 'boom' === $r->get_error_code(), 'callback did not get the error' );
+				return array( 'reconciled' => true );
+			} );
+			return new WP_Error( 'boom', 'no' );
+		} );
+		check( array( 'reconciled' => true ) === $out, 'value: ' . json_encode( $out ) );
+		check( array( 'begin', 'rollback' ) === $tx->statements, 'statements: ' . json_encode( $tx->statements ) );
+		break;
+
+	case 'after-exit-throw':
+		$seen = null;
+		EMCP_Tools_Change_Log::transaction( static function () use ( &$seen ) {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( &$seen ) {
+				$seen = is_wp_error( $r ) ? $r->get_error_code() : 'no error';
+				return $r;
+			} );
+			throw new RuntimeException( 'boom' );
+		} );
+		check( 'transaction_failed' === $seen, 'seen: ' . json_encode( $seen ) );
+		break;
+
+	case 'after-exit-commit-failed':
+		$tx->fail_commit = true;
+		$seen            = null;
+		EMCP_Tools_Change_Log::transaction( static function () use ( &$seen ) {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( &$seen ) {
+				$seen = is_wp_error( $r ) ? $r->get_error_code() : 'no error';
+				return $r;
+			} );
+			return array( 'ok' => true );
+		} );
+		check( 'commit_failed' === $seen, 'seen: ' . json_encode( $seen ) );
+		break;
+
+	case 'after-exit-nested':
+		$inner_id = '';
+		$out      = EMCP_Tools_Change_Log::transaction( static function () use ( $record, &$inner_id ) {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( $record, &$inner_id ) {
+				check( false === EMCP_Tools_Change_Log::in_transaction(), 'in a transaction inside after_exit' );
+				return EMCP_Tools_Change_Log::transaction( static function () use ( $record, &$inner_id ) {
+					$inner_id = $record();
+					return array( 'inner' => $inner_id );
+				} );
+			} );
+			return new WP_Error( 'outer', 'failed' );
+		} );
+		check( is_array( $out ) && $inner_id === $out['inner'] && '' !== $inner_id, 'value: ' . json_encode( $out ) );
+		check( null !== EMCP_Tools_Change_Log::get( $inner_id ), 'the inner commit was lost' );
+		break;
+
+	case 'after-exit-cleared':
+		$runs = 0;
+		EMCP_Tools_Change_Log::transaction( static function () use ( &$runs ) {
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( &$runs ) {
+				++$runs;
+				return $r;
+			} );
+			return array( 'ok' => true );
+		} );
+		EMCP_Tools_Change_Log::transaction( static function () {
+			return array( 'ok' => true );
+		} );
+		check( 1 === $runs, 'runs: ' . $runs );
+		break;
+
+	case 'unmark':
+		$id = $record();
+		check( EMCP_Tools_Change_Log::mark_rolled_back( $id ), 'mark failed' );
+		check( true === EMCP_Tools_Change_Log::unmark_rolled_back( $id ), 'unmark of a marked entry failed' );
+		check( empty( EMCP_Tools_Change_Log::get( $id )['rolled_back'] ), 'still marked' );
+		check( false === EMCP_Tools_Change_Log::unmark_rolled_back( $id ), 'unmark of an unmarked entry answered true' );
+		break;
+
+	case 'rollback-leases':
+		$lease = EMCP_Tools_Change_Memory_Storage::lease();
+		EMCP_Tools_Change_Log::use_rollback_lease( $lease );
+		add_filter( 'emcp_tools_change_rollback_leases', static function ( $keys, $entry ) {
+			return array( 'b', 'a' );
+		}, 10, 2 );
+		$held = null;
+		$GLOBALS['handler'] = static function () use ( $target, $lease, &$held ) {
+			$owner = EMCP_Tools_Change_Log::rollback_lease_owner();
+			$held  = '' !== $owner && $lease->holds( 'a', $owner ) && $lease->holds( 'b', $owner ) && EMCP_Tools_Change_Log::in_transaction();
+			$target->value = 'before';
+			return true;
+		};
+		$id  = $record();
+		$out = EMCP_Tools_Change_Log::rollback( $id );
+		check( is_array( $out ), 'rollback failed: ' . json_encode( $out ) );
+		check( true === $held, 'leases not held inside the handler' );
+		check( '' === EMCP_Tools_Change_Log::rollback_lease_owner(), 'owner left set' );
+		check( $lease->acquire( 'a', 'other', 60 ) && $lease->acquire( 'b', 'other', 60 ), 'leases not released' );
+		$lease->release( 'b', 'other' );
+		$id2 = $record();
+		$out = EMCP_Tools_Change_Log::rollback( $id2 );
+		check( is_wp_error( $out ) && 'busy' === $out->get_error_code(), 'not busy: ' . json_encode( $out ) );
+		check( $lease->acquire( 'b', 'third', 60 ), 'b left held after a refused lease' );
+		check( empty( EMCP_Tools_Change_Log::get( $id2 )['rolled_back'] ), 'a busy undo marked the entry' );
+		break;
+
+	case 'rollback-leases-after-exit':
+		$lease = EMCP_Tools_Change_Memory_Storage::lease();
+		EMCP_Tools_Change_Log::use_rollback_lease( $lease );
+		add_filter( 'emcp_tools_change_rollback_leases', static function ( $keys ) {
+			return array( 'k' );
+		}, 10, 2 );
+		$in_exit = null;
+		$GLOBALS['handler'] = static function () use ( $target, $lease, &$in_exit ) {
+			$owner = EMCP_Tools_Change_Log::rollback_lease_owner();
+			EMCP_Tools_Change_Log::after_exit( static function ( $r ) use ( $lease, $owner, &$in_exit ) {
+				$in_exit = $lease->holds( 'k', $owner );
+				return $r;
+			} );
+			$target->value = 'before';
+			return true;
+		};
+		$id = $record();
+		EMCP_Tools_Change_Log::rollback( $id );
+		check( true === $in_exit, 'lease not held during after_exit' );
+		check( $lease->acquire( 'k', 'other', 60 ), 'lease not released after after_exit' );
+		break;
+
 	default:
 		check( false, 'unknown scenario' );
 }

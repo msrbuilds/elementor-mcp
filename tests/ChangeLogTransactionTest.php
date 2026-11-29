@@ -43,6 +43,18 @@ final class ChangeLogTransactionTest extends TestCase {
 			'a failed START TRANSACTION is not_transactional'             => array( 'begin-fails' ),
 			'transaction() commits, refuses nesting and dry-runs'         => array( 'helper' ),
 			'record() joins a running transaction'                        => array( 'record-inside' ),
+			'a before_commit error rolls back and is the result' => array( 'before-commit-error' ),
+			'a throwing before_commit callback rolls back' => array( 'before-commit-throws' ),
+			'before_commit callbacks run in order before COMMIT' => array( 'before-commit-ok' ),
+			'after_exit runs after the commit and replaces the result' => array( 'after-exit-commit' ),
+			'after_exit runs after a body error' => array( 'after-exit-error' ),
+			'after_exit receives transaction_failed after a throw' => array( 'after-exit-throw' ),
+			'after_exit receives commit_failed' => array( 'after-exit-commit-failed' ),
+			'after_exit may open its own transaction' => array( 'after-exit-nested' ),
+			'after_exit callbacks do not carry over' => array( 'after-exit-cleared' ),
+			'unmark_rolled_back clears a mark only when set' => array( 'unmark' ),
+			'rollback leases are held through the undo and released' => array( 'rollback-leases' ),
+			'rollback leases are held through after_exit' => array( 'rollback-leases-after-exit' ),
 		);
 	}
 }

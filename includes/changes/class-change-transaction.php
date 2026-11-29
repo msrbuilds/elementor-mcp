@@ -20,6 +20,30 @@ class EMCP_Tools_Change_WPDB_Transaction {
 	/** @var bool|null Engine check, once per process. */
 	private static $engines_ok = null;
 
+	/** @var bool Whether one of this driver's own statements is being sent. */
+	private static $sending = false;
+
+	/**
+	 * True only while begin(), commit() or rollback() is sending its statement, so a statement
+	 * watcher can tell the change log's own transaction control from anyone else's.
+	 *
+	 * @since 3.23.0
+	 */
+	public static function sending(): bool {
+		return self::$sending;
+	}
+
+	/** @return int|bool */
+	private static function send( string $sql ) {
+		global $wpdb;
+		self::$sending = true;
+		try {
+			return $wpdb->query( $sql );
+		} finally {
+			self::$sending = false;
+		}
+	}
+
 	public function supported(): bool {
 		if ( ! EMCP_Tools_Change_Log::store()->is_table() ) {
 			return false;
@@ -43,18 +67,16 @@ class EMCP_Tools_Change_WPDB_Transaction {
 	}
 
 	public function begin(): bool {
-		global $wpdb;
-		return false !== $wpdb->query( 'START TRANSACTION' );
+		return false !== self::send( 'START TRANSACTION' );
 	}
 
 	public function commit(): bool {
 		global $wpdb;
 		$wpdb->last_error = '';
-		return false !== $wpdb->query( 'COMMIT' ) && '' === (string) $wpdb->last_error;
+		return false !== self::send( 'COMMIT' ) && '' === (string) $wpdb->last_error;
 	}
 
 	public function rollback(): void {
-		global $wpdb;
-		$wpdb->query( 'ROLLBACK' );
+		self::send( 'ROLLBACK' );
 	}
 }
