@@ -4,6 +4,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 ## [Unreleased]
 
+- New in Pro: **Find and replace across Elementor pages** ([#203](https://github.com/msrbuilds/elementor-mcp/issues/203)). `find-text` lists every widget setting that holds a text, with an excerpt and what was skipped and why. `replace-text` shows a dry run with a plan, then replaces the text page by page, up to 20 pages per call, with one History entry per page. Undo restores the page exactly, and refuses (unless forced) when the page was edited since. Replacements are stored as text, never markup or shortcodes; links, templates and global widgets are opt-in. `replace-text` ships switched off.
 - New in Pro: **Usage Telemetry module.** Applying a template or copying a prompt sends an anonymous usage event (type, slug and category) to emcptools.com, which feeds the usage counts in the library. The new Usage Telemetry module on the Modules screen is on by default; turn it off and no usage event leaves the site. The on-site activity counter and the global counts on the Templates screen keep working.
 
 ## [3.22.2] - 2026-11-24
