@@ -412,6 +412,12 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
 		}
+		if ( $applied < 77 ) {
+			// 3.23.0: find and replace, Code Snippets writes, Site Kit Search Console reads.
+			$add[] = 'emcp-tools/replace-text';
+			$add[] = 'emcp-tools/code-snippets-write';
+			$add[] = 'emcp-tools/sitekit-search-console-read';
+		}
 		if ( $applied < 75 ) {
 			$add[] = 'emcp-tools/uncode-write';
 		}
