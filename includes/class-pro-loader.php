@@ -138,6 +138,7 @@ final class EMCP_Tools_Pro_Loader {
 	private const MCP_FILES = array(
 		'includes/abilities/ultimate-member/class-ultimate-member-integration.php',
 		'includes/abilities/sitekit/class-sitekit-integration.php',
+		'includes/abilities/sitekit/class-sitekit-search-console.php',
 		'includes/abilities/flamingo/class-flamingo-integration.php',
 		'includes/abilities/fluentsmtp/class-fluentsmtp-api.php',
 		'includes/abilities/fluentsmtp/class-fluentsmtp-integration.php',

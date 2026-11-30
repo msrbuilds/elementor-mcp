@@ -534,11 +534,16 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			),
 			'wp_sitekit' => array(
 				'platform' => 'plugins', 'group' => 'other', 'pro' => true,
-				'label' => __( 'Site Kit', 'emcp-tools' ), 'note' => __( 'Locally stored setup and module state. Connected Google reports are not exposed.', 'emcp-tools' ),
+				'label' => __( 'Site Kit', 'emcp-tools' ), 'note' => __( 'Site Kit by Google. Site Kit Read is local only; Search Console Read calls Google and ships off.', 'emcp-tools' ),
 				'tools' => array(
 					'emcp-tools/sitekit-read' => array(
-						'label' => __( 'Site Kit Read', 'emcp-tools' ), 'description' => __( 'Read native authentication, setup and module state without Google requests or credentials.', 'emcp-tools' ),
+						'label' => __( 'Site Kit Read', 'emcp-tools' ), 'description' => __( 'Read native authentication, setup and module state without Google requests or credentials. Connected Google reports are not exposed by this tool.', 'emcp-tools' ),
 						'badges' => array( 'read-only' ), 'operations' => array( 'status', 'list-modules', 'get-module' ),
+						'available' => class_exists( 'EMCP_Tools_Sitekit_Api' ) && EMCP_Tools_Sitekit_Api::active(), 'requires' => array( 'name' => 'Site Kit by Google', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/sitekit-search-console-read' => array(
+						'label' => __( 'Search Console Read', 'emcp-tools' ), 'description' => __( 'Search performance (clicks, impressions, CTR, position) through your own Site Kit connection. Calls Google; results include search queries.', 'emcp-tools' ),
+						'badges' => array( 'read-only' ), 'operations' => array( 'get-setup', 'search-performance', 'compare-performance' ),
 						'available' => class_exists( 'EMCP_Tools_Sitekit_Api' ) && EMCP_Tools_Sitekit_Api::active(), 'requires' => array( 'name' => 'Site Kit by Google', 'kind' => 'plugin' ),
 					),
 				),

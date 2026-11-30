@@ -265,6 +265,10 @@ class EMCP_Tools_Ability_Registrar {
 		if ( class_exists( 'EMCP_Tools_Sitekit_Integration' ) && EMCP_Tools_Sitekit_Api::licensed() && EMCP_Tools_Sitekit_Api::active() ) {
 			$sitekit = new EMCP_Tools_Sitekit_Integration(); $sitekit->register();
 			$this->ability_names = array_merge( $this->ability_names, $sitekit->get_ability_names() );
+			if ( class_exists( 'EMCP_Tools_Sitekit_Search_Console' ) ) {
+				$search_console = new EMCP_Tools_Sitekit_Search_Console(); $search_console->register();
+				$this->ability_names = array_merge( $this->ability_names, $search_console->get_ability_names() );
+			}
 		}
 		if ( class_exists( 'EMCP_Tools_Ultimate_Member_Integration' ) && EMCP_Tools_Ultimate_Member_Api::licensed() && EMCP_Tools_Ultimate_Member_Api::active() ) {
 			$um = new EMCP_Tools_Ultimate_Member_Integration(); $um->register();
