@@ -104,6 +104,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/code-snippets/class-code-snippets-history.php',
 		// Crocoblock: History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/crocoblock/shared/class-jet-runtime.php',
+		'includes/abilities/crocoblock/shared/class-jet-option-writer.php',
+		'includes/abilities/crocoblock/shared/class-jet-option-history.php',
 		'includes/abilities/crocoblock/jetengine/class-jetengine-api.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
@@ -548,6 +550,10 @@ final class EMCP_Tools_Pro_Loader {
 		}
 		if ( class_exists( 'EMCP_Tools_Code_Snippets_History' ) ) {
 			EMCP_Tools_Code_Snippets_History::boot();
+		}
+		// Crocoblock: single-key Jet settings undo on every request.
+		if ( class_exists( 'EMCP_Tools_Jet_Option_History' ) ) {
+			EMCP_Tools_Jet_Option_History::boot();
 		}
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),
