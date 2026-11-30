@@ -536,6 +536,9 @@ final class EMCP_Tools_Pro_Loader {
 		if ( class_exists( 'EMCP_Tools_TablePress_History' ) ) {
 			EMCP_Tools_TablePress_History::boot();
 		}
+		if ( class_exists( 'EMCP_Tools_Code_Snippets_History' ) ) {
+			EMCP_Tools_Code_Snippets_History::boot();
+		}
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),
 		// on every request. The guard acts only while an EMCP tool runs.
