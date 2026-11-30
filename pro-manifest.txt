@@ -132,6 +132,14 @@ skills/emcp-crocoblock/smart-filters
 skills/emcp-crocoblock/smart-filters/SKILL.md
 skills/emcp-crocoblock/search
 skills/emcp-crocoblock/search/SKILL.md
+skills/emcp-crocoblock/theme-core
+skills/emcp-crocoblock/theme-core/SKILL.md
+skills/emcp-crocoblock/popup
+skills/emcp-crocoblock/popup/SKILL.md
+skills/emcp-crocoblock/menu
+skills/emcp-crocoblock/menu/SKILL.md
+skills/emcp-crocoblock/woo-builder
+skills/emcp-crocoblock/woo-builder/SKILL.md
 skills/emcp-code-snippets
 skills/emcp-code-snippets/SKILL.md
 
