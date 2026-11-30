@@ -108,6 +108,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/shared/class-jet-option-history.php',
 		'includes/abilities/crocoblock/shared/class-jet-usage.php',
 		'includes/abilities/crocoblock/shared/class-jet-secrets.php',
+		'includes/abilities/crocoblock/shared/class-jet-index.php',
+		'includes/abilities/crocoblock/shared/class-jet-conditions.php',
 		'includes/abilities/crocoblock/shared/class-jet-plugin-api.php',
 		'includes/abilities/crocoblock/shared/class-jet-dispatcher.php',
 		'includes/abilities/crocoblock/jetengine/class-jetengine-api.php',

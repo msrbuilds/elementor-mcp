@@ -204,6 +204,8 @@ includes/abilities/crocoblock/shared/class-jet-option-writer.php
 includes/abilities/crocoblock/shared/class-jet-option-history.php
 includes/abilities/crocoblock/shared/class-jet-usage.php
 includes/abilities/crocoblock/shared/class-jet-secrets.php
+includes/abilities/crocoblock/shared/class-jet-index.php
+includes/abilities/crocoblock/shared/class-jet-conditions.php
 includes/abilities/crocoblock/jetengine
 includes/abilities/crocoblock/smart-filters
 includes/abilities/crocoblock/search
