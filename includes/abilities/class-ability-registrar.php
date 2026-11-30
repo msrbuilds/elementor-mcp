@@ -422,6 +422,16 @@ class EMCP_Tools_Ability_Registrar {
 			$jet_woo_builder->register();
 			$this->ability_names = array_merge( $this->ability_names, $jet_woo_builder->get_ability_names() );
 		}
+		if ( class_exists( 'EMCP_Tools_Booking_Integration' ) && EMCP_Tools_Booking_Integration::available() ) {
+			$jet_booking = new EMCP_Tools_Booking_Integration();
+			$jet_booking->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_booking->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Appointments_Integration' ) && EMCP_Tools_Appointments_Integration::available() ) {
+			$jet_appointments = new EMCP_Tools_Appointments_Integration();
+			$jet_appointments->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_appointments->get_ability_names() );
+		}
 
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {

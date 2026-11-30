@@ -144,6 +144,12 @@
         <testsuite name="CrocoblockWooBuilder">
             <directory>pro/tests/unit/crocoblock/woo-builder</directory>
         </testsuite>
+        <testsuite name="CrocoblockBooking">
+            <directory>pro/tests/unit/crocoblock/booking</directory>
+        </testsuite>
+        <testsuite name="CrocoblockAppointments">
+            <directory>pro/tests/unit/crocoblock/appointments</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>

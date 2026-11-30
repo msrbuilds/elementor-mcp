@@ -213,6 +213,7 @@ includes/abilities/crocoblock/shared/class-jet-option-history.php
 includes/abilities/crocoblock/shared/class-jet-usage.php
 includes/abilities/crocoblock/shared/class-jet-secrets.php
 includes/abilities/crocoblock/shared/class-jet-index.php
+includes/abilities/crocoblock/shared/class-jet-hold.php
 includes/abilities/crocoblock/shared/class-jet-conditions.php
 includes/abilities/crocoblock/jetengine
 includes/abilities/crocoblock/smart-filters
@@ -221,6 +222,8 @@ includes/abilities/crocoblock/theme-core
 includes/abilities/crocoblock/popup
 includes/abilities/crocoblock/menu
 includes/abilities/crocoblock/woo-builder
+includes/abilities/crocoblock/booking
+includes/abilities/crocoblock/appointments
 includes/abilities/crocoblock/shared/class-jet-plugin-api.php
 includes/abilities/crocoblock/shared/class-jet-dispatcher.php
 includes/abilities/crocoblock/jetengine/class-jetengine-api.php

@@ -334,6 +334,16 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 		return function_exists( 'jet_woo_builder' ) && is_object( jet_woo_builder() ) && method_exists( jet_woo_builder(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_woo_builder()->get_version(), '2.3.7' );
 	}
 
+	/** JetBooking 4.1.4 and later 4.x. @since 3.24.0 */
+	public static function booking_available(): bool {
+		return function_exists( 'jet_abaf' ) && defined( 'JET_ABAF_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) JET_ABAF_VERSION, '4.1.4' );
+	}
+
+	/** JetAppointmentsBooking 2.5.3 and later 2.x, which also needs JetEngine. @since 3.24.0 */
+	public static function appointments_available(): bool {
+		return function_exists( 'jet_apb' ) && function_exists( 'jet_engine' ) && defined( 'JET_APB_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) JET_APB_VERSION, '2.5.3' );
+	}
+
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
 	public static function tablepress_available(): bool {
 		return class_exists( 'TablePress' );
