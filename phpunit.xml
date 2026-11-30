@@ -132,6 +132,9 @@
         <testsuite name="CrocoblockSearch">
             <directory>pro/tests/unit/crocoblock/search</directory>
         </testsuite>
+        <testsuite name="CrocoblockThemeCore">
+            <directory>pro/tests/unit/crocoblock/theme-core</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>

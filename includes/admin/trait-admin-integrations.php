@@ -314,6 +314,26 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 		return function_exists( 'jet_search' ) && is_object( jet_search() ) && method_exists( jet_search(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_search()->get_version(), '3.6.4' );
 	}
 
+	/** JetThemeCore 2.3.4 or a later release in the same major is active. */
+	public static function theme_core_available(): bool {
+		return function_exists( 'jet_theme_core' ) && is_object( jet_theme_core() ) && method_exists( jet_theme_core(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_theme_core()->get_version(), '2.3.4' );
+	}
+
+	/** JetPopup 2.2.3.4 or a later release in the same major is active. */
+	public static function popup_available(): bool {
+		return function_exists( 'jet_popup' ) && is_object( jet_popup() ) && method_exists( jet_popup(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_popup()->get_version(), '2.2.3.4' );
+	}
+
+	/** JetMenu 3.0.7 or a later release in the same major is active. */
+	public static function menu_available(): bool {
+		return function_exists( 'jet_menu' ) && is_object( jet_menu() ) && method_exists( jet_menu(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_menu()->get_version(), '3.0.7' );
+	}
+
+	/** JetWooBuilder 2.3.7 or a later release in the same major is active. */
+	public static function woo_builder_available(): bool {
+		return function_exists( 'jet_woo_builder' ) && is_object( jet_woo_builder() ) && method_exists( jet_woo_builder(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_woo_builder()->get_version(), '2.3.7' );
+	}
+
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
 	public static function tablepress_available(): bool {
 		return class_exists( 'TablePress' );

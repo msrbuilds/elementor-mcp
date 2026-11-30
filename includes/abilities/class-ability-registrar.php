@@ -402,6 +402,26 @@ class EMCP_Tools_Ability_Registrar {
 			$jet_search->register();
 			$this->ability_names = array_merge( $this->ability_names, $jet_search->get_ability_names() );
 		}
+		if ( class_exists( 'EMCP_Tools_Theme_Core_Integration' ) && EMCP_Tools_Theme_Core_Integration::available() ) {
+			$jet_theme_core = new EMCP_Tools_Theme_Core_Integration();
+			$jet_theme_core->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_theme_core->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Popup_Integration' ) && EMCP_Tools_Popup_Integration::available() ) {
+			$jet_popup = new EMCP_Tools_Popup_Integration();
+			$jet_popup->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_popup->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Menu_Integration' ) && EMCP_Tools_Menu_Integration::available() ) {
+			$jet_menu = new EMCP_Tools_Menu_Integration();
+			$jet_menu->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_menu->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Woo_Builder_Integration' ) && EMCP_Tools_Woo_Builder_Integration::available() ) {
+			$jet_woo_builder = new EMCP_Tools_Woo_Builder_Integration();
+			$jet_woo_builder->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_woo_builder->get_ability_names() );
+		}
 
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {
