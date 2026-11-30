@@ -438,4 +438,44 @@ describe( 'ConnectionScreen', () => {
 			screen.getByRole( 'button', { name: 'Connect to EMCP Cloud' } )
 		).toBeInTheDocument();
 	} );
+
+	it( 'tells the admin when the JetEngine MCP server is on', () => {
+		window.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=emcp-tools-connection'
+		);
+		render(
+			<AppProviders>
+				<ConnectionScreen
+					data={ {
+						...data,
+						status: { ...data.status, jetengineMcp: true },
+					} }
+				/>
+			</AppProviders>
+		);
+		const rail = screen.getByRole( 'region', { name: 'Server status' } );
+		expect(
+			within( rail ).getByText(
+				/JetEngine's own MCP server is switched on/
+			)
+		).toBeInTheDocument();
+	} );
+
+	it( 'says nothing about JetEngine when its MCP server is off', () => {
+		window.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=emcp-tools-connection'
+		);
+		render(
+			<AppProviders>
+				<ConnectionScreen data={ data } />
+			</AppProviders>
+		);
+		expect(
+			screen.queryByText( /JetEngine's own MCP server/ )
+		).not.toBeInTheDocument();
+	} );
 } );
