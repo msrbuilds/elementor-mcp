@@ -377,6 +377,19 @@ switch ( $argv[1] ) {
 		check( 1 === $runs, 'runs: ' . $runs );
 		break;
 
+	case 'rollback-entry-id':
+		$seen = null;
+		$GLOBALS['handler'] = static function () use ( $target, &$seen ) {
+			$seen          = EMCP_Tools_Change_Log::rollback_entry_id();
+			$target->value = 'before';
+			return true;
+		};
+		$id = $record();
+		EMCP_Tools_Change_Log::rollback( $id );
+		check( $id === $seen, 'entry id during the undo: ' . json_encode( $seen ) );
+		check( '' === EMCP_Tools_Change_Log::rollback_entry_id(), 'entry id left set' );
+		break;
+
 	case 'unmark':
 		$id = $record();
 		check( EMCP_Tools_Change_Log::mark_rolled_back( $id ), 'mark failed' );

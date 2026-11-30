@@ -53,6 +53,7 @@ final class ChangeLogTransactionTest extends TestCase {
 			'after_exit may open its own transaction' => array( 'after-exit-nested' ),
 			'after_exit callbacks do not carry over' => array( 'after-exit-cleared' ),
 			'unmark_rolled_back clears a mark only when set' => array( 'unmark' ),
+			'rollback_entry_id names the entry while it is undone' => array( 'rollback-entry-id' ),
 			'rollback leases are held through the undo and released' => array( 'rollback-leases' ),
 			'rollback leases are held through after_exit' => array( 'rollback-leases-after-exit' ),
 		);

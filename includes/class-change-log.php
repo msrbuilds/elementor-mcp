@@ -75,6 +75,9 @@ class EMCP_Tools_Change_Log {
 	/** @var string Owner of the leases the running rollback holds, '' when none. */
 	private static $rollback_owner = '';
 
+	/** @var string Id of the entry the running rollback undoes, '' when none. */
+	private static $rollback_entry = '';
+
 	/** @var WP_Error|null Why the last delete() or clear() did nothing. */
 	private static $last_error = null;
 
@@ -205,6 +208,11 @@ class EMCP_Tools_Change_Log {
 			self::$rollback_lease = new EMCP_Tools_Lease();
 		}
 		return self::$rollback_lease;
+	}
+
+	/** Id of the entry the running rollback undoes ('' when none). @since 3.23.0 */
+	public static function rollback_entry_id(): string {
+		return self::$rollback_entry;
 	}
 
 	/** Owner of the leases the running rollback holds ('' when none). @since 3.23.0 */
@@ -834,6 +842,17 @@ class EMCP_Tools_Change_Log {
 	 * @return array|WP_Error
 	 */
 	private static function rollback_checked( array $entry, string $id, array $rb, bool $force ) {
+		$prior                = self::$rollback_entry;
+		self::$rollback_entry = $id;
+		try {
+			return self::rollback_guarded( $entry, $id, $rb, $force );
+		} finally {
+			self::$rollback_entry = $prior;
+		}
+	}
+
+	/** rollback_checked() body. @return array|WP_Error */
+	private static function rollback_guarded( array $entry, string $id, array $rb, bool $force ) {
 		$blocker = self::rollback_blocker( $entry );
 		if ( is_wp_error( $blocker ) ) {
 			return $blocker;

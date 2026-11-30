@@ -81,6 +81,9 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 	/** @var bool Refuse updates (marking an entry rolled back fails). */
 	public $refuse_update = false;
 
+	/** @var callable|null ( string $id, array $fields, self $storage ): void, run before table_update(). */
+	public $before_update = null;
+
 	/**
 	 * A lease over an in-memory store, with an optional clock.
 	 *
@@ -232,6 +235,9 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 	}
 
 	public function table_update( string $id, array $fields ): bool {
+		if ( is_callable( $this->before_update ) ) {
+			( $this->before_update )( $id, $fields, $this );
+		}
 		if ( $this->refuse_update ) {
 			return false;
 		}
