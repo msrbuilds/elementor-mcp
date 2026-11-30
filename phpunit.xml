@@ -156,6 +156,9 @@
         <testsuite name="CrocoblockCompareWishlist">
             <directory>pro/tests/unit/crocoblock/compare-wishlist</directory>
         </testsuite>
+        <testsuite name="CrocoblockWidgets">
+            <directory>pro/tests/unit/crocoblock/widgets</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>

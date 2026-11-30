@@ -246,6 +246,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/reviews/class-reviews-integration.php',
 		'includes/abilities/crocoblock/compare-wishlist/class-compare-wishlist-api.php',
 		'includes/abilities/crocoblock/compare-wishlist/class-compare-wishlist-integration.php',
+		'includes/abilities/crocoblock/widgets/class-widgets-api.php',
+		'includes/abilities/crocoblock/widgets/class-widgets-integration.php',
 		// Code Snippets (3.23.0): the tools.
 		'includes/abilities/code-snippets/class-code-snippets-integration.php',
 		// Tutor LMS (3.19.0): the adapter, the writer and the tools.
