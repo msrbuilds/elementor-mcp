@@ -304,6 +304,16 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 		return function_exists( 'jet_engine' ) && class_exists( 'Jet_Engine' ) && is_object( jet_engine() ) && method_exists( jet_engine(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_engine()->get_version(), '3.9.2' );
 	}
 
+	/** JetSmartFilters 3.8.8 or a later 3.x release is active. */
+	public static function smart_filters_available(): bool {
+		return function_exists( 'jet_smart_filters' ) && is_object( jet_smart_filters() ) && method_exists( jet_smart_filters(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_smart_filters()->get_version(), '3.8.8' );
+	}
+
+	/** JetSearch 3.6.4 or a later 3.x release is active. */
+	public static function search_available(): bool {
+		return function_exists( 'jet_search' ) && is_object( jet_search() ) && method_exists( jet_search(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_search()->get_version(), '3.6.4' );
+	}
+
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
 	public static function tablepress_available(): bool {
 		return class_exists( 'TablePress' );

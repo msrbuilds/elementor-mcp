@@ -201,6 +201,7 @@ includes/abilities/crocoblock/shared/class-jet-option-history.php
 includes/abilities/crocoblock/shared/class-jet-usage.php
 includes/abilities/crocoblock/shared/class-jet-secrets.php
 includes/abilities/crocoblock/jetengine
+includes/abilities/crocoblock/smart-filters
 includes/abilities/crocoblock/shared/class-jet-plugin-api.php
 includes/abilities/crocoblock/shared/class-jet-dispatcher.php
 includes/abilities/crocoblock/jetengine/class-jetengine-api.php

@@ -392,6 +392,16 @@ class EMCP_Tools_Ability_Registrar {
 			$jetengine_data->register();
 			$this->ability_names = array_merge( $this->ability_names, $jetengine_data->get_ability_names() );
 		}
+		if ( class_exists( 'EMCP_Tools_Smart_Filters_Integration' ) && EMCP_Tools_Smart_Filters_Integration::available() ) {
+			$smart_filters = new EMCP_Tools_Smart_Filters_Integration();
+			$smart_filters->register();
+			$this->ability_names = array_merge( $this->ability_names, $smart_filters->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Search_Integration' ) && EMCP_Tools_Search_Integration::available() ) {
+			$jet_search = new EMCP_Tools_Search_Integration();
+			$jet_search->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_search->get_ability_names() );
+		}
 
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {

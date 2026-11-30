@@ -126,6 +126,12 @@
         <testsuite name="SitekitSearchConsole">
             <directory>pro/tests/unit/sitekit</directory>
         </testsuite>
+        <testsuite name="CrocoblockSmartFilters">
+            <directory>pro/tests/unit/crocoblock/smart-filters</directory>
+        </testsuite>
+        <testsuite name="CrocoblockSearch">
+            <directory>pro/tests/unit/crocoblock/search</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>
