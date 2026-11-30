@@ -190,6 +190,8 @@ includes/abilities/translatepress/class-translatepress-render-guard.php
 includes/abilities/translatepress/class-translatepress-renderer.php
 includes/abilities/translatepress/ops
 includes/abilities/crocoblock
+includes/abilities/crocoblock/shared
+includes/abilities/crocoblock/shared/class-jet-runtime.php
 includes/abilities/crocoblock/jetengine
 includes/abilities/crocoblock/jetengine/class-jetengine-api.php
 includes/abilities/crocoblock/jetengine/class-jetengine-integration.php
