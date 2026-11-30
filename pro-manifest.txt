@@ -140,6 +140,10 @@ skills/emcp-crocoblock/menu
 skills/emcp-crocoblock/menu/SKILL.md
 skills/emcp-crocoblock/woo-builder
 skills/emcp-crocoblock/woo-builder/SKILL.md
+skills/emcp-crocoblock/booking
+skills/emcp-crocoblock/booking/SKILL.md
+skills/emcp-crocoblock/appointments
+skills/emcp-crocoblock/appointments/SKILL.md
 skills/emcp-code-snippets
 skills/emcp-code-snippets/SKILL.md
 
