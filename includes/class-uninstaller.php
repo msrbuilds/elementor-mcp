@@ -223,7 +223,7 @@ class EMCP_Tools_Uninstaller {
 			$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . $table ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- fixed plugin table names.
 		}
 
-		foreach ( array( 'emcp_tools_', '_transient_emcp_tools_', '_transient_timeout_emcp_tools_', '_site_transient_emcp_tools_', '_site_transient_timeout_emcp_tools_', 'emcp_config_operation_', '_transient_emcp_themer_php_notice_', '_transient_timeout_emcp_themer_php_notice_' ) as $prefix ) {
+		foreach ( array( 'emcp_tools_', '_transient_emcp_tools_', '_transient_timeout_emcp_tools_', '_site_transient_emcp_tools_', '_site_transient_timeout_emcp_tools_', 'emcp_config_operation_', '_transient_emcp_themer_php_notice_', '_transient_timeout_emcp_themer_php_notice_', '_transient_emcp_sksc_', '_transient_timeout_emcp_sksc_' ) as $prefix ) {
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 		// Per-page write locks a crashed builder save can leave behind.
@@ -234,6 +234,7 @@ class EMCP_Tools_Uninstaller {
 			delete_option( $option );
 		}
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'emcp_tools_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		delete_metadata( 'user', 0, 'emcp_sksc_gen', '', true ); // Search Console cache generation.
 
 		$hooks = array();
 		foreach ( (array) _get_cron_array() as $events ) {

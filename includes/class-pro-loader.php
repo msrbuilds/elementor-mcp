@@ -484,6 +484,7 @@ final class EMCP_Tools_Pro_Loader {
 
 	public static function wire_runtime_hooks(): void {
 		if ( class_exists( 'EMCP_Tools_Schema_Head' ) ) { EMCP_Tools_Schema_Head::boot(); }
+		if ( class_exists( 'EMCP_Tools_Sitekit_Search_Console_Api' ) ) { EMCP_Tools_Sitekit_Search_Console_Api::boot(); }
 		if ( class_exists( 'EMCP_Tools_Flatsome_Writer' ) ) { EMCP_Tools_Flatsome_Writer::boot(); }
 		if ( class_exists( 'EMCP_Tools_WPBakery_History' ) ) { EMCP_Tools_WPBakery_History::boot(); }
 		if ( class_exists( 'EMCP_Tools_Uncode_Wireframes_Import' ) ) { EMCP_Tools_Uncode_Wireframes_Import::wire(); }
