@@ -971,6 +971,7 @@ class EMCP_Tools_Admin {
 				self::find_replace_tool_slugs(),
 				self::translatepress_tool_slugs(),
 				self::tablepress_tool_slugs(),
+				self::code_snippets_tool_slugs(),
 				self::tutor_tool_slugs(),
 				self::lifterlms_tool_slugs(),
 				self::tec_tool_slugs(),

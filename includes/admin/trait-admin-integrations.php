@@ -290,6 +290,11 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 		return defined( 'BWFAN_VERSION' ) && class_exists( 'BWFAN_Core' );
 	}
 
+	/** Code Snippets active at 4.1.1 or a later 4.x release (EMCP_Tools_Code_Snippets_Integration::available()). @since 3.23.0 */
+	public static function code_snippets_available(): bool {
+		return function_exists( 'code_snippets' ) && defined( 'CODE_SNIPPETS_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) CODE_SNIPPETS_VERSION, '4.1.1' );
+	}
+
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
 	public static function tablepress_available(): bool {
 		return class_exists( 'TablePress' );

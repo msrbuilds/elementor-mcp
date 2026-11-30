@@ -187,6 +187,10 @@ includes/abilities/translatepress/class-translatepress-integration.php
 includes/abilities/translatepress/class-translatepress-render-guard.php
 includes/abilities/translatepress/class-translatepress-renderer.php
 includes/abilities/translatepress/ops
+includes/abilities/code-snippets
+includes/abilities/code-snippets/class-code-snippets-api.php
+includes/abilities/code-snippets/class-code-snippets-integration.php
+includes/abilities/code-snippets/ops
 includes/abilities/tablepress
 includes/abilities/tablepress/class-tablepress-api.php
 includes/abilities/tablepress/class-tablepress-history.php

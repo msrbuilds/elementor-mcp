@@ -369,6 +369,13 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $tablepress->get_ability_names() );
 		}
 
+		// Code Snippets (3.23.0): read snippets and write inactive drafts, while Code Snippets 4.1.1+ is active.
+		if ( class_exists( 'EMCP_Tools_Code_Snippets_Integration' ) && EMCP_Tools_Code_Snippets_Integration::available() ) {
+			$code_snippets = new EMCP_Tools_Code_Snippets_Integration();
+			$code_snippets->register();
+			$this->ability_names = array_merge( $this->ability_names, $code_snippets->get_ability_names() );
+		}
+
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {
 			$tutor = new EMCP_Tools_Tutor_Integration();

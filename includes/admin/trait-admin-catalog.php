@@ -903,6 +903,31 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'wp_code_snippets' => array(
+				'platform' => 'plugins',
+				'group'    => 'other',
+				'pro'      => true,
+				'label'    => __( 'Code Snippets', 'emcp-tools' ),
+				'note'     => __( 'Read and maintain the snippets kept in the Code Snippets plugin: list them, read one with its exact code, and write inactive drafts, deactivate, trash, untrash and delete. Nothing EMCP does ever activates a snippet: an administrator activates it in Code Snippets. Code is stored exactly as sent, and every write except deactivate can be undone in History. Writes ship disabled. Requires Code Snippets 4.1.1 or a later 4.x release.', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/code-snippets-read'  => array(
+						'label'       => __( 'Code Snippets Read', 'emcp-tools' ),
+						'description' => __( 'The setup, the list of snippets and one snippet with its exact code and version.', 'emcp-tools' ),
+						'badges'      => array( 'read-only' ),
+						'operations'  => array( 'get-setup', 'list-snippets', 'get-snippet' ),
+						'available'   => self::code_snippets_available(),
+						'requires'    => array( 'name' => 'Code Snippets', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/code-snippets-write' => array(
+						'label'       => __( 'Code Snippets Write', 'emcp-tools' ),
+						'description' => __( 'Create and edit inactive snippets, deactivate, trash, untrash and delete. Never activates a snippet. delete-snippet needs confirm:true.', 'emcp-tools' ),
+						'badges'      => array( 'destructive' ),
+						'operations'  => array( 'create-snippet', 'update-snippet', 'deactivate-snippet', 'trash-snippet', 'untrash-snippet', 'delete-snippet' ),
+						'available'   => self::code_snippets_available(),
+						'requires'    => array( 'name' => 'Code Snippets', 'kind' => 'plugin' ),
+					),
+				),
+			),
 			'wp_tutor'         => array(
 				'platform' => 'plugins',
 				'group'    => 'lms',
