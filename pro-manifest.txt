@@ -144,6 +144,10 @@ skills/emcp-crocoblock/booking
 skills/emcp-crocoblock/booking/SKILL.md
 skills/emcp-crocoblock/appointments
 skills/emcp-crocoblock/appointments/SKILL.md
+skills/emcp-crocoblock/reviews
+skills/emcp-crocoblock/reviews/SKILL.md
+skills/emcp-crocoblock/widgets
+skills/emcp-crocoblock/widgets/SKILL.md
 skills/emcp-code-snippets
 skills/emcp-code-snippets/SKILL.md
 
