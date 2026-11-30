@@ -208,6 +208,8 @@ includes/abilities/crocoblock/jetengine/class-jetengine-history.php
 includes/abilities/crocoblock/jetengine/class-jetengine-integration.php
 includes/abilities/crocoblock/jetengine/class-jetengine-data-api.php
 includes/abilities/crocoblock/jetengine/class-jetengine-field-converter.php
+includes/abilities/crocoblock/jetengine/class-jetengine-data-writer.php
+includes/abilities/crocoblock/jetengine/class-jetengine-data-history.php
 includes/abilities/crocoblock/jetengine/class-jetengine-data-integration.php
 includes/abilities/crocoblock/jetengine/ops
 includes/abilities/code-snippets
