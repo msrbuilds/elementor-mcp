@@ -106,6 +106,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/shared/class-jet-runtime.php',
 		'includes/abilities/crocoblock/shared/class-jet-option-writer.php',
 		'includes/abilities/crocoblock/shared/class-jet-option-history.php',
+		'includes/abilities/crocoblock/shared/class-jet-usage.php',
+		'includes/abilities/crocoblock/shared/class-jet-secrets.php',
 		'includes/abilities/crocoblock/jetengine/class-jetengine-api.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
