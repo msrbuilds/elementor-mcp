@@ -209,6 +209,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/jetengine/class-jetengine-data-integration.php',
 		'includes/abilities/crocoblock/smart-filters/class-smart-filters-api.php',
 		'includes/abilities/crocoblock/smart-filters/class-smart-filters-integration.php',
+		'includes/abilities/crocoblock/search/class-search-api.php',
+		'includes/abilities/crocoblock/search/class-search-integration.php',
 		// Code Snippets (3.23.0): the tools.
 		'includes/abilities/code-snippets/class-code-snippets-integration.php',
 		// Tutor LMS (3.19.0): the adapter, the writer and the tools.
