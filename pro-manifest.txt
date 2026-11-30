@@ -229,6 +229,7 @@ includes/abilities/crocoblock/woo-builder
 includes/abilities/crocoblock/booking
 includes/abilities/crocoblock/appointments
 includes/abilities/crocoblock/reviews
+includes/abilities/crocoblock/compare-wishlist
 includes/abilities/crocoblock/shared/class-jet-plugin-api.php
 includes/abilities/crocoblock/shared/class-jet-dispatcher.php
 includes/abilities/crocoblock/jetengine/class-jetengine-api.php
