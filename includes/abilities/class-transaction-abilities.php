@@ -182,6 +182,16 @@ class EMCP_Tools_Transaction_Abilities {
 		if ( null === $entry ) {
 			return new WP_Error( 'not_found', __( 'Change not found.', 'emcp-tools' ) );
 		}
+		/**
+		 * Extra display fields for one History entry, [{label, value}]. Read-only: they never
+		 * change the entry, its undo or whether it can be undone.
+		 *
+		 * @since 3.23.0
+		 */
+		$details = array_values( (array) apply_filters( 'emcp_tools_change_details', array(), $entry ) );
+		if ( $details ) {
+			$entry['details'] = $details;
+		}
 		return $entry;
 	}
 

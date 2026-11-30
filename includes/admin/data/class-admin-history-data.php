@@ -199,6 +199,8 @@ final class EMCP_Tools_Admin_History_Data {
 			'diffable'    => EMCP_Tools_Change_Diff::supports( $r['rollback'] ),
 			'reversible'  => ! is_wp_error( $blocker ),
 			'reason'      => is_wp_error( $blocker ) ? $blocker->get_error_message() : '',
+			/** This filter is documented in includes/abilities/class-transaction-abilities.php */
+			'details'     => array_values( (array) apply_filters( 'emcp_tools_change_details', array(), $r ) ),
 		);
 	}
 

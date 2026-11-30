@@ -44,6 +44,11 @@ export function ChangeRow( { row, busy, onUndo, onDiff, onDelete } ) {
 				<p className="emcp-history__meta">
 					{ row.description && <span>{ row.description }</span> }
 					<code>{ row.tool }</code>
+					{ ( row.details || [] ).map( ( d ) => (
+						<span key={ d.label }>
+							{ `${ d.label }: ${ d.value }` }
+						</span>
+					) ) }
 					<time
 						dateTime={ new Date( row.time * 1000 ).toISOString() }
 						title={ formatTime( row.time ) }
