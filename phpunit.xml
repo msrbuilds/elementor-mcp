@@ -123,6 +123,9 @@
         <testsuite name="TranslatePress">
             <directory>pro/tests/unit/translatepress</directory>
         </testsuite>
+        <testsuite name="SitekitSearchConsole">
+            <directory>pro/tests/unit/sitekit</directory>
+        </testsuite>
         <testsuite name="CodeSnippets">
             <directory>pro/tests/unit/code-snippets</directory>
         </testsuite>

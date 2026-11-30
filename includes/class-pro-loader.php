@@ -36,6 +36,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/uncode/class-uncode-history.php',
 		'includes/abilities/ultimate-member/class-ultimate-member-api.php',
 		'includes/abilities/sitekit/class-sitekit-api.php',
+		'includes/abilities/sitekit/class-sitekit-search-console-api.php',
 		'includes/abilities/ultimate-member/class-ultimate-member-writer.php',
 		'includes/abilities/flamingo/class-flamingo-api.php',
 		'includes/abilities/flamingo/class-flamingo-writer.php',

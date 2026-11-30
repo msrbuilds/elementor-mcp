@@ -272,5 +272,6 @@ includes/abilities/ultimate-member/class-ultimate-member-api.php
 includes/abilities/ultimate-member/class-ultimate-member-writer.php
 includes/abilities/ultimate-member/class-ultimate-member-integration.php
 includes/abilities/sitekit/class-sitekit-api.php
+includes/abilities/sitekit/class-sitekit-search-console-api.php
 includes/abilities/sitekit/class-sitekit-integration.php
 includes/modules/class-telemetry-module.php
