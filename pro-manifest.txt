@@ -124,6 +124,10 @@ includes/flatsome/class-flatsome-writer.php
 includes/abilities/class-flatsome-integration.php
 includes/abilities/class-flatsome-theme-integration.php
 skills/emcp-flatsome/SKILL.md
+skills/emcp-crocoblock
+skills/emcp-crocoblock/SKILL.md
+skills/emcp-crocoblock/jetengine
+skills/emcp-crocoblock/jetengine/SKILL.md
 skills/emcp-code-snippets
 skills/emcp-code-snippets/SKILL.md
 
