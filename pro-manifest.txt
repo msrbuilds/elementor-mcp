@@ -189,6 +189,7 @@ includes/abilities/translatepress/class-translatepress-renderer.php
 includes/abilities/translatepress/ops
 includes/abilities/code-snippets
 includes/abilities/code-snippets/class-code-snippets-api.php
+includes/abilities/code-snippets/class-code-snippets-boundary.php
 includes/abilities/code-snippets/class-code-snippets-history.php
 includes/abilities/code-snippets/class-code-snippets-integration.php
 includes/abilities/code-snippets/class-code-snippets-writer.php
