@@ -206,6 +206,8 @@ includes/abilities/crocoblock/jetengine/class-jetengine-rules.php
 includes/abilities/crocoblock/jetengine/class-jetengine-writer.php
 includes/abilities/crocoblock/jetengine/class-jetengine-history.php
 includes/abilities/crocoblock/jetengine/class-jetengine-integration.php
+includes/abilities/crocoblock/jetengine/class-jetengine-data-api.php
+includes/abilities/crocoblock/jetengine/class-jetengine-data-integration.php
 includes/abilities/crocoblock/jetengine/ops
 includes/abilities/code-snippets
 includes/abilities/code-snippets/class-code-snippets-api.php

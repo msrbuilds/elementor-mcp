@@ -933,6 +933,31 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'crocoblock_jetengine_data' => array(
+				'platform' => 'plugins',
+				'group'    => 'crocoblock',
+				'pro'      => true,
+				'label'    => __( 'JetEngine data', 'emcp-tools' ),
+				'note'     => __( 'Read and change JetEngine data: custom field values on posts, terms and users, options page values, relation connections and Custom Content Type items. Only the fields you send change. Every write can be undone in History. Writes ship disabled. Requires JetEngine 3.9.2 or a later 3.x release.', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/jetengine-data-read'  => array(
+						'label'       => __( 'JetEngine Data Read', 'emcp-tools' ),
+						'description' => __( 'Field values, options page values, relation items and Custom Content Type items, each with its version.', 'emcp-tools' ),
+						'badges'      => array( 'read-only' ),
+						'operations'  => array(),
+						'available'   => self::jetengine_available(),
+						'requires'    => array( 'name' => 'JetEngine', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/jetengine-data-write' => array(
+						'label'       => __( 'JetEngine Data Write', 'emcp-tools' ),
+						'description' => __( 'Change field values, options page values, relation connections and Custom Content Type items. Destructive operations need confirm:true.', 'emcp-tools' ),
+						'badges'      => array( 'destructive' ),
+						'operations'  => array(),
+						'available'   => self::jetengine_available(),
+						'requires'    => array( 'name' => 'JetEngine', 'kind' => 'plugin' ),
+					),
+				),
+			),
 			'wp_code_snippets' => array(
 				'platform' => 'plugins',
 				'group'    => 'other',

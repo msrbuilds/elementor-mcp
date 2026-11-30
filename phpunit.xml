@@ -132,6 +132,9 @@
         <testsuite name="CrocoblockJetEngine">
             <directory>pro/tests/unit/crocoblock/jetengine</directory>
         </testsuite>
+        <testsuite name="CrocoblockJetEngineData">
+            <directory>pro/tests/unit/crocoblock/jetengine-data</directory>
+        </testsuite>
         <testsuite name="CodeSnippets">
             <directory>pro/tests/unit/code-snippets</directory>
         </testsuite>

@@ -112,6 +112,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/jetengine/class-jetengine-rules.php',
 		'includes/abilities/crocoblock/jetengine/class-jetengine-writer.php',
 		'includes/abilities/crocoblock/jetengine/class-jetengine-history.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-api.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
 		// Find and replace (3.23.0): the locked restore and History undo run from the admin History screen.
@@ -198,6 +199,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/tablepress/class-tablepress-integration.php',
 		// Crocoblock: the JetEngine tools.
 		'includes/abilities/crocoblock/jetengine/class-jetengine-integration.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-integration.php',
 		// Code Snippets (3.23.0): the tools.
 		'includes/abilities/code-snippets/class-code-snippets-integration.php',
 		// Tutor LMS (3.19.0): the adapter, the writer and the tools.

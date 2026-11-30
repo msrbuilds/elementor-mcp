@@ -310,7 +310,7 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 
 	/** The Crocoblock integrations' conditional dispatcher slugs. Later Jet plugins append theirs. */
 	public static function crocoblock_tool_slugs(): array {
-		return array( 'emcp-tools/jetengine-read', 'emcp-tools/jetengine-write' );
+		return array( 'emcp-tools/jetengine-read', 'emcp-tools/jetengine-write', 'emcp-tools/jetengine-data-read', 'emcp-tools/jetengine-data-write' );
 	}
 
 	/** The TablePress integration's conditional dispatcher slugs (3.19.0). */
