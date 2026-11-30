@@ -141,6 +141,9 @@
         <testsuite name="CrocoblockMenu">
             <directory>pro/tests/unit/crocoblock/menu</directory>
         </testsuite>
+        <testsuite name="CrocoblockWooBuilder">
+            <directory>pro/tests/unit/crocoblock/woo-builder</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>
