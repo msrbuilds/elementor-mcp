@@ -98,6 +98,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/translatepress/class-translatepress-history.php',
 		// Code Snippets (3.23.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/code-snippets/class-code-snippets-api.php',
+		'includes/abilities/code-snippets/class-code-snippets-writer.php',
+		'includes/abilities/code-snippets/class-code-snippets-history.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
 		// Find and replace (3.23.0): the locked restore and History undo run from the admin History screen.
