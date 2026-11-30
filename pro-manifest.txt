@@ -228,6 +228,7 @@ includes/abilities/amelia/class-amelia-api.php
 includes/abilities/amelia/class-amelia-pro.php
 includes/abilities/amelia/class-amelia-history.php
 includes/abilities/amelia/class-amelia-integration.php
+includes/abilities/amelia/class-amelia-notification-rules.php
 includes/abilities/amelia/class-amelia-writer.php
 includes/abilities/amelia/ops
 includes/abilities/class-query-capture.php

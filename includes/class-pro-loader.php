@@ -201,6 +201,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/tec/class-tec-writer.php',
 		'includes/abilities/tec/class-tec-integration.php',
 		'includes/abilities/amelia/class-amelia-api.php',
+		'includes/abilities/amelia/class-amelia-notification-rules.php',
 		'includes/abilities/amelia/class-amelia-writer.php',
 		'includes/abilities/amelia/class-amelia-integration.php',
 		'includes/abilities/fluentcrm/class-fluentcrm-api.php',
