@@ -138,6 +138,9 @@
         <testsuite name="CrocoblockPopup">
             <directory>pro/tests/unit/crocoblock/popup</directory>
         </testsuite>
+        <testsuite name="CrocoblockMenu">
+            <directory>pro/tests/unit/crocoblock/menu</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>

@@ -211,6 +211,7 @@ includes/abilities/crocoblock/smart-filters
 includes/abilities/crocoblock/search
 includes/abilities/crocoblock/theme-core
 includes/abilities/crocoblock/popup
+includes/abilities/crocoblock/menu
 includes/abilities/crocoblock/shared/class-jet-plugin-api.php
 includes/abilities/crocoblock/shared/class-jet-dispatcher.php
 includes/abilities/crocoblock/jetengine/class-jetengine-api.php

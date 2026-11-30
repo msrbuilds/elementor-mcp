@@ -128,6 +128,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/theme-core/class-theme-core-history.php',
 		'includes/abilities/crocoblock/popup/class-popup-writer.php',
 		'includes/abilities/crocoblock/popup/class-popup-history.php',
+		'includes/abilities/crocoblock/menu/class-menu-writer.php',
+		'includes/abilities/crocoblock/menu/class-menu-history.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
 		// Find and replace (3.23.0): the locked restore and History undo run from the admin History screen.
@@ -223,6 +225,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/theme-core/class-theme-core-integration.php',
 		'includes/abilities/crocoblock/popup/class-popup-api.php',
 		'includes/abilities/crocoblock/popup/class-popup-integration.php',
+		'includes/abilities/crocoblock/menu/class-menu-api.php',
+		'includes/abilities/crocoblock/menu/class-menu-integration.php',
 		// Code Snippets (3.23.0): the tools.
 		'includes/abilities/code-snippets/class-code-snippets-integration.php',
 		// Tutor LMS (3.19.0): the adapter, the writer and the tools.
@@ -602,6 +606,9 @@ final class EMCP_Tools_Pro_Loader {
 		}
 		if ( class_exists( 'EMCP_Tools_Popup_History' ) ) {
 			EMCP_Tools_Popup_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Menu_History' ) ) {
+			EMCP_Tools_Menu_History::boot();
 		}
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),
