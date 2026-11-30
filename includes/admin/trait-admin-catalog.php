@@ -908,6 +908,31 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'crocoblock_jetengine' => array(
+				'platform' => 'plugins',
+				'group'    => 'crocoblock',
+				'pro'      => true,
+				'label'    => __( 'JetEngine', 'emcp-tools' ),
+				'note'     => __( 'Read and change JetEngine\'s structure: post types, taxonomies, meta boxes, relations, queries, glossaries, options pages, listings, Custom Content Types and modules. Deletes remove definitions only; posts, terms and stored values stay. Every write can be undone in History. Writes ship disabled. Requires JetEngine 3.9.2 or a later 3.x release.', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/jetengine-read'  => array(
+						'label'       => __( 'JetEngine Read', 'emcp-tools' ),
+						'description' => __( 'A configuration overview and every JetEngine definition with its version.', 'emcp-tools' ),
+						'badges'      => array( 'read-only' ),
+						'operations'  => array( 'get-config' ),
+						'available'   => self::jetengine_available(),
+						'requires'    => array( 'name' => 'JetEngine', 'kind' => 'plugin' ),
+					),
+					'emcp-tools/jetengine-write' => array(
+						'label'       => __( 'JetEngine Write', 'emcp-tools' ),
+						'description' => __( 'Create, update and delete JetEngine definitions, listings and modules. Deletes keep data. Destructive operations need confirm:true.', 'emcp-tools' ),
+						'badges'      => array( 'destructive' ),
+						'operations'  => array(),
+						'available'   => self::jetengine_available(),
+						'requires'    => array( 'name' => 'JetEngine', 'kind' => 'plugin' ),
+					),
+				),
+			),
 			'wp_code_snippets' => array(
 				'platform' => 'plugins',
 				'group'    => 'other',

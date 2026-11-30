@@ -126,6 +126,12 @@
         <testsuite name="SitekitSearchConsole">
             <directory>pro/tests/unit/sitekit</directory>
         </testsuite>
+        <testsuite name="CrocoblockShared">
+            <directory>pro/tests/unit/crocoblock/shared</directory>
+        </testsuite>
+        <testsuite name="CrocoblockJetEngine">
+            <directory>pro/tests/unit/crocoblock/jetengine</directory>
+        </testsuite>
         <testsuite name="CodeSnippets">
             <directory>pro/tests/unit/code-snippets</directory>
         </testsuite>

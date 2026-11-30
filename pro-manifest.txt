@@ -189,6 +189,11 @@ includes/abilities/translatepress/class-translatepress-integration.php
 includes/abilities/translatepress/class-translatepress-render-guard.php
 includes/abilities/translatepress/class-translatepress-renderer.php
 includes/abilities/translatepress/ops
+includes/abilities/crocoblock
+includes/abilities/crocoblock/jetengine
+includes/abilities/crocoblock/jetengine/class-jetengine-api.php
+includes/abilities/crocoblock/jetengine/class-jetengine-integration.php
+includes/abilities/crocoblock/jetengine/ops
 includes/abilities/code-snippets
 includes/abilities/code-snippets/class-code-snippets-api.php
 includes/abilities/code-snippets/class-code-snippets-boundary.php

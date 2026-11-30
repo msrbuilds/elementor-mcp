@@ -108,6 +108,10 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 				'label' => __( 'Multilingual', 'emcp-tools' ),
 				'desc'  => __( 'Languages, translated pages and string translations.', 'emcp-tools' ),
 			),
+			'crocoblock'   => array(
+				'label' => __( 'Crocoblock', 'emcp-tools' ),
+				'desc'  => __( 'JetEngine and the Jet plugins.', 'emcp-tools' ),
+			),
 			'tables'       => array(
 				'label' => __( 'Tables', 'emcp-tools' ),
 				'desc'  => __( 'Tables and their data.', 'emcp-tools' ),
@@ -293,6 +297,11 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	/** Code Snippets active at 4.1.1 or a later 4.x release (EMCP_Tools_Code_Snippets_Integration::available()). @since 3.23.0 */
 	public static function code_snippets_available(): bool {
 		return function_exists( '\Code_Snippets\code_snippets' ) && defined( 'CODE_SNIPPETS_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) CODE_SNIPPETS_VERSION, '4.1.1' );
+	}
+
+	/** JetEngine 3.9.2 or a later 3.x release is active. */
+	public static function jetengine_available(): bool {
+		return function_exists( 'jet_engine' ) && class_exists( 'Jet_Engine' ) && is_object( jet_engine() ) && method_exists( jet_engine(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_engine()->get_version(), '3.9.2' );
 	}
 
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
