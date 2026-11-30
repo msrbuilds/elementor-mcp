@@ -150,6 +150,9 @@
         <testsuite name="CrocoblockAppointments">
             <directory>pro/tests/unit/crocoblock/appointments</directory>
         </testsuite>
+        <testsuite name="CrocoblockReviews">
+            <directory>pro/tests/unit/crocoblock/reviews</directory>
+        </testsuite>
         <testsuite name="CrocoblockShared">
             <directory>pro/tests/unit/crocoblock/shared</directory>
         </testsuite>

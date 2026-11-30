@@ -344,6 +344,21 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 		return function_exists( 'jet_apb' ) && function_exists( 'jet_engine' ) && defined( 'JET_APB_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) JET_APB_VERSION, '2.5.3' );
 	}
 
+	/** JetReviews 3.1.3 and later 3.x. @since 3.24.0 */
+	public static function reviews_available(): bool {
+		return class_exists( 'EMCP_Tools_Reviews_Integration' ) && EMCP_Tools_Reviews_Integration::available();
+	}
+
+	/** JetCompareWishlist 1.5.13 and later 1.x. @since 3.24.0 */
+	public static function compare_wishlist_available(): bool {
+		return class_exists( 'EMCP_Tools_Compare_Wishlist_Integration' ) && EMCP_Tools_Compare_Wishlist_Integration::available();
+	}
+
+	/** Any Crocoblock widget pack is active. @since 3.24.0 */
+	public static function jet_widgets_available(): bool {
+		return class_exists( 'EMCP_Tools_Widgets_Integration' ) && EMCP_Tools_Widgets_Integration::available();
+	}
+
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */
 	public static function tablepress_available(): bool {
 		return class_exists( 'TablePress' );

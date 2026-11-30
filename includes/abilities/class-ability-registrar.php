@@ -432,6 +432,13 @@ class EMCP_Tools_Ability_Registrar {
 			$jet_appointments->register();
 			$this->ability_names = array_merge( $this->ability_names, $jet_appointments->get_ability_names() );
 		}
+		foreach ( array( 'EMCP_Tools_Reviews_Integration', 'EMCP_Tools_Compare_Wishlist_Integration', 'EMCP_Tools_Widgets_Integration' ) as $jet_class ) {
+			if ( class_exists( $jet_class ) && $jet_class::available() ) {
+				$jet_tool = new $jet_class();
+				$jet_tool->register();
+				$this->ability_names = array_merge( $this->ability_names, $jet_tool->get_ability_names() );
+			}
+		}
 
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {
