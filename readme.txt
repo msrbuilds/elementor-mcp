@@ -221,8 +221,10 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 
 = 3.23.0 =
 
-Four new Pro integrations and six fixes from GitHub issues.
+The Crocoblock integration, four more Pro integrations and six fixes from GitHub issues.
 
+* New (Pro): Crocoblock integration: JetEngine, JetSmartFilters, JetSearch, JetThemeCore, JetPopup, JetMenu, JetWooBuilder, JetBooking, JetAppointmentsBooking, JetReviews and JetCompareWishlist, with undo from History. Write tools ship switched off.
+* Security: Elementor writes by users without unfiltered_html are filtered the way Elementor filters them.
 * New (Pro): Find and replace text across Elementor pages, with a dry run, page-by-page writes and undo from History.
 * New (Pro): Code Snippets integration. Agents read snippets and save inactive drafts; activation stays in Code Snippets.
 * New (Pro): Search Console clicks, impressions, CTR and position through Site Kit by Google, with no new sign-in.
