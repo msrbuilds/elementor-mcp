@@ -691,6 +691,14 @@ class EMCP_Tools_Bootstrap {
 			array( 'EMCP_Tools_Schema_Compat', 'normalize_result' ),
 			99
 		);
+		// The adapter sends a refused call as its message only; EMCP's tools add the error code
+		// and the data an agent acts on (a version, a History id) to that message.
+		add_filter(
+			'mcp_adapter_tool_call_result',
+			array( 'EMCP_Tools_Schema_Compat', 'describe_error' ),
+			98,
+			3
+		);
 
 		// Invalidate Elementor's rendered-element cache on any _elementor_data
 		// write, so MCP-created/edited pages never serve a stale empty render (#111).
