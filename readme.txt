@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 3.22.2
+Stable tag: 3.23.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,22 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.0 =
+
+Four new Pro integrations and six fixes from GitHub issues.
+
+* New (Pro): Find and replace text across Elementor pages, with a dry run, page-by-page writes and undo from History.
+* New (Pro): Code Snippets integration. Agents read snippets and save inactive drafts; activation stays in Code Snippets.
+* New (Pro): Search Console clicks, impressions, CTR and position through Site Kit by Google, with no new sign-in.
+* New (Pro): Amelia email and SMS notification templates: read, edit and undo the subject, content and translations.
+* New (Pro): Usage Telemetry module. Turn it off and no anonymous usage event leaves the site.
+* Fixed: OAuth sign-in on hosts that answer /.well-known/ requests themselves: the Connection screen can write the discovery files.
+* Fixed: OAuth sign-in while a security plugin limits the REST API to logged-in users.
+* Fixed: An AI client could be told its registration worked when it had not been saved. The Connection screen lists recent sign-in events.
+* Fixed: Saving a large Elementor page could run out of memory.
+* Fixed: Plugin integrations stopped working at the next minor release of their plugin.
+* Improved: validate-php-snippet says how to rewrite what it flags.
 
 = 3.22.2 =
 

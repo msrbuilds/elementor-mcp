@@ -2,7 +2,9 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [Unreleased]
+## [3.23.0] - 2026-12-01
+
+> Four new Pro integrations (find and replace, Code Snippets, Search Console through Site Kit, Amelia notification templates) and six fixes from GitHub issues.
 
 - New in Pro: **Find and replace across Elementor pages** ([#203](https://github.com/msrbuilds/elementor-mcp/issues/203)). `find-text` lists every widget setting that holds a text, with an excerpt and what was skipped and why. `replace-text` shows a dry run with a plan, then replaces the text page by page, up to 20 pages per call, with one History entry per page. Undo restores the page exactly, and refuses (unless forced) when the page was edited since. Replacements are stored as text, never markup or shortcodes; links, templates and global widgets are opt-in. `replace-text` ships switched off.
 - New in Pro: **Code Snippets** ([#204](https://github.com/msrbuilds/elementor-mcp/issues/204)). `code-snippets-read` lists the snippets kept in the Code Snippets plugin and reads one with its exact code. `code-snippets-write` creates and edits inactive drafts, deactivates, trashes, untrashes and deletes. Nothing it does ever activates a snippet: an administrator activates it in Code Snippets. Code is stored exactly as sent, every write except deactivate can be undone in History, and writes are refused while Code Snippets runs snippets from files. Needs Code Snippets 4.1.1 or a later 4.x release. `code-snippets-write` ships switched off.
