@@ -176,7 +176,7 @@ final class EMCP_Tools_OAuth_Rest_Exemption {
 		if ( '' === $uri ) {
 			return '';
 		}
-		$query = (string) parse_url( $uri, PHP_URL_QUERY );
+		$query = (string) wp_parse_url( $uri, PHP_URL_QUERY );
 		if ( '' !== $query ) {
 			parse_str( $query, $vars );
 			if ( ! empty( $vars['rest_route'] ) && is_string( $vars['rest_route'] ) ) {
@@ -184,7 +184,7 @@ final class EMCP_Tools_OAuth_Rest_Exemption {
 			}
 		}
 		$prefix = '/' . trim( function_exists( 'rest_get_url_prefix' ) ? rest_get_url_prefix() : 'wp-json', '/' );
-		$path   = (string) parse_url( $uri, PHP_URL_PATH );
+		$path   = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$at     = strpos( $path, $prefix . '/' );
 		return false === $at ? '' : self::slashed( substr( $path, $at + strlen( $prefix ) ) );
 	}
