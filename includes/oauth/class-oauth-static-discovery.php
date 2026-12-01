@@ -84,15 +84,12 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		$root   = self::root( $root );
 		$source = $source ?? self::live_source();
-		// Clients look for the files at the origin root; a WordPress that lives
-		// in a subfolder has no place to put them (#review, Lite #1).
-		if ( '' !== trim( (string) wp_parse_url( (string) ( $source['home'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
-			return new WP_Error( 'home_in_subfolder', __( 'This site lives in a subfolder of its domain, so discovery files would have to go in the folder above WordPress. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-tools' ), array( 'status' => 400 ) );
+		$denied = self::precondition( $source );
+		if ( $denied ) {
+			return $denied;
 		}
-		// Plain permalinks put the issuer at the bare origin, so the files would
-		// take the shared paths other OAuth plugins answer (ticket 156).
-		if ( '' === trim( (string) wp_parse_url( (string) $source['issuer'], PHP_URL_PATH ), '/' ) ) {
-			return new WP_Error( 'plain_permalinks', __( 'Discovery files need pretty permalinks. Choose any structure other than Plain under Settings, Permalinks.', 'emcp-tools' ), array( 'status' => 400 ) );
+		if ( '' === $root ) {
+			return new WP_Error( 'home_root_unknown', __( 'EMCP could not work out which folder your home address serves, so nothing was written. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-tools' ), array( 'status' => 400 ) );
 		}
 		$targets = self::targets( $source );
 		$owned   = self::owned();
@@ -142,8 +139,14 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( ! $owned || self::multisite() ) {
 			return 0;
 		}
-		$root     = self::root( $root );
-		$source   = $source ?? self::live_source();
+		$root   = self::root( $root );
+		$source = $source ?? self::live_source();
+		if ( '' === $root ) {
+			return 0;
+		}
+		// Plain permalinks or a home in a subfolder: the owned files go, and
+		// nothing is written at the shared bare paths (ticket 156).
+		$blocked  = null !== self::precondition( $source );
 		$files    = array();
 		$replaced = array();
 		foreach ( $owned as $rel => $sha ) {
@@ -162,7 +165,7 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		$n = 0;
 		foreach ( self::targets( $source ) as $rel => $doc ) {
-			if ( empty( $replaced[ self::kind( $rel ) ] ) || isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
+			if ( $blocked || empty( $replaced[ self::kind( $rel ) ] ) || isset( $files[ $rel ] ) || '' !== self::refusal( $root, $rel, array() ) ) {
 				continue;
 			}
 			$abs   = $root . '/' . $rel;
@@ -232,7 +235,10 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 	public static function remove( string $root = '' ): int {
 		$owned = self::owned();
 		$root  = self::root( $root );
-		$n     = 0;
+		if ( '' === $root || ! is_dir( $root ) ) {
+			return 0; // Unknown root: keep the record so a later run can still find the files.
+		}
+		$n = 0;
 		foreach ( $owned as $rel => $sha ) {
 			if ( ! self::safe_rel( $rel ) ) {
 				continue;
@@ -317,13 +323,58 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		update_option( self::OPTION, array( 'issuer' => $issuer, 'files' => $files ), false );
 	}
 
-	/** The folder the site's home URL serves: get_home_path(), which differs from ABSPATH when WordPress has its own directory. */
+	/**
+	 * Why files cannot go at the origin root for these documents, or null.
+	 *
+	 * @param array $source Documents.
+	 */
+	private static function precondition( array $source ): ?WP_Error {
+		// Clients look for the files at the origin root; a WordPress that lives
+		// in a subfolder has no place to put them (#review, Lite #1).
+		if ( '' !== trim( (string) wp_parse_url( (string) ( $source['home'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'home_in_subfolder', __( 'This site lives in a subfolder of its domain, so discovery files would have to go in the folder above WordPress. Ask the host to pass /.well-known/ requests to WordPress instead.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		// Plain permalinks put the issuer at the bare origin, so the files would
+		// take the shared paths other OAuth plugins answer (ticket 156).
+		if ( '' === trim( (string) wp_parse_url( (string) ( $source['issuer'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+			return new WP_Error( 'plain_permalinks', __( 'Discovery files need pretty permalinks. Choose any structure other than Plain under Settings, Permalinks.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		return null;
+	}
+
+	/**
+	 * The folder the home URL serves, from ABSPATH and the two site addresses.
+	 *
+	 * get_home_path() reads SCRIPT_FILENAME, which is only right on wp-admin
+	 * requests; REST and WP-CLI calls got '/' when WordPress has its own folder.
+	 *
+	 * @param string $abspath ABSPATH.
+	 * @param string $home    Home URL.
+	 * @param string $siteurl Site URL.
+	 * @return string Root without a trailing slash, or '' when it cannot be known.
+	 */
+	public static function home_root( string $abspath, string $home, string $siteurl ): string {
+		$abs   = rtrim( wp_normalize_path( $abspath ), '/' );
+		$bare  = static fn( string $u ): string => strtolower( rtrim( (string) preg_replace( '#^[a-z][a-z0-9+.-]*://#i', '', $u ), '/' ) );
+		$h     = $bare( $home );
+		$s     = $bare( $siteurl );
+		if ( '' === $abs || $h === $s ) {
+			return $abs;
+		}
+		if ( '' === $h || 0 !== strpos( $s, $h . '/' ) ) {
+			return '';
+		}
+		$suffix = substr( $s, strlen( $h ) );
+		if ( strlen( $abs ) <= strlen( $suffix ) || strtolower( substr( $abs, -strlen( $suffix ) ) ) !== $suffix ) {
+			return '';
+		}
+		return substr( $abs, 0, -strlen( $suffix ) );
+	}
+
+	/** The folder the site's home URL serves (differs from ABSPATH when WordPress has its own directory). */
 	private static function root( string $root ): string {
 		if ( '' === $root ) {
-			if ( ! function_exists( 'get_home_path' ) && is_file( ABSPATH . 'wp-admin/includes/file.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			$root = function_exists( 'get_home_path' ) ? get_home_path() : ABSPATH;
+			return self::home_root( ABSPATH, (string) get_option( 'home' ), (string) get_option( 'siteurl' ) );
 		}
 		return rtrim( wp_normalize_path( $root ), '/' );
 	}
