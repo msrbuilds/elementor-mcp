@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/class-elementor-editor-sync.php';
 require_once __DIR__ . '/class-elementor-cache.php';
 require_once __DIR__ . '/class-revision-meta-guard.php';
+require_once __DIR__ . '/class-elementor-kses.php';
 require_once __DIR__ . '/class-element-manager.php';
 
 /**
@@ -356,6 +357,10 @@ class EMCP_Tools_Data {
 		// the editor's Layout panel shows 0 for a value that renders fine (#146).
 		$data = EMCP_Tools_Element_Factory::normalize_dimension_tree( $data );
 
+		// A user without unfiltered_html stores what Elementor's own save would store; the
+		// direct meta write below would otherwise skip its filter (security review 2026-12-01).
+		$data = EMCP_Tools_Elementor_Kses::filter( $data );
+
 		// Capture the prior Elementor data so the change ledger can offer a rollback.
 		$emcp_before_raw = get_post_meta( $post_id, '_elementor_data', true );
 
@@ -580,7 +585,7 @@ class EMCP_Tools_Data {
 		if ( ! is_array( $existing ) ) {
 			$existing = array();
 		}
-		$merged = array_merge( $existing, $settings );
+		$merged = EMCP_Tools_Elementor_Kses::filter( array_merge( $existing, $settings ) );
 
 		$result = $document->save( array( 'settings' => $merged ) );
 		if ( is_wp_error( $result ) ) {
