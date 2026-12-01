@@ -264,7 +264,10 @@ class EMCP_Tools_Database_Guard {
 	public static function is_protected( string $table ): bool {
 		global $wpdb;
 		$protected = apply_filters( 'emcp_tools_db_protected_tables', array( $wpdb->users, $wpdb->usermeta ) );
-		return self::table_is_protected( $table, (array) $protected );
+		// History is never written through the row tools: undo trusts what an entry stores
+		// (security review 2026-12-01). Reads stay allowed.
+		$history = array( $wpdb->prefix . 'emcp_changes', $wpdb->prefix . 'emcp_change_blobs' );
+		return self::table_is_protected( $table, array_merge( (array) $protected, $history ) );
 	}
 
 	/**

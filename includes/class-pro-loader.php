@@ -106,6 +106,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/crocoblock/shared/class-jet-runtime.php',
 		'includes/abilities/crocoblock/shared/class-jet-option-writer.php',
 		'includes/abilities/crocoblock/shared/class-jet-option-history.php',
+		'includes/abilities/crocoblock/shared/class-jet-undo-guard.php',
 		'includes/abilities/crocoblock/shared/class-jet-usage.php',
 		'includes/abilities/crocoblock/shared/class-jet-secrets.php',
 		'includes/abilities/crocoblock/shared/class-jet-index.php',

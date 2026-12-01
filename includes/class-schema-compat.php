@@ -245,28 +245,10 @@ class EMCP_Tools_Schema_Compat {
 	}
 
 	/**
-	 * Coerces a tool result into a JSON object, leaving anything already
-	 * object-shaped untouched.
-	 *
-	 * Associative arrays and objects pass through unchanged, which is what the
-	 * overwhelming majority of abilities return. Lists, scalars and null are
-	 * wrapped in a `data` key. `WP_Error` is returned untouched so the adapter's
-	 * error handling still sees it.
-	 *
-	 * Note that PHP cannot distinguish an empty list from an empty map, so
-	 * `array()` is wrapped too. That is deliberate: unwrapped it serialises to
-	 * `[]`, which is exactly the invalid shape this guards against.
-	 *
-	 * @since 3.6.1
-	 *
-	 * @param mixed $result The raw ability result.
-	 * @return mixed
-	 */
-	/**
 	 * Over MCP a refused call reaches the agent as text only: the adapter keeps a WP_Error's
 	 * message and drops its code and data. For EMCP's own tools, add the code and the small data
-	 * an agent acts on (a version to retry with, a History id to undo) to the message. Secrets,
-	 * row images, the HTTP status and long values stay out.
+	 * an agent acts on (a version to retry with, a History id to undo) to the message. Only
+	 * allowlisted keys with short values are shown.
 	 *
 	 * @since 3.24.0
 	 *
@@ -303,6 +285,16 @@ class EMCP_Tools_Schema_Compat {
 		return $out;
 	}
 
+	/**
+	 * Error data keys an agent may see: versions, ids and the names of missing or unknown fields.
+	 * An allowlist, so plugin error text, emails, captured output and row images stay out
+	 * (security review 2026-12-01).
+	 */
+	private static function shown_error_key( string $key ): bool {
+		return in_array( $key, array( 'version', 'current_version', 'expected_version', 'history_id', 'change_id', 'id', 'ids', 'missing', 'unknown', 'fields', 'field', 'tables', 'operation', 'retry_after', 'remaining', 'limit' ), true )
+			|| (bool) preg_match( '/^[a-z][a-z0-9_]*_ids?$/', $key );
+	}
+
 	/** Error data safe and short enough to show an agent: scalars and short lists of scalars. */
 	private static function error_details( $data ): array {
 		if ( ! is_array( $data ) ) {
@@ -310,7 +302,7 @@ class EMCP_Tools_Schema_Compat {
 		}
 		$out = array();
 		foreach ( $data as $key => $value ) {
-			if ( ! is_string( $key ) || 'status' === $key || preg_match( '/pass|secret|token|cookie|auth|nonce|salt|key$|before|after|row|raw|snapshot|data$/i', $key ) ) {
+			if ( ! is_string( $key ) || ! self::shown_error_key( $key ) ) {
 				continue;
 			}
 			if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_string( $value ) && strlen( $value ) <= 200 ) ) {
@@ -330,6 +322,24 @@ class EMCP_Tools_Schema_Compat {
 		return $out;
 	}
 
+	/**
+	 * Coerces a tool result into a JSON object, leaving anything already
+	 * object-shaped untouched.
+	 *
+	 * Associative arrays and objects pass through unchanged, which is what the
+	 * overwhelming majority of abilities return. Lists, scalars and null are
+	 * wrapped in a `data` key. `WP_Error` is returned untouched so the adapter's
+	 * error handling still sees it.
+	 *
+	 * Note that PHP cannot distinguish an empty list from an empty map, so
+	 * `array()` is wrapped too. That is deliberate: unwrapped it serialises to
+	 * `[]`, which is exactly the invalid shape this guards against.
+	 *
+	 * @since 3.6.1
+	 *
+	 * @param mixed $result The raw ability result.
+	 * @return mixed
+	 */
 	public static function normalize_result( $result ) {
 		if ( is_wp_error( $result ) ) {
 			return $result;
