@@ -677,12 +677,28 @@ class EMCP_Tools_Cloud_Connect {
 		if ( EMCP_Tools_Cloud::identity_conflict() ) {
 			self::back( 'cloud_error=site_identity_conflict' );
 		}
+		self::disconnect();
+		self::back( 'cloud_disconnected=1' );
+	}
+
+	/**
+	 * Disconnect from Cloud: drop the Gateway credential, remove the site from
+	 * the account (Account > Connected Sites), revoke the refresh token and
+	 * clear the local connection. Both Cloud calls need the live access token,
+	 * so they run before the revoke; a failed or older Cloud never keeps the
+	 * site connected locally.
+	 *
+	 * @return void
+	 */
+	public static function disconnect(): void {
 		if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
-			EMCP_Tools_Gateway_Credential::deprovision(); // Cloud delete needs the live connection → before clear_connection().
+			EMCP_Tools_Gateway_Credential::deprovision();
+		}
+		if ( class_exists( 'EMCP_Tools_Cloud_Client' ) ) {
+			EMCP_Tools_Cloud_Client::disconnect_site();
 		}
 		self::revoke_remote();
 		EMCP_Tools_Cloud::clear_connection();
-		self::back( 'cloud_disconnected=1' );
 	}
 
 	/**

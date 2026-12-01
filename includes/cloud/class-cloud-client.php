@@ -127,6 +127,17 @@ class EMCP_Tools_Cloud_Client {
 	}
 
 	/**
+	 * Remove this site from the Cloud account (Account > Connected Sites).
+	 * Best-effort: an older Cloud without the route answers 404.
+	 *
+	 * @return bool Whether Cloud confirmed the removal.
+	 */
+	public static function disconnect_site(): bool {
+		$res = self::authed( 'POST', '/api/cloud/v1/site/disconnect', null );
+		return ! is_wp_error( $res );
+	}
+
+	/**
 	 * Back-compat generic request (used by the sync layer + MCP tools).
 	 *
 	 * @param string $method HTTP method.
