@@ -217,6 +217,13 @@ class EMCP_Tools_Uninstaller {
 			}
 		}
 
+		// Private copies EMCP keeps for undo (deleted JetReviews media) live in wp-content/emcp-private-{hex}.
+		foreach ( (array) glob( rtrim( wp_normalize_path( WP_CONTENT_DIR ), '/' ) . '/emcp-private-*', GLOB_ONLYDIR ) as $emcp_dir ) {
+			if ( is_file( $emcp_dir . '/.emcp-private' ) ) {
+				EMCP_Tools_Static_Site_Files::remove_tree( $emcp_dir );
+			}
+		}
+
 		// History, redirects, search index and Backup & Migrate (its paired
 		// targets hold connector secrets). OAuth's tables went with its store.
 		foreach ( array( 'emcp_changes', 'emcp_change_blobs', 'emcp_redirects', 'emcp_search_index', 'emcp_migrate_backups', 'emcp_migrate_jobs', 'emcp_migrate_targets', 'emcp_static_pages', 'emcp_static_state', 'emcp_static_invalidations' ) as $table ) {

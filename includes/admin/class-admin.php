@@ -399,7 +399,7 @@ class EMCP_Tools_Admin {
 	 *
 	 * @since 1.8.0
 	 */
-	const DEFAULTS_VERSION = 77;
+	const DEFAULTS_VERSION = 78;
 
 	/**
 	 * '1' when updates should leave new tools on: the defaults seeding then
@@ -972,6 +972,7 @@ class EMCP_Tools_Admin {
 				self::translatepress_tool_slugs(),
 				self::tablepress_tool_slugs(),
 				self::code_snippets_tool_slugs(),
+				self::crocoblock_tool_slugs(),
 				self::tutor_tool_slugs(),
 				self::lifterlms_tool_slugs(),
 				self::tec_tool_slugs(),

@@ -197,6 +197,14 @@ export function ServerRail( { data, apps, setApps, onSaved = () => {} } ) {
 							</li>
 						) ) }
 					</ul>
+					{ status.jetengineMcp && (
+						<p className="eui-conn__muted">
+							{ __(
+								"JetEngine's own MCP server is switched on. EMCP covers everything it does, plus updates, deletes and undo, so you can connect EMCP alone. EMCP does not change JetEngine's setting.",
+								'emcp-tools'
+							) }
+						</p>
+					) }
 					{ status.adapterAction?.optional && (
 						<p className="eui-conn__muted">
 							{ __(

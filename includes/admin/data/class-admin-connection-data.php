@@ -207,7 +207,17 @@ final class EMCP_Tools_Admin_Connection_Data {
 			'serverEnabled' => '1' === (string) get_option( 'emcp_tools_server_enabled', '1' ),
 			'toolsEnabled'  => $this->admin->get_enabled_tool_count(),
 			'toolsTotal'    => $this->admin->get_total_tool_count(),
+			'jetengineMcp'  => self::jetengine_mcp_on(),
 		);
+	}
+
+	/** JetEngine 3.9+ runs its own MCP server while this setting is on (EMCP never changes it). */
+	public static function jetengine_mcp_on(): bool {
+		if ( ! function_exists( 'jet_engine' ) ) {
+			return false;
+		}
+		$misc = get_option( 'jet-engine-misc-settings', array() );
+		return is_array( $misc ) && filter_var( $misc['enable_mcp_server'] ?? false, FILTER_VALIDATE_BOOLEAN );
 	}
 
 	public function oauth(): array {

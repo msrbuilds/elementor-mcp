@@ -189,6 +189,13 @@ class EMCP_Tools_Transaction_Abilities {
 		 * @since 3.23.0
 		 */
 		$details = array_values( (array) apply_filters( 'emcp_tools_change_details', array(), $entry ) );
+		/**
+		 * The entry as get-change shows it. An owner hides secrets its before-image keeps for undo
+		 * (meeting links, action tokens); the stored entry is never changed.
+		 *
+		 * @since 3.23.0
+		 */
+		$entry = (array) apply_filters( 'emcp_tools_change_entry_view', $entry );
 		if ( $details ) {
 			$entry['details'] = $details;
 		}

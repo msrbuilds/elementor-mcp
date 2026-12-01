@@ -13,6 +13,7 @@
             <file>pro/tests/unit/SiteContextTest.php</file>
             <file>pro/tests/unit/WidgetGeneratorTest.php</file>
             <file>pro/tests/unit/StructuredContentNormalizationTest.php</file>
+            <file>pro/tests/unit/McpErrorDetailsTest.php</file>
             <file>pro/tests/unit/LeaseTest.php</file>
         </testsuite>
         <testsuite name="Security">
@@ -125,6 +126,48 @@
         </testsuite>
         <testsuite name="SitekitSearchConsole">
             <directory>pro/tests/unit/sitekit</directory>
+        </testsuite>
+        <testsuite name="CrocoblockSmartFilters">
+            <directory>pro/tests/unit/crocoblock/smart-filters</directory>
+        </testsuite>
+        <testsuite name="CrocoblockSearch">
+            <directory>pro/tests/unit/crocoblock/search</directory>
+        </testsuite>
+        <testsuite name="CrocoblockThemeCore">
+            <directory>pro/tests/unit/crocoblock/theme-core</directory>
+        </testsuite>
+        <testsuite name="CrocoblockPopup">
+            <directory>pro/tests/unit/crocoblock/popup</directory>
+        </testsuite>
+        <testsuite name="CrocoblockMenu">
+            <directory>pro/tests/unit/crocoblock/menu</directory>
+        </testsuite>
+        <testsuite name="CrocoblockWooBuilder">
+            <directory>pro/tests/unit/crocoblock/woo-builder</directory>
+        </testsuite>
+        <testsuite name="CrocoblockBooking">
+            <directory>pro/tests/unit/crocoblock/booking</directory>
+        </testsuite>
+        <testsuite name="CrocoblockAppointments">
+            <directory>pro/tests/unit/crocoblock/appointments</directory>
+        </testsuite>
+        <testsuite name="CrocoblockReviews">
+            <directory>pro/tests/unit/crocoblock/reviews</directory>
+        </testsuite>
+        <testsuite name="CrocoblockCompareWishlist">
+            <directory>pro/tests/unit/crocoblock/compare-wishlist</directory>
+        </testsuite>
+        <testsuite name="CrocoblockWidgets">
+            <directory>pro/tests/unit/crocoblock/widgets</directory>
+        </testsuite>
+        <testsuite name="CrocoblockShared">
+            <directory>pro/tests/unit/crocoblock/shared</directory>
+        </testsuite>
+        <testsuite name="CrocoblockJetEngine">
+            <directory>pro/tests/unit/crocoblock/jetengine</directory>
+        </testsuite>
+        <testsuite name="CrocoblockJetEngineData">
+            <directory>pro/tests/unit/crocoblock/jetengine-data</directory>
         </testsuite>
         <testsuite name="CodeSnippets">
             <directory>pro/tests/unit/code-snippets</directory>

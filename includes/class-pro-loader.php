@@ -102,6 +102,44 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/code-snippets/class-code-snippets-boundary.php',
 		'includes/abilities/code-snippets/class-code-snippets-writer.php',
 		'includes/abilities/code-snippets/class-code-snippets-history.php',
+		// Crocoblock: History undoes from the admin History screen, outside the MCP surface.
+		'includes/abilities/crocoblock/shared/class-jet-runtime.php',
+		'includes/abilities/crocoblock/shared/class-jet-option-writer.php',
+		'includes/abilities/crocoblock/shared/class-jet-option-history.php',
+		'includes/abilities/crocoblock/shared/class-jet-undo-guard.php',
+		'includes/abilities/crocoblock/shared/class-jet-usage.php',
+		'includes/abilities/crocoblock/shared/class-jet-secrets.php',
+		'includes/abilities/crocoblock/shared/class-jet-index.php',
+		'includes/abilities/crocoblock/shared/class-jet-conditions.php',
+		'includes/abilities/crocoblock/shared/class-jet-plugin-api.php',
+		'includes/abilities/crocoblock/shared/class-jet-dispatcher.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-api.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-rules.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-writer.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-history.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-api.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-field-converter.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-writer.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-history.php',
+		'includes/abilities/crocoblock/smart-filters/class-smart-filters-writer.php',
+		'includes/abilities/crocoblock/smart-filters/class-smart-filters-history.php',
+		'includes/abilities/crocoblock/search/class-search-writer.php',
+		'includes/abilities/crocoblock/search/class-search-history.php',
+		'includes/abilities/crocoblock/theme-core/class-theme-core-writer.php',
+		'includes/abilities/crocoblock/theme-core/class-theme-core-history.php',
+		'includes/abilities/crocoblock/popup/class-popup-writer.php',
+		'includes/abilities/crocoblock/popup/class-popup-history.php',
+		'includes/abilities/crocoblock/menu/class-menu-writer.php',
+		'includes/abilities/crocoblock/menu/class-menu-history.php',
+		'includes/abilities/crocoblock/woo-builder/class-woo-builder-writer.php',
+		'includes/abilities/crocoblock/woo-builder/class-woo-builder-history.php',
+		'includes/abilities/crocoblock/shared/class-jet-hold.php',
+		'includes/abilities/crocoblock/booking/class-booking-writer.php',
+		'includes/abilities/crocoblock/booking/class-booking-history.php',
+		'includes/abilities/crocoblock/appointments/class-appointments-writer.php',
+		'includes/abilities/crocoblock/appointments/class-appointments-history.php',
+		'includes/abilities/crocoblock/reviews/class-reviews-writer.php',
+		'includes/abilities/crocoblock/reviews/class-reviews-history.php',
 		// TablePress (3.19.0): History undoes from the admin History screen, outside the MCP surface.
 		'includes/abilities/tablepress/class-tablepress-history.php',
 		// Find and replace (3.23.0): the locked restore and History undo run from the admin History screen.
@@ -186,6 +224,31 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/tablepress/class-tablepress-writer.php',
 		'includes/abilities/tablepress/class-tablepress-placer.php',
 		'includes/abilities/tablepress/class-tablepress-integration.php',
+		// Crocoblock: the JetEngine tools.
+		'includes/abilities/crocoblock/jetengine/class-jetengine-integration.php',
+		'includes/abilities/crocoblock/jetengine/class-jetengine-data-integration.php',
+		'includes/abilities/crocoblock/smart-filters/class-smart-filters-api.php',
+		'includes/abilities/crocoblock/smart-filters/class-smart-filters-integration.php',
+		'includes/abilities/crocoblock/search/class-search-api.php',
+		'includes/abilities/crocoblock/search/class-search-integration.php',
+		'includes/abilities/crocoblock/theme-core/class-theme-core-api.php',
+		'includes/abilities/crocoblock/theme-core/class-theme-core-integration.php',
+		'includes/abilities/crocoblock/popup/class-popup-api.php',
+		'includes/abilities/crocoblock/popup/class-popup-integration.php',
+		'includes/abilities/crocoblock/menu/class-menu-api.php',
+		'includes/abilities/crocoblock/menu/class-menu-integration.php',
+		'includes/abilities/crocoblock/woo-builder/class-woo-builder-api.php',
+		'includes/abilities/crocoblock/woo-builder/class-woo-builder-integration.php',
+		'includes/abilities/crocoblock/booking/class-booking-api.php',
+		'includes/abilities/crocoblock/booking/class-booking-integration.php',
+		'includes/abilities/crocoblock/appointments/class-appointments-api.php',
+		'includes/abilities/crocoblock/appointments/class-appointments-integration.php',
+		'includes/abilities/crocoblock/reviews/class-reviews-api.php',
+		'includes/abilities/crocoblock/reviews/class-reviews-integration.php',
+		'includes/abilities/crocoblock/compare-wishlist/class-compare-wishlist-api.php',
+		'includes/abilities/crocoblock/compare-wishlist/class-compare-wishlist-integration.php',
+		'includes/abilities/crocoblock/widgets/class-widgets-api.php',
+		'includes/abilities/crocoblock/widgets/class-widgets-integration.php',
 		// Code Snippets (3.23.0): the tools.
 		'includes/abilities/code-snippets/class-code-snippets-integration.php',
 		// Tutor LMS (3.19.0): the adapter, the writer and the tools.
@@ -543,6 +606,43 @@ final class EMCP_Tools_Pro_Loader {
 		}
 		if ( class_exists( 'EMCP_Tools_Code_Snippets_History' ) ) {
 			EMCP_Tools_Code_Snippets_History::boot();
+		}
+		// Crocoblock: single-key Jet settings undo on every request.
+		if ( class_exists( 'EMCP_Tools_Jet_Option_History' ) ) {
+			EMCP_Tools_Jet_Option_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_JetEngine_History' ) ) {
+			EMCP_Tools_JetEngine_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_JetEngine_Data_History' ) ) {
+			EMCP_Tools_JetEngine_Data_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Smart_Filters_History' ) ) {
+			EMCP_Tools_Smart_Filters_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Search_History' ) ) {
+			EMCP_Tools_Search_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Theme_Core_History' ) ) {
+			EMCP_Tools_Theme_Core_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Popup_History' ) ) {
+			EMCP_Tools_Popup_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Menu_History' ) ) {
+			EMCP_Tools_Menu_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Woo_Builder_History' ) ) {
+			EMCP_Tools_Woo_Builder_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Booking_History' ) ) {
+			EMCP_Tools_Booking_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Appointments_History' ) ) {
+			EMCP_Tools_Appointments_History::boot();
+		}
+		if ( class_exists( 'EMCP_Tools_Reviews_History' ) ) {
+			EMCP_Tools_Reviews_History::boot();
 		}
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),

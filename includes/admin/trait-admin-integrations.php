@@ -108,6 +108,10 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 				'label' => __( 'Multilingual', 'emcp-tools' ),
 				'desc'  => __( 'Languages, translated pages and string translations.', 'emcp-tools' ),
 			),
+			'crocoblock'   => array(
+				'label' => __( 'Crocoblock', 'emcp-tools' ),
+				'desc'  => __( 'JetEngine and the Jet plugins.', 'emcp-tools' ),
+			),
 			'tables'       => array(
 				'label' => __( 'Tables', 'emcp-tools' ),
 				'desc'  => __( 'Tables and their data.', 'emcp-tools' ),
@@ -293,6 +297,66 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	/** Code Snippets active at 4.1.1 or a later 4.x release (EMCP_Tools_Code_Snippets_Integration::available()). @since 3.23.0 */
 	public static function code_snippets_available(): bool {
 		return function_exists( '\Code_Snippets\code_snippets' ) && defined( 'CODE_SNIPPETS_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) CODE_SNIPPETS_VERSION, '4.1.1' );
+	}
+
+	/** JetEngine 3.9.2 or a later 3.x release is active. */
+	public static function jetengine_available(): bool {
+		return function_exists( 'jet_engine' ) && class_exists( 'Jet_Engine' ) && is_object( jet_engine() ) && method_exists( jet_engine(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_engine()->get_version(), '3.9.2' );
+	}
+
+	/** JetSmartFilters 3.8.8 or a later 3.x release is active. */
+	public static function smart_filters_available(): bool {
+		return function_exists( 'jet_smart_filters' ) && is_object( jet_smart_filters() ) && method_exists( jet_smart_filters(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_smart_filters()->get_version(), '3.8.8' );
+	}
+
+	/** JetSearch 3.6.4 or a later 3.x release is active. */
+	public static function search_available(): bool {
+		return function_exists( 'jet_search' ) && is_object( jet_search() ) && method_exists( jet_search(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_search()->get_version(), '3.6.4' );
+	}
+
+	/** JetThemeCore 2.3.4 or a later release in the same major is active. */
+	public static function theme_core_available(): bool {
+		return function_exists( 'jet_theme_core' ) && is_object( jet_theme_core() ) && method_exists( jet_theme_core(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_theme_core()->get_version(), '2.3.4' );
+	}
+
+	/** JetPopup 2.2.3.4 or a later release in the same major is active. */
+	public static function popup_available(): bool {
+		return function_exists( 'jet_popup' ) && is_object( jet_popup() ) && method_exists( jet_popup(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_popup()->get_version(), '2.2.3.4' );
+	}
+
+	/** JetMenu 3.0.7 or a later release in the same major is active. */
+	public static function menu_available(): bool {
+		return function_exists( 'jet_menu' ) && is_object( jet_menu() ) && method_exists( jet_menu(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_menu()->get_version(), '3.0.7' );
+	}
+
+	/** JetWooBuilder 2.3.7 or a later release in the same major is active. */
+	public static function woo_builder_available(): bool {
+		return function_exists( 'jet_woo_builder' ) && is_object( jet_woo_builder() ) && method_exists( jet_woo_builder(), 'get_version' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) jet_woo_builder()->get_version(), '2.3.7' );
+	}
+
+	/** JetBooking 4.1.4 and later 4.x. @since 3.24.0 */
+	public static function booking_available(): bool {
+		return function_exists( 'jet_abaf' ) && defined( 'JET_ABAF_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) JET_ABAF_VERSION, '4.1.4' );
+	}
+
+	/** JetAppointmentsBooking 2.5.3 and later 2.x, which also needs JetEngine. @since 3.24.0 */
+	public static function appointments_available(): bool {
+		return function_exists( 'jet_apb' ) && function_exists( 'jet_engine' ) && defined( 'JET_APB_VERSION' ) && class_exists( 'EMCP_Tools_Version_Gate' ) && EMCP_Tools_Version_Gate::accepts( (string) JET_APB_VERSION, '2.5.3' );
+	}
+
+	/** JetReviews 3.1.3 and later 3.x. @since 3.24.0 */
+	public static function reviews_available(): bool {
+		return class_exists( 'EMCP_Tools_Reviews_Integration' ) && EMCP_Tools_Reviews_Integration::available();
+	}
+
+	/** JetCompareWishlist 1.5.13 and later 1.x. @since 3.24.0 */
+	public static function compare_wishlist_available(): bool {
+		return class_exists( 'EMCP_Tools_Compare_Wishlist_Integration' ) && EMCP_Tools_Compare_Wishlist_Integration::available();
+	}
+
+	/** Any Crocoblock widget pack is active. @since 3.24.0 */
+	public static function jet_widgets_available(): bool {
+		return class_exists( 'EMCP_Tools_Widgets_Integration' ) && EMCP_Tools_Widgets_Integration::available();
 	}
 
 	/** Same detector as EMCP_Tools_TablePress_Integration::tablepress_active(). @since 3.19.0 */

@@ -308,6 +308,11 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 		return array( 'emcp-tools/code-snippets-read', 'emcp-tools/code-snippets-write' );
 	}
 
+	/** The Crocoblock integrations' conditional dispatcher slugs. Later Jet plugins append theirs. */
+	public static function crocoblock_tool_slugs(): array {
+		return array( 'emcp-tools/jetengine-read', 'emcp-tools/jetengine-write', 'emcp-tools/jetengine-data-read', 'emcp-tools/jetengine-data-write', 'emcp-tools/jet-smart-filters-read', 'emcp-tools/jet-smart-filters-write', 'emcp-tools/jet-search-read', 'emcp-tools/jet-search-write', 'emcp-tools/jet-theme-core-read', 'emcp-tools/jet-theme-core-write', 'emcp-tools/jet-popup-read', 'emcp-tools/jet-popup-write', 'emcp-tools/jet-menu-read', 'emcp-tools/jet-menu-write', 'emcp-tools/jet-woo-builder-read', 'emcp-tools/jet-woo-builder-write', 'emcp-tools/jet-booking-read', 'emcp-tools/jet-booking-write', 'emcp-tools/jet-appointments-read', 'emcp-tools/jet-appointments-write', 'emcp-tools/jet-reviews-read', 'emcp-tools/jet-reviews-write', 'emcp-tools/jet-compare-wishlist-read', 'emcp-tools/jet-compare-wishlist-write', 'emcp-tools/jet-widgets-read' );
+	}
+
 	/** The TablePress integration's conditional dispatcher slugs (3.19.0). */
 	public static function tablepress_tool_slugs(): array {
 		return array( 'emcp-tools/tablepress-read', 'emcp-tools/tablepress-write' );

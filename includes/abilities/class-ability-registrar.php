@@ -380,6 +380,66 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $code_snippets->get_ability_names() );
 		}
 
+		// Crocoblock JetEngine: structure tools, while JetEngine 3.9.2+ (3.x) is active.
+		if ( class_exists( 'EMCP_Tools_JetEngine_Integration' ) && EMCP_Tools_JetEngine_Integration::available() ) {
+			$jetengine = new EMCP_Tools_JetEngine_Integration();
+			$jetengine->register();
+			$this->ability_names = array_merge( $this->ability_names, $jetengine->get_ability_names() );
+		}
+
+		if ( class_exists( 'EMCP_Tools_JetEngine_Data_Integration' ) && EMCP_Tools_JetEngine_Data_Integration::available() ) {
+			$jetengine_data = new EMCP_Tools_JetEngine_Data_Integration();
+			$jetengine_data->register();
+			$this->ability_names = array_merge( $this->ability_names, $jetengine_data->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Smart_Filters_Integration' ) && EMCP_Tools_Smart_Filters_Integration::available() ) {
+			$smart_filters = new EMCP_Tools_Smart_Filters_Integration();
+			$smart_filters->register();
+			$this->ability_names = array_merge( $this->ability_names, $smart_filters->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Search_Integration' ) && EMCP_Tools_Search_Integration::available() ) {
+			$jet_search = new EMCP_Tools_Search_Integration();
+			$jet_search->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_search->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Theme_Core_Integration' ) && EMCP_Tools_Theme_Core_Integration::available() ) {
+			$jet_theme_core = new EMCP_Tools_Theme_Core_Integration();
+			$jet_theme_core->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_theme_core->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Popup_Integration' ) && EMCP_Tools_Popup_Integration::available() ) {
+			$jet_popup = new EMCP_Tools_Popup_Integration();
+			$jet_popup->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_popup->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Menu_Integration' ) && EMCP_Tools_Menu_Integration::available() ) {
+			$jet_menu = new EMCP_Tools_Menu_Integration();
+			$jet_menu->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_menu->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Woo_Builder_Integration' ) && EMCP_Tools_Woo_Builder_Integration::available() ) {
+			$jet_woo_builder = new EMCP_Tools_Woo_Builder_Integration();
+			$jet_woo_builder->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_woo_builder->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Booking_Integration' ) && EMCP_Tools_Booking_Integration::available() ) {
+			$jet_booking = new EMCP_Tools_Booking_Integration();
+			$jet_booking->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_booking->get_ability_names() );
+		}
+		if ( class_exists( 'EMCP_Tools_Appointments_Integration' ) && EMCP_Tools_Appointments_Integration::available() ) {
+			$jet_appointments = new EMCP_Tools_Appointments_Integration();
+			$jet_appointments->register();
+			$this->ability_names = array_merge( $this->ability_names, $jet_appointments->get_ability_names() );
+		}
+		foreach ( array( 'EMCP_Tools_Reviews_Integration', 'EMCP_Tools_Compare_Wishlist_Integration', 'EMCP_Tools_Widgets_Integration' ) as $jet_class ) {
+			if ( class_exists( $jet_class ) && $jet_class::available() ) {
+				$jet_tool = new $jet_class();
+				$jet_tool->register();
+				$this->ability_names = array_merge( $this->ability_names, $jet_tool->get_ability_names() );
+			}
+		}
+
 		// Tutor LMS (3.19.0): build courses and manage enrolments, while Tutor LMS is active.
 		if ( class_exists( 'EMCP_Tools_Tutor_Integration' ) && EMCP_Tools_Tutor_Integration::tutor_active() ) {
 			$tutor = new EMCP_Tools_Tutor_Integration();

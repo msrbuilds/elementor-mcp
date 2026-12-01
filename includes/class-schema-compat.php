@@ -245,6 +245,84 @@ class EMCP_Tools_Schema_Compat {
 	}
 
 	/**
+	 * Over MCP a refused call reaches the agent as text only: the adapter keeps a WP_Error's
+	 * message and drops its code and data. For EMCP's own tools, add the code and the small data
+	 * an agent acts on (a version to retry with, a History id to undo) to the message. Only
+	 * allowlisted keys with short values are shown.
+	 *
+	 * @since 3.24.0
+	 *
+	 * @param mixed  $result    The tool result.
+	 * @param mixed  $args      The tool arguments (unused).
+	 * @param string $tool_name The MCP tool name.
+	 * @return mixed
+	 */
+	public static function describe_error( $result, $args = array(), $tool_name = '' ) {
+		if ( ! is_wp_error( $result ) || 0 !== strpos( (string) $tool_name, 'emcp-tools' ) ) {
+			return $result;
+		}
+		$code    = (string) $result->get_error_code();
+		$message = (string) $result->get_error_message();
+		if ( '' === $code || false !== strpos( $message, '(error code: ' ) ) {
+			return $result;
+		}
+		$suffix  = ' (error code: ' . $code . ')';
+		$details = self::error_details( $result->get_error_data() );
+		if ( $details ) {
+			$json = (string) wp_json_encode( $details, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			if ( strlen( $json ) <= 600 ) {
+				$suffix .= ' ' . $json;
+			}
+		}
+		$out = new WP_Error( $code, $message . $suffix, $result->get_error_data() );
+		foreach ( method_exists( $result, 'get_error_codes' ) ? $result->get_error_codes() : array() as $other ) {
+			if ( $other !== $code ) {
+				foreach ( $result->get_error_messages( $other ) as $m ) {
+					$out->add( $other, $m );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Error data keys an agent may see: versions, ids and the names of missing or unknown fields.
+	 * An allowlist, so plugin error text, emails, captured output and row images stay out
+	 * (security review 2026-12-01).
+	 */
+	private static function shown_error_key( string $key ): bool {
+		return in_array( $key, array( 'version', 'current_version', 'expected_version', 'history_id', 'change_id', 'id', 'ids', 'missing', 'unknown', 'fields', 'field', 'tables', 'operation', 'retry_after', 'remaining', 'limit' ), true )
+			|| (bool) preg_match( '/^[a-z][a-z0-9_]*_ids?$/', $key );
+	}
+
+	/** Error data safe and short enough to show an agent: scalars and short lists of scalars. */
+	private static function error_details( $data ): array {
+		if ( ! is_array( $data ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $data as $key => $value ) {
+			if ( ! is_string( $key ) || ! self::shown_error_key( $key ) ) {
+				continue;
+			}
+			if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_string( $value ) && strlen( $value ) <= 200 ) ) {
+				$out[ $key ] = $value;
+			} elseif ( is_array( $value ) && array_is_list( $value ) && count( $value ) <= 20 ) {
+				$short = array_filter(
+					$value,
+					static function ( $v ) {
+						return is_int( $v ) || is_float( $v ) || is_bool( $v ) || ( is_string( $v ) && strlen( $v ) <= 100 );
+					}
+				);
+				if ( count( $short ) === count( $value ) ) {
+					$out[ $key ] = $value;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Coerces a tool result into a JSON object, leaving anything already
 	 * object-shaped untouched.
 	 *
