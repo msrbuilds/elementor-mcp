@@ -235,6 +235,7 @@ The Crocoblock integration, four more Pro integrations and six fixes from GitHub
 * New (Pro): Search Console clicks, impressions, CTR and position through Site Kit by Google, with no new sign-in.
 * New (Pro): Amelia email and SMS notification templates: read, edit and undo the subject, content and translations.
 * New (Pro): Usage Telemetry module. Turn it off and no anonymous usage event leaves the site.
+* Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.
 * Fixed: OAuth sign-in on hosts that answer /.well-known/ requests themselves: the Connection screen can write the discovery files.
 * Fixed: OAuth sign-in while a security plugin limits the REST API to logged-in users.
 * Fixed: An AI client could be told its registration worked when it had not been saved. The Connection screen lists recent sign-in events.
