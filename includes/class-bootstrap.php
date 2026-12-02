@@ -616,17 +616,32 @@ class EMCP_Tools_Bootstrap {
 	 * (Imunify360, maldet, ClamAV) can quarantine, delete or empty this file even
 	 * with its signature tokens split (#100). A plain require_once of a deleted
 	 * file is a fatal error on every wp-admin and REST request (#216). When the
-	 * class is missing, the registrar leaves the security scan tool out and an
-	 * admin notice names the file; every other tool keeps working.
+	 * class is missing, the security scan runs its other checks, reports the malware
+	 * check unavailable, and an admin notice names the file.
 	 */
 	private static function load_malware_audit(): void {
-		$file = EMCP_TOOLS_DIR . 'includes/security/class-security-malware-audit.php';
-		if ( self::malware_audit_file_usable( $file ) ) {
-			require_once $file;
-		}
-		if ( ! class_exists( 'EMCP_Tools_Security_Malware_Audit' ) ) {
+		if ( ! self::require_malware_audit( EMCP_TOOLS_DIR . 'includes/security/class-security-malware-audit.php' ) ) {
 			add_action( 'admin_notices', array( __CLASS__, 'malware_audit_missing_notice' ) );
 		}
+	}
+
+	/**
+	 * Requires the malware audit file when it is usable and reports whether the class
+	 * is declared. A scanner can also rewrite the file with a placeholder; a parse
+	 * error there is caught, so it costs only the malware check.
+	 *
+	 * @param string $file Absolute path to the file.
+	 * @return bool
+	 */
+	public static function require_malware_audit( string $file ): bool {
+		if ( self::malware_audit_file_usable( $file ) ) {
+			try {
+				require_once $file;
+			} catch ( \Throwable $e ) {
+				unset( $e );
+			}
+		}
+		return class_exists( 'EMCP_Tools_Security_Malware_Audit', false );
 	}
 
 	/**
@@ -640,7 +655,7 @@ class EMCP_Tools_Bootstrap {
 	}
 
 	/**
-	 * Admin notice: the security scan tool is off because a host scanner removed the malware audit.
+	 * Admin notice: the malware check is off because a host scanner removed the malware audit.
 	 */
 	public static function malware_audit_missing_notice(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -648,7 +663,7 @@ class EMCP_Tools_Bootstrap {
 		}
 		printf(
 			'<div class="notice notice-warning"><p>%s</p><p><code>%s</code></p></div>',
-			esc_html__( 'EMCP Tools: your host\'s malware scanner removed or emptied the file below. It belongs to EMCP Tools\' own security scanner, which lists malware signatures, so scanners can mistake it for malware. Every other tool works; only the security scan tool is off. To restore it, add the file to your scanner\'s ignore list (for example Imunify360 > Ignore List) and reinstall the plugin.', 'emcp-tools' ),
+			esc_html__( 'EMCP Tools: your host\'s malware scanner removed or emptied the file below. It belongs to EMCP Tools\' own security scanner, which lists malware signatures, so scanners can mistake it for malware. Everything else works, including the other security checks; only the malware check is off. To restore it, add the file to your scanner\'s ignore list (for example Imunify360 > Ignore List) and reinstall the plugin.', 'emcp-tools' ),
 			esc_html( 'wp-content/plugins/' . basename( untrailingslashit( EMCP_TOOLS_DIR ) ) . '/includes/security/class-security-malware-audit.php' )
 		);
 	}

@@ -221,7 +221,7 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 
 = 3.23.0 =
 
-The Crocoblock integration, four more Pro integrations and six fixes from GitHub issues.
+The Crocoblock integration, four more Pro integrations and seven fixes from GitHub issues.
 
 * New (Pro): Crocoblock integration: JetEngine, JetSmartFilters, JetSearch, JetThemeCore, JetPopup, JetMenu, JetWooBuilder, JetBooking, JetAppointmentsBooking, JetReviews and JetCompareWishlist, with undo from History. Write tools ship switched off.
 * Security: Read tools check access to each post, and post lists show only posts the user may read.
@@ -236,6 +236,7 @@ The Crocoblock integration, four more Pro integrations and six fixes from GitHub
 * New (Pro): Amelia email and SMS notification templates: read, edit and undo the subject, content and translations.
 * New (Pro): Usage Telemetry module. Turn it off and no anonymous usage event leaves the site.
 * Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.
+* Fixed: A host malware scanner that deleted or emptied the security scanner's rule file stopped the plugin from loading. Now only the malware check is switched off, and an admin notice names the file.
 * Fixed: OAuth sign-in on hosts that answer /.well-known/ requests themselves: the Connection screen can write the discovery files.
 * Fixed: OAuth sign-in while a security plugin limits the REST API to logged-in users.
 * Fixed: An AI client could be told its registration worked when it had not been saved. The Connection screen lists recent sign-in events.

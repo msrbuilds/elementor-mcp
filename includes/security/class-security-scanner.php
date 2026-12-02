@@ -62,6 +62,15 @@ class EMCP_Tools_Security_Scanner {
 		$this->compromise = $compromise;
 	}
 
+	/**
+	 * Whether the malware audit can run. A host malware scanner can delete or empty
+	 * its file because the rules describe malware (#100, #216); the bootstrap then
+	 * skips it, and this check reports itself unavailable while the others run.
+	 */
+	protected function malware_available(): bool {
+		return null !== $this->malware || class_exists( 'EMCP_Tools_Security_Malware_Audit' );
+	}
+
 	private function malware(): EMCP_Tools_Security_Malware_Audit {
 		if ( null === $this->malware ) {
 			$this->malware = new EMCP_Tools_Security_Malware_Audit();
@@ -126,8 +135,13 @@ class EMCP_Tools_Security_Scanner {
 		$checks = $this->resolve_checks( isset( $input['checks'] ) && is_array( $input['checks'] ) ? $input['checks'] : null );
 		$deep   = ! empty( $input['deep'] );
 
-		$max_files   = $this->clamp( (int) ( $input['max_files'] ?? EMCP_Tools_Security_Malware_Audit::MAX_FILES ), 1, EMCP_Tools_Security_Malware_Audit::MAX_FILES_CEILING );
-		$max_seconds = $this->clamp( (int) ( $input['max_seconds'] ?? EMCP_Tools_Security_Malware_Audit::TIME_BUDGET ), 1, EMCP_Tools_Security_Malware_Audit::TIME_BUDGET_CEILING );
+		$has_malware = $this->malware_available();
+		// The limits live on the audit class; these copies apply when it is missing.
+		$limits      = $has_malware
+			? array( EMCP_Tools_Security_Malware_Audit::MAX_FILES, EMCP_Tools_Security_Malware_Audit::MAX_FILES_CEILING, EMCP_Tools_Security_Malware_Audit::TIME_BUDGET, EMCP_Tools_Security_Malware_Audit::TIME_BUDGET_CEILING )
+			: array( 2000, 20000, 20, 120 );
+		$max_files   = $this->clamp( (int) ( $input['max_files'] ?? $limits[0] ), 1, $limits[1] );
+		$max_seconds = $this->clamp( (int) ( $input['max_seconds'] ?? $limits[2] ), 1, $limits[3] );
 
 		$started   = microtime( true );
 		$findings  = array();
@@ -141,10 +155,21 @@ class EMCP_Tools_Security_Scanner {
 			'integrity_api'      => array( 'ok' => false, 'error' => 'not_run' ),
 			'headers_fetch'      => array( 'ok' => false, 'error' => 'not_run' ),
 			'compromise'         => array( 'error' => 'not_run' ),
+			'malware_available'  => $has_malware,
 			'elapsed_ms'         => 0,
 		);
 
-		if ( in_array( 'malware', $checks, true ) ) {
+		if ( in_array( 'malware', $checks, true ) && ! $has_malware ) {
+			$findings[] = EMCP_Tools_Security_Finding::make(
+				'malware_unavailable',
+				'malware',
+				'Malware check unavailable',
+				'warning',
+				null,
+				'The malware check did not run: a host malware scanner removed or emptied its rule file, which lists malware signatures to look for.',
+				'Add the file includes/security/class-security-malware-audit.php in this plugin to the ignore list of your host malware scanner (for example Imunify360, Ignore List), then reinstall the plugin.'
+			);
+		} elseif ( in_array( 'malware', $checks, true ) ) {
 			$m = $this->malware()->run( $deep, $max_files, $max_seconds );
 			$findings = array_merge( $findings, $m['findings'] );
 			$scan_meta['files_scanned']      = (int) $m['stats']['files_scanned'];
