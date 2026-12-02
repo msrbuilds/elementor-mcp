@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.23.0] - 2026-12-01
+## [3.23.0] - 2026-12-03
 
 > The Crocoblock integration and four more Pro integrations (find and replace, Code Snippets, Search Console through Site Kit, Amelia notification templates), plus seven fixes from GitHub issues.
 
