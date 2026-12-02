@@ -175,7 +175,7 @@ final class EMCP_Tools_Post_Read_Access {
 			}
 			if ( $plan['others'] ) {
 				$in    = implode( ',', array_fill( 0, count( $plan['others'] ), '%s' ) );
-				$who[] = $wpdb->prepare( "{$wpdb->posts}.post_status IN ($in)", $plan['others'] ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
+				$who[] = $wpdb->prepare( "{$wpdb->posts}.post_status IN ($in)", $plan['others'] ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in holds only %s placeholders.
 			}
 			if ( $who ) {
 				$parts[] = $wpdb->prepare( "({$wpdb->posts}.post_type = %s AND (", $type ) . implode( ' OR ', $who ) . '))';
