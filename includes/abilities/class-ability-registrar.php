@@ -663,10 +663,13 @@ class EMCP_Tools_Ability_Registrar {
 		$wpcli->register();
 		$this->ability_names = array_merge( $this->ability_names, $wpcli->get_ability_names() );
 
-		// Security & Malware Scanner (read-only).
-		$security = new EMCP_Tools_Security_Abilities();
-		$security->register();
-		$this->ability_names = array_merge( $this->ability_names, $security->get_ability_names() );
+		// Security & Malware Scanner (read-only). Left out when a host malware scanner removed
+		// or emptied the malware audit (see EMCP_Tools_Bootstrap::load_malware_audit(), #216).
+		if ( class_exists( 'EMCP_Tools_Security_Malware_Audit' ) ) {
+			$security = new EMCP_Tools_Security_Abilities();
+			$security->register();
+			$this->ability_names = array_merge( $this->ability_names, $security->get_ability_names() );
+		}
 
 		// Access log search (read-only).
 		$access_log = new EMCP_Tools_Access_Log_Abilities();

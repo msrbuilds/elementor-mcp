@@ -2,6 +2,10 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [Unreleased]
+
+- Fixed: **A host malware scanner could stop the plugin from loading** ([#216](https://github.com/msrbuilds/elementor-mcp/issues/216)). The security scanner's rule file has to describe malware, so some hosts' scanners (for example Imunify360) delete or empty it. The plugin then failed with "Failed opening required … class-security-malware-audit.php" on every admin page and REST request, and could not be activated. Now only the security scan tool is switched off, an admin notice names the file to add to the scanner's ignore list, and every other tool keeps working.
+
 ## [3.22.2] - 2026-11-24
 
 > Three fixes, two of them from GitHub issues, and the Black Friday sale notice.
