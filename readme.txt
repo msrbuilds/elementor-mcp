@@ -224,6 +224,11 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 The Crocoblock integration, four more Pro integrations and six fixes from GitHub issues.
 
 * New (Pro): Crocoblock integration: JetEngine, JetSmartFilters, JetSearch, JetThemeCore, JetPopup, JetMenu, JetWooBuilder, JetBooking, JetAppointmentsBooking, JetReviews and JetCompareWishlist, with undo from History. Write tools ship switched off.
+* Security: Read tools check access to each post, and post lists show only posts the user may read.
+* Security: A tool switched off on the Tools screen no longer runs through WordPress's Abilities REST endpoint.
+* Security: cloud-config-deploy can switch tools off but not switch on tools that ship switched off.
+* Security: The OAuth consent screen shows where the sign-in goes and warns about newly registered apps.
+* Security: validate-php-snippet catches more indirect calls to blocked functions.
 * Security: Elementor writes by users without unfiltered_html are filtered the way Elementor filters them.
 * New (Pro): Find and replace text across Elementor pages, with a dry run, page-by-page writes and undo from History.
 * New (Pro): Code Snippets integration. Agents read snippets and save inactive drafts; activation stays in Code Snippets.

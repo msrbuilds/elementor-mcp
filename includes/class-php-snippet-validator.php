@@ -357,6 +357,217 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	}
 
 	/**
+	 * Functions that take a callable, and the argument position of it. A string naming a
+	 * blocked function there runs it just as a direct call would (security report 2026-12-02).
+	 *
+	 * @var array<string,int>
+	 */
+	private static $callback_args = array(
+		'array_map'                 => 0,
+		'array_filter'              => 1,
+		'array_walk'                => 1,
+		'array_walk_recursive'      => 1,
+		'array_reduce'              => 1,
+		'usort'                     => 1,
+		'uasort'                    => 1,
+		'uksort'                    => 1,
+		'call_user_func'            => 0,
+		'call_user_func_array'      => 0,
+		'forward_static_call'       => 0,
+		'forward_static_call_array' => 0,
+		'register_shutdown_function' => 0,
+		'register_tick_function'    => 0,
+		'spl_autoload_register'     => 0,
+		'set_error_handler'         => 0,
+		'set_exception_handler'     => 0,
+		'ob_start'                  => 0,
+		'iterator_apply'            => 1,
+		'preg_replace_callback'     => 1,
+		'header_register_callback'  => 0,
+		'add_action'                => 1,
+		'add_filter'                => 1,
+		'add_shortcode'             => 1,
+	);
+
+	/**
+	 * Findings for a call to a global function by name: the function itself, and a
+	 * string callback it is handed.
+	 *
+	 * @param string $name   Lowercase function name.
+	 * @param array  $sig    Significant tokens.
+	 * @param int    $i      Index of the name token (the `(` follows it).
+	 * @param int    $line   Line.
+	 * @param array  $result Result array (by reference).
+	 */
+	private static function call_findings( string $name, array $sig, int $i, int $line, array &$result ): void {
+		if ( isset( self::$critical_funcs[ $name ] ) ) {
+			$result['findings'][] = self::finding( 'critical', 'function:' . $name, self::$critical_funcs[ $name ], $line );
+		} elseif ( isset( self::$review_funcs[ $name ] ) ) {
+			$result['findings'][] = self::finding( 'warning', 'function:' . $name, self::$review_funcs[ $name ], $line );
+		} elseif ( isset( self::$note_funcs[ $name ] ) ) {
+			$result['findings'][] = self::finding( 'notice', 'function:' . $name, self::$note_funcs[ $name ], $line );
+		}
+		if ( ! isset( self::$callback_args[ $name ] ) ) {
+			return;
+		}
+		$arg = self::argument_tokens( $sig, $i + 1, self::$callback_args[ $name ] );
+		if ( ! $arg ) {
+			return;
+		}
+		$callee = self::literal_string( $arg );
+		if ( null === $callee ) {
+			return;
+		}
+		$callee = strtolower( ltrim( $callee, '\\' ) );
+		if ( isset( self::$critical_funcs[ $callee ] ) ) {
+			$result['findings'][] = self::finding(
+				'critical',
+				'callback:' . $callee,
+				sprintf(
+					/* translators: 1: blocked function name, 2: function given the callback. */
+					__( 'Passes %1$s to %2$s() as a callback, which runs it like a direct call. %1$s is blocked.', 'emcp-tools' ),
+					$callee,
+					$name
+				),
+				$line
+			);
+		}
+	}
+
+	/**
+	 * The tokens of one argument of a call, or an empty array.
+	 *
+	 * @param array $sig   Significant tokens.
+	 * @param int   $open  Index of the call's `(`.
+	 * @param int   $index Argument position, from 0.
+	 * @return array
+	 */
+	private static function argument_tokens( array $sig, int $open, int $index ): array {
+		$depth = 0;
+		$pos   = 0;
+		$out   = array();
+		$count = count( $sig );
+		for ( $j = $open; $j < $count; $j++ ) {
+			$text = $sig[ $j ]['text'];
+			$bare = null === $sig[ $j ]['id'];
+			if ( $bare && in_array( $text, array( '(', '[', '{' ), true ) ) {
+				++$depth;
+				if ( 1 === $depth ) {
+					continue;
+				}
+			} elseif ( $bare && in_array( $text, array( ')', ']', '}' ), true ) ) {
+				--$depth;
+				if ( 0 === $depth ) {
+					break;
+				}
+			} elseif ( $bare && ',' === $text && 1 === $depth ) {
+				++$pos;
+				continue;
+			}
+			if ( $pos === $index && $depth >= 1 ) {
+				$out[] = $sig[ $j ];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The value of an argument made only of string literals joined with `.`, or null.
+	 *
+	 * @param array $tokens Argument tokens.
+	 */
+	private static function literal_string( array $tokens ): ?string {
+		$value = '';
+		$want  = 'string';
+		foreach ( $tokens as $tok ) {
+			if ( 'string' === $want && T_CONSTANT_ENCAPSED_STRING === $tok['id'] ) {
+				$raw    = $tok['text'];
+				$body   = substr( $raw, 1, -1 );
+				$value .= "'" === $raw[0] ? str_replace( array( '\\\\', "\\'" ), array( '\\', "'" ), $body ) : stripcslashes( $body );
+				$want   = 'dot';
+			} elseif ( 'dot' === $want && null === $tok['id'] && '.' === $tok['text'] ) {
+				$want = 'string';
+			} else {
+				return null;
+			}
+		}
+		return 'dot' === $want ? $value : null;
+	}
+
+	/**
+	 * Whether the `(` at $i calls the value of an expression rather than a named function:
+	 * `("sys"."tem")(…)`, `"system"(…)`, `$a[0](…)`, `get_callable()(…)`. A closure or an
+	 * arrow function called on the spot is allowed, and so is a parenthesis after a
+	 * control keyword.
+	 *
+	 * @param array $sig Significant tokens.
+	 * @param int   $i   Index of the `(`.
+	 */
+	private static function is_expression_call( array $sig, int $i ): bool {
+		if ( $i < 1 ) {
+			return false;
+		}
+		$prev = $sig[ $i - 1 ];
+		if ( T_CONSTANT_ENCAPSED_STRING === $prev['id'] ) {
+			return true;
+		}
+		if ( null !== $prev['id'] ) {
+			return false;
+		}
+		if ( ']' === $prev['text'] ) {
+			return true;
+		}
+		if ( ')' !== $prev['text'] ) {
+			return false;
+		}
+		// Find the `(` that opens the group just closed.
+		$depth = 0;
+		$open  = -1;
+		for ( $j = $i - 1; $j >= 0; $j-- ) {
+			if ( null !== $sig[ $j ]['id'] ) {
+				continue;
+			}
+			if ( ')' === $sig[ $j ]['text'] ) {
+				++$depth;
+			} elseif ( '(' === $sig[ $j ]['text'] ) {
+				--$depth;
+				if ( 0 === $depth ) {
+					$open = $j;
+					break;
+				}
+			}
+		}
+		if ( $open < 0 ) {
+			return false;
+		}
+		$before = $open > 0 ? $sig[ $open - 1 ] : null;
+		$keywords = array( T_IF, T_ELSEIF, T_WHILE, T_FOR, T_FOREACH, T_SWITCH, T_CATCH, T_DECLARE, T_USE, T_FUNCTION, T_ISSET, T_EMPTY, T_ARRAY, T_LIST, T_EXIT );
+		if ( defined( 'T_FN' ) ) {
+			$keywords[] = T_FN;
+		}
+		if ( defined( 'T_MATCH' ) ) {
+			$keywords[] = T_MATCH;
+		}
+		if ( $before && in_array( $before['id'], $keywords, true ) ) {
+			return false;
+		}
+		// A closure or an arrow function in the group: called on the spot.
+		$first  = $sig[ $open + 1 ] ?? null;
+		$second = $sig[ $open + 2 ] ?? null;
+		$fn_ids = array( T_FUNCTION );
+		if ( defined( 'T_FN' ) ) {
+			$fn_ids[] = T_FN;
+		}
+		if ( $first && in_array( $first['id'], $fn_ids, true ) ) {
+			return false;
+		}
+		if ( $first && T_STATIC === $first['id'] && $second && in_array( $second['id'], $fn_ids, true ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * Walks the token stream and records findings.
 	 *
 	 * @param array $tokens token_get_all() output.
@@ -485,6 +696,47 @@ class EMCP_Tools_PHP_Snippet_Validator {
 				continue;
 			}
 
+			// Qualified names (PHP 8 tokenizes `\system` as one name token). `\name` is the
+			// global function; a name inside a namespace is another function, so a blocked
+			// last segment there is only a warning (security report 2026-12-02).
+			$qualified = array();
+			if ( defined( 'T_NAME_FULLY_QUALIFIED' ) ) {
+				$qualified[] = T_NAME_FULLY_QUALIFIED;
+			}
+			if ( defined( 'T_NAME_QUALIFIED' ) ) {
+				$qualified[] = T_NAME_QUALIFIED;
+			}
+			if ( $qualified && in_array( $id, $qualified, true ) && $next && null === $next['id'] && '(' === $next['text'] ) {
+				$prev_id = $prev ? $prev['id'] : null;
+				if ( T_FUNCTION === $prev_id || T_NEW === $prev_id ) {
+					continue;
+				}
+				$segments = explode( '\\', ltrim( $text, '\\' ) );
+				$last     = strtolower( (string) end( $segments ) );
+				if ( defined( 'T_NAME_FULLY_QUALIFIED' ) && T_NAME_FULLY_QUALIFIED === $id && 1 === count( $segments ) ) {
+					self::call_findings( $last, $sig, $i, $line, $result );
+				} elseif ( isset( self::$critical_funcs[ $last ] ) ) {
+					$result['findings'][] = self::finding(
+						'warning',
+						'qualified:' . $last,
+						sprintf(
+							/* translators: %s: namespaced function name. */
+							__( 'Calls %s(), a namespaced function that shares its name with a function this validator blocks. Check what it does before activating.', 'emcp-tools' ),
+							$text
+						),
+						$line
+					);
+				}
+				continue;
+			}
+
+			// Calling the value of an expression: ("sys"."tem")(...), "system"(...),
+			// $a[0](...), get_callable()(...). The name is chosen at runtime.
+			if ( null === $id && '(' === $text && self::is_expression_call( $sig, $i ) ) {
+				$result['findings'][] = self::finding( 'critical', 'dynamic_call', __( 'Calls a function chosen at runtime from an expression (bypasses static checks).', 'emcp-tools' ), $line );
+				continue;
+			}
+
 			// Function-name calls: a T_STRING followed by '(' that is not a method
 			// (->name), static call (::name), or a definition (function name / new).
 			if ( T_STRING === $id && $next && null === $next['id'] && '(' === $next['text'] ) {
@@ -522,14 +774,7 @@ class EMCP_Tools_PHP_Snippet_Validator {
 				if ( $is_def ) {
 					continue;
 				}
-				$name = strtolower( $text );
-				if ( isset( self::$critical_funcs[ $name ] ) ) {
-					$result['findings'][] = self::finding( 'critical', 'function:' . $name, self::$critical_funcs[ $name ], $line );
-				} elseif ( isset( self::$review_funcs[ $name ] ) ) {
-					$result['findings'][] = self::finding( 'warning', 'function:' . $name, self::$review_funcs[ $name ], $line );
-				} elseif ( isset( self::$note_funcs[ $name ] ) ) {
-					$result['findings'][] = self::finding( 'notice', 'function:' . $name, self::$note_funcs[ $name ], $line );
-				}
+				self::call_findings( strtolower( $text ), $sig, $i, $line, $result );
 				continue;
 			}
 

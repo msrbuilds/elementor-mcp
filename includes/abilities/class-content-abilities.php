@@ -1064,7 +1064,7 @@ class EMCP_Tools_Content_Abilities {
 			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 		}
 
-		$query = new \WP_Query( $args );
+		$query = new \WP_Query( EMCP_Tools_Post_Read_Access::restrict( $args ) );
 		$rows  = array();
 		foreach ( $query->posts as $p ) {
 			$rows[] = array(

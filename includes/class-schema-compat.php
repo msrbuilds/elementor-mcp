@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-post-read-access.php';
+
 /**
  * Schema normalization + ability registration.
  *
@@ -146,9 +148,35 @@ class EMCP_Tools_Schema_Compat {
 	 * @param array|null $output_schema The ability's output schema, used to keep empty maps JSON objects (#184).
 	 * @return callable
 	 */
+	/**
+	 * Whether a tool is on the Tools screen's disabled list.
+	 *
+	 * @param string $name Ability name.
+	 */
+	public static function is_disabled( string $name ): bool {
+		if ( ! function_exists( 'get_option' ) ) {
+			return false;
+		}
+		$disabled = get_option( 'emcp_tools_disabled_tools', array() );
+		return is_array( $disabled ) && in_array( $name, $disabled, true );
+	}
+
 	protected static function wrap_execute_callback( callable $callback, string $name = '', bool $readonly = false, ?array $output_schema = null ): callable {
 		return static function () use ( $callback, $name, $readonly, $output_schema ) {
 			$call_args = func_get_args();
+			// A tool switched off on the Tools screen runs by no route: not the MCP server,
+			// not call-tool, not the core Abilities REST endpoint (security report 2026-12-02).
+			if ( '' !== $name && self::is_disabled( $name ) ) {
+				return new WP_Error( 'tool_disabled', __( 'This tool is switched off. An administrator can turn it on under EMCP Tools, Tools.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
+			// A read tool given a post id reads only posts the user may read (security
+			// report 2026-12-02, finding 2).
+			if ( $readonly && isset( $call_args[0] ) ) {
+				$denied = EMCP_Tools_Post_Read_Access::refusal( $call_args[0] );
+				if ( $denied ) {
+					return $denied;
+				}
+			}
 			if ( ! $readonly && function_exists( 'apply_filters' ) ) {
 				$input = ( isset( $call_args[0] ) && is_array( $call_args[0] ) ) ? $call_args[0] : array();
 				/**

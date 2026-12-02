@@ -10,6 +10,7 @@
     <testsuites>
         <testsuite name="Root">
             <file>pro/tests/unit/PhpSnippetValidatorTest.php</file>
+            <file>pro/tests/unit/PhpSnippetValidatorBypassTest.php</file>
             <file>pro/tests/unit/SiteContextTest.php</file>
             <file>pro/tests/unit/WidgetGeneratorTest.php</file>
             <file>pro/tests/unit/StructuredContentNormalizationTest.php</file>

@@ -108,6 +108,10 @@ class EMCP_Tools_Snapshot_Abilities {
 		if ( $post_id <= 0 ) {
 			return new WP_Error( 'invalid_post', __( 'A valid post_id is required.', 'emcp-tools' ) );
 		}
+		$denied = EMCP_Tools_Post_Read_Access::refusal( array( 'post_id' => $post_id ) );
+		if ( $denied ) {
+			return $denied;
+		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return new WP_Error( 'not_found', __( 'Post not found.', 'emcp-tools' ) );

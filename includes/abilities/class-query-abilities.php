@@ -1019,7 +1019,7 @@ class EMCP_Tools_Query_Abilities {
 			'order'          => 'DESC',
 		);
 
-		$query = new \WP_Query( $query_args );
+		$query = new \WP_Query( EMCP_Tools_Post_Read_Access::restrict( $query_args ) );
 		$pages = array();
 
 		foreach ( $query->posts as $post ) {
