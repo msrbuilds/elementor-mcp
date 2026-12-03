@@ -243,6 +243,7 @@ The Crocoblock integration, four more Pro integrations and seven fixes from GitH
 * Fixed: Saving a large Elementor page could run out of memory.
 * Fixed (Pro): The Templates library could run out of memory on hosts with a 128 MB limit. Templates are now stored one by one and loaded only when applied.
 * Fixed (Pro): Undoing one of two applies of the same Bricks template no longer removes classes and variables the other copy still holds.
+* Fixed (Pro): Bricks templates with many photos left some images on the demo site. Image sizes are now made in the background after the apply.
 * New (Pro): 50 Bricks templates in the Templates tab, up from 10.
 * Fixed: Plugin integrations stopped working at the next minor release of their plugin.
 * Improved: validate-php-snippet says how to rewrite what it flags.
