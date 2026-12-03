@@ -241,6 +241,8 @@ The Crocoblock integration, four more Pro integrations and seven fixes from GitH
 * Fixed: OAuth sign-in while a security plugin limits the REST API to logged-in users.
 * Fixed: An AI client could be told its registration worked when it had not been saved. The Connection screen lists recent sign-in events.
 * Fixed: Saving a large Elementor page could run out of memory.
+* Fixed (Pro): The Templates library could run out of memory on hosts with a 128 MB limit. Templates are now stored one by one and loaded only when applied.
+* New (Pro): 50 Bricks templates in the Templates tab, up from 10.
 * Fixed: Plugin integrations stopped working at the next minor release of their plugin.
 * Improved: validate-php-snippet says how to rewrite what it flags.
 
