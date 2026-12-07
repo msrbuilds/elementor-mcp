@@ -14,6 +14,10 @@
  * Copies older than the retention setting (30 days by default) or beyond an
  * optional size cap are removed daily.
  *
+ * Only a write creates the folder (dir()); reads use existing_dir(), and the
+ * daily job removes the folder once no copies are left. A file already inside
+ * the folder is never copied again, so Delete File can remove a copy.
+ *
  * History stores each copy's absolute path. resolve() finds a copy that moved
  * here from the old folder by its file name, so existing undo and diff keep
  * working.
@@ -63,11 +67,27 @@ final class EMCP_Tools_FS_Backup_Store {
 		}
 	}
 
-	/** The daily job: move old copies over, then apply retention. */
+	/**
+	 * The daily job: move old copies over, apply retention, then tidy up.
+	 *
+	 * Only a write creates the folder. This job puts back a removed deny file
+	 * while copies are kept, and removes the folder once nothing but its own
+	 * files is left: host scanners quarantined deny files that came back
+	 * every day on sites that never used the file tools.
+	 */
 	public static function daily(): void {
 		self::migrate_legacy();
 		$r = self::retention();
 		self::prune( (int) $r['days'], (int) $r['max_mb'] );
+		$dir = self::existing_dir();
+		if ( '' === $dir ) {
+			return;
+		}
+		if ( empty( self::entries() ) ) {
+			self::remove_if_empty( $dir );
+		} else {
+			self::protect( $dir );
+		}
 	}
 
 	// ---- Location ------------------------------------------------------
@@ -82,11 +102,25 @@ final class EMCP_Tools_FS_Backup_Store {
 	}
 
 	/**
-	 * The folder, created and protected on first use. '' when it cannot be made.
+	 * The folder, created and protected. Only a write calls this. '' when it cannot be made.
 	 */
 	public static function dir(): string {
+		$dir = self::target_dir();
+		return self::protect( $dir ) ? $dir : '';
+	}
+
+	/**
+	 * The folder if it exists, never creating it. '' when there is none.
+	 */
+	public static function existing_dir(): string {
+		$dir = self::target_dir();
+		return is_dir( $dir ) ? $dir : '';
+	}
+
+	/** Where the folder is or would be. */
+	private static function target_dir(): string {
 		if ( null !== self::$dir_override ) {
-			return self::protect( self::$dir_override ) ? self::$dir_override : '';
+			return self::$dir_override;
 		}
 		$content = rtrim( wp_normalize_path( WP_CONTENT_DIR ), '/' );
 		$dir     = $content . '/' . self::folder_name( (string) wp_salt( 'auth' ) );
@@ -94,12 +128,58 @@ final class EMCP_Tools_FS_Backup_Store {
 			// After a salt change, adopt the folder that carries our marker.
 			foreach ( (array) glob( $content . '/' . self::PREFIX . '*', GLOB_ONLYDIR ) as $found ) {
 				if ( is_file( $found . '/' . self::MARKER ) ) {
-					$dir = wp_normalize_path( $found );
-					break;
+					return wp_normalize_path( $found );
 				}
 			}
 		}
-		return self::protect( $dir ) ? $dir : '';
+		return $dir;
+	}
+
+	/** The files protect() writes. */
+	private static function guard_files(): array {
+		return array( self::MARKER, '.htaccess', 'web.config', 'index.php', 'index.html' );
+	}
+
+	/**
+	 * Remove the folder when only its own files are left.
+	 *
+	 * @param string $dir Folder.
+	 */
+	private static function remove_if_empty( string $dir ): void {
+		$left = array_diff( (array) scandir( $dir ), array_merge( array( '.', '..' ), self::guard_files() ) );
+		if ( ! empty( $left ) ) {
+			return;
+		}
+		foreach ( self::guard_files() as $guard ) {
+			if ( is_file( $dir . '/' . $guard ) ) {
+				@unlink( $dir . '/' . $guard ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+		}
+		@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	}
+
+	/**
+	 * Whether a file sits inside the backup folder.
+	 *
+	 * @param string $abs Absolute path.
+	 */
+	public static function contains( string $abs ): bool {
+		$dir = self::existing_dir();
+		if ( '' === $dir ) {
+			return false;
+		}
+		$real_dir  = realpath( $dir );
+		$real_file = realpath( $abs );
+		if ( false === $real_dir || false === $real_file ) {
+			return false;
+		}
+		$real_dir  = rtrim( wp_normalize_path( $real_dir ), '/' ) . '/';
+		$real_file = wp_normalize_path( $real_file );
+		if ( '\\' === DIRECTORY_SEPARATOR ) { // Windows paths ignore case.
+			$real_dir  = strtolower( $real_dir );
+			$real_file = strtolower( $real_file );
+		}
+		return 0 === strpos( $real_file, $real_dir );
 	}
 
 	/**
@@ -147,7 +227,9 @@ final class EMCP_Tools_FS_Backup_Store {
 	 * @return string|WP_Error Path of the copy.
 	 */
 	public static function store( string $abs ) {
-		if ( ! is_file( $abs ) ) {
+		// A file inside the folder (a copy, a deny file) is never copied again,
+		// so delete-file can remove a copy (GHSA-c2mj-7378-vwp3).
+		if ( ! is_file( $abs ) || self::contains( $abs ) ) {
 			return '';
 		}
 		$dir = self::dir();
@@ -182,7 +264,7 @@ final class EMCP_Tools_FS_Backup_Store {
 		if ( ! self::is_copy_name( $name ) ) {
 			return '';
 		}
-		$dir = self::dir();
+		$dir = self::existing_dir();
 		foreach ( array( $name, $name . self::SUFFIX ) as $candidate ) {
 			if ( '' !== $dir && is_file( $dir . '/' . $candidate ) ) {
 				return $dir . '/' . $candidate;
@@ -210,8 +292,15 @@ final class EMCP_Tools_FS_Backup_Store {
 		if ( '' === $old || ! is_dir( $old ) ) {
 			return 0;
 		}
-		$dir = self::dir();
-		if ( '' === $dir ) {
+		$has_copies = false;
+		foreach ( (array) scandir( $old ) as $name ) {
+			if ( is_string( $name ) && self::is_copy_name( $name ) && is_file( $old . '/' . $name ) ) {
+				$has_copies = true;
+				break;
+			}
+		}
+		$dir = $has_copies ? self::dir() : ''; // No copies: nothing to create a folder for.
+		if ( $has_copies && '' === $dir ) {
 			return 0;
 		}
 		$moved = 0;
@@ -244,7 +333,7 @@ final class EMCP_Tools_FS_Backup_Store {
 	 * @return array<int, array{name: string, size: int, time: int}>
 	 */
 	public static function entries(): array {
-		$dir = self::dir();
+		$dir = self::existing_dir();
 		if ( '' === $dir ) {
 			return array();
 		}
@@ -319,7 +408,7 @@ final class EMCP_Tools_FS_Backup_Store {
 	 * @return array{removed: string[], bytes_freed: int}
 	 */
 	public static function delete( array $names ): array {
-		$dir     = self::dir();
+		$dir     = self::existing_dir();
 		$removed = array();
 		$bytes   = 0;
 		foreach ( array_unique( $names ) as $name ) {
