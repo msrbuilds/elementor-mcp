@@ -56,13 +56,15 @@ class EMCP_Tools_Data {
 	 * Document::save() deletes that file and regenerates it on the next frontend
 	 * view. MCP/CLI/REST never hit that view, so the public uploads URL 404s
 	 * until someone loads the page. No-op when Elementor is absent.
-	 * Failures are swallowed: the page body is already saved.
+	 * Exceptions are caught so that saves stay best-effort: the page body is
+	 * already stored. Explicit regeneration checks the return value.
 	 *
 	 * @param int $post_id Post ID.
+	 * @return bool False when Elementor threw while writing.
 	 */
-	public static function write_post_css( int $post_id ): void {
+	public static function write_post_css( int $post_id ): bool {
 		if ( $post_id <= 0 || ! class_exists( '\Elementor\Core\Files\CSS\Post' ) ) {
-			return;
+			return true;
 		}
 		try {
 			\Elementor\Core\Files\CSS\Post::create( $post_id )->update();
@@ -70,7 +72,9 @@ class EMCP_Tools_Data {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( 'EMCP write_post_css: ' . $e->getMessage() );
 			}
+			return false;
 		}
+		return true;
 	}
 
 	/**

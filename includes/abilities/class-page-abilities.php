@@ -145,10 +145,10 @@ class EMCP_Tools_Page_Abilities {
 			return true;
 		}
 		$result = EMCP_Tools_Elementor_Cache::clear_post( $post_id );
-		if ( true === $result ) {
-			// Write post-{id}.css now — delete-only left MCP/CLI 404 until a
-			// frontend view.
-			EMCP_Tools_Data::write_post_css( $post_id );
+		// Write post-{id}.css now — delete-only left MCP/CLI 404 until a
+		// frontend view.
+		if ( true === $result && ! EMCP_Tools_Data::write_post_css( $post_id ) ) {
+			return new \WP_Error( 'css_regeneration_failed', __( 'The caches were cleared, but the stylesheet could not be written. Check server logs and filesystem permissions.', 'emcp-tools' ) );
 		}
 		return $result;
 	}

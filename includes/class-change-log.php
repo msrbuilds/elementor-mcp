@@ -1545,6 +1545,8 @@ class EMCP_Tools_Change_Log {
 				return new WP_Error( 'rollback_failed', __( 'The restored metadata did not match the snapshot.', 'emcp-tools' ) );
 			}
 			if ( '_elementor_page_settings' === $key ) {
+				// Invalidate even when Elementor is unloaded, so it rebuilds later.
+				delete_post_meta( $post_id, '_elementor_css' );
 				delete_post_meta( $post_id, '_elementor_element_cache' );
 				if ( class_exists( 'EMCP_Tools_Data' ) ) {
 					EMCP_Tools_Data::write_post_css( $post_id );
