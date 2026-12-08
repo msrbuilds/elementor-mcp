@@ -42,16 +42,25 @@ final class EMCP_Tools_FS_Backup_Store {
 	const DEFAULTS   = array( 'days' => 30, 'max_mb' => 0 );
 	const MAX_LIST   = 2000;
 
+	/** Last web check of the folder: {state, at, dir, url}. */
+	const CHECK_OPTION = 'emcp_tools_fs_backup_web_check';
+	const CHECK_TTL    = WEEK_IN_SECONDS;
+
 	/** @var string|null Folder override (tests). */
 	private static $dir_override = null;
+
+	/** @var string|null Folder URL override (tests). */
+	private static $url_override = null;
 
 	/**
 	 * Use a folder instead of the real one (tests), null to stop.
 	 *
 	 * @param string|null $dir Folder.
+	 * @param string|null $url Its URL.
 	 */
-	public static function use_dir( ?string $dir ): void {
+	public static function use_dir( ?string $dir, ?string $url = null ): void {
 		self::$dir_override = $dir;
+		self::$url_override = $url;
 	}
 
 	/** Daily retention sweep and the move from the old folder. */
@@ -80,14 +89,118 @@ final class EMCP_Tools_FS_Backup_Store {
 		$r = self::retention();
 		self::prune( (int) $r['days'], (int) $r['max_mb'] );
 		$dir = self::existing_dir();
-		if ( '' === $dir ) {
+		if ( '' === $dir || empty( self::entries() ) ) {
+			if ( '' !== $dir ) {
+				self::remove_if_empty( $dir );
+			}
+			delete_option( self::CHECK_OPTION ); // Nothing left to download.
 			return;
 		}
-		if ( empty( self::entries() ) ) {
-			self::remove_if_empty( $dir );
-		} else {
-			self::protect( $dir );
+		self::protect( $dir );
+		self::web_check(); // Weekly: a fresh result is reused.
+	}
+
+	// ---- Web check -----------------------------------------------------
+
+	/**
+	 * The folder's URL, null when it is not under wp-content.
+	 *
+	 * @param string $dir Folder.
+	 */
+	public static function folder_url( string $dir ): ?string {
+		if ( null !== self::$url_override ) {
+			return self::$url_override;
 		}
+		$content = rtrim( wp_normalize_path( WP_CONTENT_DIR ), '/' );
+		$dir     = rtrim( wp_normalize_path( $dir ), '/' );
+		if ( 0 !== stripos( $dir . '/', $content . '/' ) ) {
+			return null;
+		}
+		// content_url() takes the scheme of the current request, so cron run from
+		// WP-CLI would probe http:// on an https site: use the stored scheme.
+		$scheme = (string) wp_parse_url( (string) get_option( 'siteurl' ), PHP_URL_SCHEME );
+		$base   = rtrim( content_url(), '/' );
+		if ( 'https' === $scheme || 'http' === $scheme ) {
+			$base = set_url_scheme( $base, $scheme );
+		}
+		return $base . substr( $dir, strlen( $content ) );
+	}
+
+	/**
+	 * Pure: what a test fetch of a file in the folder means.
+	 *
+	 * @param int|null $code  HTTP status, null on a transport failure. A
+	 *                        redirect that was not followed proves nothing.
+	 * @param string   $body  Response body.
+	 * @param string   $token The file's content.
+	 * @return string closed, exposed or unknown.
+	 */
+	public static function classify( ?int $code, string $body, string $token ): string {
+		if ( null === $code || ( $code >= 300 && $code < 400 ) ) {
+			return 'unknown';
+		}
+		return ( 200 === $code && false !== strpos( $body, $token ) ) ? 'exposed' : 'closed';
+	}
+
+	/**
+	 * Fetch a test file from the folder over HTTP, once a week or on demand,
+	 * while copies are kept (GHSA-c2mj-7378-vwp3). The test file ends in .bak
+	 * like the copies, and is removed right after. Never creates the folder.
+	 *
+	 * @param bool          $force Check now.
+	 * @param callable|null $fetch fn( string $url ): ?array{0: int, 1: string} (tests).
+	 * @return array{state: string, at: int, dir?: string, url: string}
+	 */
+	public static function web_check( bool $force = false, ?callable $fetch = null ): array {
+		$dir = self::existing_dir();
+		if ( '' === $dir || empty( self::entries() ) ) {
+			delete_option( self::CHECK_OPTION );
+			return array( 'state' => 'none', 'at' => time(), 'url' => '' );
+		}
+		$stored = get_option( self::CHECK_OPTION, array() );
+		if ( ! $force && is_array( $stored ) && ( $stored['dir'] ?? '' ) === $dir && (int) ( $stored['at'] ?? 0 ) > time() - self::CHECK_TTL ) {
+			return $stored;
+		}
+		$base   = self::folder_url( $dir );
+		$result = array( 'state' => 'closed', 'at' => time(), 'dir' => $dir, 'url' => '' );
+		if ( null !== $base && is_writable( $dir ) ) {
+			$token = bin2hex( random_bytes( 16 ) );
+			$name  = 'emcp-web-check-' . bin2hex( random_bytes( 6 ) ) . self::SUFFIX;
+			@file_put_contents( $dir . '/' . $name, $token ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+			try {
+				$res = null !== $fetch ? $fetch( $base . '/' . $name ) : self::fetch( $base . '/' . $name );
+			} finally {
+				@unlink( $dir . '/' . $name ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+			$code            = is_array( $res ) && isset( $res[0] ) ? (int) $res[0] : null;
+			$result['state'] = self::classify( $code, is_array( $res ) ? (string) ( $res[1] ?? '' ) : '', $token );
+			$result['url']   = $base . '/';
+		}
+		update_option( self::CHECK_OPTION, $result, false );
+		return $result;
+	}
+
+	/**
+	 * GET a URL on this site. Reading our own test file: nothing from the
+	 * response is trusted. Follows the site's own http-to-https or www redirects.
+	 *
+	 * @param string $url URL.
+	 * @return array{0: int, 1: string}|null
+	 */
+	private static function fetch( string $url ): ?array {
+		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 3, 'sslverify' => false ) );
+		if ( is_wp_error( $res ) ) {
+			return null;
+		}
+		return array( (int) wp_remote_retrieve_response_code( $res ), (string) wp_remote_retrieve_body( $res ) );
+	}
+
+	/** The nginx rule that closes the folder, '' when there is no folder. */
+	public static function nginx_rule(): string {
+		$dir  = self::existing_dir();
+		$url  = '' === $dir ? null : self::folder_url( $dir );
+		$path = null === $url ? '' : (string) wp_parse_url( $url, PHP_URL_PATH );
+		return '' === $path ? '' : 'location ^~ ' . rtrim( $path, '/' ) . '/ { deny all; }';
 	}
 
 	// ---- Location ------------------------------------------------------

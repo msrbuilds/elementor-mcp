@@ -74,6 +74,30 @@ const undoButtons = () => screen.getAllByRole( 'button', { name: /^Undo:/ } );
 describe( 'HistoryScreen', () => {
 	beforeEach( () => apiFetch.mockReset() );
 
+	it( 'opens File backups from the Dashboard link (files=1)', () => {
+		apiFetch.mockReturnValue( new Promise( () => {} ) );
+		window.history.replaceState(
+			{},
+			'',
+			'/wp-admin/admin.php?page=emcp-tools-history&files=1'
+		);
+		render(
+			<AppProviders>
+				<HistoryScreen data={ data() } />
+			</AppProviders>
+		);
+		expect(
+			screen.getByRole( 'dialog', { name: 'File backups' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'keeps File backups closed without the link', () => {
+		mount();
+		expect(
+			screen.queryByRole( 'dialog', { name: 'File backups' } )
+		).not.toBeInTheDocument();
+	} );
+
 	it( 'shows sessions, rows, totals and retention', () => {
 		mount();
 		expect(

@@ -38,7 +38,11 @@ export function HistoryScreen( { data } ) {
 	const [ loading, setLoading ] = useState( false );
 	const [ busy, setBusy ] = useState( '' );
 	const [ diff, setDiff ] = useState( null );
-	const [ files, setFiles ] = useState( false );
+	// The Dashboard's "File backups can be downloaded" item links here with files=1.
+	const [ files, setFiles ] = useState(
+		() =>
+			'1' === new URLSearchParams( window.location.search ).get( 'files' )
+	);
 	const toast = useToast();
 	const confirm = useConfirm();
 	const first = useRef( true );

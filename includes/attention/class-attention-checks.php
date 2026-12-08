@@ -193,6 +193,38 @@ final class EMCP_Tools_Attention_Cloud extends EMCP_Tools_Attention_Base {
 }
 
 /**
+ * The web server serves the folder where the filesystem tools keep their
+ * copies (GHSA-c2mj-7378-vwp3). EMCP_Tools_FS_Backup_Store::web_check()
+ * fetches a test file there weekly while copies are kept.
+ */
+final class EMCP_Tools_Attention_FS_Backups_Exposed extends EMCP_Tools_Attention_Base {
+	private static function check(): array {
+		if ( ! class_exists( 'EMCP_Tools_FS_Backup_Store' ) ) {
+			return array();
+		}
+		$check = get_option( EMCP_Tools_FS_Backup_Store::CHECK_OPTION, array() );
+		return is_array( $check ) ? $check : array();
+	}
+	public function id(): string {
+		return 'fs-backups-exposed';
+	}
+	public function applies(): bool {
+		return 'exposed' === ( self::check()['state'] ?? '' );
+	}
+	public function state(): string {
+		return 'exposed|' . md5( (string) ( self::check()['dir'] ?? '' ) );
+	}
+	public function item(): array {
+		$rule = EMCP_Tools_FS_Backup_Store::nginx_rule();
+		$body = '' === $rule
+			? __( 'Your web server serves the folder where Write File, Edit File and Delete File keep copies of the files they change. Block it in your server configuration, or delete the copies under History, File backups.', 'emcp-tools' )
+			/* translators: %s: an nginx location rule. */
+			: sprintf( __( 'Your web server serves the folder where Write File, Edit File and Delete File keep copies of the files they change. Block it with this nginx rule: %s, or delete the copies under History, File backups.', 'emcp-tools' ), $rule );
+		return $this->make( 'danger', 'history', __( 'File backups can be downloaded from the web', 'emcp-tools' ), $body, __( 'Open file backups', 'emcp-tools' ), self::url( '-history' ) . '&files=1' );
+	}
+}
+
+/**
  * No MCP Adapter loads, the official plugin is too old, or EMCP runs on another
  * plugin's bundled copy. EMCP's own copy serving is not an item: it is a
  * permanent fallback. Same states and wording as the banner of

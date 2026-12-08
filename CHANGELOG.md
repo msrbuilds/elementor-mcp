@@ -6,6 +6,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 - Fixed: **Host malware scanners quarantined EMCP's file backup folder every day.** The folder that holds the copies Write File, Edit File and Delete File take before a change was created on every site, even when those tools had never been used, and the daily cleanup put its protection files back each time a scanner removed them. The folder is now created only when a tool saves a copy, and the daily cleanup removes it once no copies are left.
 - Security: **Delete File removes a backup copy without making another one** ([GHSA-c2mj-7378-vwp3](https://github.com/msrbuilds/elementor-mcp/security/advisories/GHSA-c2mj-7378-vwp3)). A file inside the backup folder is no longer copied again before it is changed or deleted.
+- Security: **The Dashboard warns when file backups can be downloaded** ([GHSA-c2mj-7378-vwp3](https://github.com/msrbuilds/elementor-mcp/security/advisories/GHSA-c2mj-7378-vwp3)). While copies are kept, a weekly check fetches a test file from the backup folder over the web. If the web server serves it, which can happen on nginx, Caddy and other servers that ignore `.htaccess`, Needs your attention shows the nginx rule that blocks the folder and links to History, File backups.
 
 ## [3.23.0] - 2026-12-05
 
