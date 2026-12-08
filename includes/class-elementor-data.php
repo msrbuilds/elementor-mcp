@@ -51,6 +51,29 @@ class EMCP_Tools_Data {
 	}
 
 	/**
+	 * Write Elementor post-{id}.css immediately.
+	 *
+	 * Document::save() deletes that file and regenerates it on the next frontend
+	 * view. MCP/CLI/REST never hit that view, so the public uploads URL 404s
+	 * until someone loads the page. No-op when Elementor is absent.
+	 * Failures are swallowed: the page body is already saved.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public static function write_post_css( int $post_id ): void {
+		if ( $post_id <= 0 || ! class_exists( '\Elementor\Core\Files\CSS\Post' ) ) {
+			return;
+		}
+		try {
+			\Elementor\Core\Files\CSS\Post::create( $post_id )->update();
+		} catch ( \Throwable $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'EMCP write_post_css: ' . $e->getMessage() );
+			}
+		}
+	}
+
+	/**
 	 * Clear the rendered-element cache when `_elementor_data` is written.
 	 *
 	 * @param int    $meta_id  Meta row id (unused).
@@ -533,6 +556,7 @@ class EMCP_Tools_Data {
 
 		// After the save: Elementor clears the marker on after_save.
 		EMCP_Tools_Elementor_Editor_Sync::mark_changed( $post_id );
+		self::write_post_css( $post_id );
 
 		return true;
 	}
@@ -633,6 +657,7 @@ class EMCP_Tools_Data {
 			}
 		}
 		EMCP_Tools_Elementor_Editor_Sync::mark_changed( $post_id );
+		self::write_post_css( $post_id );
 		return true;
 	}
 
