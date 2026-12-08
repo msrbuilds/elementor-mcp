@@ -98,6 +98,7 @@ class EMCP_Tools_Bootstrap {
 		if ( function_exists( 'wp_prime_option_caches' ) ) {
 			wp_prime_option_caches( self::PRIMED_OPTIONS );
 		}
+		require_once EMCP_TOOLS_DIR . 'includes/class-request-scope.php'; // The REST gates below.
 
 		// Fallback legacy-data migration (the primary snapshot happens in the
 		// legacy guard while the old plugin is still present). Idempotent.
@@ -133,11 +134,12 @@ class EMCP_Tools_Bootstrap {
 		self::wire_hooks();
 
 		// Admin screens' REST controllers and the AI Chat engine: never on a visitor's
-		// page view. The rest_api_init hook covers a REST request the URI check missed.
+		// page view or another plugin's REST call. The rest_api_init hook covers a
+		// REST request the URI check missed.
 		if ( self::needs_mcp_surface() ) {
 			self::load_backend();
 		}
-		add_action( 'rest_api_init', array( __CLASS__, 'load_backend' ), 0 );
+		add_action( 'rest_api_init', array( __CLASS__, 'maybe_load_backend' ), 0 );
 
 		// The MCP tool surface (~80 ability classes + infra) is only used to
 		// register/run abilities: an MCP REST call, the admin Tools screen, WP-CLI,
@@ -160,19 +162,42 @@ class EMCP_Tools_Bootstrap {
 
 	/**
 	 * Whether this request needs the MCP tool surface loaded up front: the admin,
-	 * a REST request (the MCP endpoint + the plugin's own routes live there),
-	 * WP-CLI (the mcp-adapter stdio bridge + our CLI tools), or cron (background
-	 * jobs / library refresh). A plain front-end page view needs none of it.
+	 * a REST request for EMCP's own routes, the MCP routes, the Abilities API or a
+	 * batch (EMCP_Tools_Request_Scope), WP-CLI (the mcp-adapter stdio bridge + our
+	 * CLI tools), or cron (background jobs / library refresh). A front-end page
+	 * view, or another plugin's REST call, needs none of it; the abilities still
+	 * register on demand if anything asks the registry.
 	 *
 	 * @since 3.12.2
+	 * @since 3.23.1 REST requests for other routes no longer load it.
 	 *
 	 * @return bool
 	 */
 	public static function needs_mcp_surface(): bool {
+		if ( ! class_exists( 'EMCP_Tools_Request_Scope' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-request-scope.php';
+		}
 		return is_admin()
 			|| ( defined( 'WP_CLI' ) && WP_CLI )
 			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
-			|| self::is_rest_request();
+			|| ( self::is_rest_request() && EMCP_Tools_Request_Scope::route_needs_surface( EMCP_Tools_Request_Scope::current_route() ) );
+	}
+
+	/**
+	 * rest_api_init 0: load the backend unless this is a REST request whose route
+	 * is known and is not one of EMCP's (see needs_mcp_surface()). Internal
+	 * rest_do_request() calls on other requests keep loading it.
+	 *
+	 * @since 3.23.1
+	 */
+	public static function maybe_load_backend(): void {
+		if ( ! class_exists( 'EMCP_Tools_Request_Scope' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-request-scope.php';
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST && ! EMCP_Tools_Request_Scope::route_needs_surface( EMCP_Tools_Request_Scope::current_route() ) ) {
+			return;
+		}
+		self::load_backend();
 	}
 
 	/**

@@ -39,4 +39,15 @@ final class McpServerRegistrationTest extends TestCase {
 		$this->assertTrue( $result['initialized'] );
 		$this->assertSame( array( 'emcp-tools/list-tools', 'emcp-tools/get-tool-schema', 'emcp-tools/call-tool' ), $result['servers'][0]['tools'] );
 	}
+
+	public function test_a_rest_request_for_another_route_creates_no_server_and_registers_nothing(): void {
+		$result = $this->run_fixture( 'other-route' );
+		$this->assertSame( 0, $result['lookups'], 'no ability lookup, so the registry stays cold on Elementor and core REST calls' );
+		$this->assertSame( array(), $result['servers'] );
+	}
+
+	public function test_a_rest_request_for_the_mcp_route_creates_the_server(): void {
+		$result = $this->run_fixture( 'mcp-route' );
+		$this->assertSame( 'emcp-tools-server', $result['servers'][0]['id'] );
+	}
 }

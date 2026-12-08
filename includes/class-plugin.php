@@ -225,6 +225,11 @@ class EMCP_Tools_Plugin {
 	 * @since 1.0.0
 	 */
 	public function register_abilities(): void {
+		// Another plugin's REST call (Elementor's own MCP server starts the registry
+		// on every one) needs none of EMCP's abilities (3.23.1).
+		if ( class_exists( 'EMCP_Tools_Request_Scope' ) && EMCP_Tools_Request_Scope::skips_abilities() ) {
+			return;
+		}
 		// The ~80 ability classes are deferred off the boot path (memory); ensure
 		// they're loaded before the registrar instantiates them. Idempotent, and
 		// a no-op when boot() already loaded the surface for this request.
@@ -271,6 +276,12 @@ class EMCP_Tools_Plugin {
 		// when switched off, the abilities stay registered in core but no MCP
 		// server endpoint is created — nothing is exposed to AI agents.
 		if ( ! self::is_server_enabled() ) {
+			return;
+		}
+
+		// A REST call for another route (Elementor, core, any plugin) never reaches
+		// the server, and creating it registers every ability: skip it (3.23.1).
+		if ( class_exists( 'EMCP_Tools_Request_Scope' ) && EMCP_Tools_Request_Scope::skips_mcp_server() ) {
 			return;
 		}
 

@@ -1,0 +1,133 @@
+<?php
+/**
+ * Which REST requests need EMCP's backend and tool surface.
+ *
+ * Until 3.23.1 any /wp-json/ request loaded the admin REST controllers, about
+ * 80 ability classes and EMCP's MCP server, which registered every ability:
+ * about 0.3 s and 48 MB on each REST call of any plugin. The Elementor editor
+ * sends about 30 when it opens, and on a shared host that hit the process
+ * limit (HTTP 508). Now only EMCP's own namespaces, the MCP routes, the
+ * Abilities API and batch requests load them, and only the MCP routes create
+ * the server. A request whose route cannot be read still loads everything.
+ *
+ * @package EMCP_Tools
+ * @since   3.23.1
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Pure route reading for the boot gates.
+ */
+final class EMCP_Tools_Request_Scope {
+
+	/** Namespaces (first route segment) that load the backend and tool surface. */
+	const SURFACE_NAMESPACES = array( 'mcp', 'emcp-tools', 'wp-abilities', 'batch' );
+
+	/** Namespaces whose requests may be for an MCP server. */
+	const SERVER_NAMESPACES = array( 'mcp' );
+
+	/**
+	 * Pure: the REST route of a request, null when it is not a REST URL.
+	 *
+	 * @param string      $uri         Request URI.
+	 * @param string|null $query_route The rest_route query value, if any.
+	 * @param string      $prefix      REST URL prefix (rest_get_url_prefix()).
+	 */
+	public static function route_from( string $uri, ?string $query_route, string $prefix ): ?string {
+		if ( null !== $query_route && '' !== $query_route ) {
+			return '/' . ltrim( (string) strtok( $query_route, '?' ), '/' );
+		}
+		$path   = (string) strtok( $uri, '?' );
+		$needle = '/' . trim( $prefix, '/' );
+		$at     = strpos( $path . '/', $needle . '/' );
+		if ( '' === trim( $prefix, '/' ) || false === $at ) {
+			return null;
+		}
+		return '/' . ltrim( (string) substr( $path, $at + strlen( $needle ) ), '/' );
+	}
+
+	/**
+	 * Pure: the first segment of a route, lower case.
+	 *
+	 * @param string $route Route.
+	 */
+	public static function namespace_of( string $route ): string {
+		$parts = explode( '/', trim( $route, '/' ), 2 );
+		return strtolower( $parts[0] );
+	}
+
+	/**
+	 * Pure: whether a route needs the backend and tool surface. Null (route
+	 * unknown) does.
+	 *
+	 * @param string|null $route Route.
+	 */
+	public static function route_needs_surface( ?string $route ): bool {
+		return null === $route || in_array( self::namespace_of( $route ), self::SURFACE_NAMESPACES, true );
+	}
+
+	/**
+	 * Pure: whether a route may be for an MCP server. Null (route unknown) may.
+	 *
+	 * @param string|null $route Route.
+	 */
+	public static function route_needs_server( ?string $route ): bool {
+		return null === $route || in_array( self::namespace_of( $route ), self::SERVER_NAMESPACES, true );
+	}
+
+	/** The current request's REST route, null when it cannot be read. */
+	public static function current_route(): ?string {
+		if ( isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) && ! empty( $GLOBALS['wp']->query_vars['rest_route'] ) && is_string( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+			return self::route_from( '', $GLOBALS['wp']->query_vars['rest_route'], 'wp-json' );
+		}
+		$query  = isset( $_GET['rest_route'] ) && is_string( $_GET['rest_route'] ) ? wp_unslash( $_GET['rest_route'] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
+		$uri    = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$prefix = function_exists( 'rest_get_url_prefix' ) ? rest_get_url_prefix() : 'wp-json';
+		$route  = self::route_from( $uri, $query, $prefix );
+		if ( null === $route && 'wp-json' !== $prefix ) {
+			$route = self::route_from( $uri, null, 'wp-json' );
+		}
+		return $route;
+	}
+
+	/**
+	 * Pure: whether EMCP's abilities stay unregistered for this request.
+	 *
+	 * @param bool        $rest     A REST request.
+	 * @param string|null $route    Its route, null when unknown.
+	 * @param bool        $opted_in The emcp_tools_rest_needs_abilities filter asked for them.
+	 */
+	public static function skips_abilities_for( bool $rest, ?string $route, bool $opted_in ): bool {
+		return $rest && ! $opted_in && ! self::route_needs_surface( $route );
+	}
+
+	/**
+	 * Whether EMCP's abilities stay unregistered for this request: a REST call
+	 * for another route. Elementor 4.4 creates its own MCP server on every REST
+	 * request, which starts the abilities registry and so registered all of
+	 * EMCP's tools on each Elementor editor call. A plugin that runs EMCP's
+	 * abilities from its own REST route returns true from
+	 * `emcp_tools_rest_needs_abilities` (arguments: false, the route).
+	 */
+	public static function skips_abilities(): bool {
+		$rest = defined( 'REST_REQUEST' ) && REST_REQUEST;
+		if ( ! $rest ) {
+			return false;
+		}
+		$route = self::current_route();
+		$opt   = function_exists( 'apply_filters' ) && (bool) apply_filters( 'emcp_tools_rest_needs_abilities', false, $route );
+		return self::skips_abilities_for( true, $route, $opt );
+	}
+
+	/**
+	 * Whether this is a REST request (REST_REQUEST is defined from
+	 * rest_api_loaded on) whose route is known and needs no MCP server.
+	 */
+	public static function skips_mcp_server(): bool {
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return false;
+		}
+		return ! self::route_needs_server( self::current_route() );
+	}
+}

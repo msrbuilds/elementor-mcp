@@ -17,6 +17,13 @@ function get_option( $key, $default = false ) {
 	return $default;
 }
 function __( $text, $domain = '' ) { return $text; }
+function wp_unslash( $v ) { return $v; }
+function rest_get_url_prefix() { return 'wp-json'; }
+if ( in_array( $scenario, array( 'other-route', 'mcp-route' ), true ) ) {
+	define( 'REST_REQUEST', true );
+	$_SERVER['REQUEST_URI'] = 'other-route' === $scenario ? '/wp-json/wp/v2/types?_fields=name' : '/wp-json/mcp/emcp-tools-server';
+}
+require dirname( __DIR__, 2 ) . '/includes/class-request-scope.php';
 function wp_get_ability( $name ) {
 	global $lookups, $initialized, $plugin, $names;
 	++$lookups;
