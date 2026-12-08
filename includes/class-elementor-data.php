@@ -51,6 +51,29 @@ class EMCP_Tools_Data {
 	}
 
 	/**
+	 * Drop Elementor's cached page-settings model for a post.
+	 *
+	 * Elementor keeps it for the life of the process and only clears it when it
+	 * saves the settings itself. History undo restores the meta directly, so a
+	 * long-running process would otherwise render the CSS from the old values.
+	 * There is no public method for this.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	private static function forget_page_settings_model( int $post_id ): void {
+		$class = '\Elementor\Core\Settings\Base\Manager';
+		if ( ! property_exists( $class, 'models_cache' ) ) {
+			return;
+		}
+		$manager  = \Elementor\Core\Settings\Manager::get_settings_managers( 'page' );
+		$property = new \ReflectionProperty( $class, 'models_cache' );
+		$property->setAccessible( true ); // Required before PHP 8.1.
+		$models = $property->getValue( $manager );
+		unset( $models[ $post_id ] );
+		$property->setValue( $manager, $models );
+	}
+
+	/**
 	 * Write Elementor post-{id}.css immediately.
 	 *
 	 * Document::save() deletes that file and regenerates it on the next frontend
@@ -67,6 +90,7 @@ class EMCP_Tools_Data {
 			return true;
 		}
 		try {
+			self::forget_page_settings_model( $post_id );
 			\Elementor\Core\Files\CSS\Post::create( $post_id )->update();
 		} catch ( \Throwable $e ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
