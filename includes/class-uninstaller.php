@@ -57,7 +57,11 @@ class EMCP_Tools_Uninstaller {
 		delete_option( 'emcp_tools_cloud_connection' );
 		delete_option( 'emcp_tools_site_uuid' );
 		delete_option( 'emcp_tools_cloud_base_url' );
+		delete_option( 'emcp_tools_cloud_site_name_sent' );
+		delete_option( 'emcp_tools_cloud_site_name_hold' );
 		delete_transient( 'emcp_tools_cloud_pending' );
+		wp_clear_scheduled_hook( 'emcp_tools_cloud_keepalive' );
+		wp_clear_scheduled_hook( 'emcp_tools_cloud_site_name' );
 		delete_transient( 'emcp_tools_pro_prompts_bundle' );
 		delete_transient( 'emcp_tools_pro_templates_bundle' );
 		delete_transient( 'emcp_tools_pro_brand_kits_bundle' );

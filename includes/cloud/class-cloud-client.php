@@ -74,6 +74,15 @@ class EMCP_Tools_Cloud_Client {
 	 * @param array  $body JSON body.
 	 * @return array|\WP_Error
 	 */
+	public static function post( string $path, array $body ) {
+		return self::authed( 'POST', $path, $body );
+	}
+
+	/**
+	 * @param string $path Path.
+	 * @param array  $body JSON body.
+	 * @return array|\WP_Error
+	 */
 	public static function put( string $path, array $body ) {
 		return self::authed( 'PUT', $path, $body );
 	}

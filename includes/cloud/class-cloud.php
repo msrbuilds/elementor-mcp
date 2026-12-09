@@ -117,6 +117,9 @@ class EMCP_Tools_Cloud {
 	 */
 	public static function clear_connection(): void {
 		delete_option( self::OPTION_CONNECTION );
+		// A new connection reports the site title again (EMCP_Tools_Cloud_Site_Name).
+		delete_option( 'emcp_tools_cloud_site_name_sent' );
+		delete_option( 'emcp_tools_cloud_site_name_hold' );
 	}
 
 	/**

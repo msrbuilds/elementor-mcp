@@ -104,7 +104,7 @@ class EMCP_Tools_Cloud_Onboarding {
 				'workspace' => $workspace, 'siteUuid' => $pending['onboarding_site_uuid'], 'clientId' => $pending['client_id'],
 				'redirectUri' => EMCP_Tools_Cloud_Connect::redirect_uri(), 'registrationProof' => $pending['registration_proof'],
 				'challenge' => EMCP_Tools_OAuth_Util::code_challenge_s256( $pending['verifier'] ),
-				'name' => substr( get_bloginfo( 'name' ), 0, 200 ), 'gateway' => $gateway,
+				'name' => substr( class_exists( 'EMCP_Tools_Cloud_Site_Name' ) ? EMCP_Tools_Cloud_Site_Name::title() : get_bloginfo( 'name' ), 0, 200 ), 'gateway' => $gateway,
 			) ),
 		) );
 		if ( is_wp_error( $response ) || 408 === (int) $response['code'] || 429 === (int) $response['code'] || (int) $response['code'] >= 500 ) {

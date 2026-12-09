@@ -51,6 +51,9 @@ class EMCP_Tools_Cloud_Connect {
 		add_action( 'admin_post_' . self::ACTION_REISSUE, array( __CLASS__, 'handle_gateway_reissue' ) );
 		add_action( 'admin_post_' . self::ACTION_GATEWAY_OFF, array( __CLASS__, 'handle_gateway_off' ) );
 		add_action( self::KEEPALIVE_HOOK, array( __CLASS__, 'keepalive_tick' ) );
+		if ( class_exists( 'EMCP_Tools_Cloud_Site_Name' ) ) {
+			EMCP_Tools_Cloud_Site_Name::init();
+		}
 		if ( ! wp_next_scheduled( self::KEEPALIVE_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::KEEPALIVE_HOOK );
 		}
@@ -101,6 +104,19 @@ class EMCP_Tools_Cloud_Connect {
 	}
 
 	/**
+	 * The address Cloud records for this site. This is the only side that knows
+	 * about an administrator's Server URL override and WordPress subdirectory, so
+	 * the connect flow and later reports send it directly.
+	 *
+	 * @return string
+	 */
+	public static function public_base(): string {
+		return class_exists( 'EMCP_Tools_Site_Context' )
+			? EMCP_Tools_Site_Context::public_base_url()
+			: rtrim( (string) home_url(), '/' );
+	}
+
+	/**
 	 * Build the browser authorize URL (PKCE + state carrying site identity).
 	 *
 	 * @param string $client_id Registered client id.
@@ -112,12 +128,8 @@ class EMCP_Tools_Cloud_Connect {
 	public static function authorize_url( string $client_id, string $verifier, string $csrf, string $registration_proof = '', string $expected_workspace = '' ): string {
 		$state_payload = array(
 			'site_uuid' => EMCP_Tools_Cloud::site_uuid(),
-			'name'      => (string) get_bloginfo( 'name' ),
-			// This is the only side that knows about an administrator's Server URL
-			// override and WordPress subdirectory, so send the callback base directly.
-			'base'      => class_exists( 'EMCP_Tools_Site_Context' )
-				? EMCP_Tools_Site_Context::public_base_url()
-				: rtrim( (string) home_url(), '/' ),
+			'name'      => class_exists( 'EMCP_Tools_Cloud_Site_Name' ) ? EMCP_Tools_Cloud_Site_Name::title() : (string) get_bloginfo( 'name' ),
+			'base'      => self::public_base(),
 			'csrf'      => $csrf,
 		);
 		if ( '' !== $registration_proof ) {
@@ -330,6 +342,9 @@ class EMCP_Tools_Cloud_Connect {
 	 */
 	public static function keepalive_tick(): void {
 		self::keepalive();
+		if ( class_exists( 'EMCP_Tools_Cloud_Site_Name' ) ) {
+			EMCP_Tools_Cloud_Site_Name::sync();
+		}
 		if ( ! get_option( self::OPTION_GATEWAY_TOKENS_EXTENDED ) && EMCP_Tools_Gateway_Credential::extend_existing_tokens() ) {
 			update_option( self::OPTION_GATEWAY_TOKENS_EXTENDED, 1, false );
 		}

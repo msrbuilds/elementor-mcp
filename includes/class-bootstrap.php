@@ -274,6 +274,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-http.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-connect.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-client.php';
+		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-site-name.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-gateway-credential.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-cloud-sync.php';
 		require_once EMCP_TOOLS_DIR . 'includes/cloud/class-sandbox-cloud-state.php';
