@@ -54,7 +54,12 @@ class EMCP_Tools_Dispatcher_Abilities {
 				}
 			}
 		}
-		return $names;
+		// Other plugins' MCP abilities, when the Tools screen setting is on
+		// (issue #224), so call-tool reaches them as the full server does.
+		if ( ! class_exists( 'EMCP_Tools_MCP_Passthrough' ) ) {
+			require_once dirname( __DIR__ ) . '/class-mcp-passthrough.php';
+		}
+		return array_merge( $names, EMCP_Tools_MCP_Passthrough::names( $names ) );
 	}
 
 	/**

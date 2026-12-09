@@ -50,4 +50,17 @@ final class McpServerRegistrationTest extends TestCase {
 		$result = $this->run_fixture( 'mcp-route' );
 		$this->assertSame( 'emcp-tools-server', $result['servers'][0]['id'] );
 	}
+
+	public function test_other_plugins_mcp_abilities_join_the_server_only_when_switched_on(): void {
+		$this->assertSame( array( 'emcp-tools/list-pages' ), $this->run_fixture( 'lazy' )['servers'][0]['tools'], 'off by default' );
+		$this->assertSame(
+			array( 'emcp-tools/list-pages', 'fluent-cart/list-orders', 'fluent-cart/get-order' ),
+			$this->run_fixture( 'passthrough' )['servers'][0]['tools']
+		);
+		$this->assertSame(
+			array( 'emcp-tools/list-pages', 'fluent-cart/get-order' ),
+			$this->run_fixture( 'passthrough-disabled' )['servers'][0]['tools'],
+			'an ability switched off on the Tools screen stays off'
+		);
+	}
 }

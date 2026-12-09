@@ -90,6 +90,18 @@ describe( 'tools model', () => {
 		} );
 	} );
 
+	it( "carries the other plugins' MCP tools switch both ways", () => {
+		expect(
+			valuesFromPayload( { ...payload, passthrough: true } ).passthrough
+		).toBe( true );
+		expect( valuesFromPayload( payload ).passthrough ).toBe( false );
+		expect( payloadFromDiff( { passthrough: true } ) ).toEqual( {
+			enable: [],
+			disable: [],
+			mcp_passthrough: true,
+		} );
+	} );
+
 	it( 'filters by tab, search, risk and status together', () => {
 		const values = valuesFromPayload( payload );
 		const base = {

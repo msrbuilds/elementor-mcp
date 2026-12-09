@@ -425,6 +425,33 @@ export function ToolsScreen( { data: initialData } ) {
 						</div>
 					</div>
 				</Card>
+				<Card>
+					<div className="eui-tools__mode">
+						<Toggle
+							checked={ values.passthrough }
+							onChange={ ( v ) => setValue( 'passthrough', v ) }
+							label={ __(
+								"Include other plugins' MCP tools",
+								'emcp-tools'
+							) }
+							hideLabel
+						/>
+						<div>
+							<p className="eui-tools__mode-title">
+								{ __(
+									"Include other plugins' MCP tools",
+									'emcp-tools'
+								) }
+							</p>
+							<p className="eui-tools__mode-desc">
+								{ __(
+									"Adds the tools other plugins mark for MCP clients, such as FluentCart, to this connection. Each runs with its plugin's own permission checks. Switch single ones off on the Plugins tab.",
+									'emcp-tools'
+								) }
+							</p>
+						</div>
+					</div>
+				</Card>
 				{ null !== values.themerPhp && (
 					<Card>
 						<div className="eui-tools__mode">

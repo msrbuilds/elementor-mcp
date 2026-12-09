@@ -14,6 +14,12 @@ function get_option( $key, $default = false ) {
 	if ( 'emcp_tools_dispatcher_mode' === $key && 'compact' === $scenario ) {
 		return '1';
 	}
+	if ( 'emcp_tools_mcp_passthrough' === $key && 0 === strpos( $scenario, 'passthrough' ) ) {
+		return '1';
+	}
+	if ( 'emcp_tools_disabled_tools' === $key && 'passthrough-disabled' === $scenario ) {
+		return array( 'fluent-cart/list-orders' );
+	}
 	return $default;
 }
 function __( $text, $domain = '' ) { return $text; }
@@ -33,6 +39,21 @@ function wp_get_ability( $name ) {
 		$property->setValue( $plugin, $names );
 	}
 	return null;
+}
+function wp_get_abilities() {
+	$make = static function ( string $name, array $meta ) {
+		return new class( $name, $meta ) {
+			public function __construct( private string $name, private array $meta ) {}
+			public function get_name() { return $this->name; }
+			public function get_meta() { return $this->meta; }
+		};
+	};
+	return array(
+		$make( 'emcp-tools/list-pages', array( 'mcp' => array( 'public' => true ) ) ),
+		$make( 'fluent-cart/list-orders', array( 'mcp' => array( 'public' => true ) ) ),
+		$make( 'fluent-cart/get-order', array( 'mcp' => array( 'public' => true ) ) ),
+		$make( 'other/private', array() ),
+	);
 }
 class EMCP_Tools_Site_Context {
 	public static function server_instructions() { return 'Fixture'; }

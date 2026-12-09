@@ -161,6 +161,29 @@ describe( 'ToolsScreen', () => {
 		);
 	} );
 
+	it( "saves the other plugins' MCP tools switch", async () => {
+		apiFetch.mockResolvedValue( {
+			...data,
+			passthrough: true,
+			ignored: [],
+		} );
+		mount();
+		await userEvent.click(
+			screen.getByRole( 'switch', {
+				name: "Include other plugins' MCP tools",
+			} )
+		);
+		await userEvent.click(
+			screen.getByRole( 'button', { name: 'Save changes' } )
+		);
+		expect( apiFetch ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				path: '/emcp-tools/v1/admin/tools',
+				data: { enable: [], disable: [], mcp_passthrough: true },
+			} )
+		);
+	} );
+
 	it( 'keeps a toggle flipped during an in-flight save dirty', async () => {
 		let resolve;
 		apiFetch.mockImplementation(

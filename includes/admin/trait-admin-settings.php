@@ -755,7 +755,8 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$previous = (array) get_option( self::OPTION_DISABLED_TOOLS, array() );
 			return array_values( array_unique( array_merge(
 				array_diff( $visible, $enabled ),
-				array_intersect( $hidden, $previous )
+				array_intersect( $hidden, $previous ),
+				self::foreign_disabled( $previous )
 			) ) );
 		}
 
@@ -765,6 +766,22 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		if ( ! is_array( $input ) ) {
 			return array();
 		}
-		return array_values( array_intersect( $all_tools, array_map( 'sanitize_text_field', $input ) ) );
+		$input = array_map( 'sanitize_text_field', array_filter( $input, 'is_scalar' ) );
+		return array_values( array_unique( array_merge( array_intersect( $all_tools, $input ), self::foreign_disabled( $input ) ) ) );
+	}
+
+	/**
+	 * Other plugins' abilities in a disabled list (issue #224). They are not
+	 * catalog slugs, so the catalog intersection would drop them and switch a
+	 * turned-off pass-through tool back on.
+	 *
+	 * @param array $list Disabled list.
+	 * @return string[]
+	 */
+	private static function foreign_disabled( array $list ): array {
+		if ( ! class_exists( 'EMCP_Tools_MCP_Passthrough' ) ) {
+			require_once dirname( __DIR__ ) . '/class-mcp-passthrough.php';
+		}
+		return EMCP_Tools_MCP_Passthrough::foreign_names( $list );
 	}
 }

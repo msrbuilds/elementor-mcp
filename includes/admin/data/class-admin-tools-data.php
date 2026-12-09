@@ -153,6 +153,13 @@ final class EMCP_Tools_Admin_Tools_Data {
 			);
 		}
 
+		$passthrough = self::passthrough_category( $disabled );
+		if ( $passthrough && isset( $labels['plugins'] ) && in_array( 'plugins', $visible, true ) ) {
+			$categories[] = $passthrough['category'];
+			$enabled      = array_merge( $enabled, $passthrough['enabled'] );
+			$present[]    = 'plugins';
+		}
+
 		$tabs = array();
 		foreach ( self::tab_order( array_values( array_unique( $present ) ) ) as $tab ) {
 			$tabs[] = array(
@@ -168,12 +175,83 @@ final class EMCP_Tools_Admin_Tools_Data {
 			'enabled'         => $enabled,
 			'dispatcher'      => '1' === (string) get_option( 'emcp_tools_dispatcher_mode', '0' ),
 			'autoEnable'      => '1' === (string) get_option( EMCP_Tools_Admin::OPTION_AUTO_ENABLE_NEW_TOOLS, '0' ),
+			'passthrough'     => self::passthrough_on(),
 			'themerPhp'       => $themer_on ? '1' === (string) get_option( 'emcp_tools_themer_php_enabled', '0' ) : null,
 			'defaults'        => array_values( array_intersect( $this->admin->default_disabled_tool_slugs(), array_keys( $enabled ) ) ),
 			'elementorActive' => $elementor,
 			'licensed'        => $licensed,
 			'upgradeUrl'      => function_exists( 'emcp_tools_upgrade_url' ) ? emcp_tools_upgrade_url() : 'https://emcptools.com/pricing',
 		);
+	}
+
+	/** Whether "Include other plugins' MCP tools" is on. */
+	public static function passthrough_on(): bool {
+		self::load_passthrough();
+		return EMCP_Tools_MCP_Passthrough::enabled();
+	}
+
+	/**
+	 * Abilities other plugins mark for MCP clients (issue #224), every one,
+	 * whatever the setting: the setting only decides whether they are usable.
+	 *
+	 * @return string[]
+	 */
+	public static function passthrough_slugs(): array {
+		self::load_passthrough();
+		return array_keys( EMCP_Tools_MCP_Passthrough::candidates( EMCP_Tools_MCP_Passthrough::CORE_CONTEXT ) );
+	}
+
+	/**
+	 * The Plugins-tab category listing other plugins' MCP tools, null when
+	 * there are none.
+	 *
+	 * @param string[] $disabled Stored disabled slugs.
+	 * @return array{category: array, enabled: array<string,bool>}|null
+	 */
+	private static function passthrough_category( array $disabled ): ?array {
+		self::load_passthrough();
+		$candidates = EMCP_Tools_MCP_Passthrough::candidates( EMCP_Tools_MCP_Passthrough::CORE_CONTEXT );
+		if ( ! $candidates ) {
+			return null;
+		}
+		$on      = EMCP_Tools_MCP_Passthrough::enabled();
+		$tools   = array();
+		$enabled = array();
+		foreach ( $candidates as $slug => $info ) {
+			$badges    = $info['destructive'] ? array( 'destructive' ) : ( $info['readonly'] ? array( 'read-only' ) : array() );
+			$tools[]   = array(
+				'slug'            => (string) $slug,
+				'name'            => '' !== $info['label'] ? $info['label'] : (string) $slug,
+				'description'     => $info['description'],
+				'risk'            => self::risk( $badges ),
+				'available'       => $on,
+				'requirement'     => $on ? '' : __( 'Setting off', 'emcp-tools' ),
+				'requirementNote' => $on ? '' : __( 'Turn on "Include other plugins\' MCP tools" above to use it.', 'emcp-tools' ),
+				'operations'      => array(),
+			);
+			$enabled[ (string) $slug ] = ! in_array( $slug, $disabled, true );
+		}
+		return array(
+			'category' => array(
+				'id'         => 'mcp_passthrough',
+				'label'      => __( 'Other plugins\' MCP tools', 'emcp-tools' ),
+				'platform'   => 'plugins',
+				'group'      => '',
+				'groupLabel' => '',
+				'note'       => __( 'Tools that other plugins mark for MCP clients. They run with each plugin\'s own permission checks.', 'emcp-tools' ),
+				'notice'     => null,
+				'danger'     => false,
+				'proLocked'  => false,
+				'tools'      => $tools,
+			),
+			'enabled'  => $enabled,
+		);
+	}
+
+	private static function load_passthrough(): void {
+		if ( ! class_exists( 'EMCP_Tools_MCP_Passthrough' ) ) {
+			require_once dirname( __DIR__, 2 ) . '/class-mcp-passthrough.php';
+		}
 	}
 
 	/**

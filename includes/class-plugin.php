@@ -308,6 +308,10 @@ class EMCP_Tools_Plugin {
 					$tools[] = $emcp_core_ability;
 				}
 			}
+
+			// Other plugins' abilities marked for MCP clients, when the Tools
+			// screen setting is on (off by default; issue #224).
+			$tools = array_merge( $tools, self::passthrough_names( $tools ) );
 		}
 
 		$mcp_adapter->create_server(
@@ -328,6 +332,22 @@ class EMCP_Tools_Plugin {
 				? array( 'EMCP_Tools_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
+	}
+
+	/**
+	 * Other plugins' MCP abilities to add to a tool list (none while the
+	 * "Include other plugins' MCP tools" setting is off).
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param string[] $taken Ability names already on the list.
+	 * @return string[]
+	 */
+	public static function passthrough_names( array $taken ): array {
+		if ( ! class_exists( 'EMCP_Tools_MCP_Passthrough' ) ) {
+			require_once __DIR__ . '/class-mcp-passthrough.php';
+		}
+		return EMCP_Tools_MCP_Passthrough::names( $taken );
 	}
 
 	/**
