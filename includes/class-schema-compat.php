@@ -34,6 +34,9 @@ class EMCP_Tools_Schema_Compat {
 
 	const STRICT_OPTION = 'emcp_tools_strict_schemas';
 
+	/** Compact-mode tools whose `arguments` belong to another tool, checked by that tool's own wrapper. */
+	const META_TOOLS = array( 'emcp-tools/call-tool', 'emcp-tools/get-tool-schema', 'emcp-tools/list-tools' );
+
 	/**
 	 * Registers an ability with normalized (and optionally strict) schemas.
 	 *
@@ -171,8 +174,11 @@ class EMCP_Tools_Schema_Compat {
 			}
 			// A read tool given a post id reads only posts the user may read (security
 			// report 2026-12-02, finding 2).
-			if ( $readonly && isset( $call_args[0] ) ) {
-				$denied = EMCP_Tools_Post_Read_Access::refusal( $call_args[0] );
+			// call-tool's inner tool runs through its own wrapper, which checks it.
+			if ( isset( $call_args[0] ) && ! in_array( $name, self::META_TOOLS, true ) ) {
+				$denied = $readonly
+					? EMCP_Tools_Post_Read_Access::refusal( $call_args[0] )
+					: EMCP_Tools_Post_Read_Access::write_refusal( $call_args[0] );
 				if ( $denied ) {
 					return $denied;
 				}

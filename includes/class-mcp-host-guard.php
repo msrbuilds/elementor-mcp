@@ -54,7 +54,7 @@ class EMCP_Tools_MCP_Host_Guard {
 
 	/** Whether a REST route is (under) the EMCP MCP server route. */
 	public static function is_mcp_route( string $route ): bool {
-		return 0 === strpos( $route, '/mcp/emcp-tools-server' );
+		return 0 === stripos( $route, '/mcp/emcp-tools-server' ); // Routes match without regard to case.
 	}
 
 	/** Whether a REST route is (under) the EMCP OAuth namespace. */

@@ -86,6 +86,31 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * Keeps web servers that read these files from serving the mirror: it can hold
+	 * private and draft pages (security report GHSA-8rqg). nginx ignores both files,
+	 * so the folder stays reachable there by its predictable path.
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param string $dir Mirror folder.
+	 */
+	public static function protect_dir( string $dir ): void {
+		if ( ! class_exists( 'EMCP_Tools_File_Quarantine' ) && defined( 'EMCP_TOOLS_DIR' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-file-quarantine.php'; // Its deny rules.
+		}
+		$files = array(
+			'.htaccess'  => EMCP_Tools_File_Quarantine::htaccess_rules(),
+			'web.config' => EMCP_Tools_File_Quarantine::web_config_rules(),
+			'index.php'  => "<?php\n// Silence is golden.\n",
+		);
+		foreach ( $files as $name => $body ) {
+			if ( ! is_file( $dir . '/' . $name ) ) {
+				@file_put_contents( $dir . '/' . $name, $body ); // phpcs:ignore
+			}
+		}
+	}
+
+	/**
 	 * Export one post to the mirror.
 	 *
 	 * @param int $post_id Post ID.
@@ -125,6 +150,7 @@ class EMCP_Tools_Content_Mirror {
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'emcp-tools' ) );
 		}
+		self::protect_dir( $dir );
 		if ( ! is_file( $dir . '/.gitignore' ) ) {
 			// Do NOT ignore json — this dir is meant to be committed. Keep a README hint.
 			@file_put_contents( $dir . '/README.txt', "EMCP content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore

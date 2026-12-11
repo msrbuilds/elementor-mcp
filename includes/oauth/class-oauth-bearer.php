@@ -140,7 +140,8 @@ class EMCP_Tools_OAuth_Bearer {
 		if ( 401 !== $status && 403 !== $status ) {
 			return $response;
 		}
-		if ( false === strpos( (string) $request->get_route(), 'mcp/emcp-tools-server' ) ) {
+		// WordPress matches routes without regard to case, so this does too.
+		if ( false === stripos( (string) $request->get_route(), 'mcp/emcp-tools-server' ) ) {
 			return $response;
 		}
 		$response->header( 'WWW-Authenticate', self::challenge_value() );

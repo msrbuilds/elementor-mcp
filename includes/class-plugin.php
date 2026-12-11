@@ -125,6 +125,12 @@ class EMCP_Tools_Plugin {
 		// expose every registered tool regardless of what the user disabled.
 		add_filter( 'emcp_tools_ability_names', array( $this, 'filter_disabled_tools' ) );
 
+		// With the server switched off, EMCP's tools answer no remote call: the core
+		// Abilities REST route ran them anyway (security report GHSA-x539).
+		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'refuse_core_route_when_off' ), 10, 3 );
+		// Tools that ship switched off are switched off before any of them can run.
+		add_action( 'init', array( __CLASS__, 'ensure_tool_defaults' ), 1 );
+
 		// Refuse MCP requests whose Host header no longer matches this site's
 		// home host (connector left pointed at an old/temporary domain).
 		require_once EMCP_TOOLS_DIR . 'includes/class-mcp-host-guard.php';
@@ -181,6 +187,83 @@ class EMCP_Tools_Plugin {
 	}
 
 	/**
+	 * Refuses the core Abilities REST routes for EMCP's tools while the server is
+	 * switched off. Hooked on `rest_request_before_callbacks`.
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param mixed $response Response so far.
+	 * @param mixed $handler  Route handler.
+	 * @param mixed $request  WP_REST_Request.
+	 * @return mixed
+	 */
+	public static function refuse_core_route_when_off( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! is_object( $request ) || ! method_exists( $request, 'get_route' ) ) {
+			return $response;
+		}
+		$name = method_exists( $request, 'get_param' ) ? $request->get_param( 'name' ) : '';
+		if ( ! self::is_core_ability_route( (string) $request->get_route(), is_scalar( $name ) ? (string) $name : '' ) || self::is_server_enabled() ) {
+			return $response;
+		}
+		return new WP_Error(
+			'emcp_tools_server_off',
+			__( 'EMCP Tools is switched off on this site. An administrator can turn it on under EMCP Tools, Connection.', 'emcp-tools' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
+	 * Whether a REST route is a core Abilities route for one of EMCP's tools.
+	 * WordPress matches routes without regard to case, so this does too.
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param string $route Request route.
+	 * @param string $name  The route's `name` parameter.
+	 */
+	public static function is_core_ability_route( string $route, string $name ): bool {
+		$route = strtolower( rawurldecode( $route ) );
+		if ( 0 !== strpos( $route, '/wp-abilities/' ) ) {
+			return false;
+		}
+		return 0 === strpos( strtolower( rawurldecode( $name ) ), 'emcp-tools/' ) || false !== strpos( $route, '/emcp-tools/' );
+	}
+
+	/** Plugin version whose tool defaults were last checked outside wp-admin. */
+	const OPTION_DEFAULTS_CHECKED = 'emcp_tools_defaults_checked';
+
+	/**
+	 * Applies the versioned tool defaults (tools that ship switched off) before any
+	 * tool can run. They were applied on `admin_init` only, so after an update a new
+	 * tool that ships off ran through REST or MCP until an admin page loaded
+	 * (security report GHSA-x539). Checked once per plugin version.
+	 *
+	 * @since 3.23.1
+	 */
+	public static function ensure_tool_defaults(): void {
+		static $done = false;
+		if ( $done || ! defined( 'EMCP_TOOLS_VERSION' ) ) {
+			return;
+		}
+		$done = true;
+		if ( EMCP_TOOLS_VERSION === (string) get_option( self::OPTION_DEFAULTS_CHECKED, '' ) ) {
+			return;
+		}
+		if ( ! class_exists( 'EMCP_Tools_Admin' ) && class_exists( 'EMCP_Tools_Bootstrap' ) ) {
+			EMCP_Tools_Bootstrap::require_admin_classes();
+		}
+		if ( ! class_exists( 'EMCP_Tools_Admin' ) ) {
+			return;
+		}
+		try {
+			( new EMCP_Tools_Admin() )->maybe_apply_default_disabled_tools();
+		} catch ( \Throwable $e ) {
+			return;
+		}
+		update_option( self::OPTION_DEFAULTS_CHECKED, EMCP_TOOLS_VERSION, true );
+	}
+
+	/**
 	 * Option: "compact tool mode" (the meta-tool dispatcher). Default OFF.
 	 *
 	 * @var string
@@ -234,6 +317,7 @@ class EMCP_Tools_Plugin {
 		// they're loaded before the registrar instantiates them. Idempotent, and
 		// a no-op when boot() already loaded the surface for this request.
 		EMCP_Tools_Bootstrap::load_mcp_surface();
+		self::ensure_tool_defaults();
 		$this->ability_names = $this->registrar->register_all( EMCP_Tools_Bootstrap::elementor_active() );
 	}
 

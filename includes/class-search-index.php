@@ -149,6 +149,17 @@ class EMCP_Tools_Search_Index {
 		}
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
 
+		// One query for the posts the read check below looks at, not one per row.
+		if ( function_exists( '_prime_post_caches' ) ) {
+			$post_ids = array();
+			foreach ( $rows as $r ) {
+				if ( in_array( (string) ( $r['object_type'] ?? '' ), array( 'page', 'template' ), true ) ) {
+					$post_ids[] = (int) ( $r['object_id'] ?? 0 );
+				}
+			}
+			_prime_post_caches( array_filter( array_unique( $post_ids ) ), false, false );
+		}
+
 		$docs = array();
 		foreach ( $rows as $r ) {
 			$meta = null;
@@ -157,6 +168,11 @@ class EMCP_Tools_Search_Index {
 				if ( is_array( $decoded ) ) {
 					$meta = $decoded;
 				}
+			}
+			// Pages and templates are posts: a result shows only posts the user may
+			// read, so unpublished titles and text stay with those who can see them.
+			if ( in_array( (string) ( $r['object_type'] ?? '' ), array( 'page', 'template' ), true ) && ! self::readable( (int) ( $r['object_id'] ?? 0 ) ) ) {
+				continue;
 			}
 			$docs[] = array(
 				'object_type' => (string) ( $r['object_type'] ?? '' ),
@@ -168,6 +184,23 @@ class EMCP_Tools_Search_Index {
 		}
 
 		return EMCP_Tools_Search_Ranker::rank( $docs, $query, $limit );
+	}
+
+	/**
+	 * Whether a page or template result may be shown to the current user.
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param int $post_id Post id.
+	 */
+	public static function readable( int $post_id ): bool {
+		if ( $post_id <= 0 ) {
+			return false;
+		}
+		if ( class_exists( 'EMCP_Tools_Post_Read_Access' ) ) {
+			return true === EMCP_Tools_Post_Read_Access::can_read( $post_id );
+		}
+		return current_user_can( 'edit_post', $post_id );
 	}
 
 	/**

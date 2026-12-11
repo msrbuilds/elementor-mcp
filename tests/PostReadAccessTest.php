@@ -33,8 +33,81 @@ final class PostReadAccessTest extends TestCase {
 		);
 	}
 
+	/** @var array<string,bool> kind:id => may edit */
+	private array $editable = array();
+
 	protected function tearDown(): void {
 		\EMCP_Tools_Post_Read_Access::use_checker( null );
+		\EMCP_Tools_Post_Read_Access::use_editor( null );
+	}
+
+	private function named( string $name, bool $readonly, int &$ran ): callable {
+		\EMCP_Tools_Post_Read_Access::use_editor(
+			function ( string $kind, int $id ): ?bool {
+				return $this->editable[ $kind . ':' . $id ] ?? null;
+			}
+		);
+		return Post_Read_Compat::wrap(
+			static function () use ( &$ran ) {
+				++$ran;
+				return array( 'ok' => true );
+			},
+			$name,
+			$readonly
+		);
+	}
+
+	/** A negative id skipped the check, and the tools' absint() then read the post (GHSA-6882 follow-up). */
+	public function test_a_negative_post_id_is_checked_as_the_post_it_names(): void {
+		$this->readable[42] = false;
+		foreach ( array( -42, '-42', '42abc', 42.0 ) as $id ) {
+			$ran = 0;
+			$res = self::tool( true, $ran )( array( 'post_id' => $id ) );
+			$this->assertInstanceOf( \WP_Error::class, $res, var_export( $id, true ) );
+			$this->assertSame( 0, $ran );
+		}
+	}
+
+	public function test_a_read_dispatcher_checks_the_post_inside_arguments(): void {
+		$this->readable[42] = false;
+		$ran                = 0;
+		$res                = $this->named( 'emcp-tools/slimseo-read', true, $ran )( array( 'operation' => 'get-post-seo', 'arguments' => array( 'post_id' => 42 ) ) );
+		$this->assertSame( 'cannot_read_post', $res->get_error_code() );
+		$this->assertSame( 0, $ran );
+	}
+
+	/** Integration write tools checked only edit_posts (GHSA-qhfw, GHSA-8c65). */
+	public function test_a_write_tool_needs_edit_access_to_the_post_it_names(): void {
+		$this->editable['post:7'] = false;
+		$ran                      = 0;
+		$res                      = $this->named( 'emcp-tools/spectra-write', false, $ran )( array( 'operation' => 'add-block', 'arguments' => array( 'post_id' => -7 ) ) );
+		$this->assertSame( 'cannot_edit_post', $res->get_error_code() );
+		$this->assertSame( 0, $ran );
+
+		$this->editable['post:7'] = true;
+		$this->named( 'emcp-tools/spectra-write', false, $ran )( array( 'operation' => 'add-block', 'arguments' => array( 'post_id' => 7 ) ) );
+		$this->assertSame( 1, $ran );
+	}
+
+	public function test_a_write_tool_needs_edit_access_to_the_term_it_names(): void {
+		$this->editable['term:3'] = false;
+		$ran                      = 0;
+		$res                      = $this->named( 'emcp-tools/slimseo-write', false, $ran )( array( 'operation' => 'update-term-seo', 'arguments' => array( 'term_id' => 3 ) ) );
+		$this->assertSame( 'cannot_edit_term', $res->get_error_code() );
+		$this->assertSame( 0, $ran );
+	}
+
+	public function test_a_missing_object_is_left_to_the_write_tool(): void {
+		$ran = 0;
+		$this->named( 'emcp-tools/update-post', false, $ran )( array( 'post_id' => 999 ) );
+		$this->assertSame( 1, $ran );
+	}
+
+	public function test_call_tool_leaves_the_check_to_the_tool_it_runs(): void {
+		$this->editable['post:7'] = false;
+		$ran                      = 0;
+		$this->named( 'emcp-tools/call-tool', false, $ran )( array( 'name' => 'emcp-tools/get-post', 'arguments' => array( 'post_id' => 7 ) ) );
+		$this->assertSame( 1, $ran );
 	}
 
 	private static function tool( bool $readonly, int &$ran ): callable {

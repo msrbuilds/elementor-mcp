@@ -110,11 +110,19 @@ class EMCP_Tools_Content_Mirror_Abilities {
 	 */
 	public function execute_export( $input ) {
 		if ( isset( $input['post_id'] ) && (int) $input['post_id'] > 0 ) {
+			// An export copies the page's data into a shared folder: only someone who
+			// may edit the page exports it (security report GHSA-8rqg).
+			if ( ! current_user_can( 'edit_post', (int) $input['post_id'] ) ) {
+				return new WP_Error( 'cannot_edit_post', __( 'You are not allowed to export this post.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
 			$path = EMCP_Tools_Content_Mirror::export_post( (int) $input['post_id'] );
 			if ( is_wp_error( $path ) ) {
 				return $path;
 			}
 			return array( 'exported' => $path );
+		}
+		if ( ! current_user_can( 'edit_others_pages' ) || ! current_user_can( 'edit_others_posts' ) ) {
+			return new WP_Error( 'cannot_export_all', __( 'Exporting every page needs permission to edit other users\' pages and posts. Pass a post_id to export one of yours.', 'emcp-tools' ), array( 'status' => 403 ) );
 		}
 		return array( 'exported_all' => EMCP_Tools_Content_Mirror::export_all() );
 	}
@@ -149,6 +157,11 @@ class EMCP_Tools_Content_Mirror_Abilities {
 		foreach ( (array) glob( $dir . '/*.json' ) as $file ) {
 			$decoded = json_decode( (string) file_get_contents( $file ), true );
 			if ( ! is_array( $decoded ) ) {
+				continue;
+			}
+			// List only pages the user may edit (security report GHSA-8rqg).
+			$id = (int) ( $decoded['id'] ?? 0 );
+			if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) ) {
 				continue;
 			}
 			$exports[] = array(

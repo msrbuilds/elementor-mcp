@@ -93,6 +93,10 @@ class EMCP_Tools_Snapshot_Abilities {
 					),
 					'required'   => array( 'post_id' ),
 				),
+				// Read-only, so the shared check asks for read access, not edit access.
+				'meta'                => array(
+					'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+				),
 			)
 		);
 	}

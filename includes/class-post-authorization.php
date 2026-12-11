@@ -20,6 +20,45 @@ class EMCP_Tools_Post_Authorization {
 	/** Elementor document types that can affect sitewide visitor output. */
 	const SITEWIDE_ELEMENTOR_TYPES = array( 'header', 'footer', 'single', 'single-post', 'single-page', 'archive', 'search-results', 'error-404', 'popup', 'loop-item' );
 
+	/**
+	 * Whether the current user may put terms of a taxonomy on a post: the
+	 * taxonomy's own `assign_terms`, plus its `edit_terms` when a name that does
+	 * not exist yet would be created in a hierarchical taxonomy. The term writes checked neither, so an
+	 * author could create and assign terms in an administrator-only taxonomy
+	 * (security report GHSA-qqvq).
+	 *
+	 * @since 3.23.1
+	 *
+	 * @param string $taxonomy   Taxonomy name.
+	 * @param array  $terms      Requested terms: ints are ids, strings are names or slugs.
+	 * @param bool   $may_create Whether a missing name would be created.
+	 * @return WP_Error|null Null when allowed.
+	 */
+	public static function authorize_terms( string $taxonomy, array $terms, bool $may_create ): ?WP_Error {
+		$tax = get_taxonomy( $taxonomy );
+		if ( ! $tax ) {
+			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		if ( ! current_user_can( $tax->cap->assign_terms ) ) {
+			return new WP_Error( 'cannot_assign_terms', __( 'You are not allowed to assign terms in this taxonomy.', 'emcp-tools' ), array( 'status' => 403 ) );
+		}
+		// As WordPress's own terms endpoint: a new term in a hierarchical taxonomy needs
+		// edit_terms, in a flat one (tags) assign_terms is enough.
+		if ( ! $may_create || ! is_taxonomy_hierarchical( $taxonomy ) || current_user_can( $tax->cap->edit_terms ) ) {
+			return null;
+		}
+		foreach ( $terms as $term ) {
+			// wp_set_object_terms() treats ints as ids and creates any other name it cannot find.
+			if ( is_int( $term ) ) {
+				continue;
+			}
+			if ( ! term_exists( (string) $term, $taxonomy ) ) {
+				return new WP_Error( 'cannot_create_terms', __( 'You are not allowed to create terms in this taxonomy.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
+		}
+		return null;
+	}
+
 	/** Register central post-object capability protection. */
 	public static function register(): void {
 		add_filter( 'map_meta_cap', array( __CLASS__, 'protect_sitewide_elementor_template' ), 10, 4 );

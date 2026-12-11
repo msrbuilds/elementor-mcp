@@ -366,6 +366,10 @@ class EMCP_Tools_Media_Library_Abilities {
 			return $post;
 		}
 		$id   = (int) $post->ID;
+		// An attachment of a private or draft post is only for those who may read it.
+		if ( class_exists( 'EMCP_Tools_Post_Read_Access' ) && false === EMCP_Tools_Post_Read_Access::can_read( $id ) ) {
+			return new \WP_Error( 'cannot_read_post', __( 'You are not allowed to read this attachment.', 'emcp-tools' ), array( 'status' => 403 ) );
+		}
 		$meta = wp_get_attachment_metadata( $id );
 		$meta = is_array( $meta ) ? $meta : array();
 

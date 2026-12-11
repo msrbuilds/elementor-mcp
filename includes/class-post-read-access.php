@@ -64,7 +64,7 @@ final class EMCP_Tools_Post_Read_Access {
 			return false;
 		}
 		$viewable = function_exists( 'is_post_type_viewable' ) ? is_post_type_viewable( $post->post_type ) : true;
-		if ( '' !== (string) $post->post_password || ! $viewable ) {
+		if ( '' !== (string) ( $post->post_password ?? '' ) || ! $viewable ) {
 			return current_user_can( 'edit_post', $post_id );
 		}
 		return true;
@@ -76,14 +76,106 @@ final class EMCP_Tools_Post_Read_Access {
 	 * @param mixed $input Tool input.
 	 */
 	public static function refusal( $input ): ?WP_Error {
-		if ( ! is_array( $input ) || ! isset( $input['post_id'] ) || ! is_numeric( $input['post_id'] ) ) {
+		foreach ( self::ids( $input, 'post_id' ) as $post_id ) {
+			if ( false === self::can_read( $post_id ) ) {
+				return new WP_Error( 'cannot_read_post', __( 'You are not allowed to read this post.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Test seam for write checks: fn( string $kind, int $id ): ?bool, kind `post`
+	 * or `term`, null when the object does not exist.
+	 *
+	 * @var callable|null
+	 */
+	private static $editor = null;
+
+	/**
+	 * Replaces the edit check (tests). Null restores the real one.
+	 *
+	 * @param callable|null $editor Checker.
+	 */
+	public static function use_editor( ?callable $editor ): void {
+		self::$editor = $editor;
+	}
+
+	/**
+	 * Whether the current user may edit a post or term.
+	 *
+	 * @param string $kind `post` or `term`.
+	 * @param int    $id   Object id.
+	 * @return bool|null Null when the object does not exist.
+	 */
+	public static function can_edit( string $kind, int $id ): ?bool {
+		if ( null !== self::$editor ) {
+			return ( self::$editor )( $kind, $id );
+		}
+		if ( 'term' === $kind ) {
+			$term = get_term( $id );
+			if ( ! $term || is_wp_error( $term ) ) {
+				return null;
+			}
+			return current_user_can( 'edit_term', $id );
+		}
+		if ( ! get_post( $id ) ) {
 			return null;
 		}
-		$post_id = (int) $input['post_id'];
-		if ( $post_id <= 0 || false !== self::can_read( $post_id ) ) {
-			return null;
+		return current_user_can( 'edit_post', $id );
+	}
+
+	/**
+	 * The refusal for a write tool's input, or null. A write tool given a `post_id`
+	 * or `term_id`, at the top level or inside a dispatcher's `arguments`, needs
+	 * `edit_post` / `edit_term` on that object: the integration tools checked only a
+	 * general capability, so an author could change an administrator's page through
+	 * them (security reports 2026-09-10).
+	 *
+	 * @param mixed $input Tool input.
+	 */
+	public static function write_refusal( $input ): ?WP_Error {
+		foreach ( self::ids( $input, 'post_id' ) as $post_id ) {
+			if ( false === self::can_edit( 'post', $post_id ) ) {
+				return new WP_Error( 'cannot_edit_post', __( 'You are not allowed to edit this post.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
 		}
-		return new WP_Error( 'cannot_read_post', __( 'You are not allowed to read this post.', 'emcp-tools' ), array( 'status' => 403 ) );
+		foreach ( self::ids( $input, 'term_id' ) as $term_id ) {
+			if ( false === self::can_edit( 'term', $term_id ) ) {
+				return new WP_Error( 'cannot_edit_term', __( 'You are not allowed to edit this term.', 'emcp-tools' ), array( 'status' => 403 ) );
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The positive ids a tool input names under `$key`, at the top level and inside
+	 * a dispatcher's `arguments`. The tools read absint( id ), so the check does too:
+	 * a negative id must not skip the check and then reach the object it names.
+	 *
+	 * @param mixed  $input Tool input.
+	 * @param string $key   `post_id` or `term_id`.
+	 * @return int[]
+	 */
+	public static function ids( $input, string $key ): array {
+		$ids = array();
+		if ( ! is_array( $input ) ) {
+			return $ids;
+		}
+		$scopes = array( $input );
+		if ( isset( $input['arguments'] ) && is_array( $input['arguments'] ) ) {
+			$scopes[] = $input['arguments'];
+		}
+		foreach ( $scopes as $scope ) {
+			// Any scalar: absint() also turns true or "12abc" into an id.
+			if ( isset( $scope[ $key ] ) && is_scalar( $scope[ $key ] ) ) {
+				$id = absint( $scope[ $key ] );
+				if ( $id > 0 ) {
+					$ids[] = $id;
+				}
+			}
+		}
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**

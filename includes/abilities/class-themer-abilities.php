@@ -195,6 +195,11 @@ class EMCP_Tools_Themer_Abilities {
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
 			return array( 'error' => __( 'Template not found.', 'emcp-tools' ) );
 		}
+		// The template's content is only for those who may edit it (security report
+		// GHSA-749h follow-up): it is keyed on template_id, which the read check skips.
+		if ( true !== EMCP_Tools_Post_Read_Access::can_read( $id ) ) {
+			return array( 'error' => __( 'You are not allowed to read this template.', 'emcp-tools' ) );
+		}
 		$type = (string) get_post_meta( $id, '_emcp_themer_type', true );
 		$out  = array(
 			'template_id' => $id,
