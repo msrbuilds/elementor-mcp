@@ -78,7 +78,7 @@ class EMCP_Tools_Page_Abilities {
 	private function register_regenerate_css(): void {
 		emcp_tools_register_ability( 'emcp-tools/regenerate-css', array(
 			'label' => __( 'Regenerate CSS & Data', 'emcp-tools' ),
-			'description' => __( 'Invalidates generated Elementor CSS and render/asset caches, which rebuild on the next frontend request. Default scope=page requires post_id and permission to edit that post. Site-wide scope=site requires manage_options and confirm:true. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
+			'description' => __( 'Invalidates generated Elementor CSS and render/asset caches. scope=page writes post-{id}.css immediately so the public uploads URL is not 404 (MCP/CLI saves never hit a frontend view). Site-wide scope=site requires manage_options and confirm:true and still rebuilds on the next frontend request. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
 			'category' => 'emcp-tools',
 			'execute_callback' => array( $this, 'execute_regenerate_css' ),
 			'permission_callback' => array( $this, 'check_regenerate_permission' ),
@@ -131,7 +131,8 @@ class EMCP_Tools_Page_Abilities {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		return array( 'success' => true, 'scope' => $scope, 'post_id' => 'page' === $scope ? $post_id : 0, 'regeneration' => 'on_next_frontend_request' );
+		$regeneration = 'page' === $scope ? 'immediate' : 'on_next_frontend_request';
+		return array( 'success' => true, 'scope' => $scope, 'post_id' => 'page' === $scope ? $post_id : 0, 'regeneration' => $regeneration );
 	}
 
 	/** Official Elementor cache APIs; isolated for tests without filesystem writes. */
@@ -143,7 +144,13 @@ class EMCP_Tools_Page_Abilities {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
 			return true;
 		}
-		return EMCP_Tools_Elementor_Cache::clear_post( $post_id );
+		$result = EMCP_Tools_Elementor_Cache::clear_post( $post_id );
+		// Write post-{id}.css now — delete-only left MCP/CLI 404 until a
+		// frontend view.
+		if ( true === $result && ! EMCP_Tools_Data::write_post_css( $post_id ) ) {
+			return new \WP_Error( 'css_regeneration_failed', __( 'The caches were cleared, but the stylesheet could not be written. Check server logs and filesystem permissions.', 'emcp-tools' ) );
+		}
+		return $result;
 	}
 
 	/**
