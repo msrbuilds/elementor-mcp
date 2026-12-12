@@ -41,7 +41,20 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 	private function read_option( string $name ): ?string {
 		$db = $this->db();
 		wp_cache_delete( $name, 'options' );
-		wp_cache_delete( 'notoptions', 'options' );
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			// A long-running `wp mcp-adapter serve` holds this list for its whole
+			// life, so drop all of it to see options other requests have created.
+			wp_cache_delete( 'notoptions', 'options' );
+		} else {
+			// Web requests are short: forget only this option's "does not exist"
+			// entry. Deleting the whole list several times per request made every
+			// later miss rewrite it (~70 object-cache writes per request).
+			$notoptions = wp_cache_get( 'notoptions', 'options' );
+			if ( is_array( $notoptions ) && isset( $notoptions[ $name ] ) ) {
+				unset( $notoptions[ $name ] );
+				wp_cache_set( 'notoptions', $notoptions, 'options' );
+			}
+		}
 		$value = $db->get_var( $db->prepare( "SELECT option_value FROM {$db->options} WHERE option_name = %s LIMIT 1", $name ) );
 		return null === $value ? null : (string) $value;
 	}

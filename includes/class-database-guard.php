@@ -116,7 +116,14 @@ class EMCP_Tools_Database_Guard {
 
 		// MariaDB first: it also exposes max_statement_time, and asking for the
 		// MySQL-only variable there just returns null.
-		$maria = $wpdb->get_var( "SELECT @@SESSION.max_statement_time" );
+		//
+		// `SHOW SESSION VARIABLES LIKE` rather than `SELECT @@SESSION.x`: the
+		// latter throws "Unknown system variable" on a server that lacks the
+		// variable (real MySQL has no max_statement_time), which lands in
+		// $EZSQL_ERROR and gets reported to Sentry even though suppress_errors()
+		// is on — suppress_errors only skips wpdb's own error_log() call, not
+		// the $EZSQL_ERROR append. SHOW VARIABLES just returns no rows instead.
+		$maria = $wpdb->get_var( "SHOW SESSION VARIABLES LIKE 'max_statement_time'", 1 );
 		if ( null !== $maria ) {
 			$prev = (float) $maria;
 			$wpdb->query( $wpdb->prepare( 'SET SESSION max_statement_time = %f', (float) $seconds ) );
@@ -124,7 +131,7 @@ class EMCP_Tools_Database_Guard {
 				$wpdb->query( $wpdb->prepare( 'SET SESSION max_statement_time = %f', $prev ) );
 			};
 		} else {
-			$mysql = $wpdb->get_var( "SELECT @@SESSION.max_execution_time" );
+			$mysql = $wpdb->get_var( "SHOW SESSION VARIABLES LIKE 'max_execution_time'", 1 );
 			if ( null !== $mysql ) {
 				$prev = (int) $mysql;
 				$wpdb->query( $wpdb->prepare( 'SET SESSION max_execution_time = %d', $seconds * 1000 ) );
