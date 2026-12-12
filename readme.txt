@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 3.23.0
+Stable tag: 3.23.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,23 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.1 =
+
+Security fixes from GitHub security advisories, other plugins' MCP tools on EMCP's connection and lighter REST requests.
+
+* Security: Every tool checks access to the post or term it names, including ids inside a tool's arguments: read access for read tools, edit access for writes.
+* Security: Switching EMCP off also stops WordPress's own Abilities route for EMCP's tools, and AI Chat's tool route accepts only a logged-in browser session.
+* Security: Tools that ship switched off are switched off on the first request after an update, not on the first admin page load.
+* Security: Setting terms needs the taxonomy's permissions; creating a category needs permission to manage categories.
+* Security: Export Content needs edit access to the pages it exports, and its folder gets files that stop Apache and IIS serving it.
+* Security: Search Content, Get Theme Template and Get Media check read access.
+* Security: Delete File removes a backup copy without making another one, and the Dashboard warns when file backups can be downloaded.
+* Security (Pro): TablePress URL imports go through EMCP's URL check.
+* New: Include other plugins' MCP tools, such as FluentCart, FluentCRM and UiChemy, on EMCP's connection (off by default, under Tools).
+* Improved: Other plugins' REST requests, such as the Elementor editor's, no longer load EMCP's tools or register its abilities.
+* Improved: EMCP Cloud shows the site's current WordPress title.
+* Fixed: The file backup folder is created only when a copy is saved, and removed once no copies are left.
 
 = 3.23.0 =
 
