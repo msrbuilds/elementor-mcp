@@ -234,7 +234,9 @@ Security fixes from GitHub security advisories, other plugins' MCP tools on EMCP
 * New: Include other plugins' MCP tools, such as FluentCart, FluentCRM and UiChemy, on EMCP's connection (off by default, under Tools).
 * Improved: Other plugins' REST requests, such as the Elementor editor's, no longer load EMCP's tools or register its abilities.
 * Improved: EMCP Cloud shows the site's current WordPress title.
+* Improved: Fewer object cache writes per web request when reading History state (contributed in #222).
 * Fixed: The file backup folder is created only when a copy is saved, and removed once no copies are left.
+* Fixed: The read-only query timeout no longer logs a database error on MySQL (contributed in #221).
 
 = 3.23.0 =
 
