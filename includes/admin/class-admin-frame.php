@@ -73,7 +73,7 @@ final class EMCP_Tools_Admin_Frame {
 	 * Announcements for the promo bar, in display order.
 	 *
 	 * During the BFCM sale (EMCP_Tools_Sale) a sale slide leads and replaces
-	 * the Pro and lifetime slides; they come back on their own afterwards.
+	 * the Pro slide; it comes back on their own afterwards.
 	 *
 	 * @param bool     $show_upgrade Whether the site has no Pro licence.
 	 * @param int|null $now          Unix time; defaults to now.
@@ -127,15 +127,6 @@ final class EMCP_Tools_Admin_Frame {
 				'title' => __( 'Upgrade to EMCP Pro.', 'emcp-tools' ),
 				'text'  => __( 'Unlock AI Chat, the Widget and Block Builder, Templates, Skills and scheduled backups.', 'emcp-tools' ),
 				'cta'   => __( 'Upgrade to Pro', 'emcp-tools' ),
-				'url'   => $upgrade,
-			);
-			$list[]  = array(
-				'key'   => 'ltd',
-				'badge' => __( 'Limited', 'emcp-tools' ),
-				'icon'  => 'sparkles',
-				'title' => __( 'Lifetime deal ends soon.', 'emcp-tools' ),
-				'text'  => __( 'Pay once and own EMCP Pro forever. This lifetime deal is going away for good.', 'emcp-tools' ),
-				'cta'   => __( 'Get the LTD', 'emcp-tools' ),
 				'url'   => $upgrade,
 			);
 		}
