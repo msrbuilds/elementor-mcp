@@ -7,6 +7,8 @@ class EMCP_Update_Runtime {
 	const TERMINAL = array( 'completed', 'rolled_back', 'failed' );
 	/** Work per request, so each tick ends well inside common host time limits. */
 	public static $tick_bytes = 33554432;
+	/** Function that reports free space; tests stand in for a host that disables it. */
+	public static $disk_free_function = 'disk_free_space';
 	public static $tick_rows = 5000;
 	public static $tick_seconds = 5;
 	public static $scan_entries = 2000;
@@ -494,8 +496,19 @@ class EMCP_Update_Runtime {
 		return $name;
 	}
 	public static function check_space( $path, $bytes ) {
-		$free = disk_free_space( $path );
+		$free = self::free_space( $path );
 		if ( false === $free || $free < $bytes * 2 + 134217728 ) { throw new RuntimeException( 'insufficient_disk_space' ); }
+	}
+	/**
+	 * Free bytes at a path, false when the call fails. Hosts such as Hostinger
+	 * list disk_free_space in disable_functions, and on PHP 8 calling it is a
+	 * fatal error, so an unknown amount refuses with its own code instead.
+	 */
+	private static function free_space( $path ) {
+		$function = self::$disk_free_function;
+		if ( ! is_string( $function ) || ! function_exists( $function ) ) { throw new RuntimeException( 'disk_space_unknown' ); }
+		$free = @call_user_func( $function, $path );
+		return is_numeric( $free ) ? (float) $free : false;
 	}
 	/** Purge only the two supported plugins' regenerable page caches, never configuration. */
 	public static function page_caches( $root, $purge = false ) {
@@ -607,7 +620,7 @@ class EMCP_Update_Runtime {
 		};
 		$scan( rtrim( $s['root'], '/\\' ) );
 		if ( self::$last_unwritable ) { throw new RuntimeException( 'files_not_writable' ); }
-		if ( $check_space && disk_free_space( $s['dir'] ) < $bytes * 2 + 134217728 ) { throw new RuntimeException( 'insufficient_disk_space' ); }
+		if ( $check_space ) { self::check_space( $s['dir'], $bytes ); }
 		return $files;
 	}
 	/** Persist directory cursors between ticks. Never expose names or paths in public progress. */
@@ -617,7 +630,7 @@ class EMCP_Update_Runtime {
 		while ( $entries < self::$scan_entries && microtime( true ) - $start < self::$tick_seconds ) {
 			if ( null === $s['scan']['current'] ) {
 				if ( ! $s['scan']['pending'] ) {
-					if ( disk_free_space( $s['dir'] ) < $s['scan']['bytes'] * 2 + 134217728 ) { throw new RuntimeException( 'insufficient_disk_space' ); }
+					self::check_space( $s['dir'], $s['scan']['bytes'] );
 					$s['snapshot_bytes_total'] = $s['scan']['bytes']; unset( $s['scan'] ); return;
 				}
 				$s['scan']['current'] = array_pop( $s['scan']['pending'] ); $s['scan']['offset'] = 0;

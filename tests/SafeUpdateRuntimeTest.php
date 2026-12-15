@@ -17,6 +17,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		EMCP_Update_Runtime::$tick_bytes = 33554432; EMCP_Update_Runtime::$tick_rows = 5000;
 		EMCP_Update_Runtime::$tick_seconds = 5; EMCP_Update_Runtime::$scan_entries = 2000;
 		EMCP_Update_Runtime::$inspection_seconds = 3;
+		EMCP_Update_Runtime::$disk_free_function = 'disk_free_space';
 		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $this->root, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
 		foreach ( $it as $entry ) { $entry->isDir() ? rmdir( $entry->getPathname() ) : unlink( $entry->getPathname() ); }
 		rmdir( $this->root );
@@ -1270,5 +1271,23 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$admin->query( 'DROP DATABASE `' . $name . '`' );
 			$admin->close();
 		}
+	}
+	/** Hostinger disables disk_free_space(); on PHP 8 the call was a fatal error (ticket 212). */
+	public function test_disabled_disk_free_space_is_a_blocker_not_a_fatal(): void {
+		EMCP_Update_Runtime::$disk_free_function = 'emcp_test_disabled_disk_free_space';
+		try {
+			EMCP_Update_Runtime::check_space( $this->root, 1024 );
+			$this->fail( 'Expected disk_space_unknown.' );
+		} catch ( RuntimeException $error ) {
+			$this->assertSame( 'disk_space_unknown', $error->getMessage() );
+		}
+	}
+	public function test_check_space_passes_with_room(): void {
+		EMCP_Update_Runtime::check_space( $this->root, 1024 );
+		$this->assertTrue( true );
+	}
+	public function test_runtime_calls_disk_free_space_only_through_the_guard(): void {
+		$source = file_get_contents( dirname( __DIR__ ) . '/includes/cloud/safe-update-runtime.php' );
+		$this->assertSame( 0, preg_match( '/(?<![\w$>:])disk_free_space\s*\(/', $source ) );
 	}
 }
