@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 3.23.1
+Stable tag: 3.23.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,22 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.2 =
+
+Fixes from support tickets: scheduled posts, pushes and restores between sites, and Safe Updates. To push a database to another site, install EMCP Migrate Connector 1.4.2 there first; the pairing stays.
+
+* Fixed: Update Post no longer publishes a draft at once when asked to schedule it, and Create Post and Update Post report the status WordPress saved.
+* Fixed: Safe Updates refuses a site whose free disk space cannot be read instead of stopping with a fatal error.
+* Fixed (Pro): Pushing between sites with different table prefixes keeps user roles, also when one prefix starts with the other.
+* Fixed (Pro): Migrations and restores from hosts with a recent MariaDB no longer lose their last steps, such as the address rewrite.
+* Fixed (Pro): Restoring a backup onto a site with a different table prefix converts the prefix.
+* Fixed (Pro): The Migrate Connector works on hosts that disable disk_free_space().
+* Fixed (Pro): After a full push, "Changes to sync" lists only what changed since, and syncing a page updates it on live instead of adding a copy.
+* Fixed (Pro): Pages and images added by a sync get their author.
+* Fixed (Pro): The Migrate screen follows a push until the live site is done, and the connector stays paired afterwards.
+* Fixed (Pro): Pushes and syncs work when the live site uses plain permalinks.
+* Improved (Pro): A push checks the Migrate Connector first and, from 1.4.2 on, updates it.
 
 = 3.23.1 =
 

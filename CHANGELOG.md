@@ -2,7 +2,9 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [Unreleased]
+## [3.23.2] - 2026-12-16
+
+> Fixes from support tickets: scheduled posts, pushes and restores between sites, and Safe Updates. To push a database to another site, install EMCP Migrate Connector 1.4.2 there first; the pairing stays.
 
 - Fixed: **Update Post scheduled drafts went live at once** (ticket 206). WordPress resets a draft's date to now when an update does not say the date was edited, so `status: "future"` published the post immediately and the tool still answered "future". Create Post and Update Post now send the date with its GMT time and mark it as edited, `status: "future"` needs a date in the future (given, or already stored on the post) and is refused otherwise, a date without a time means midnight, a date with its own time zone (`Z`, `+01:00`) is converted to site time, an unreadable date is refused, and both tools report the status WordPress actually saved, with a warning when it differs from the one asked for.
 - Fixed (Pro): **Pushing between sites with different table prefixes left every user without a role** (ticket 209). The tables were renamed, but WordPress also keeps the prefix in user meta keys (`{prefix}capabilities`, `{prefix}user_level` and others) and in the `{prefix}user_roles` option. The connector now rewrites them after the import, in both directions and when one prefix starts with the other, and only for the tables the backup carried. Needs EMCP Migrate Connector 1.4.2 on the destination.
