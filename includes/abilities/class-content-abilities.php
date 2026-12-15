@@ -444,6 +444,69 @@ class EMCP_Tools_Content_Abilities {
 	}
 
 	/** Allowed post statuses for create/update. */
+	/**
+	 * The date fields for a write, read in the site's time zone.
+	 *
+	 * WordPress resets a draft's date to now when an update does not say the
+	 * date was edited, and publishes a "future" post whose date is not ahead,
+	 * so a draft scheduled by update-post went live at once (ticket 206). A
+	 * given date is sent with its GMT twin and edit_date, and status "future"
+	 * needs a date in the future, given or already stored.
+	 *
+	 * @param array         $input  Tool input.
+	 * @param string        $status Requested status, or '' when unchanged.
+	 * @param \WP_Post|null $post   Post being updated, null on create.
+	 * @return array|\WP_Error Fields to merge into the post array.
+	 */
+	private function date_fields( array $input, string $status, $post = null ) {
+		$fields = array();
+		$local  = null;
+		if ( ! empty( $input['date'] ) ) {
+			$local = $this->parse_local_date( (string) $input['date'] );
+			if ( null === $local ) {
+				return new \WP_Error( 'invalid_date', __( 'date must be a date and time such as 2027-01-13 06:00:00, in the site\'s time zone.', 'emcp-tools' ), array( 'status' => 400 ) );
+			}
+		} elseif ( 'future' === $status && $post && ! empty( $post->post_date ) ) {
+			$local = $this->parse_local_date( (string) $post->post_date );
+		}
+		if ( 'future' === $status && ( null === $local || $local->getTimestamp() <= time() ) ) {
+			return new \WP_Error( 'date_not_in_future', __( 'To schedule a post, give a date in the future (Y-m-d H:i:s, site time zone). WordPress publishes a scheduled post at once when its date is not ahead.', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		if ( null !== $local ) {
+			$fields['post_date']     = $local->format( 'Y-m-d H:i:s' );
+			$fields['post_date_gmt'] = $local->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+			$fields['edit_date']     = true;
+		}
+		return $fields;
+	}
+
+	/**
+	 * A date and time in the site's time zone, or null when it cannot be read.
+	 *
+	 * A time with its own zone (2027-01-13T05:00:00Z, +01:00) is converted.
+	 *
+	 * @param string $value Y-m-d H:i:s, Y-m-d H:i, Y-m-d (midnight), or with a T.
+	 * @return \DateTimeImmutable|null
+	 */
+	private function parse_local_date( string $value ) {
+		$value = trim( $value );
+		if ( preg_match( '/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})$/i', $value, $m ) ) {
+			$zone = ( 'z' === strtolower( $m[3] ) ) ? '+00:00' : $m[3];
+			$zone = ( 5 === strlen( $zone ) ) ? substr( $zone, 0, 3 ) . ':' . substr( $zone, 3 ) : $zone;
+			$time = 5 === strlen( $m[2] ) ? $m[2] . ':00' : $m[2];
+			$date = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:sP', $m[1] . ' ' . $time . $zone );
+			return $date ? $date->setTimezone( wp_timezone() ) : null;
+		}
+		$value = str_replace( 'T', ' ', $value );
+		foreach ( array( 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d' ) as $format ) {
+			$date = \DateTimeImmutable::createFromFormat( '!' . $format, $value, wp_timezone() );
+			if ( $date && $date->format( $format ) === $value ) {
+				return $date;
+			}
+		}
+		return null;
+	}
+
 	private function valid_statuses(): array {
 		return array( 'draft', 'publish', 'pending', 'private', 'future' );
 	}
@@ -551,9 +614,11 @@ class EMCP_Tools_Content_Abilities {
 		if ( $author ) {
 			$postarr['post_author'] = $author;
 		}
-		if ( ! empty( $input['date'] ) ) {
-			$postarr['post_date'] = sanitize_text_field( $input['date'] );
+		$date_fields = $this->date_fields( $input, $status );
+		if ( is_wp_error( $date_fields ) ) {
+			return $date_fields;
 		}
+		$postarr = array_merge( $postarr, $date_fields );
 		if ( isset( $input['parent'] ) ) {
 			$postarr['post_parent'] = absint( $input['parent'] );
 		}
@@ -582,9 +647,14 @@ class EMCP_Tools_Content_Abilities {
 			);
 		}
 
+		$saved_status = (string) get_post_status( $post_id );
+		if ( '' !== $saved_status && $saved_status !== $status ) {
+			/* translators: 1: requested status, 2: saved status */
+			$warnings[] = sprintf( __( 'Asked for status "%1$s"; WordPress saved "%2$s".', 'emcp-tools' ), $status, $saved_status );
+		}
 		$result = array(
 			'post_id'   => $post_id,
-			'status'    => $status,
+			'status'    => '' !== $saved_status ? $saved_status : $status,
 			'permalink' => (string) get_permalink( $post_id ),
 			'edit_link' => admin_url( 'post.php?post=' . $post_id . '&action=edit' ),
 		);
@@ -802,7 +872,6 @@ class EMCP_Tools_Content_Abilities {
 		if ( ! empty( $input['slug'] ) )                    { $postarr['post_name'] = sanitize_title( $input['slug'] ); }
 		if ( isset( $input['parent'] ) )                    { $postarr['post_parent'] = absint( $input['parent'] ); }
 		if ( isset( $input['menu_order'] ) )                { $postarr['menu_order'] = (int) $input['menu_order']; }
-		if ( ! empty( $input['date'] ) )                    { $postarr['post_date'] = sanitize_text_field( $input['date'] ); }
 		if ( ! empty( $input['comment_status'] ) )          { $postarr['comment_status'] = ( 'open' === $input['comment_status'] ) ? 'open' : 'closed'; }
 
 		if ( ! empty( $input['status'] ) ) {
@@ -816,6 +885,11 @@ class EMCP_Tools_Content_Abilities {
 			}
 			$postarr['post_status'] = $status;
 		}
+		$date_fields = $this->date_fields( $input, (string) ( $postarr['post_status'] ?? '' ), $post );
+		if ( is_wp_error( $date_fields ) ) {
+			return $date_fields;
+		}
+		$postarr = array_merge( $postarr, $date_fields );
 		if ( ! empty( $input['author'] ) ) {
 			$author = absint( $input['author'] );
 			$authorization = EMCP_Tools_Post_Authorization::authorize_author( (string) $post->post_type, $author );
@@ -830,7 +904,7 @@ class EMCP_Tools_Content_Abilities {
 		$emcp_before = null;
 		if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
 			$emcp_bf = array();
-			foreach ( array( 'post_title', 'post_content', 'post_excerpt', 'post_status', 'post_name', 'post_parent', 'menu_order', 'post_date', 'comment_status', 'post_author' ) as $emcp_col ) {
+			foreach ( array( 'post_title', 'post_content', 'post_excerpt', 'post_status', 'post_name', 'post_parent', 'menu_order', 'post_date', 'post_date_gmt', 'comment_status', 'post_author' ) as $emcp_col ) {
 				if ( array_key_exists( $emcp_col, $postarr ) ) {
 					$emcp_bf[ $emcp_col ] = $post->$emcp_col;
 				}
@@ -882,9 +956,14 @@ class EMCP_Tools_Content_Abilities {
 			);
 		}
 
+		$saved_status = (string) get_post_status( $post_id );
+		if ( isset( $postarr['post_status'] ) && '' !== $saved_status && $saved_status !== $postarr['post_status'] ) {
+			/* translators: 1: requested status, 2: saved status */
+			$warnings[] = sprintf( __( 'Asked for status "%1$s"; WordPress saved "%2$s".', 'emcp-tools' ), $postarr['post_status'], $saved_status );
+		}
 		$result = array(
 			'post_id'   => $post_id,
-			'status'    => (string) ( $postarr['post_status'] ?? $post->post_status ),
+			'status'    => '' !== $saved_status ? $saved_status : (string) ( $postarr['post_status'] ?? $post->post_status ),
 			'permalink' => (string) get_permalink( $post_id ),
 		);
 		if ( $warnings ) {
