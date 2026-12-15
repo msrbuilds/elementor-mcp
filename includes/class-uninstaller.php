@@ -61,6 +61,12 @@ class EMCP_Tools_Uninstaller {
 		delete_option( 'emcp_tools_cloud_site_name_sent' );
 		delete_option( 'emcp_tools_cloud_site_name_hold' );
 		delete_transient( 'emcp_tools_cloud_pending' );
+		// Pro Backup & Migrate keeps these per paired site.
+		global $wpdb;
+		foreach ( array( 'emcp_tools_push_', 'emcp_tools_sync_baseline_', 'emcp_tools_sync_staged_' ) as $emcp_prefix ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $emcp_prefix ) . '%' ) );
+		}
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_keepalive' );
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_site_name' );
 		delete_transient( 'emcp_tools_pro_prompts_bundle' );
