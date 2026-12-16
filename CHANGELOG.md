@@ -23,6 +23,8 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 - Fixed (Pro): **Database triggers are pushed whole.** A trigger with several statements was cut into pieces and lost, and views and triggers were refused when the live site uses another database account.
 - Fixed (Pro): **Backups made with MySQL's own mysqldump could not be restored where the mysql command is used.** Its password warning ended up in the first line of the database file. New backups no longer hold it, and existing ones restore.
 - Fixed (Pro): **Pushes and syncs failed when the live site uses plain permalinks.**
+- Fixed (Pro): **The push list offered backups that cannot be pushed.** Database-only and files-only backups are no longer listed, and the migrate-site tool refuses them before anything is sent.
+- Changed: The Black Friday banner is replaced by the Winter Sale strip (40% off the plugin and Cloud, until December 31). It sits at the top of EMCP's screens, can be dismissed, and is gone after the sale.
 - Improved (Pro): **A push checks the Migrate Connector first.** Connectors before 1.4.2 can lose data during a push, so a push with a database is refused with steps to replace the connector; the pairing stays. From 1.4.2 on, the connector is updated automatically before a push.
 
 ## [3.23.1] - 2026-12-12

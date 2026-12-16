@@ -236,6 +236,8 @@ Fixes from support tickets: scheduled posts, pushes and restores between sites, 
 * Fixed (Pro): Pushes between MySQL 8 and MariaDB keep plugin tables whose collation the other does not know, and a visit during a push no longer costs the live site settings.
 * Fixed (Pro): Backups made with MySQL's own mysqldump restore where the mysql command is used.
 * Fixed (Pro): Pushes and syncs work when the live site uses plain permalinks.
+* Fixed (Pro): The push list shows only full backups, the ones that can be pushed.
+* Changed: The Winter Sale strip replaces the Black Friday banner. It can be dismissed and ends on December 31.
 * Improved (Pro): A push checks the Migrate Connector first and, from 1.4.2 on, updates it.
 
 = 3.23.1 =

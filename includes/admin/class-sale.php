@@ -1,11 +1,10 @@
 <?php
 /**
- * Time-boxed sale (Black Friday / Cyber Monday 2026).
+ * Time-boxed sale (Winter Sale 2026).
  *
- * The upgrade banner and the admin announcement bar show the sale between
- * START and END and fall back to their regular content on their own after
- * END, so nothing needs reverting by hand. Dates and discounts match the
- * website's src/data/bfcm.ts.
+ * EMCP_Tools_Sale_Banner shows its strip between START and END and nothing
+ * afterwards, so nothing needs reverting by hand. Dates and discount match the
+ * website's src/data/winter-sale.ts.
  *
  * @package EMCP_Tools
  * @since   3.22.2
@@ -19,17 +18,16 @@ if ( ! class_exists( 'EMCP_Tools_Sale' ) ) {
 
 	class EMCP_Tools_Sale {
 
-		/** 2026-11-23T00:00:00Z. */
-		const START = 1795392000;
+		/** 2026-12-01T00:00:00Z. */
+		const START = 1796083200;
 
-		/** 2026-12-01T00:00:00Z, when the coupons expire. */
-		const END = 1796083200;
+		/** 2027-01-01T00:00:00Z, when the coupon expires. */
+		const END = 1798761600;
 
-		const URL = 'https://emcptools.com/bfcm/';
+		const URL = 'https://emcptools.com/winter-sale/';
 
-		const PLUGIN_PERCENT = 40;
-
-		const CLOUD_PERCENT = 30;
+		/** Off the plugin and Cloud. */
+		const PERCENT = 40;
 
 		/**
 		 * Whether the sale is running.

@@ -75,6 +75,8 @@ class EMCP_Tools_Uninstaller {
 		// Drop the dismissal flags from every user.
 		delete_metadata( 'user', 0, 'emcp_tools_upgrade_notice_dismissed', '', true );
 		delete_metadata( 'user', 0, 'emcp_tools_community_notice_dismissed', '', true );
+		delete_metadata( 'user', 0, 'emcp_tools_bfcm2026_notice_dismissed', '', true );
+		delete_metadata( 'user', 0, 'emcp_tools_winter2026_notice_dismissed', '', true );
 		// Brand-kit backups (emcp_kit_backup CPT) are intentionally LEFT in place
 		// on uninstall — treated as recoverable user content so a user who removes
 		// the plugin can still roll back their pre-kit brand after reinstalling.

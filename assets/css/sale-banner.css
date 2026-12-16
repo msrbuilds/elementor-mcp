@@ -1,0 +1,150 @@
+/* Winter Sale 2026 strip (class-sale-banner.php), from the website's WinterBanner.astro. */
+@font-face {
+	font-family: "EMCP Geist";
+	src: url("../fonts/Geist-Variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+.emcp-winter {
+	position: relative;
+	box-sizing: border-box;
+	clear: both;
+	overflow: hidden;
+	background: #4338ca;
+	color: #fff;
+	font: 500 16px/1.2 "EMCP Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+	container-type: inline-size;
+}
+.emcp-winter--notice {
+	margin: 20px 20px 0 2px;
+	border-radius: 8px;
+}
+/* Snow. */
+.emcp-winter::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 18px 32px, #ffffff88 1px, transparent 1.5px) 0 0 / 63px 60px,
+		radial-gradient(circle at 34px 9px, #ffffffaa 1.2px, transparent 1.8px) 0 0 / 88px 60px;
+	-webkit-mask-image: linear-gradient(to right, black, transparent 33% 67%, black);
+	mask-image: linear-gradient(to right, black, transparent 33% 67%, black);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.emcp-winter::before { animation: emcp-winter-drift 9s linear infinite; }
+}
+@keyframes emcp-winter-drift { to { background-position: 0 60px, 0 120px; } }
+.emcp-winter__hills { position: absolute; bottom: 0; width: auto; height: 100%; }
+.emcp-winter__hills--left { left: 0; }
+.emcp-winter__hills--right { right: 0; transform: scaleX(-1); }
+
+.emcp-winter__link,
+.emcp-winter__row,
+.emcp-winter__name,
+.emcp-winter__offer,
+.emcp-winter__clock,
+.emcp-winter__cta,
+.emcp-winter__timer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+.emcp-winter__link,
+.emcp-winter__row { gap: clamp(16px, 2.3cqw, 38px); }
+.emcp-winter .emcp-winter__link {
+	position: relative;
+	padding: 11px 56px;
+	color: #fff;
+	text-decoration: none;
+	box-shadow: none;
+}
+.emcp-winter .emcp-winter__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.emcp-winter__name { font-size: 21px; font-weight: 650; letter-spacing: -0.04em; white-space: nowrap; }
+.emcp-winter__offer { padding-left: clamp(16px, 2.3cqw, 38px); border-left: 1px solid #938fff; white-space: nowrap; }
+.emcp-winter__offer strong { font-size: 21px; font-weight: 700; letter-spacing: -0.035em; }
+.emcp-winter__clock { gap: 12px; color: #e9e8ff; font-size: 14px; white-space: nowrap; }
+.emcp-winter__timer { gap: 4px; font-variant-numeric: tabular-nums; }
+.emcp-winter__unit {
+	padding: 5px 7px;
+	border: 1px solid #847de9;
+	border-radius: 3px;
+	background: #292281;
+}
+.emcp-winter__unit strong { color: #fff; font-size: 17px; font-weight: 600; }
+.emcp-winter__unit small { margin-left: 2px; color: #d2d1ff; font-size: 12px; }
+.emcp-winter__cta {
+	padding: 9px 16px;
+	border-radius: 4px;
+	background: #fff;
+	color: #271f82;
+	font-size: 15px;
+	font-weight: 650;
+	white-space: nowrap;
+}
+.emcp-winter__link:hover .emcp-winter__cta { background: #e9e8ff; }
+
+.emcp-winter__dismiss {
+	position: absolute;
+	top: 50%;
+	right: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-top: -16px;
+	padding: 0;
+	border: 1px solid #847de9;
+	border-radius: 4px;
+	background: #292281;
+	color: #fff;
+	cursor: pointer;
+}
+.emcp-winter__dismiss:hover { background: #171447; }
+.emcp-winter__dismiss:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@container (max-width: 1200px) {
+	.emcp-winter__hills { height: 70%; }
+}
+@container (max-width: 1030px) {
+	.emcp-winter__hills { display: none; }
+	.emcp-winter__name,
+	.emcp-winter__offer strong { font-size: 18px; }
+	.emcp-winter__offer { font-size: 14px; }
+	.emcp-winter__clock { gap: 8px; }
+	.emcp-winter__cta { padding: 8px 12px; font-size: 14px; }
+}
+@container (max-width: 790px) {
+	.emcp-winter .emcp-winter__link { flex-direction: column; gap: 7px; padding: 9px 48px; }
+	.emcp-winter__row { gap: 14px; }
+	.emcp-winter__name,
+	.emcp-winter__offer strong { font-size: 17px; }
+	.emcp-winter__name svg { width: 19px; height: 19px; }
+	.emcp-winter__offer { gap: 5px; padding-left: 14px; }
+	.emcp-winter__unit { padding: 4px 6px; }
+	.emcp-winter__unit strong { font-size: 15px; }
+	.emcp-winter__cta { padding: 6px 12px; }
+	.emcp-winter__dismiss { top: 8px; right: 8px; margin-top: 0; }
+}
+@container (max-width: 450px) {
+	.emcp-winter .emcp-winter__link { padding-inline: 8px 44px; }
+	.emcp-winter__ends { display: none; }
+	.emcp-winter__name,
+	.emcp-winter__offer strong { font-size: 15px; }
+	.emcp-winter__offer,
+	.emcp-winter__cta { font-size: 13px; }
+	.emcp-winter__row { gap: 10px; }
+	.emcp-winter__offer { padding-left: 10px; }
+}
+@container (max-width: 400px) {
+	.emcp-winter__name svg { display: none; }
+	.emcp-winter__unit { padding-inline: 3px; }
+	.emcp-winter__offer { font-size: 12px; }
+	.emcp-winter__row,
+	.emcp-winter__offer { flex-wrap: wrap; }
+}
+@media (max-width: 782px) {
+	.emcp-winter--notice { margin-right: 10px; }
+}
+@media print { .emcp-winter { display: none; } }
