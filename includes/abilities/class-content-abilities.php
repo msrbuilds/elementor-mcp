@@ -443,7 +443,6 @@ class EMCP_Tools_Content_Abilities {
 		}
 	}
 
-	/** Allowed post statuses for create/update. */
 	/**
 	 * The date fields for a write, read in the site's time zone.
 	 *
@@ -483,7 +482,8 @@ class EMCP_Tools_Content_Abilities {
 	/**
 	 * A date and time in the site's time zone, or null when it cannot be read.
 	 *
-	 * A time with its own zone (2027-01-13T05:00:00Z, +01:00) is converted.
+	 * A time with its own zone (2027-01-13T05:00:00Z, +01:00) is converted. An
+	 * hour the clock change skips moves forward, as WordPress reads it.
 	 *
 	 * @param string $value Y-m-d H:i:s, Y-m-d H:i, Y-m-d (midnight), or with a T.
 	 * @return \DateTimeImmutable|null
@@ -495,18 +495,20 @@ class EMCP_Tools_Content_Abilities {
 			$zone = ( 5 === strlen( $zone ) ) ? substr( $zone, 0, 3 ) . ':' . substr( $zone, 3 ) : $zone;
 			$time = 5 === strlen( $m[2] ) ? $m[2] . ':00' : $m[2];
 			$date = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:sP', $m[1] . ' ' . $time . $zone );
-			return $date ? $date->setTimezone( wp_timezone() ) : null;
+			// PHP reads 31 February as 3 March.
+			return $date && $date->format( 'Y-m-d H:i:s' ) === $m[1] . ' ' . $time ? $date->setTimezone( wp_timezone() ) : null;
 		}
 		$value = str_replace( 'T', ' ', $value );
 		foreach ( array( 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d' ) as $format ) {
-			$date = \DateTimeImmutable::createFromFormat( '!' . $format, $value, wp_timezone() );
+			$date = \DateTimeImmutable::createFromFormat( '!' . $format, $value, new \DateTimeZone( 'UTC' ) );
 			if ( $date && $date->format( $format ) === $value ) {
-				return $date;
+				return new \DateTimeImmutable( $date->format( 'Y-m-d H:i:s' ), wp_timezone() );
 			}
 		}
 		return null;
 	}
 
+	/** Allowed post statuses for create/update. */
 	private function valid_statuses(): array {
 		return array( 'draft', 'publish', 'pending', 'private', 'future' );
 	}
