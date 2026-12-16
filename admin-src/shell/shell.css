@@ -177,6 +177,34 @@ html:has(.eui-frame) {
 	background: var(--emcp-surface);
 }
 
+/* Phones: the text takes the width, the button and the dots share a row. */
+@media (max-width: 782px) {
+
+	.eui-frame-promo {
+		position: relative;
+		padding-inline: 16px;
+	}
+
+	.eui-frame-promo__slide {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.eui-frame-promo__text {
+		flex: 1 1 100%;
+	}
+
+	.eui-frame-promo__nav {
+		position: absolute;
+		inset-block-end: 9px;
+		inset-inline-end: 12px;
+	}
+
+	.eui-frame-promo__arrow {
+		display: none;
+	}
+}
+
 .eui-frame__layout {
 	display: flex;
 	align-items: stretch;
