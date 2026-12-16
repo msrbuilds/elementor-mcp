@@ -232,6 +232,8 @@ Fixes from support tickets: scheduled posts, pushes and restores between sites, 
 * Fixed (Pro): After a full push, "Changes to sync" lists only what changed since, and syncing a page updates it on live instead of adding a copy.
 * Fixed (Pro): Pages and images added by a sync get their author.
 * Fixed (Pro): The Migrate screen follows a push until the live site is done, and the connector stays paired afterwards.
+* Fixed (Pro): A push or restore names the tables the database refused instead of saying it is complete.
+* Fixed (Pro): Backups made with MySQL's own mysqldump restore where the mysql command is used.
 * Fixed (Pro): Pushes and syncs work when the live site uses plain permalinks.
 * Improved (Pro): A push checks the Migrate Connector first and, from 1.4.2 on, updates it.
 
