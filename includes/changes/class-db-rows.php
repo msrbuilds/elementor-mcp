@@ -59,6 +59,28 @@ class EMCP_Tools_DB_Rows {
 	}
 
 	/**
+	 * Columns the database computes from the others. It refuses a value for them, so a row
+	 * is put back without them and reads back the same.
+	 *
+	 * @since 3.23.3
+	 * @param string $table Validated table name.
+	 * @return string[]
+	 */
+	public function generated_columns( string $table ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- validated table name.
+		$columns = (array) $wpdb->get_results( 'SHOW COLUMNS FROM ' . self::quote( $table ), ARRAY_A );
+		$out     = array();
+		foreach ( $columns as $column ) {
+			// "STORED GENERATED", or "PERSISTENT" on old MariaDB; "DEFAULT_GENERATED" is only a default.
+			if ( preg_match( '/\b(?:VIRTUAL|STORED|PERSISTENT)\b/i', (string) ( $column['Extra'] ?? '' ) ) ) {
+				$out[] = (string) $column['Field'];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Whether the table's engine rolls back and locks rows (InnoDB).
 	 *
 	 * @param string $table Validated table name.

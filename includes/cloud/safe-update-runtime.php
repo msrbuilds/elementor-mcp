@@ -455,8 +455,13 @@ class EMCP_Update_Runtime {
 		$deadline = $deadline ?? microtime( true ) + min( self::$inspection_seconds, self::$tick_seconds );
 		$table = self::ident( $name );
 		$create = $db->query( 'SHOW CREATE TABLE ' . $table )->fetch_row()[1];
-		if ( preg_match( '/GENERATED ALWAYS|GENERATED\s+.*(?:VIRTUAL|STORED)/i', $create ) ) { throw new RuntimeException( 'generated_columns_not_supported' ); }
-		$fields = $db->query( 'SHOW FULL COLUMNS FROM ' . $table )->fetch_all( MYSQLI_ASSOC );
+		// Recreating a MariaDB system-versioned table would lose its row history. Defaults
+		// and comments are quoted, so they cannot look like the clause.
+		if ( preg_match( '/\bWITH SYSTEM VERSIONING\b/i', preg_replace( "/'(?:[^'\\\\]|''|\\\\.)*+'/s", "''", $create ) ?? $create ) ) { throw new RuntimeException( 'system_versioned_tables_not_supported' ); }
+		// The database computes generated columns itself and refuses a value for them, so
+		// neither the snapshot rows nor the restoring INSERTs name them.
+		$fields = array_values( array_filter( $db->query( 'SHOW FULL COLUMNS FROM ' . $table )->fetch_all( MYSQLI_ASSOC ), static fn( $field ) => ! self::is_generated( $field['Extra'] ) ) );
+		if ( ! $fields ) { throw new RuntimeException( 'generated_columns_not_supported' ); }
 		$columns = array_column( $fields, 'Field' ); $types = array_column( $fields, 'Type', 'Field' );
 		$collations = array_column( $fields, 'Collation', 'Field' );
 		$lengths = array(); $overhead = 2;
@@ -481,9 +486,14 @@ class EMCP_Update_Runtime {
 		ksort( $keys );
 		// Floating-point and BIT keys use the fully ordered fallback, avoiding
 		// lossy numeric conversions in a resume predicate.
-		foreach ( $keys as $key ) { if ( preg_match( '/^(float|double|real|bit|enum|set)\b/i', $types[ $key ] ) ) { $keys = array(); break; } }
+		// So does a key holding a generated column, whose value the rows do not carry.
+		foreach ( $keys as $key ) { if ( ! isset( $types[ $key ] ) || preg_match( '/^(float|double|real|bit|enum|set)\b/i', $types[ $key ] ) ) { $keys = array(); break; } }
 		$numeric_columns = array_keys( array_filter( $types, static fn( $type ) => preg_match( '/^(bit|enum|set)\(/i', $type ) ) );
 		return array( 'create' => $create, 'columns' => $columns, 'types' => $types, 'collations' => $collations, 'numeric_columns' => $numeric_columns, 'keys' => array_values( $keys ), 'max_row' => (int) $size[0], 'max_packet' => $packet, 'bytes' => (int) $size[1] );
+	}
+	/** "STORED GENERATED", or "PERSISTENT" on old MariaDB. "DEFAULT_GENERATED" is only a default. */
+	private static function is_generated( $extra ) {
+		return 1 === preg_match( '/\b(?:VIRTUAL|STORED|PERSISTENT)\b/i', (string) $extra );
 	}
 	/** Use the same lossless SQL representation for sizing, ordering and snapshot rows. */
 	private static function snapshot_column( $column, $type ) {

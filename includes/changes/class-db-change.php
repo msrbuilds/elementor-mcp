@@ -286,9 +286,10 @@ class EMCP_Tools_DB_Change {
 			}
 		}
 
+		$generated = array_flip( $rows->generated_columns( $table ) );
 		foreach ( $keys as $i => $key ) {
 			$key = (array) $key;
-			$was = is_array( $before[ $i ] ) ? $before[ $i ] : null;
+			$was = is_array( $before[ $i ] ) ? array_diff_key( $before[ $i ], $generated ) : null;
 			if ( null === $was ) {
 				$ok = null === $current[ $i ] ? 0 : $rows->delete( $table, $key );
 			} elseif ( null === $current[ $i ] ) {

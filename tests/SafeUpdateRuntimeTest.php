@@ -560,7 +560,6 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		try {
 			foreach ( array(
 				'innodb_required' => 'CREATE TABLE wp_t (id INT) ENGINE=MyISAM',
-				'generated_columns_not_supported' => 'CREATE TABLE wp_t (id INT, computed INT GENERATED ALWAYS AS (id+1) STORED) ENGINE=InnoDB',
 				'database_row_too_large' => 'CREATE TABLE wp_t (id INT, value LONGBLOB) ENGINE=InnoDB',
 			) as $expected => $ddl ) {
 				$db->query( $ddl );
@@ -573,6 +572,46 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$db->query( 'CREATE TRIGGER wp_t_trigger BEFORE INSERT ON wp_t FOR EACH ROW SET NEW.id=1' );
 			try { EMCP_Update_Runtime::preflight_database( $this->state['db'] ); $this->fail( 'Readiness accepted triggers' ); }
 			catch ( RuntimeException $error ) { $this->assertSame( 'database_triggers_not_supported', $error->getMessage() ); }
+		} finally { $this->drop_scratch_database( $db ); }
+	}
+	/** FluentCRM 3.3.7's wp_fc_messages.activity_at blocked every one of a customer's sites (ticket 207). */
+	public function test_generated_columns_are_left_out_of_the_snapshot_and_computed_again_on_restore(): void {
+		$db = $this->scratch_database(); $maria = false !== stripos( $db->server_info, 'MariaDB' );
+		try {
+			$db->query( "CREATE TABLE wp_fc_messages (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, title VARCHAR(50) NULL COMMENT 'not GENERATED ALWAYS here', sent_at TIMESTAMP NULL, scheduled_at TIMESTAMP NULL, created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP, activity_at TIMESTAMP GENERATED ALWAYS AS (COALESCE(sent_at,scheduled_at,created_at)) STORED, label VARCHAR(60) GENERATED ALWAYS AS (CONCAT('m:',title)) VIRTUAL, KEY activity (activity_at)) ENGINE=InnoDB" );
+			$db->query( "INSERT INTO wp_fc_messages (title,sent_at,scheduled_at,created_at) VALUES ('one',NULL,NULL,'2026-01-01 10:00:00'),(NULL,NULL,'2026-02-02 11:00:00','2026-01-01 10:00:00'),('three','2026-03-03 12:00:00',NULL,NULL)" );
+			$db->query( 'CREATE TABLE wp_keyless (a INT, doubled INT GENERATED ALWAYS AS (a*2) VIRTUAL) ENGINE=InnoDB' );
+			$db->query( 'INSERT INTO wp_keyless (a) VALUES (2),(1),(2),(NULL)' );
+			$tables = array( 'wp_fc_messages' => 'id', 'wp_keyless' => 'a' );
+			if ( ! $maria ) { // MariaDB refuses a generated column in a primary key.
+				$db->query( 'CREATE TABLE wp_gen_key (a INT, k INT GENERATED ALWAYS AS (a+100) STORED NOT NULL PRIMARY KEY) ENGINE=InnoDB' );
+				$db->query( 'INSERT INTO wp_gen_key (a) VALUES (3),(1),(2)' ); $tables['wp_gen_key'] = 'k';
+			}
+			$before = array();
+			foreach ( $tables as $table => $order ) { $before[ $table ] = array( $db->query( "SELECT * FROM $table ORDER BY $order" )->fetch_all(), $db->query( "SHOW CREATE TABLE $table" )->fetch_row() ); }
+			$this->assertGreaterThan( 0, EMCP_Update_Runtime::preflight_database( $this->state['db'] ) );
+			$this->state['phase'] = 'snapshot'; $this->install_gate(); EMCP_Update_Runtime::$tick_rows = 2;
+			for ( $i = 0; $i < 20 && 'snapshot' === $this->state['phase']; $i++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'applying', $this->state['phase'], $this->state['code'] ?? '' );
+			foreach ( array_keys( $tables ) as $table ) { $db->query( "DELETE FROM $table" ); }
+			$db->query( 'ALTER TABLE wp_fc_messages DROP COLUMN activity_at' );
+			$this->command( 'rollback' );
+			for ( $i = 0; $i < 40 && 'restoring' === $this->state['phase']; $i++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'verify_restore', $this->state['phase'], $this->state['code'] ?? '' );
+			foreach ( $tables as $table => $order ) { $this->assertSame( $before[ $table ], array( $db->query( "SELECT * FROM $table ORDER BY $order" )->fetch_all(), $db->query( "SHOW CREATE TABLE $table" )->fetch_row() ), $table ); }
+		} finally { $this->drop_scratch_database( $db ); }
+	}
+	/** Recreating such a table would lose its row history, so it stays refused. */
+	public function test_system_versioned_tables_are_refused(): void {
+		$db = $this->scratch_database();
+		try {
+			if ( false === stripos( $db->server_info, 'MariaDB' ) ) { $this->markTestSkipped( 'System versioning is a MariaDB feature.' ); }
+			foreach ( array( '(id INT PRIMARY KEY)', '(id INT PRIMARY KEY, s TIMESTAMP(6) GENERATED ALWAYS AS ROW START, e TIMESTAMP(6) GENERATED ALWAYS AS ROW END, PERIOD FOR SYSTEM_TIME(s,e))' ) as $columns ) {
+				$db->query( 'CREATE TABLE wp_t ' . $columns . ' WITH SYSTEM VERSIONING ENGINE=InnoDB' );
+				try { EMCP_Update_Runtime::preflight_database( $this->state['db'] ); $this->fail( 'Accepted ' . $columns ); }
+				catch ( RuntimeException $error ) { $this->assertSame( 'system_versioned_tables_not_supported', $error->getMessage() ); }
+				$db->query( 'DROP TABLE wp_t' );
+			}
 		} finally { $this->drop_scratch_database( $db ); }
 	}
 	/** Inspect the real enrollment class in a fresh process with a disposable site root. */
