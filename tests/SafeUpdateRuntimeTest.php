@@ -643,12 +643,29 @@ final class SafeUpdateRuntimeTest extends TestCase {
 				'set in wp-config.php' => array( array(), array( 'WP_HOME' => "$s/blog" ), $refused, '' ),
 				'a language domain' => array( array( 'runtime_home' => 'https://en.fixture.invalid' ), array(), $refused, '' ),
 				// Cloud would look for the recovery runner below the language folder.
-				'Cloud knows the language folder' => array( array( 'runtime_home' => "$s/en", 'cloud' => "$s/en" ), array(), array( 'cloud_address_not_site_root' ), '/en/' ),
+				'Cloud knows the language folder' => array( array( 'runtime_home' => "$s/en", 'cloud' => "$s/en" ), array(), array(), '/en/' ),
+				// The recovery runner answers below this site's own address only.
+				'a public address outside the site' => array( array( 'home' => "$s/shop", 'siteurl' => "$s/shop", 'runtime_home' => "$s/shop" ), array(), array( 'cloud_address_not_site_root' ), '' ),
 			) as $name => list( $site, $constants, $codes, $path ) ) {
 				$this->assertSame( $codes, $this->readiness( array(), $constants, $site ), $name );
 				if ( ! $codes ) { $this->assertSame( array( $path ), $this->readiness( array(), $constants, $site, 'json_encode(array((new ReflectionMethod("EMCP_Tools_Safe_Updates","home_path"))->invoke(null)))' ), $name ); }
 			}
 		} finally { $this->drop_scratch_database( $db ); }
+	}
+	/** Cloud may know such a site as https://site/en, where neither the recovery runner nor wp-login.php answers. */
+	public function test_cloud_is_told_the_site_root_only_when_its_address_can_differ(): void {
+		$s = 'https://fixture.invalid'; $this->state['db'] = array( 'host' => '127.0.0.1:1', 'user' => '', 'password' => '', 'name' => '' );
+		foreach ( array(
+			array( array(), null ),
+			array( array( 'runtime_home' => "$s/en" ), '' ),
+			array( array( 'cloud' => "$s/en" ), '' ),
+			array( array( 'home' => "$s/shop", 'siteurl' => "$s/shop", 'runtime_home' => "$s/shop/en", 'cloud' => "$s/shop/en" ), '/shop' ),
+			array( array( 'home' => "$s/shop", 'siteurl' => "$s/shop", 'runtime_home' => "$s/shop", 'cloud' => "$s/shop" ), null ),
+		) as list( $site, $root ) ) {
+			$this->assertSame( array( $root ), $this->readiness( array(), array(), $site, 'json_encode(array((new ReflectionMethod("EMCP_Tools_Safe_Updates","cloud_root"))->invoke(null)))' ) );
+		}
+		$this->assertArrayNotHasKey( 'root_path', EMCP_Update_Runtime::receipt( $this->state + array( 'root_path' => null ) ), 'A Cloud that does not know the key refuses the receipt.' );
+		$this->assertSame( '', EMCP_Update_Runtime::receipt( $this->state + array( 'root_path' => '' ) )['root_path'] );
 	}
 	/** Cloud checks "/" and follows no redirect, so the probe is answered with the page visitors land on. */
 	public function test_a_probe_of_the_root_reaches_the_language_home_page(): void {

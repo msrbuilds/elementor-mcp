@@ -82,6 +82,7 @@ class EMCP_Update_Runtime {
 	}
 	public static function receipt( $state ) {
 		$receipt = array_intersect_key( $state, array_flip( array( 'job', 'phase', 'group', 'code', 'snapshot' ) ) );
+		if ( isset( $state['root_path'] ) ) { $receipt['root_path'] = $state['root_path']; }
 		$p = array( 'elapsed_seconds' => max( 0, time() - ( $state['phase_started_at'] ?? time() ) ) );
 		if ( 'draining' === $state['phase'] ) { $p['drain_remaining_seconds'] = max( 0, ( $state['drain_until'] ?? time() ) - time() ); }
 		if ( in_array( $state['phase'], array( 'snapshot', 'restoring' ), true ) ) {

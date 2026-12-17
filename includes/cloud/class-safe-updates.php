@@ -60,6 +60,17 @@ class EMCP_Tools_Safe_Updates {
 	private static function base_path() {
 		return rtrim( (string) wp_parse_url( self::saved_address( 'siteurl' ), PHP_URL_PATH ), '/' );
 	}
+	private static function cloud_path() {
+		return rtrim( (string) wp_parse_url( EMCP_Tools_Site_Context::public_base_url(), PHP_URL_PATH ), '/' );
+	}
+	/**
+	 * The path of the site root for Cloud, which may know the site by its language folder;
+	 * null when the two cannot differ, because an older Cloud refuses a receipt that names it.
+	 */
+	private static function cloud_root() {
+		$base = self::base_path();
+		return self::cloud_path() === $base && rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' ) === $base ? null : $base;
+	}
 	/**
 	 * Where the front page answers when that is not the root itself ("/en/"), '' when it is,
 	 * null when visitors are sent somewhere this site's recovery does not cover.
@@ -78,8 +89,8 @@ class EMCP_Tools_Safe_Updates {
 		if ( is_multisite() ) { $codes[] = 'multisite_not_supported'; }
 		if ( ! is_ssl() ) { $codes[] = 'https_required'; }
 		if ( self::saved_address( 'home' ) !== self::saved_address( 'siteurl' ) || null === self::home_path() ) { $codes[] = 'separate_home_path_not_supported'; }
-		// Cloud builds the address of the recovery runner from the one it knows.
-		elseif ( rtrim( (string) wp_parse_url( EMCP_Tools_Site_Context::public_base_url(), PHP_URL_PATH ), '/' ) !== self::base_path() ) { $codes[] = 'cloud_address_not_site_root'; }
+		// Cloud finds the recovery runner at or above the address it knows.
+		elseif ( ! str_starts_with( self::cloud_path() . '/', self::base_path() . '/' ) ) { $codes[] = 'cloud_address_not_site_root'; }
 		if ( wp_normalize_path( WP_CONTENT_DIR ) !== wp_normalize_path( ABSPATH . 'wp-content' ) || wp_normalize_path( WP_PLUGIN_DIR ) !== wp_normalize_path( ABSPATH . 'wp-content/plugins' ) ) { $codes[] = 'custom_content_path'; }
 		if ( ! is_writable( ABSPATH ) || ! is_writable( ABSPATH . 'wp-config.php' ) || is_link( ABSPATH . 'wp-config.php' ) ) { $codes[] = 'recovery_files_not_writable'; }
 		if ( ! extension_loaded( 'mysqli' ) ) { $codes[] = 'mysqli_required'; }
@@ -196,7 +207,7 @@ class EMCP_Tools_Safe_Updates {
 					if ( ! copy( __DIR__ . '/' . $source, $dir . '/' . $dest ) ) { throw new RuntimeException( 'storage_error' ); }
 				}
 				global $wpdb;
-				$state = array( 'job' => $job, 'token_hash' => hash( 'sha256', $token ), 'root' => $root, 'dir' => $dir, 'phase' => 'prepared', 'group' => 0, 'groups' => $groups, 'paths' => $paths, 'base_path' => self::base_path(), 'home_path' => (string) self::home_path(), 'deadline' => time() + 3600, 'db' => array( 'host' => DB_HOST, 'user' => DB_USER, 'password' => DB_PASSWORD, 'name' => DB_NAME, 'prefix' => $wpdb->prefix ), 'config_hash' => hash( 'sha256', $config ) );
+				$state = array( 'job' => $job, 'token_hash' => hash( 'sha256', $token ), 'root' => $root, 'dir' => $dir, 'phase' => 'prepared', 'group' => 0, 'groups' => $groups, 'paths' => $paths, 'base_path' => self::base_path(), 'home_path' => (string) self::home_path(), 'root_path' => self::cloud_root(), 'deadline' => time() + 3600, 'db' => array( 'host' => DB_HOST, 'user' => DB_USER, 'password' => DB_PASSWORD, 'name' => DB_NAME, 'prefix' => $wpdb->prefix ), 'config_hash' => hash( 'sha256', $config ) );
 				EMCP_Update_Runtime::write( $dir . '/original-config.php', $config );
 				EMCP_Update_Runtime::write( $dir . '/state.php', $state );
 				$runner = "<?php\nrequire __DIR__ . '/runtime.php';\nEMCP_Update_Runtime::serve(__DIR__);\n";
