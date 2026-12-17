@@ -543,6 +543,8 @@ class EMCP_Update_Runtime {
 			$walk( $path );
 		}
 	}
+	/** One spelling per path: some hosts end ABSPATH in two slashes. */
+	private static function slashes( $path ) { return preg_replace( '#/+#', '/', str_replace( '\\', '/', $path ) ); }
 	/** Only the native default layouts whose caches we can purge are supported. Never execute the drop-in here. */
 	public static function cache_adapter( $root ) {
 		$file = rtrim( $root, '/\\' ) . '/wp-content/advanced-cache.php';
@@ -551,7 +553,7 @@ class EMCP_Update_Runtime {
 		$source = file_get_contents( $file );
 		if ( preg_match( '/define\(\s*[\'\"]WP_ROCKET_ADVANCED_CACHE[\'\"]\s*,\s*true\s*\)/', $source ) && preg_match( '/\$rocket_cache_path\s*=\s*\'((?:\\\\.|[^\'\\\\])*)\'\s*;/', $source, $match ) ) {
 			$path = str_replace( array( "\\'", "\\\\" ), array( "'", "\\" ), $match[1] );
-			if ( rtrim( str_replace( '\\', '/', $path ), '/' ) === rtrim( str_replace( '\\', '/', $root ), '/' ) . '/wp-content/cache/wp-rocket' ) { return 'wp-rocket'; }
+			if ( rtrim( self::slashes( $path ), '/' ) === rtrim( self::slashes( $root ), '/' ) . '/wp-content/cache/wp-rocket' ) { return 'wp-rocket'; }
 		}
 		if ( preg_match( '/define\(\s*[\'\"]TENWEB_SO_ADVANCED_CACHE[\'\"]\s*,\s*true\s*\)/', $source ) && preg_match( '#define\(\s*[\'\"]TENWEB_SO_PAGE_CACHE_DIR[\'\"]\s*,\s*WP_CONTENT_DIR\s*\.\s*[\'\"]/cache/tw_optimize/page_cache/[\'\"]\s*\)#', $source ) ) {
 			// wp-config can define this before the native drop-in. Its define then
@@ -559,8 +561,8 @@ class EMCP_Update_Runtime {
 			if ( defined( 'TENWEB_SO_PAGE_CACHE_DIR' ) ) {
 				$path = constant( 'TENWEB_SO_PAGE_CACHE_DIR' );
 				if ( ! is_string( $path ) ) { throw new RuntimeException( 'page_cache_adapter_not_supported' ); }
-				if ( '\\' === DIRECTORY_SEPARATOR ) { $path = str_replace( '\\', '/', $path ); }
-				$expected = rtrim( str_replace( '\\', '/', $root ), '/' ) . '/wp-content/cache/tw_optimize/page_cache/';
+				$path = '\\' === DIRECTORY_SEPARATOR ? self::slashes( $path ) : preg_replace( '#/+#', '/', $path );
+				$expected = rtrim( self::slashes( $root ), '/' ) . '/wp-content/cache/tw_optimize/page_cache/';
 				// The plugin concatenates the host directly, so the final separator is required.
 				if ( ! str_ends_with( $path, '/' ) || rtrim( $path, '/' ) !== rtrim( $expected, '/' ) ) { throw new RuntimeException( 'page_cache_adapter_not_supported' ); }
 			}
@@ -589,6 +591,23 @@ class EMCP_Update_Runtime {
 		if ( 1 === preg_match( '#^wp-content/emcp-fs-backups-[a-f0-9]+(/|$)#', $relative ) ) { return false; }
 		return true;
 	}
+	/** What a host can keep in one copy for many sites. Never wp-config.php or anything else of the site. */
+	const CORE_PATHS = array( 'index.php', 'wp-activate.php', 'wp-blog-header.php', 'wp-comments-post.php', 'wp-config-sample.php', 'wp-cron.php', 'wp-links-opml.php', 'wp-load.php', 'wp-login.php', 'wp-mail.php', 'wp-settings.php', 'wp-signup.php', 'wp-trackback.php', 'xmlrpc.php', 'license.txt', 'readme.html', 'wp-admin', 'wp-includes' );
+	/**
+	 * Whether a link leads to the host's own read-only copy of WordPress or its must-use
+	 * plugins (Hostinger Agency). No update can change what is behind it, so a job neither
+	 * snapshots, restores nor removes it. A writable target could change and would be
+	 * missed by a rollback, so it stays refused, as does every other link.
+	 */
+	private static function host_managed( $root, $relative ) {
+		$path = $root . $relative;
+		return in_array( $relative, array_merge( self::CORE_PATHS, array( 'wp-content/mu-plugins' ) ), true ) && is_link( $path ) && is_readable( $path ) && ! is_writable( $path );
+	}
+	/** Core updates are the host's when any part of WordPress is a link. */
+	public static function core_is_linked( $root ) {
+		foreach ( self::CORE_PATHS as $path ) { if ( is_link( rtrim( $root, '/\\' ) . '/' . $path ) ) { return true; } }
+		return false;
+	}
 	/** Up to 20 in-scope paths the last scan could not read or write, so the refusal can name them. */
 	public static $last_unwritable = array();
 
@@ -612,7 +631,7 @@ class EMCP_Update_Runtime {
 				$relative = str_replace( '\\', '/', substr( $path, strlen( $s['root'] ) ) );
 				if ( '.wp-launcher-ready' === $relative && $entry->isLink() ) { throw new RuntimeException( 'symlinks_not_supported' ); }
 				if ( ! self::in_scope( $relative, $entry->isDir() ) ) { continue; }
-				if ( $entry->isLink() ) { throw new RuntimeException( 'symlinks_not_supported' ); }
+				if ( $entry->isLink() ) { if ( self::host_managed( $s['root'], $relative ) ) { continue; } throw new RuntimeException( 'symlinks_not_supported' ); }
 				if ( $entry->isDir() ) {
 					// Restore creates and deletes files here, so the folder itself must be writable.
 					if ( ! is_writable( $path ) && count( self::$last_unwritable ) < 20 ) { self::$last_unwritable[] = $relative . '/'; }
@@ -655,7 +674,7 @@ class EMCP_Update_Runtime {
 				$relative = $relative_dir . $name; $path = $s['root'] . $relative;
 				if ( '.wp-launcher-ready' === $relative && $entry->isLink() ) { throw new RuntimeException( 'symlinks_not_supported' ); }
 				if ( ! self::in_scope( $relative, $entry->isDir() ) ) { continue; }
-				if ( $entry->isLink() ) { throw new RuntimeException( 'symlinks_not_supported' ); }
+				if ( $entry->isLink() ) { if ( self::host_managed( $s['root'], $relative ) ) { continue; } throw new RuntimeException( 'symlinks_not_supported' ); }
 				if ( $entry->isDir() ) {
 					if ( ! is_writable( $path ) ) { throw new RuntimeException( 'files_not_writable' ); }
 					$s['scan']['pending'][] = $relative . '/'; continue;
@@ -861,6 +880,7 @@ class EMCP_Update_Runtime {
 				$result = ( new Theme_Upgrader( $skin ) )->upgrade( $key, array( 'clear_update_cache' => false ) );
 				wp_clean_themes_cache( false ); $after = wp_get_theme( $key )->get( 'Version' );
 			} else {
+				if ( self::core_is_linked( $s['root'] ) ) { throw new RuntimeException( 'core_managed_by_host' ); }
 				if ( $GLOBALS['wp_version'] !== $item['from'] ) { throw new RuntimeException( 'version_changed' ); }
 				$offer['packages'] = (object) $offer['packages'];
 				$result = ( new Core_Upgrader( $skin ) )->upgrade( (object) $offer );
@@ -880,6 +900,8 @@ class EMCP_Update_Runtime {
 	private static function boot( $s ) {
 		define( 'EMCP_UPDATE_INTERNAL', true ); define( 'WP_INSTALLING', true ); define( 'DISABLE_WP_CRON', true );
 		global $wpdb, $table_prefix, $wp_version, $wp_db_version, $wp_local_package, $wp_query, $wp_the_query, $wp_rewrite, $wp, $wp_widget_factory, $wp_roles, $wp_locale, $wp_locale_switcher;
+		// In a linked wp-load.php, __DIR__ is the host's folder, which has no wp-config.php.
+		if ( ! defined( 'ABSPATH' ) && is_link( $s['root'] . 'wp-load.php' ) ) { define( 'ABSPATH', $s['root'] ); }
 		require $s['root'] . 'wp-load.php';
 	}
 

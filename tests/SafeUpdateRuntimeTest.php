@@ -615,17 +615,58 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		} finally { $this->drop_scratch_database( $db ); }
 	}
 	/** Inspect the real enrollment class in a fresh process with a disposable site root. */
-	private function readiness( array $dropins, array $constants = array() ): array {
+	private function readiness( array $dropins, array $constants = array(), array $site = array(), string $call = 'json_encode((new ReflectionMethod("EMCP_Tools_Safe_Updates","blockers"))->invoke(null))' ): array {
 		$script = $this->root . 'inspect.php'; $db = $this->state['db'];
 		$source = '<?php define("ABSPATH",' . var_export( $this->root, true ) . ');';
 		foreach ( array( 'DB_HOST' => $db['host'], 'DB_USER' => $db['user'], 'DB_PASSWORD' => $db['password'], 'DB_NAME' => $db['name'], 'WP_CONTENT_DIR' => $this->root . 'wp-content', 'WP_PLUGIN_DIR' => $this->root . 'wp-content/plugins' ) as $key => $value ) {
 			$source .= 'define(' . var_export( $key, true ) . ',' . var_export( $value, true ) . ');';
 		}
 		foreach ( $constants as $key => $value ) { $source .= 'define(' . var_export( $key, true ) . ',' . var_export( $value, true ) . ');'; }
-		$source .= '$wpdb=(object)array("prefix"=>"wp_"); function is_multisite(){return false;} function is_ssl(){return true;} function home_url(){return "https://fixture.invalid";} function site_url(){return home_url();} function untrailingslashit($s){return rtrim($s,"/");} function wp_normalize_path($s){return str_replace("\\\\","/",$s);} function get_option($s){return false;} function wp_using_ext_object_cache(){return false;} function get_dropins(){return ' . var_export( $dropins, true ) . ';}';
-		$source .= 'require ' . var_export( dirname( __DIR__ ) . '/includes/cloud/class-safe-updates.php', true ) . '; echo json_encode((new ReflectionMethod("EMCP_Tools_Safe_Updates","blockers"))->invoke(null));';
+		$site += array( 'home' => 'https://fixture.invalid', 'siteurl' => 'https://fixture.invalid', 'runtime_home' => 'https://fixture.invalid', 'cloud' => 'https://fixture.invalid' );
+		$source .= 'const SITE=' . var_export( $site, true ) . ';$wpdb=(object)array("prefix"=>"wp_"); function is_multisite(){return false;} function is_ssl(){return true;} function home_url($p=""){return SITE["runtime_home"].$p;} function site_url(){return SITE["siteurl"];} function wp_load_alloptions(){return SITE;} function wp_parse_url($u,$c=-1){return parse_url($u,$c);} class EMCP_Tools_Site_Context { public static function public_base_url(){return SITE["cloud"];} } function untrailingslashit($s){return rtrim($s,"/");} function wp_normalize_path($s){return str_replace("\\\\","/",$s);} function get_option($s){return false;} function wp_using_ext_object_cache(){return false;} function get_dropins(){return ' . var_export( $dropins, true ) . ';}';
+		$source .= 'require ' . var_export( dirname( __DIR__ ) . '/includes/cloud/class-safe-updates.php', true ) . '; echo ' . $call . ';';
 		file_put_contents( $script, $source );
 		return json_decode( $this->php( $script ), true, 512, JSON_THROW_ON_ERROR );
+	}
+	/** WPML and Polylang put the language folder in the running Home URL; the saved one is the same install (ticket 207). */
+	public function test_a_language_folder_is_not_a_separate_home(): void {
+		$db = $this->scratch_database();
+		try {
+			$db->query( 'CREATE TABLE wp_t (id INT PRIMARY KEY) ENGINE=InnoDB' );
+			mkdir( $this->root . 'wp-content/plugins', 0700, true );
+			$s = 'https://fixture.invalid'; $refused = array( 'separate_home_path_not_supported' );
+			foreach ( array(
+				'WPML with the default language in a folder' => array( array( 'runtime_home' => "$s/en" ), array(), array(), '/en/' ),
+				'the same below a folder' => array( array( 'home' => "$s/shop", 'siteurl' => "$s/shop", 'runtime_home' => "$s/shop/en/", 'cloud' => "$s/shop" ), array(), array(), '/shop/en/' ),
+				'http saved, https served' => array( array( 'home' => 'http://fixture.invalid', 'siteurl' => "$s/" ), array(), array(), '' ),
+				'WordPress in its own folder' => array( array( 'siteurl' => "$s/wp" ), array(), $refused, '' ),
+				'set in wp-config.php' => array( array(), array( 'WP_HOME' => "$s/blog" ), $refused, '' ),
+				'a language domain' => array( array( 'runtime_home' => 'https://en.fixture.invalid' ), array(), $refused, '' ),
+				// Cloud would look for the recovery runner below the language folder.
+				'Cloud knows the language folder' => array( array( 'runtime_home' => "$s/en", 'cloud' => "$s/en" ), array(), array( 'cloud_address_not_site_root' ), '/en/' ),
+			) as $name => list( $site, $constants, $codes, $path ) ) {
+				$this->assertSame( $codes, $this->readiness( array(), $constants, $site ), $name );
+				if ( ! $codes ) { $this->assertSame( array( $path ), $this->readiness( array(), $constants, $site, 'json_encode(array((new ReflectionMethod("EMCP_Tools_Safe_Updates","home_path"))->invoke(null)))' ), $name ); }
+			}
+		} finally { $this->drop_scratch_database( $db ); }
+	}
+	/** Cloud checks "/" and follows no redirect, so the probe is answered with the page visitors land on. */
+	public function test_a_probe_of_the_root_reaches_the_language_home_page(): void {
+		$token = str_repeat( 'a', 64 );
+		$this->state = array_merge( $this->state, array( 'phase' => 'baseline', 'token_hash' => hash( 'sha256', $token ), 'base_path' => '/shop', 'paths' => array( '/', '/wp-login.php' ), 'home_path' => '/shop/en/' ) );
+		$this->install_gate( '<?php echo $_SERVER["REQUEST_URI"];' );
+		EMCP_Update_Runtime::write( $this->state['dir'] . '/state.php', $this->state );
+		$visit = function ( $uri, $auth ) {
+			$script = $this->root . 'probe.php';
+			file_put_contents( $script, '<?php $_SERVER["REQUEST_METHOD"]="GET"; $_SERVER["REQUEST_URI"]=' . var_export( $uri, true ) . '; $_SERVER["HTTP_AUTHORIZATION"]="Bearer ' . $auth . '"; $_SERVER["HTTP_X_EMCP_UPDATE_PROBE"]="12345678-1234-1234-1234-123456789abc"; require __DIR__ . "/wp-config.php";' );
+			return $this->php( $script );
+		};
+		$this->assertSame( '/shop/en/?emcp_update_probe=x', $visit( '/shop/?emcp_update_probe=x', $token ) );
+		$this->assertSame( '/shop/wp-login.php?emcp_update_probe=x', $visit( '/shop/wp-login.php?emcp_update_probe=x', $token ) );
+		$this->assertStringContainsString( 'Scheduled maintenance', $visit( '/shop/?emcp_update_probe=x', str_repeat( 'b', 64 ) ) );
+		unset( $this->state['home_path'] );
+		EMCP_Update_Runtime::write( $this->state['dir'] . '/state.php', $this->state );
+		$this->assertSame( '/shop/?emcp_update_probe=x', $visit( '/shop/?emcp_update_probe=x', $token ), 'A job prepared by an older version.' );
 	}
 	public function test_readiness_accepts_page_cache_but_keeps_other_dropins_and_permissions_blocked(): void {
 		$db = $this->scratch_database();
@@ -1057,6 +1098,84 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		$this->assertTrue( EMCP_Update_Runtime::in_scope( 'wp-content/plugins/x/.wp-launcher-ready', false ) );
 	}
 
+	/** Hostinger Agency keeps one read-only WordPress core for many sites: public_html holds links to ../__wp__ (GitHub 229). */
+	private function link_core( int $mode = 0555 ): string {
+		$shared = rtrim( $this->root, '/' ) . '-shared/';
+		if ( ! function_exists( 'posix_geteuid' ) || 0 === posix_geteuid() ) { $this->markTestSkipped( 'Needs a system with symlinks and an account that is not root.' ); }
+		foreach ( array( 'wp-admin/includes', 'wp-includes', 'wp-content/mu-plugins' ) as $folder ) { mkdir( $shared . $folder, 0755, true ); }
+		foreach ( array( 'index.php', 'wp-load.php', 'wp-login.php', 'readme.html', 'wp-admin/admin.php', 'wp-includes/version.php', 'wp-content/mu-plugins/host.php' ) as $file ) { file_put_contents( $shared . $file, 'host ' . $file ); chmod( $shared . $file, 0444 ); }
+		file_put_contents( $this->root . 'own.php', 'own' );
+		if ( ! is_dir( $this->root . 'wp-content/plugins/a' ) ) { mkdir( $this->root . 'wp-content/plugins/a', 0755, true ); }
+		file_put_contents( $this->root . 'wp-content/plugins/a/a.php', 'before' );
+		foreach ( array( 'index.php', 'wp-load.php', 'wp-login.php', 'readme.html', 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $link ) { symlink( $shared . $link, $this->root . $link ); }
+		foreach ( array( 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $folder ) { chmod( $shared . $folder, $mode ); }
+		return $shared;
+	}
+	private function remove_shared( string $shared ): void {
+		foreach ( array( 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $folder ) { chmod( $shared . $folder, 0755 ); }
+		foreach ( array( 'index.php', 'wp-load.php', 'wp-login.php', 'readme.html', 'wp-admin', 'wp-includes', 'wp-content/mu-plugins', 'wp-content/themes' ) as $link ) { if ( is_link( $this->root . $link ) ) { unlink( $this->root . $link ); } }
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $shared, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+		foreach ( $it as $entry ) { $entry->isDir() ? rmdir( $entry->getPathname() ) : unlink( $entry->getPathname() ); }
+		rmdir( $shared );
+	}
+	public function test_a_read_only_linked_core_is_left_to_the_host(): void {
+		$shared = $this->link_core();
+		try {
+			$this->assertTrue( EMCP_Update_Runtime::core_is_linked( $this->root ) );
+			$this->assertSame( strlen( 'own' . 'before' ), EMCP_Update_Runtime::preflight_files( rtrim( $this->root, '/' ) . '//' ) );
+			$this->runtime_by_reference( 'scan_snapshot', $this->state );
+			$paths = array_column( $this->state['files'], 'path' ); sort( $paths );
+			$this->assertSame( array( 'own.php', 'wp-content/plugins/a/a.php' ), $paths );
+			// Recovery removes what the update added, never the links or the files behind them.
+			file_put_contents( $this->root . 'wp-content/plugins/a/new.php', 'added' );
+			$this->runtime( 'prune', $this->state );
+			$this->assertFileDoesNotExist( $this->root . 'wp-content/plugins/a/new.php' );
+			foreach ( array( 'index.php', 'wp-admin', 'wp-content/mu-plugins' ) as $link ) { $this->assertTrue( is_link( $this->root . $link ), $link ); }
+			$this->assertSame( 'host wp-content/mu-plugins/host.php', file_get_contents( $this->root . 'wp-content/mu-plugins/host.php' ) );
+		} finally { $this->remove_shared( $shared ); }
+	}
+	/** A writable link target could be changed by an update and would not be rolled back. */
+	public function test_writable_or_other_links_are_still_refused(): void {
+		$shared = $this->link_core( 0755 );
+		try {
+			foreach ( array( 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $writable ) {
+				foreach ( array( 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $folder ) { chmod( $shared . $folder, $folder === $writable ? 0755 : 0555 ); }
+				clearstatcache();
+				$this->assert_links_refused( $writable );
+			}
+			foreach ( array( 'wp-admin', 'wp-includes', 'wp-content/mu-plugins' ) as $folder ) { chmod( $shared . $folder, 0555 ); }
+			clearstatcache(); EMCP_Update_Runtime::preflight_files( $this->root );
+			symlink( $shared . 'wp-includes', $this->root . 'wp-content/themes' );
+			$this->assert_links_refused( 'wp-content/themes' );
+		} finally { $this->remove_shared( $shared ); }
+	}
+	private function assert_links_refused( string $name ): void {
+		try { EMCP_Update_Runtime::preflight_files( $this->root ); $this->fail( 'Readiness accepted ' . $name ); }
+		catch ( RuntimeException $error ) { $this->assertSame( 'symlinks_not_supported', $error->getMessage(), $name ); }
+		$state = $this->state;
+		try { $this->runtime_by_reference( 'scan_snapshot', $state ); $this->fail( 'Snapshot accepted ' . $name ); }
+		catch ( RuntimeException $error ) { $this->assertSame( 'symlinks_not_supported', $error->getMessage(), $name ); }
+	}
+	private function runtime_by_reference( string $method, array &$state ): void {
+		( new ReflectionMethod( EMCP_Update_Runtime::class, $method ) )->invokeArgs( null, array( &$state ) );
+	}
+	/** __DIR__ in a linked wp-load.php is the shared folder, which has no wp-config.php. */
+	public function test_updates_boot_wordpress_in_the_site_behind_a_linked_core(): void {
+		$shared = $this->link_core();
+		try {
+			$real = $shared . 'wp-load.php'; chmod( $real, 0644 );
+			file_put_contents( $real, '<?php if ( ! defined( "ABSPATH" ) ) { define( "ABSPATH", __DIR__ . "/" ); } echo ABSPATH;' );
+			copy( dirname( __DIR__ ) . '/includes/cloud/safe-update-runtime.php', $this->state['dir'] . '/runtime.php' );
+			file_put_contents( $this->state['dir'] . '/boot.php', '<?php require __DIR__ . "/runtime.php"; ( new ReflectionMethod( "EMCP_Update_Runtime", "boot" ) )->invoke( null, array( "root" => ' . var_export( $this->root, true ) . ' ) );' );
+			$this->assertSame( $this->root, $this->php( $this->state['dir'] . '/boot.php' ) );
+		} finally { $this->remove_shared( $shared ); }
+	}
+	/** ABSPATH can end in two slashes there, and so do the cache paths built from it. */
+	public function test_a_double_slash_in_the_cache_path_is_the_native_layout(): void {
+		mkdir( $this->root . 'wp-content', 0700, true );
+		file_put_contents( $this->root . 'wp-content/advanced-cache.php', $this->rocket_dropin( rtrim( $this->root, '/' ) . '//wp-content/cache/wp-rocket/' ) );
+		$this->assertSame( 'wp-rocket', EMCP_Update_Runtime::cache_adapter( $this->root ) );
+	}
 	public function test_gate_blocks_before_a_broken_mu_plugin_can_execute(): void {
 		$this->state['phase'] = 'restoring';
 		$this->install_gate( '<?php throw new Exception("MU plugin loaded");' );

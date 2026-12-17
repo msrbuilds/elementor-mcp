@@ -32,7 +32,9 @@ class EMCP_Tools_Safe_Updates {
 			$items[] = array( 'id' => $id, 'kind' => 'theme', 'name' => wp_strip_all_tags( $theme->get( 'Name' ) ), 'from' => $theme->get( 'Version' ), 'to' => $offer['new_version'], 'depends_on' => $theme->parent() ? array( 'theme:' . $theme->get_template() ) : array() );
 			$offers[ $id ] = array( 'key' => $slug, 'offer' => $offer );
 		}
-		foreach ( get_core_updates() ?: array() as $offer ) {
+		require_once __DIR__ . '/safe-update-runtime.php';
+		// A host that links WordPress to its own copy updates it there.
+		foreach ( EMCP_Update_Runtime::core_is_linked( ABSPATH ) ? array() : ( get_core_updates() ?: array() ) as $offer ) {
 			if ( 'upgrade' !== $offer->response ) { continue; }
 			$items[] = array( 'id' => 'core:wordpress', 'kind' => 'core', 'name' => 'WordPress', 'from' => $GLOBALS['wp_version'], 'to' => $offer->current, 'depends_on' => array() );
 			$offers['core:wordpress'] = array( 'key' => 'wordpress', 'offer' => (array) $offer );
@@ -46,11 +48,38 @@ class EMCP_Tools_Safe_Updates {
 		return $result;
 	}
 
+	/**
+	 * The Home or Site URL as saved, without its scheme. WPML and Polylang add the language
+	 * folder to home_url() while the site runs, which is still the same install.
+	 */
+	private static function saved_address( $name ) {
+		$constant = 'home' === $name ? 'WP_HOME' : 'WP_SITEURL';
+		$saved = defined( $constant ) ? constant( $constant ) : ( wp_load_alloptions()[ $name ] ?? get_option( $name ) );
+		return untrailingslashit( preg_replace( '#^https?:#i', '', (string) $saved ) );
+	}
+	private static function base_path() {
+		return rtrim( (string) wp_parse_url( self::saved_address( 'siteurl' ), PHP_URL_PATH ), '/' );
+	}
+	/**
+	 * Where the front page answers when that is not the root itself ("/en/"), '' when it is,
+	 * null when visitors are sent somewhere this site's recovery does not cover.
+	 */
+	private static function home_path() {
+		// Polylang leaves home_url() alone outside the front end.
+		$home = function_exists( 'pll_home_url' ) && function_exists( 'pll_default_language' ) ? pll_home_url( pll_default_language() ) : home_url( '/' );
+		if ( strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) ) !== strtolower( (string) wp_parse_url( self::saved_address( 'siteurl' ), PHP_URL_HOST ) ) ) { return null; }
+		$path = rtrim( (string) wp_parse_url( $home, PHP_URL_PATH ), '/' ) . '/'; $root = self::base_path() . '/';
+		if ( $path === $root ) { return ''; }
+		return str_starts_with( $path, $root ) && preg_match( '#^/[a-zA-Z0-9_./-]+$#D', $path ) && ! str_contains( $path, '..' ) ? $path : null;
+	}
+
 	private static function blockers() {
 		$codes = array();
 		if ( is_multisite() ) { $codes[] = 'multisite_not_supported'; }
 		if ( ! is_ssl() ) { $codes[] = 'https_required'; }
-		if ( untrailingslashit( home_url() ) !== untrailingslashit( site_url() ) ) { $codes[] = 'separate_home_path_not_supported'; }
+		if ( self::saved_address( 'home' ) !== self::saved_address( 'siteurl' ) || null === self::home_path() ) { $codes[] = 'separate_home_path_not_supported'; }
+		// Cloud builds the address of the recovery runner from the one it knows.
+		elseif ( rtrim( (string) wp_parse_url( EMCP_Tools_Site_Context::public_base_url(), PHP_URL_PATH ), '/' ) !== self::base_path() ) { $codes[] = 'cloud_address_not_site_root'; }
 		if ( wp_normalize_path( WP_CONTENT_DIR ) !== wp_normalize_path( ABSPATH . 'wp-content' ) || wp_normalize_path( WP_PLUGIN_DIR ) !== wp_normalize_path( ABSPATH . 'wp-content/plugins' ) ) { $codes[] = 'custom_content_path'; }
 		if ( ! is_writable( ABSPATH ) || ! is_writable( ABSPATH . 'wp-config.php' ) || is_link( ABSPATH . 'wp-config.php' ) ) { $codes[] = 'recovery_files_not_writable'; }
 		if ( ! extension_loaded( 'mysqli' ) ) { $codes[] = 'mysqli_required'; }
@@ -117,7 +146,10 @@ class EMCP_Tools_Safe_Updates {
 			$job = $input['job'] ?? '';
 			$token = $input['token'] ?? '';
 			if ( ! is_string( $job ) || ! preg_match( '/^[a-f0-9-]{36}$/D', $job ) || ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{64}$/D', $token ) || true !== ( $input['maintenance_accepted'] ?? false ) || ( $input['site_uuid'] ?? '' ) !== EMCP_Tools_Cloud::site_uuid() ) { throw new RuntimeException( 'invalid_input' ); }
-			$dir = ABSPATH . '.emcp-update-' . $job;
+			// Paths in the job are cut off this prefix, so a root ending in two slashes
+			// (Hostinger Agency) would shift every one of them.
+			$root = rtrim( wp_normalize_path( ABSPATH ), '/' ) . '/';
+			$dir = $root . '.emcp-update-' . $job;
 			require_once __DIR__ . '/safe-update-runtime.php';
 			if ( is_file( $dir . '/state.php' ) ) {
 				$state = EMCP_Update_Runtime::read( $dir . '/state.php' );
@@ -162,7 +194,7 @@ class EMCP_Tools_Safe_Updates {
 					if ( ! copy( __DIR__ . '/' . $source, $dir . '/' . $dest ) ) { throw new RuntimeException( 'storage_error' ); }
 				}
 				global $wpdb;
-				$state = array( 'job' => $job, 'token_hash' => hash( 'sha256', $token ), 'root' => ABSPATH, 'dir' => $dir, 'phase' => 'prepared', 'group' => 0, 'groups' => $groups, 'paths' => $paths, 'base_path' => rtrim( wp_parse_url( site_url(), PHP_URL_PATH ) ?: '', '/' ), 'deadline' => time() + 3600, 'db' => array( 'host' => DB_HOST, 'user' => DB_USER, 'password' => DB_PASSWORD, 'name' => DB_NAME, 'prefix' => $wpdb->prefix ), 'config_hash' => hash( 'sha256', $config ) );
+				$state = array( 'job' => $job, 'token_hash' => hash( 'sha256', $token ), 'root' => $root, 'dir' => $dir, 'phase' => 'prepared', 'group' => 0, 'groups' => $groups, 'paths' => $paths, 'base_path' => self::base_path(), 'home_path' => (string) self::home_path(), 'deadline' => time() + 3600, 'db' => array( 'host' => DB_HOST, 'user' => DB_USER, 'password' => DB_PASSWORD, 'name' => DB_NAME, 'prefix' => $wpdb->prefix ), 'config_hash' => hash( 'sha256', $config ) );
 				EMCP_Update_Runtime::write( $dir . '/original-config.php', $config );
 				EMCP_Update_Runtime::write( $dir . '/state.php', $state );
 				$runner = "<?php\nrequire __DIR__ . '/runtime.php';\nEMCP_Update_Runtime::serve(__DIR__);\n";
