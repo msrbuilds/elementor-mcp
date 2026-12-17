@@ -258,6 +258,7 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 			'emcp-tools/delete-backup',
 			'emcp-tools/migrate-site',
 			'emcp-tools/sync-to-live',
+			'emcp-tools/get-migration-status',
 			'emcp-tools/list-syncable-changes',
 			'emcp-tools/sync-content-item',
 			'emcp-tools/discard-sync-change',

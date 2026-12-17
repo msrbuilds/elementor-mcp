@@ -11,10 +11,16 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 - Fixed: **Safe Updates works with generated columns** (ticket 207). A column the database computes itself, such as `activity_at` in FluentCRM's messages table, blocked Safe Updates on the whole site. Such tables are now saved and restored, and the database computes those columns again.
 - Fixed (Pro): **Tables with generated columns came back empty from a backup or push to a MySQL server** (ticket 207). New backups leave the computed values out, and existing backups restore too. The address rewrite no longer skips rows of such tables. Includes EMCP Migrate Connector 1.4.3, which a push installs by itself on sites that have 1.4.2.
 - Fixed: **Undoing a database change on a table with a generated column failed** on MySQL.
+- Changed (Pro): **Migrate Site and Sync to Live run in the background** (ticket 213). Both tools used to do the whole push in one request, which the EMCP Cloud Gateway and many hosts cut off. They now answer within seconds with a `migration_id` and carry on by themselves, also when a request or a server process is cut off halfway. `wait: true` keeps the old behaviour for WP-CLI.
+- New (Pro): **Get Migration Status**. Follows a push until the live site has finished restoring, moves it forward on each call, and can cancel it before the restore begins.
+- Fixed (Pro): **One lost answer from the live site could end a push**, from the tools and from the Migrate screen. EMCP now picks up where the live site left off, and a live site that can no longer store data (a full disk) is reported instead of retried forever.
+- Fixed (Pro): **Two pushes to the same site can no longer run at once**, and a backup that is being sent cannot be deleted or cleaned up.
+- Fixed (Pro): After a push to a site that never had EMCP Tools, Backup & Migrate did not work on the live site because its tables were missing.
 - Fixed: **Safe Updates reported a separate home path on sites using WPML with the default language in a folder** (ticket 207). It now compares the saved addresses, checks the language's home page instead of failing on the redirect to it, and tells EMCP Cloud where the site root is when Cloud knows the site by its language folder.
 - Added: **Safe Updates on hosting with a shared WordPress core**, such as Hostinger Agency ([#229](https://github.com/msrbuilds/elementor-mcp/issues/229), ticket 207). When WordPress and its must-use plugins are links to the host's read-only copy, plugins and themes are updated with the usual snapshot and rollback, and core updates are left to the host. Any other link, or a link to files the site can change, still stops Safe Updates.
 - Improved: Safe Updates checks that WordPress can write files directly before maintenance starts, not after, and refuses MariaDB tables with system versioning, whose row history a rollback would lose.
 - Improved (Pro): BeTheme page changes are recorded in History and can be undone.
+- Improved: The Winter Sale notice on the WordPress dashboard is now a full card that says what is on sale.
 - Changed: Tested up to WordPress 7.2.
 
 ## [3.23.2] - 2026-12-16

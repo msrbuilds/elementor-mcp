@@ -24,6 +24,9 @@ if ( ! class_exists( 'EMCP_Tools_Sale' ) ) {
 		/** 2027-01-01T00:00:00Z, when the coupon expires. */
 		const END = 1798761600;
 
+		/** Applied by the sale page's checkout links. */
+		const COUPON = 'EMCPWINTER';
+
 		const URL = 'https://emcptools.com/winter-sale/';
 
 		/** Off the plugin and Cloud. */

@@ -105,7 +105,7 @@ class EMCP_Tools_Upgrade_Notice {
 	public function maybe_render(): void {
 		$variant = $this->current_variant();
 		if ( 'sale' === $variant ) {
-			EMCP_Tools_Sale_Banner::render( true );
+			EMCP_Tools_Sale_Banner::render_card();
 		} elseif ( 'upgrade' === $variant ) {
 			$this->render_upgrade();
 		}

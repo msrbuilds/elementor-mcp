@@ -15,10 +15,6 @@
 	font: 500 16px/1.2 "EMCP Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 	container-type: inline-size;
 }
-.emcp-winter--notice {
-	margin: 20px 20px 0 2px;
-	border-radius: 8px;
-}
 /* Snow. */
 .emcp-winter::before {
 	content: "";
@@ -144,7 +140,77 @@
 	.emcp-winter__row,
 	.emcp-winter__offer { flex-wrap: wrap; }
 }
+
+/* The card on WordPress's own screens, the size of the upgrade banner. */
+.emcp-winter--card {
+	margin: 20px 20px 0 2px;
+	border-radius: 14px;
+}
+/* Low enough to stay under the text; the star would sit in it. */
+.emcp-winter--card .emcp-winter__hills { height: 54px; }
+.emcp-winter--card .emcp-winter__hills path:last-child { display: none; }
+.emcp-winter__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+	gap: 24px 48px;
+	align-items: center;
+	padding: 28px 64px 48px 36px;
+}
+.emcp-winter__label { display: flex; align-items: center; gap: 8px; color: #e9e8ff; font-size: 15px; font-weight: 600; }
+.emcp-winter__label svg { width: 20px; height: 20px; }
+.emcp-winter .emcp-winter__title {
+	margin: 8px 0 0;
+	padding: 0;
+	color: #fff;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+.emcp-winter .emcp-winter__text { margin: 10px 0 0; color: #e9e8ff; font-size: 14px; line-height: 1.5; }
+.emcp-winter__text strong { color: #fff; font-weight: 700; letter-spacing: 0.02em; }
+.emcp-winter__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 18px; }
+.emcp-winter--card .emcp-winter__cta { padding: 11px 18px; text-decoration: none; }
+.emcp-winter--card .emcp-winter__cta:hover { background: #e9e8ff; color: #271f82; }
+.emcp-winter--card .emcp-winter__cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
+.emcp-winter .emcp-winter__features {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px 28px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.emcp-winter__features li { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 13px; line-height: 1.4; }
+.emcp-winter__features strong { display: block; color: #fff; font-size: 14px; font-weight: 650; }
+.emcp-winter__features li > span > span { display: block; color: #e0dfff; text-wrap: pretty; }
+.emcp-winter__check {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	border: 1px solid #847de9;
+	border-radius: 50%;
+	background: #292281;
+	font-size: 10px;
+	font-weight: 700;
+}
+.emcp-winter--card .emcp-winter__dismiss { top: 12px; margin-top: 0; width: 28px; height: 28px; }
+@container (max-width: 900px) {
+	.emcp-winter__card { grid-template-columns: minmax(0, 1fr); padding: 24px 52px 28px 24px; }
+	.emcp-winter .emcp-winter__title { font-size: 24px; }
+}
+@container (max-width: 520px) {
+	.emcp-winter .emcp-winter__features { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+	.emcp-winter__card { padding: 20px 20px 24px; }
+	.emcp-winter__label { padding-right: 36px; }
+}
 @media (max-width: 782px) {
-	.emcp-winter--notice { margin-right: 10px; }
+	.emcp-winter--card { margin-right: 10px; }
 }
 @media print { .emcp-winter { display: none; } }

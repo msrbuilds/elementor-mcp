@@ -132,13 +132,18 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 					'emcp-tools/migrate-site'  => array(
 						'label'       => __( 'Migrate Site to Live', 'emcp-tools' ),
-						'description' => __( 'Pushes this whole site to a paired live target and restores it there. Destructive on the destination; requires confirm. Disabled by default.', 'emcp-tools' ),
+						'description' => __( 'Pushes this whole site to a paired live target and restores it there, in the background. Destructive on the destination; requires confirm. Disabled by default.', 'emcp-tools' ),
 						'badges'      => array( 'destructive' ),
 					),
 					'emcp-tools/sync-to-live'  => array(
 						'label'       => __( 'Sync to Live', 'emcp-tools' ),
-						'description' => __( 'Pushes a full or selective scope (chosen tables/files) to a paired live target. Destructive for the pushed scope; requires confirm. Disabled by default.', 'emcp-tools' ),
+						'description' => __( 'Pushes a full or selective scope (chosen tables/files) to a paired live target, in the background. Destructive for the pushed scope; requires confirm. Disabled by default.', 'emcp-tools' ),
 						'badges'      => array( 'destructive' ),
+					),
+					'emcp-tools/get-migration-status' => array(
+						'label'       => __( 'Get Migration Status', 'emcp-tools' ),
+						'description' => __( 'Reports how a push from migrate-site or sync-to-live is doing until the live site has finished, moves it forward on each call, and can cancel it before the restore begins.', 'emcp-tools' ),
+						'badges'      => array(),
 					),
 					'emcp-tools/list-syncable-changes' => array(
 						'label'       => __( 'List Syncable Changes', 'emcp-tools' ),
