@@ -18,6 +18,12 @@ final class EMCP_Tools_Management_Policy {
 	/** @var EMCP_Tools_Lease_Store|null Storage seam used by isolated tests. */
 	private static $store;
 
+	/** @var array{request:string,sites:array<int,array>} What this web request has read, per site. */
+	private static $memo = array( 'request' => '', 'sites' => array() );
+
+	/** @var bool|null Whether this process serves one web request at a time; test seam. */
+	private static $web;
+
 	/** Uncached storage avoids retaining a revoked manager in an options cache. */
 	private static function store(): EMCP_Tools_Lease_Store {
 		return self::$store ?? new EMCP_Tools_Lease_Options_Store();
@@ -58,10 +64,30 @@ final class EMCP_Tools_Management_Policy {
 	/** @return array|WP_Error Current local policy, without exposing storage diagnostics. */
 	public static function read() {
 		if ( self::locked_by_config() ) { return self::config_policy( constant( self::CONSTANT ) ); }
-		try { return self::decode( self::raw() ); }
+		try {
+			$request = self::request_key();
+			if ( '' === $request ) { return self::decode( self::raw() ); }
+			if ( self::$memo['request'] !== $request ) { self::$memo = array( 'request' => $request, 'sites' => array() ); }
+			// switch_to_blog() changes the options table, so every site keeps its own.
+			return self::$memo['sites'][ get_current_blog_id() ] ??= self::decode( self::raw() );
+		}
 		catch ( Throwable $error ) {
 			return new WP_Error( 'emcp_management_policy_unavailable', __( 'Management access could not be verified. Use the documented host recovery command.', 'emcp-tools' ), array( 'status' => 503 ) );
 		}
+	}
+
+	/**
+	 * The web request a policy may be kept for, '' to read the row every time.
+	 *
+	 * Building the admin menu checks access about 25 times (#226). The copy lives in
+	 * this class only, never in an options or object cache, so a revoked manager is
+	 * out at the next request. A command-line process, such as a stdio MCP server,
+	 * can run for days and keeps nothing; a worker that serves many requests is told
+	 * apart by the request's start time.
+	 */
+	private static function request_key(): string {
+		$web = self::$web ?? ( ! in_array( PHP_SAPI, array( 'cli', 'phpdbg' ), true ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) );
+		return $web ? (string) ( $_SERVER['REQUEST_TIME_FLOAT'] ?? '' ) : '';
 	}
 
 	/** True when wp-config.php defines the policy, which then overrides the stored one. */
@@ -147,6 +173,8 @@ final class EMCP_Tools_Management_Policy {
 		if ( ( 'all_admins' === $mode && $users ) || ( 'allowlist' === $mode && ( ! $users || ! in_array( $actor, $users, true ) ) ) ) {
 			return new WP_Error( 'emcp_management_lockout', __( 'Keep your current administrator account in the selected managers.', 'emcp-tools' ), array( 'status' => 400 ) );
 		}
+		// Saved, refused or failed: what was read before may no longer be true.
+		self::$memo['sites'] = array();
 		try {
 			$raw = self::raw();
 			try { $current = self::decode( $raw ); }

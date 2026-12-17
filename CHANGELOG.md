@@ -22,6 +22,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 - Fixed: **Disconnecting from EMCP Cloud did not hold** when the page was refreshed before Cloud had answered, or when a token was being renewed at that moment (ticket 210). The site is now disconnected first and Cloud is told afterwards.
 - Fixed: **"Connect as a separate site" looked as if nothing happened** (ticket 210). The question now says what will happen, and afterwards the Cloud tab opens with a message and the Connect button. A result such as "connected" is no longer repeated after a refresh.
 - Fixed: Switching Gateway access off, or disconnecting, said it worked when the Gateway's sign-in was in use and stayed on the site.
+- Improved: **Admin pages run about half the database queries** ([#226](https://github.com/msrbuilds/elementor-mcp/issues/226), reported with a proposed fix by [@ustramooner](https://github.com/ustramooner)). The list of people who may manage EMCP Tools was read from the database at every access check, dozens of times while WordPress builds its menu. It is now read once per page. Somebody you remove from the list still loses access at their next request.
 - Improved: Safe Updates checks that WordPress can write files directly before maintenance starts, not after, and refuses MariaDB tables with system versioning, whose row history a rollback would lose.
 - Improved (Pro): BeTheme page changes are recorded in History and can be undone.
 - Improved: The Winter Sale notice on the WordPress dashboard is now a full card that says what is on sale.

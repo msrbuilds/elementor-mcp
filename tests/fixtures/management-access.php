@@ -13,6 +13,7 @@ $accounts = array( 1 => true, 2 => true, 3 => false ); $actor = 1; $nonce = true
 function __( $text, $domain = '' ) { return $text; }
 function esc_html__( $text, $domain = '' ) { return $text; }
 function esc_html( $text ) { return $text; }
+function get_current_blog_id() { return $GLOBALS['blog'] ?? 1; }
 function home_url() { return 'https://example.test'; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function wp_json_encode( $value ) { return json_encode( $value, JSON_THROW_ON_ERROR ); }
@@ -40,8 +41,8 @@ require EMCP_TOOLS_DIR . 'includes/class-management-access.php';
 require EMCP_TOOLS_DIR . 'includes/admin/class-management-access-admin.php';
 require EMCP_TOOLS_DIR . 'includes/admin/rest/class-admin-rest-controller.php';
 class MemoryPolicyStore implements EMCP_Tools_Lease_Store {
-	public ?string $raw = null; public bool $fail = false; public bool $fault = false;
-	public function get( string $key ): ?string { if ($this->fault) { throw new RuntimeException('private database credentials'); } return $this->raw; }
+	public ?string $raw = null; public bool $fail = false; public bool $fault = false; public int $reads = 0;
+	public function get( string $key ): ?string { ++$this->reads; if ($this->fault) { throw new RuntimeException('private database credentials'); } return $this->raw; }
 	public function insert( string $key, string $value ): bool { if ($this->fail || $this->raw !== null) { return false; } $this->raw=$value; return true; }
 	public function swap( string $key, string $old, string $new ): bool { if ($this->fail || $this->raw !== $old) { return false; } $this->raw=$new; return true; }
 	public function remove( string $key, string $old ): bool { return false; }
@@ -52,7 +53,36 @@ function code( $result, $expected ) { check(is_wp_error($result) && $result->cod
 function save( $mode='allowlist', $users=array(1), $version=0, $actor=1, $recovery=false ) { return EMCP_Tools_Management_Policy::save($mode,$users,$version,$actor,$recovery); }
 function denied( callable $fn, $status=403 ) { try { $fn(); } catch (TestDenied $error) { check($error->status===$status); return; } throw new RuntimeException('Expected denied'); }
 function request( $route ) { return new class($route) { public function __construct(private $route){} public function get_route(){return $this->route;} }; }
+// This harness is a command-line process; the memo belongs to web requests.
+function web_request( float $time ) { $_SERVER['REQUEST_TIME_FLOAT'] = $time; ( new ReflectionProperty( EMCP_Tools_Management_Policy::class, 'web' ) )->setValue( null, true ); }
 switch ($argv[1]) {
+	case 'request-memo':
+		// Issue 226: building the admin menu asks about 25 times.
+		web_request( 1.5 );
+		for ($i=0;$i<25;++$i) { check(current_user_can('manage_emcp_tools')); } check(1===$store->reads);
+		// A save is seen at once, in the request that made it.
+		$actor=2;check(EMCP_Tools_Management_Access::can_manage());$actor=1;
+		check(save()['version']===1);$actor=2;check(!EMCP_Tools_Management_Access::can_manage());$actor=1;check(EMCP_Tools_Management_Access::can_manage());
+		// So is another request's change that made a save fail.
+		$store->raw=json_encode(array('version'=>2,'mode'=>'allowlist','users'=>array(2)));
+		check(is_wp_error(save('all_admins',array(),1)));check(!EMCP_Tools_Management_Access::can_manage());
+		// Revoked elsewhere: the next request knows, also when the process lives on.
+		$store->raw=json_encode(array('version'=>3,'mode'=>'allowlist','users'=>array(1)));
+		web_request( 2.5 );check(EMCP_Tools_Management_Access::can_manage());$actor=2;check(!EMCP_Tools_Management_Access::can_manage());$actor=1; break;
+	case 'memo-sites':
+		// switch_to_blog() changes the table: one site's list never answers for another.
+		web_request( 1.5 );$store->raw=json_encode(array('version'=>1,'mode'=>'allowlist','users'=>array(1)));
+		check(EMCP_Tools_Management_Access::can_manage());
+		$blog=2;$store->raw=json_encode(array('version'=>1,'mode'=>'allowlist','users'=>array(2)));check(!EMCP_Tools_Management_Access::can_manage());
+		$blog=1;check(EMCP_Tools_Management_Access::can_manage());check(2===$store->reads); break;
+	case 'memo-errors':
+		// A read that failed closes the door for that check only.
+		web_request( 1.5 );$store->fault=true;check(!EMCP_Tools_Management_Access::can_manage());$store->fault=false;check(EMCP_Tools_Management_Access::can_manage());
+		web_request( 2.5 );$store->raw='{broken';check(!EMCP_Tools_Management_Access::can_manage());$store->raw=null;check(EMCP_Tools_Management_Access::can_manage()); break;
+	case 'memo-cli':
+		// A stdio MCP server lives for days: it reads the row every time.
+		check(EMCP_Tools_Management_Access::can_manage());$store->raw=json_encode(array('version'=>1,'mode'=>'allowlist','users'=>array(2)));
+		check(!EMCP_Tools_Management_Access::can_manage());check(2===$store->reads); break;
 	case 'default':
 		check(EMCP_Tools_Management_Access::can_manage()); check(current_user_can('manage_emcp_tools'));
 		$actor=2;check(EMCP_Tools_Management_Access::can_manage());$actor=3;check(!EMCP_Tools_Management_Access::can_manage());
