@@ -2,6 +2,15 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.23.3] - Unreleased
+
+- Fixed (Pro): **Adding a section to a BeTheme page could delete the rest of the page** (ticket 215). BeBuilder can store a page in an encoded form that EMCP did not read, so a page saved in BeBuilder looked empty and Add Section saved only the new section. EMCP now reads and writes both forms, following BeTheme's own setting, and refuses to write to a page it cannot read.
+- Fixed (Pro): **BeTheme writes removed backslashes from a page's text**, also from sections they did not change.
+- Fixed (Pro): **Previews of BeTheme drafts written over MCP were empty** until the page was saved once in BeBuilder.
+- Fixed (Pro): **Tablet, laptop and mobile column sizes are kept** when a BeTheme page is written, along with nested wraps, global sections and the other details BeBuilder stores. A page read with Get Page can be edited and sent back without losing any of them.
+- Improved (Pro): BeTheme page changes are recorded in History and can be undone.
+- Changed: Tested up to WordPress 7.2.
+
 ## [3.23.2] - 2026-12-16
 
 > Fixes from support tickets: scheduled posts, pushes and restores between sites, and Safe Updates. To push a database to another site, install EMCP Migrate Connector 1.4.2 there first; the pairing stays.
