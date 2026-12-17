@@ -305,8 +305,7 @@ if ( null !== $rb ) {
 		check( true === $r, 'A throwing History record failed a page write it had stored' );
 		check( false !== strpos( (string) ( $meta[42]['_elementor_data'][0] ?? '' ), 'abc1234' ), 'The page write was not stored' );
 		check( ! class_exists( 'EMCP_Tools_Request_Context' ) || 'not_recorded' === EMCP_Tools_Request_Context::take_ledger(), 'The unrecorded change was not flagged' );
-		echo "PASS
-";
+		echo "PASS\n";
 		exit( 0 );
 	}
 	$r = $data->save_page_settings( 42, array( 'custom_css' => 'page-settings-native-noop' === $case ? 'a{color:blue}' : 'a{color:red}' ) );
