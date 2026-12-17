@@ -68,7 +68,14 @@ final class EMCP_Tools_Elementor_Cache {
 				clearstatcache( true, $path );
 				if ( is_file( $path ) ) {
 					// One folder up: saving the site kit empties the css folder.
-					$spare = dirname( $path, 2 ) . '/' . basename( $path ) . '.' . bin2hex( random_bytes( 4 ) ) . '.keep';
+					$prefix = dirname( $path, 2 ) . '/' . basename( $path ) . '.';
+					foreach ( (array) glob( $prefix . '*.keep' ) as $left ) {
+						// Left by a save that was killed. The name holds its age: a hard link shares the file's dates.
+						if ( (int) substr( $left, strlen( $prefix ) ) < time() - HOUR_IN_SECONDS ) {
+							@unlink( $left ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
+						}
+					}
+					$spare = $prefix . time() . '-' . bin2hex( random_bytes( 4 ) ) . '.keep';
 					$spare = @link( $path, $spare ) ? $spare : ''; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 				}
 			} catch ( \Throwable $e ) {
