@@ -21,7 +21,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 - Fixed: **A staging copy could use, and disconnect, the original site's Cloud connection** (ticket 210). Staging tools rewrite the site address everywhere, also in the note EMCP uses to recognise a copy, so the copy showed "Cloud connected" and its Disconnect button removed the original site from your Cloud account. Such a copy is now recognised at once, its Cloud requests are paused, and it offers "Connect as a separate site". A site whose own address changed sees the same and connects again the same way.
 - Fixed: **Disconnecting from EMCP Cloud did not hold** when the page was refreshed before Cloud had answered, or when a token was being renewed at that moment (ticket 210). The site is now disconnected first and Cloud is told afterwards.
 - Fixed: **"Connect as a separate site" looked as if nothing happened** (ticket 210). The question now says what will happen, and afterwards the Cloud tab opens with a message and the Connect button. A result such as "connected" is no longer repeated after a refresh.
-- Fixed: Switching Gateway access off said it worked when the credential was in use and stayed on.
+- Fixed: Switching Gateway access off, or disconnecting, said it worked when the Gateway's sign-in was in use and stayed on the site.
 - Improved: Safe Updates checks that WordPress can write files directly before maintenance starts, not after, and refuses MariaDB tables with system versioning, whose row history a rollback would lose.
 - Improved (Pro): BeTheme page changes are recorded in History and can be undone.
 - Improved: The Winter Sale notice on the WordPress dashboard is now a full card that says what is on sale.

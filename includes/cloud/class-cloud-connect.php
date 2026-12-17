@@ -246,7 +246,7 @@ class EMCP_Tools_Cloud_Connect {
 
 		// Double-checked locking: a request we waited behind may have already
 		// refreshed. Re-read and short-circuit when the token is fresh again.
-		$c = EMCP_Tools_Cloud::get_connection();
+		$c = EMCP_Tools_Cloud::reload_connection();
 		if ( empty( $c['refresh_token'] ) || empty( $c['client_id'] ) ) {
 			self::db_unlock( $lock_key, $locked );
 			return false;
@@ -291,7 +291,7 @@ class EMCP_Tools_Cloud_Connect {
 		$oauth_error = ! is_wp_error( $res ) && ! empty( $res['json']['error'] ) && is_string( $res['json']['error'] );
 		$refreshed   = ! is_wp_error( $res ) && 200 === (int) $res['code'] && ! empty( $res['json']['access_token'] );
 		if ( ! $refreshed && ! $oauth_error ) {
-			$fresh = EMCP_Tools_Cloud::get_connection();
+			$fresh = EMCP_Tools_Cloud::reload_connection();
 			// Do not overwrite a reconnect or a concurrent successful rotation.
 			if ( ( $fresh['refresh_token'] ?? '' ) === $used_rt && ( $fresh['client_id'] ?? '' ) === $c['client_id'] ) {
 				$retry = is_wp_error( $res ) ? '' : trim( (string) ( $res['retry_after'] ?? '' ) );
@@ -308,7 +308,7 @@ class EMCP_Tools_Cloud_Connect {
 			// Auth rejection. If a concurrent request already rotated the token
 			// (stored RT changed) or the access token is fresh again, this is
 			// just the loser of a race — succeed without touching the bundle.
-			$fresh = EMCP_Tools_Cloud::get_connection();
+			$fresh = EMCP_Tools_Cloud::reload_connection();
 			if ( empty( $fresh['refresh_token'] ) ) {
 				// Disconnected meanwhile: there is nothing left to mark.
 				self::db_unlock( $lock_key, $locked );
@@ -331,7 +331,7 @@ class EMCP_Tools_Cloud_Connect {
 		// connection they were asked for: after a disconnect they would bring it
 		// back, and after a reconnect they would replace the new one's.
 		$j    = $res['json'];
-		$save = EMCP_Tools_Cloud::get_connection();
+		$save = EMCP_Tools_Cloud::reload_connection();
 		if ( ( $save['client_id'] ?? '' ) !== $c['client_id'] ) {
 			self::db_unlock( $lock_key, $locked );
 			return self::access_token_fresh( $save );
@@ -587,8 +587,8 @@ class EMCP_Tools_Cloud_Connect {
 			$action = self::gateway_action( $pending );
 			if ( 'provision' === $action ) {
 				EMCP_Tools_Gateway_Credential::provision( get_current_user_id() );
-			} elseif ( 'deprovision' === $action ) {
-				EMCP_Tools_Gateway_Credential::deprovision();
+			} elseif ( 'deprovision' === $action && ! EMCP_Tools_Gateway_Credential::deprovision() ) {
+				self::back( 'cloud_connected=1&cloud_gateway=still_on' );
 			}
 		}
 		self::back( is_wp_error( $bundle ) ? 'cloud_error=token' : 'cloud_connected=1' );
@@ -701,8 +701,7 @@ class EMCP_Tools_Cloud_Connect {
 		if ( EMCP_Tools_Cloud::identity_conflict() ) {
 			self::back( 'cloud_error=site_identity_conflict' );
 		}
-		self::disconnect();
-		self::back( 'cloud_disconnected=1' );
+		self::back( 'cloud_disconnected=1' . ( self::disconnect() ? '' : '&cloud_gateway=still_on' ) );
 	}
 
 	/**
@@ -712,13 +711,14 @@ class EMCP_Tools_Cloud_Connect {
 	 * so they run before the revoke; a slow, failed or older Cloud never keeps
 	 * the site connected locally.
 	 *
-	 * @return void
+	 * @return bool Whether the Gateway's sign-in on this site is gone too.
 	 */
-	public static function disconnect(): void {
+	public static function disconnect(): bool {
+		$gateway_off = true;
 		EMCP_Tools_Cloud::leave(
-			static function () {
+			static function () use ( &$gateway_off ) {
 				if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
-					EMCP_Tools_Gateway_Credential::deprovision();
+					$gateway_off = EMCP_Tools_Gateway_Credential::deprovision();
 				}
 				if ( class_exists( 'EMCP_Tools_Cloud_Client' ) ) {
 					EMCP_Tools_Cloud_Client::disconnect_site();
@@ -726,6 +726,8 @@ class EMCP_Tools_Cloud_Connect {
 				self::revoke_remote();
 			}
 		);
+		// It was in use a moment ago: revoke it here now, which needs no Cloud.
+		return $gateway_off || EMCP_Tools_Gateway_Credential::clear_local();
 	}
 
 	/**
@@ -766,8 +768,7 @@ class EMCP_Tools_Cloud_Connect {
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || '1' !== ( $_POST['confirm_separate'] ?? '' ) ) {
 			wp_die( esc_html__( 'Confirm that this is a separate site before continuing.', 'emcp-tools' ), '', array( 'response' => 400 ) );
 		}
-		EMCP_Tools_Cloud::separate_identity();
-		self::back( 'cloud_separated=1' );
+		self::back( 'cloud_separated=1' . ( EMCP_Tools_Cloud::separate_identity() ? '' : '&cloud_gateway=still_on' ) );
 	}
 
 	/**

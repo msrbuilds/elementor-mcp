@@ -9,6 +9,7 @@ function delete_option( $key ) { unset( $GLOBALS['options'][ $key ] ); }
 function home_url() { return $GLOBALS['base']; }
 function wp_json_encode( $value ) { return json_encode( $value ); }
 function wp_generate_uuid4() { return bin2hex( random_bytes( 16 ) ); }
+function wp_cache_delete( $key, $group = '' ) { $GLOBALS['forgotten'][] = $key; return true; }
 function delete_transient( $key ) { unset( $GLOBALS['options'][ $key ] ); }
 function apply_filters( $hook, $value ) { return $value; }
 function current_user_can( $cap ) { return $GLOBALS['allowed'] ?? true; }
@@ -80,6 +81,10 @@ check( EMCP_Tools_Cloud::identity_conflict(), 'A copy with other salts must be d
 $options = $copy( $source_options );
 unset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] );
 check( EMCP_Tools_Cloud::identity_conflict(), 'The address inside an older connection must tell a copy' );
+
+$forgotten = array();
+EMCP_Tools_Cloud::reload_connection();
+check( array() === array_diff( array( 'notoptions', EMCP_Tools_Cloud::OPTION_CONNECTION, EMCP_Tools_Cloud::OPTION_IDENTITY_BASE, EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ), $forgotten ), 'A reload must read the database, not this process' );
 
 EMCP_Tools_Cloud::separate_identity();
 check( ! EMCP_Tools_Cloud::identity_conflict(), 'A separated copy is its own site' );

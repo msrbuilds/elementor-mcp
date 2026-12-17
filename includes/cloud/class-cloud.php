@@ -114,16 +114,18 @@ class EMCP_Tools_Cloud {
 		return '' !== (string) get_option( self::OPTION_IDENTITY_BASE, '' );
 	}
 
-	/** Detach this copy locally. Never revoke the source's Cloud connection. */
-	public static function separate_identity(): void {
+	/**
+	 * Detach this copy locally. Never revoke the source's Cloud connection.
+	 *
+	 * @return bool Whether the copied Gateway sign-in is gone too.
+	 */
+	public static function separate_identity(): bool {
 		self::clear_connection();
-		if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
-			EMCP_Tools_Gateway_Credential::clear_local();
-		}
+		$gateway_off = ! class_exists( 'EMCP_Tools_Gateway_Credential' ) || EMCP_Tools_Gateway_Credential::clear_local();
 		delete_transient( EMCP_Tools_Cloud_Connect::PENDING_TRANSIENT );
-		delete_option( 'emcp_tools_gateway_provisioned' );
 		update_option( self::OPTION_SITE_UUID, wp_generate_uuid4(), false );
 		self::bind_identity( self::installation_base() );
+		return $gateway_off;
 	}
 
 	/**
@@ -136,6 +138,20 @@ class EMCP_Tools_Cloud {
 			return self::$leaving;
 		}
 		return self::identity_conflict() ? array() : self::stored_connection();
+	}
+
+	/**
+	 * The connection as it is stored now. WordPress keeps an option it has read for
+	 * the rest of the process, so after a wait get_connection() alone does not see
+	 * what another request did: a disconnect, a reconnect or a renewal.
+	 *
+	 * @return array
+	 */
+	public static function reload_connection(): array {
+		foreach ( array( 'notoptions', self::OPTION_CONNECTION, self::OPTION_IDENTITY_BASE, self::OPTION_IDENTITY_HASH ) as $key ) {
+			wp_cache_delete( $key, 'options' );
+		}
+		return self::get_connection();
 	}
 
 	/**

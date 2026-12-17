@@ -18,6 +18,34 @@ const CLOUD_DETAILS = [ 'sync_applied', 'sync_error' ];
 
 function flagNotice() {
 	const q = new URLSearchParams( window.location.search );
+	const stillOn = 'still_on' === q.get( 'cloud_gateway' );
+	if ( stillOn && q.get( 'cloud_disconnected' ) ) {
+		return [
+			'warning',
+			__(
+				'This site is disconnected from EMCP Cloud, but its Gateway sign-in was in use and is still there. Open MCP and revoke "EMCP Gateway" under Connected apps.',
+				'emcp-tools'
+			),
+		];
+	}
+	if ( stillOn && q.get( 'cloud_separated' ) ) {
+		return [
+			'warning',
+			__(
+				'This site now has its own Cloud identity, but the copied Gateway sign-in was in use and is still there. Open MCP and revoke "EMCP Gateway" under Connected apps, then connect this site to EMCP Cloud.',
+				'emcp-tools'
+			),
+		];
+	}
+	if ( stillOn ) {
+		return [
+			'error',
+			__(
+				'Gateway access could not be switched off because it was in use. Try again in a minute.',
+				'emcp-tools'
+			),
+		];
+	}
 	if ( q.get( 'cloud_connected' ) ) {
 		return [
 			'success',
@@ -67,15 +95,6 @@ function flagNotice() {
 		return [
 			'success',
 			__( 'Gateway credential re-issued.', 'emcp-tools' ),
-		];
-	}
-	if ( 'still_on' === q.get( 'cloud_gateway' ) ) {
-		return [
-			'error',
-			__(
-				'Gateway access could not be switched off because it was in use. Try again in a minute.',
-				'emcp-tools'
-			),
 		];
 	}
 	if ( q.get( 'cloud_gateway' ) ) {

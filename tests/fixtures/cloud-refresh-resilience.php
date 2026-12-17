@@ -4,14 +4,18 @@ function is_wp_error( $value ) { return $value instanceof WP_Error; }
 class WP_Error {}
 class EMCP_Tools_Cloud {
 	public static $connection = array();
-	public static function get_connection() { return self::$connection; }
-	public static function save_connection( $value ) { self::$connection = $value; }
+	// WordPress keeps an option it has read for the rest of the process: another
+	// request's write to it stays invisible until it is read again.
+	public static $cached = null;
+	public static function get_connection() { return self::$cached ?? self::$cached = self::$connection; }
+	public static function reload_connection() { self::$cached = null; return self::get_connection(); }
+	public static function save_connection( $value ) { self::$cached = self::$connection = $value; }
 	public static function base_url() { return 'https://cloud.test'; }
 }
 require dirname( __DIR__, 2 ) . '/includes/cloud/class-cloud-http.php';
 require dirname( __DIR__, 2 ) . '/includes/cloud/class-cloud-connect.php';
 function check( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( $message ); } }
-function seed() { EMCP_Tools_Cloud::$connection = array( 'client_id' => 'client', 'refresh_token' => 'original', 'access_token' => 'expired', 'access_expires_at' => 1 ); }
+function seed() { EMCP_Tools_Cloud::$cached = null; EMCP_Tools_Cloud::$connection = array( 'client_id' => 'client', 'refresh_token' => 'original', 'access_token' => 'expired', 'access_expires_at' => 1 ); }
 
 foreach ( array( 408, 429, 500, 502, 503, 504, 0 ) as $status ) {
 	seed();
@@ -69,6 +73,21 @@ foreach ( array(
 	check( ! EMCP_Tools_Cloud_Connect::refresh(), 'A renewal after a disconnect is not a connection' );
 	check( array() === EMCP_Tools_Cloud::$connection, 'A renewal must not bring a disconnected site back: ' . json_encode( EMCP_Tools_Cloud::$connection ) );
 }
+// Another request renewed while this one waited for the lock: its token is used, and the
+// old one, which Cloud would take for a stolen one, is not presented again.
+seed();
+$renewed = array( 'client_id' => 'client', 'refresh_token' => 'rotated', 'access_token' => 'fresh', 'access_expires_at' => time() + 3600 );
+$wpdb = new class( $renewed ) {
+	public function __construct( private array $renewed ) {}
+	public function prepare( $sql, ...$args ) { return $sql; }
+	public function query( $sql ) {}
+	public function get_var( $sql ) { EMCP_Tools_Cloud::$connection = $this->renewed; return '1'; }
+};
+$calls = 0;
+EMCP_Tools_Cloud_Http::set_transport( function () use ( &$calls ) { ++$calls; return new WP_Error(); } );
+check( EMCP_Tools_Cloud_Connect::refresh() && 0 === $calls, 'A renewal by another request must be seen after the wait' );
+unset( $wpdb );
+
 // A reconnect in the meantime keeps its own tokens.
 foreach ( array(
 	array( 'code' => 200, 'json' => array( 'access_token' => 'late', 'refresh_token' => 'late', 'expires_in' => 3600 ) ),

@@ -6,6 +6,7 @@ class EMCP_Tools_Cloud {
 	public static $connection = array();
 	public static $bound = true;
 	public static function get_connection() { return self::$connection; }
+	public static function reload_connection() { return self::$connection; }
 	public static function save_connection( $value ) { self::$connection = $value; }
 	public static function base_url() { return 'https://cloud.test'; }
 	public static function identity_bound() { return self::$bound; }

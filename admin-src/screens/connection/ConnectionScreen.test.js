@@ -471,6 +471,19 @@ describe( 'ConnectionScreen', () => {
 		).toBeInTheDocument();
 	} );
 
+	it.each( [
+		[ 'cloud_disconnected', /is disconnected from EMCP Cloud/ ],
+		[ 'cloud_separated', /has its own Cloud identity/ ],
+	] )( 'warns when %s left the gateway sign-in behind', ( flag, text ) => {
+		mount(
+			`/wp-admin/admin.php?page=emcp-tools-connection&${ flag }=1&cloud_gateway=still_on`
+		);
+		expect( screen.getByText( text ) ).toBeInTheDocument();
+		expect(
+			screen.getByText( /revoke "EMCP Gateway" under Connected apps/i )
+		).toBeInTheDocument();
+	} );
+
 	it( 'shows a result once and stays on the Cloud section', () => {
 		mount(
 			'/wp-admin/admin.php?page=emcp-tools-connection&cloud_connected=1#emcp-conn-main'
