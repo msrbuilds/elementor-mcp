@@ -4,14 +4,16 @@
  * hooks it registered and the plugin files it loaded.
  *
  * Arguments: the request (page, rest, admin), then "eager" to switch the
- * on-demand class loading off, then "run" to also run init and an undo.
+ * on-demand class loading off, then "undo" to also fire an undo hook, "classes" to
+ * list the plugin's classes (a file as fifth argument: which of those names exist), or
+ * "free" to boot without a licence. init does not run here.
  *
  * @package EMCP_Tools
  */
 
 // phpcs:disable
 
-list( , $request, $mode, $run ) = array_pad( $argv, 4, '' );
+list( , $request, $mode, $run, $names ) = array_pad( $argv, 5, '' );
 
 define( 'ABSPATH', sys_get_temp_dir() . '/emcp-visitor-boot/' );
 define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
@@ -58,6 +60,10 @@ function remove_filter( $tag, $cb, $priority = 10 ) {
 	$had = isset( $GLOBALS['hooks'][ $tag ][ $priority ][ emcp_boot_name( $cb ) ] );
 	unset( $GLOBALS['hooks'][ $tag ][ $priority ][ emcp_boot_name( $cb ) ] );
 	$GLOBALS['hooks'][ $tag ] = array_filter( $GLOBALS['hooks'][ $tag ] ?? array() );
+	if ( ! $GLOBALS['hooks'][ $tag ] ) {
+		// WordPress drops the hook object here, and a run in progress ends with it.
+		$GLOBALS['dropped'][ $tag ] = 1 + ( $GLOBALS['dropped'][ $tag ] ?? 0 );
+	}
 	$GLOBALS['hooks']         = array_filter( $GLOBALS['hooks'] );
 	return $had;
 }
@@ -77,8 +83,12 @@ function has_action( $tag, $cb = false ) { return has_filter( $tag, $cb ); }
 /** Runs callbacks by priority, including those a callback adds at a later priority, as WP_Hook does. */
 function apply_filters( $tag, $value = null, ...$more ) {
 	$GLOBALS['fired'][ $tag ] = 1 + ( $GLOBALS['fired'][ $tag ] ?? 0 );
-	$done = array();
+	$done    = array();
+	$dropped = $GLOBALS['dropped'][ $tag ] ?? 0;
 	while ( true ) {
+		if ( $dropped !== ( $GLOBALS['dropped'][ $tag ] ?? 0 ) ) {
+			return $value;
+		}
 		$left = array_diff( array_keys( $GLOBALS['hooks'][ $tag ] ?? array() ), $done );
 		if ( ! $left ) {
 			return $value;
@@ -179,7 +189,8 @@ $report = static function (): array {
 };
 $out = $report();
 if ( 'undo' === $run ) {
-	$out['value'] = apply_filters( 'emcp_tools_change_apply_rollback', null, array( 'type' => 'unknown' ), false );
+	// The first hook of an undo must already reach its handlers.
+	$out['value'] = apply_filters( 'emcp_tools_change_rollback_leases', array(), array( 'rollback' => array( 'type' => 'code-snippets-snippet', 'snippet_id' => 7 ) ) );
 	$out['after'] = $report();
 }
 $out['not_callable'] = array();
@@ -190,6 +201,19 @@ foreach ( $GLOBALS['hooks'] as $tag => $by ) {
 				$out['not_callable'][] = "$tag $name";
 			}
 		}
+	}
+}
+if ( 'classes' === $run ) {
+	$mine = static function ( string $name ): bool { return 0 === strpos( $name, 'EMCP_Tools_' ); };
+	if ( '' !== $names ) {
+		// Asked of the maps, not with class_exists(): loading one class may declare the next.
+		$map            = ( new ReflectionProperty( 'EMCP_Tools_Autoloader', 'map' ) )->getValue();
+		$loaded         = array_merge( get_declared_classes(), get_declared_interfaces(), get_declared_traits() );
+		$out['missing'] = array_values( array_filter( (array) json_decode( (string) file_get_contents( $names ), true ), static function ( $name ) use ( $map, $loaded ) {
+			return ! isset( $map[ strtolower( $name ) ] ) && ! in_array( $name, $loaded, true );
+		} ) );
+	} else {
+		$out['classes'] = array_values( array_filter( array_merge( get_declared_classes(), get_declared_interfaces(), get_declared_traits() ), $mine ) );
 	}
 }
 echo json_encode( $out );

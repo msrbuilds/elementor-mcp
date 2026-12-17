@@ -54,6 +54,17 @@ class VisitorBootTest extends TestCase {
 		);
 	}
 
+	/** Code asks class_exists() before using a part of the plugin, so a missing name drops that part without an error. */
+	public function test_every_class_of_a_full_load_exists_on_demand(): void {
+		$classes = $this->boot( 'page', 'eager', 'classes' )['classes'];
+		$this->assertGreaterThan( 190, count( $classes ) );
+		$file = (string) tempnam( sys_get_temp_dir(), 'emcp' );
+		file_put_contents( $file, json_encode( $classes ) );
+		$missing = $this->boot( 'page', '', 'classes', $file )['missing'];
+		unlink( $file );
+		$this->assertSame( array(), $missing );
+	}
+
 	/** A hook names its class, so a typo or a method that is not public shows only when it fires. */
 	public function test_every_registered_callback_can_be_called(): void {
 		$known = static function ( string $line ): bool {
@@ -71,6 +82,19 @@ class VisitorBootTest extends TestCase {
 		foreach ( EMCP_Tools_Undo_Handlers::HOOKS as $hook ) {
 			$this->assertSame( $eager['after']['hooks'][ $hook ] ?? array(), $lazy['after']['hooks'][ $hook ] ?? array(), $hook );
 		}
+	}
+
+	/** The same on WordPress's own hook code, for each hook as the first one to fire. */
+	public function test_the_first_undo_hook_reaches_its_handlers_on_wordpress_hooks(): void {
+		$wp = (string) ( getenv( 'EMCP_WP_ROOT' ) ?: dirname( __DIR__, 4 ) );
+		if ( ! is_file( $wp . '/wp-includes/plugin.php' ) ) {
+			$this->markTestSkipped( 'needs a WordPress install (EMCP_WP_ROOT)' );
+		}
+		exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/undo-handlers-wp-hook.php' ) . ' ' . escapeshellarg( $wp ), $lines );
+		$out = json_decode( implode( "\n", $lines ), true );
+		$this->assertIsArray( $out, implode( "\n", $lines ) );
+		$this->assertSame( 'value|EMCP_Test_Guard|EMCP_Test_Owner', $out['up_front'][ EMCP_Tools_Undo_Handlers::HOOKS[0] ][0] );
+		$this->assertSame( $out['up_front'], $out['on_demand'] );
 	}
 
 	public function test_admin_and_the_switch_load_everything_up_front(): void {

@@ -70,21 +70,27 @@ final class EMCP_Tools_Undo_Handlers {
 
 	/**
 	 * Runs before every other callback of the hook that fired; WordPress then also
-	 * runs the callbacks added here, because their priorities are later.
+	 * runs the callbacks added here, because their priorities are later. The classes
+	 * boot before this callback is removed: a hook left without any callback is
+	 * dropped by WordPress together with its run in progress, and the undo would go on
+	 * without its leases and blockers.
 	 *
 	 * @param mixed $value The filtered value, unchanged.
 	 * @return mixed
 	 */
 	public static function attach( $value = null ) {
+		if ( ! self::$waiting ) {
+			return $value; // A boot() below fired an undo hook itself.
+		}
+		$classes       = self::$waiting;
+		self::$waiting = array();
+		foreach ( $classes as $class ) {
+			$class::boot();
+		}
 		foreach ( self::HOOKS as $hook ) {
 			remove_filter( $hook, array( __CLASS__, 'attach' ), PHP_INT_MIN );
 		}
 		self::$watching = false;
-		$classes        = self::$waiting;
-		self::$waiting  = array();
-		foreach ( $classes as $class ) {
-			$class::boot();
-		}
 		return $value;
 	}
 }

@@ -17,12 +17,13 @@ $root = str_replace( '\\', '/', dirname( __DIR__, 2 ) );
 require $root . '/includes/class-bootstrap.php';
 require $root . '/includes/class-pro-loader.php';
 
-/** Classes a file declares, and the files it requires outside any braces. */
+/** Classes a file declares, and the files it requires outside classes and functions. */
 function emcp_scan( string $file ): array {
 	$tokens = array_values( array_filter( token_get_all( (string) file_get_contents( $file ) ), static function ( $t ) {
 		return ! is_array( $t ) || ! in_array( $t[0], array( T_COMMENT, T_DOC_COMMENT, T_WHITESPACE ), true );
 	} ) );
 	$depth = 0;
+	$kind  = ''; // What the outermost braces belong to: a declaration, or an if.
 	$found = array( 'classes' => array(), 'requires' => array(), 'other' => array() );
 	foreach ( $tokens as $i => $t ) {
 		$id   = is_array( $t ) ? $t[0] : 0;
@@ -32,17 +33,24 @@ function emcp_scan( string $file ): array {
 		} elseif ( '}' === $text ) {
 			$depth--;
 		} elseif ( 0 === $depth && in_array( $id, array( T_CLASS, T_INTERFACE, T_TRAIT ), true ) ) {
+			$kind               = 'declaration';
 			$found['classes'][] = $tokens[ $i + 1 ][1];
-		} elseif ( 0 === $depth && T_REQUIRE_ONCE === $id ) {
+		} elseif ( 0 === $depth && T_IF === $id ) {
+			$kind = 'if';
+		} elseif ( T_REQUIRE_ONCE === $id && ( 0 === $depth || 'if' === $kind ) ) {
 			$rest = '';
 			for ( $n = $i + 1; ';' !== $tokens[ $n ]; $n++ ) {
 				$rest .= is_array( $tokens[ $n ] ) ? $tokens[ $n ][1] : $tokens[ $n ];
 			}
-			if ( ! preg_match( "#^(__DIR__|EMCP_TOOLS_DIR)\.'([^']+)'$#", $rest, $m ) ) {
+			if ( ! preg_match( "#^(__DIR__|EMCP_TOOLS_DIR|dirname\(__DIR__(?:,(\d))?\))\.'([^']+)'$#", $rest, $m ) ) {
 				fwrite( STDERR, "$file: cannot follow require_once $rest\n" );
 				exit( 2 );
 			}
-			$found['requires'][] = '__DIR__' === $m[1] ? dirname( $file ) . $m[2] : $GLOBALS['root'] . '/' . $m[2];
+			if ( 'EMCP_TOOLS_DIR' === $m[1] ) {
+				$found['requires'][] = $GLOBALS['root'] . '/' . $m[3];
+			} else {
+				$found['requires'][] = ( '__DIR__' === $m[1] ? dirname( $file ) : dirname( $file, 1 + (int) ( $m[2] ?: 1 ) ) ) . $m[3];
+			}
 		} elseif ( T_FUNCTION === $id && is_array( $tokens[ $i + 1 ] ) && T_STRING === $tokens[ $i + 1 ][0] && 0 === $depth ) {
 			$found['other'][] = $tokens[ $i + 1 ][1];
 		} elseif ( 0 === $depth && T_STRING === $id && in_array( $text, array( 'add_action', 'add_filter', 'function_exists' ), true ) ) {
