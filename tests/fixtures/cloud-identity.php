@@ -91,12 +91,21 @@ check( ! EMCP_Tools_Cloud::identity_conflict(), 'A separated copy is its own sit
 EMCP_Tools_Cloud::save_connection( array( 'access_token' => 'own', 'refresh_token' => 'own' ) );
 check( EMCP_Tools_Cloud::is_connected(), 'A separated copy can connect' );
 
-// An older site with no fingerprint gets one the next time its connection is saved.
+// An older site with no fingerprint gets one as soon as it proves to be the original.
 $base    = 'https://source.test/site';
 $options = $source_options;
 unset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] );
 check( EMCP_Tools_Cloud::is_connected(), 'An older connection stays connected' );
-EMCP_Tools_Cloud::save_connection( EMCP_Tools_Cloud::get_connection() );
-check( '' !== get_option( EMCP_Tools_Cloud::OPTION_IDENTITY_HASH, '' ), 'Saving must add the fingerprint' );
+check( '' !== get_option( EMCP_Tools_Cloud::OPTION_IDENTITY_HASH, '' ), 'The original gets its fingerprint on the first read, before anybody copies it' );
 check( false === strpos( get_option( EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ), 'source.test' ), 'A search and replace must not find the address in it' );
+// A copy never vouches for itself: neither with an address from elsewhere, nor with a
+// connection it cannot read.
+$base = 'https://staging.test';
+foreach ( array( $source_options[ EMCP_Tools_Cloud::OPTION_CONNECTION ], 'emcps1:s:unreadable', '' ) as $stored ) {
+	$options = $copy( $source_options );
+	unset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] );
+	$options[ EMCP_Tools_Cloud::OPTION_CONNECTION ] = $stored;
+	EMCP_Tools_Cloud::identity_conflict();
+	check( ! isset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] ), 'A copy must not get a fingerprint of its own' );
+}
 echo "PASS\n";

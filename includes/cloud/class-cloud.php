@@ -106,6 +106,11 @@ class EMCP_Tools_Cloud {
 			return ! hash_equals( $hash, hash( 'sha256', $base ) );
 		}
 		$made = (string) ( self::stored_connection()['installation_base'] ?? '' );
+		if ( $made === $base ) {
+			// Proven by the encrypted bundle: record it now, so that a copy made from
+			// here is recognised even where the bundle cannot be read (other salts).
+			update_option( self::OPTION_IDENTITY_HASH, hash( 'sha256', $base ), false );
+		}
 		return '' !== $made && $made !== $base;
 	}
 
