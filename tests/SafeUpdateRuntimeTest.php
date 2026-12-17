@@ -622,8 +622,8 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$source .= 'define(' . var_export( $key, true ) . ',' . var_export( $value, true ) . ');';
 		}
 		foreach ( $constants as $key => $value ) { $source .= 'define(' . var_export( $key, true ) . ',' . var_export( $value, true ) . ');'; }
-		$site += array( 'home' => 'https://fixture.invalid', 'siteurl' => 'https://fixture.invalid', 'runtime_home' => 'https://fixture.invalid', 'cloud' => 'https://fixture.invalid' );
-		$source .= 'const SITE=' . var_export( $site, true ) . ';$wpdb=(object)array("prefix"=>"wp_"); function is_multisite(){return false;} function is_ssl(){return true;} function home_url($p=""){return SITE["runtime_home"].$p;} function site_url(){return SITE["siteurl"];} function wp_load_alloptions(){return SITE;} function wp_parse_url($u,$c=-1){return parse_url($u,$c);} class EMCP_Tools_Site_Context { public static function public_base_url(){return SITE["cloud"];} } function untrailingslashit($s){return rtrim($s,"/");} function wp_normalize_path($s){return str_replace("\\\\","/",$s);} function get_option($s){return false;} function wp_using_ext_object_cache(){return false;} function get_dropins(){return ' . var_export( $dropins, true ) . ';}';
+		$site += array( 'home' => 'https://fixture.invalid', 'siteurl' => 'https://fixture.invalid', 'runtime_home' => 'https://fixture.invalid', 'cloud' => 'https://fixture.invalid', 'fs' => 'direct' );
+		$source .= 'const SITE=' . var_export( $site, true ) . ';$wpdb=(object)array("prefix"=>"wp_"); function is_multisite(){return false;} function is_ssl(){return true;} function home_url($p=""){return SITE["runtime_home"].$p;} function site_url(){return SITE["siteurl"];} function wp_load_alloptions(){return SITE;} function wp_parse_url($u,$c=-1){return parse_url($u,$c);} function get_filesystem_method(){return SITE["fs"];} class EMCP_Tools_Site_Context { public static function public_base_url(){return SITE["cloud"];} } function untrailingslashit($s){return rtrim($s,"/");} function wp_normalize_path($s){return str_replace("\\\\","/",$s);} function get_option($s){return false;} function wp_using_ext_object_cache(){return false;} function get_dropins(){return ' . var_export( $dropins, true ) . ';}';
 		$source .= 'require ' . var_export( dirname( __DIR__ ) . '/includes/cloud/class-safe-updates.php', true ) . '; echo ' . $call . ';';
 		file_put_contents( $script, $source );
 		return json_decode( $this->php( $script ), true, 512, JSON_THROW_ON_ERROR );
@@ -685,6 +685,9 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			chmod( $this->root . 'wp-content/advanced-cache.php', 0444 );
 			try { $this->assertContains( 'files_not_writable', $this->readiness( array( 'advanced-cache.php' => array() ) ) ); }
 			finally { chmod( $this->root . 'wp-content/advanced-cache.php', 0644 ); }
+			// WordPress would only find out once the site is in maintenance.
+			$this->assertContains( 'direct_filesystem_required', $this->readiness( array(), array(), array( 'fs' => 'ftpext' ) ) );
+			$this->assertSame( array( 'direct_filesystem_required' ), $this->readiness( array(), array( 'FS_METHOD' => 'ssh2' ), array( 'fs' => 'ssh2' ) ) );
 			mkdir( $this->root . 'wp-content/cache/wp-rocket', 0700, true );
 			$cached = $this->root . 'wp-content/cache/wp-rocket/index.html'; file_put_contents( $cached, 'stale' ); chmod( $cached, 0444 );
 			try { $this->assertContains( 'page_cache_not_writable', $this->readiness( array( 'advanced-cache.php' => array() ) ) ); }
@@ -1122,6 +1125,10 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		$shared = $this->link_core();
 		try {
 			$this->assertTrue( EMCP_Update_Runtime::core_is_linked( $this->root ) );
+			// The shared core belongs to another account, which makes WordPress ask for FTP.
+			$this->state['db'] = array( 'host' => '127.0.0.1:1', 'user' => '', 'password' => '', 'name' => '' );
+			$this->assertNotContains( 'direct_filesystem_required', $this->readiness( array(), array(), array( 'fs' => 'ftpext' ) ) );
+			unlink( $this->root . 'inspect.php' );
 			$this->assertSame( strlen( 'own' . 'before' ), EMCP_Update_Runtime::preflight_files( rtrim( $this->root, '/' ) . '//' ) );
 			$this->runtime_by_reference( 'scan_snapshot', $this->state );
 			$paths = array_column( $this->state['files'], 'path' ); sort( $paths );

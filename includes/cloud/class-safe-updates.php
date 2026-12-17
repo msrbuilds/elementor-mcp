@@ -115,7 +115,9 @@ class EMCP_Tools_Safe_Updates {
 		catch ( RuntimeException $error ) { $codes[] = $error->getMessage(); }
 		if ( wp_using_ext_object_cache() ) { $codes[] = 'external_object_cache_requires_host_recovery'; }
 		if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) { $codes[] = 'file_modifications_disabled'; }
-		if ( defined( 'FS_METHOD' ) && 'direct' !== FS_METHOD ) { $codes[] = 'direct_filesystem_required'; }
+		if ( ! function_exists( 'get_filesystem_method' ) ) { require_once ABSPATH . 'wp-admin/includes/file.php'; }
+		// WordPress compares new files with the owner of its own, so a linked core reads as "ask for FTP".
+		if ( ( defined( 'FS_METHOD' ) && 'direct' !== FS_METHOD ) || ( ! EMCP_Update_Runtime::core_is_linked( ABSPATH ) && 'direct' !== get_filesystem_method() ) ) { $codes[] = 'direct_filesystem_required'; }
 		if ( is_file( ABSPATH . '.maintenance' ) || (int) get_option( 'auto_updater.lock' ) > time() - 900 || (int) get_option( 'core_updater.lock' ) > time() - 900 ) { $codes[] = 'another_update_in_progress'; }
 		return $codes;
 	}

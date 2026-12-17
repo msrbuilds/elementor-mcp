@@ -862,6 +862,9 @@ class EMCP_Update_Runtime {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		require_once ABSPATH . 'wp-admin/includes/update.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		// WordPress compares new files with the owner of its own core files. A linked core is the
+		// host's, while every file this job writes was checked to be writable before it started.
+		if ( self::core_is_linked( $s['root'] ) ) { add_filter( 'filesystem_method', static fn() => 'direct' ); }
 		if ( 'direct' !== get_filesystem_method() ) { throw new RuntimeException( 'direct_filesystem_required' ); }
 		$skin = new Automatic_Upgrader_Skin(); $offer = $item['_source']['offer']; $key = $item['_source']['key'];
 		$active_before = get_option( 'active_plugins', array() );
