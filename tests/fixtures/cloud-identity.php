@@ -60,4 +60,38 @@ $options = $source_options;
 $base = 'https://source.test/site/';
 check( EMCP_Tools_Cloud::is_connected(), 'Source copy must remain connected' );
 check( $uuid === EMCP_Tools_Cloud::site_uuid(), 'Source identity must survive' );
+
+// Ticket 210: a staging tool rewrites the address in every option it can read, the
+// plain marker included, so the copy looked like the original and used its connection.
+$copy = function ( array $options ) {
+	$options[ EMCP_Tools_Cloud::OPTION_IDENTITY_BASE ] = 'https://staging.test';
+	return $options;
+};
+$base    = 'https://staging.test';
+$options = $copy( $source_options );
+check( EMCP_Tools_Cloud::identity_conflict(), 'A copy with a rewritten marker must be detected' );
+check( ! EMCP_Tools_Cloud::is_connected(), 'Such a copy must not use the original connection' );
+
+// Other salts: the copied connection cannot be read, yet the identity is still the original's.
+$options[ EMCP_Tools_Cloud::OPTION_CONNECTION ] = 'emcps1:s:unreadable';
+check( EMCP_Tools_Cloud::identity_conflict(), 'A copy with other salts must be detected' );
+
+// A connection saved before this release has no fingerprint: the address inside it tells.
+$options = $copy( $source_options );
+unset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] );
+check( EMCP_Tools_Cloud::identity_conflict(), 'The address inside an older connection must tell a copy' );
+
+EMCP_Tools_Cloud::separate_identity();
+check( ! EMCP_Tools_Cloud::identity_conflict(), 'A separated copy is its own site' );
+EMCP_Tools_Cloud::save_connection( array( 'access_token' => 'own', 'refresh_token' => 'own' ) );
+check( EMCP_Tools_Cloud::is_connected(), 'A separated copy can connect' );
+
+// An older site with no fingerprint gets one the next time its connection is saved.
+$base    = 'https://source.test/site';
+$options = $source_options;
+unset( $options[ EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ] );
+check( EMCP_Tools_Cloud::is_connected(), 'An older connection stays connected' );
+EMCP_Tools_Cloud::save_connection( EMCP_Tools_Cloud::get_connection() );
+check( '' !== get_option( EMCP_Tools_Cloud::OPTION_IDENTITY_HASH, '' ), 'Saving must add the fingerprint' );
+check( false === strpos( get_option( EMCP_Tools_Cloud::OPTION_IDENTITY_HASH ), 'source.test' ), 'A search and replace must not find the address in it' );
 echo "PASS\n";

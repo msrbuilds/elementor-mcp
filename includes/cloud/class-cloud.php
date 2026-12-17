@@ -18,9 +18,14 @@ class EMCP_Tools_Cloud {
 	const OPTION_BASE_URL   = 'emcp_tools_cloud_base_url';
 	const OPTION_SITE_UUID  = 'emcp_tools_site_uuid';
 	const OPTION_IDENTITY_BASE = 'emcp_tools_cloud_identity_base';
+	// The same address as a hash: a search and replace on a copy rewrites the plain one.
+	const OPTION_IDENTITY_HASH = 'emcp_tools_cloud_identity_hash';
 	const DEFAULT_BASE_URL  = 'https://emcptools.com';
 	// email: the Connection screen shows which account the site is linked to.
 	const SCOPES            = 'openid email cloud offline_access';
+
+	/** @var array|null The connection being disconnected: it serves the last Cloud calls, and is not stored any more. */
+	private static $leaving = null;
 
 	/**
 	 * The EMCP Cloud base URL. Constant overrides option overrides default;
@@ -48,7 +53,7 @@ class EMCP_Tools_Cloud {
 		if ( '' === $uuid ) {
 			$uuid = wp_generate_uuid4();
 			update_option( self::OPTION_SITE_UUID, $uuid, false );
-			update_option( self::OPTION_IDENTITY_BASE, self::installation_base(), false );
+			self::bind_identity( self::installation_base() );
 		}
 		return $uuid;
 	}
@@ -60,12 +65,16 @@ class EMCP_Tools_Cloud {
 	 * @return void
 	 */
 	public static function save_connection( array $bundle ): void {
+		if ( null !== self::$leaving ) {
+			self::$leaving = $bundle;
+			return;
+		}
 		// Store the installation identity alongside credentials, so a copied
 		// database cannot silently use the source site's Cloud authorization.
 		if ( ! isset( $bundle['installation_base'] ) ) {
 			$bundle['installation_base'] = self::installation_base();
 		}
-		update_option( self::OPTION_IDENTITY_BASE, $bundle['installation_base'], false );
+		self::bind_identity( (string) $bundle['installation_base'] );
 		update_option( self::OPTION_CONNECTION, EMCP_Tools_Secret::encrypt( (string) wp_json_encode( $bundle ) ), false );
 	}
 
@@ -73,9 +82,31 @@ class EMCP_Tools_Cloud {
 		return rtrim( (string) home_url(), '/' );
 	}
 
+	/** Record which installation the Cloud identity belongs to. */
+	private static function bind_identity( string $base ): void {
+		update_option( self::OPTION_IDENTITY_BASE, $base, false );
+		update_option( self::OPTION_IDENTITY_HASH, hash( 'sha256', $base ), false );
+	}
+
+	/**
+	 * Whether the stored Cloud identity belongs to another address.
+	 *
+	 * Staging tools rewrite the address in every option they can read, so the plain
+	 * marker of a copy names the copy. The hash does not change with it; a connection
+	 * from before the hash carries its address inside the encrypted bundle (ticket 210).
+	 */
 	public static function identity_conflict(): bool {
+		$base  = self::installation_base();
 		$bound = (string) get_option( self::OPTION_IDENTITY_BASE, '' );
-		return '' !== $bound && $bound !== self::installation_base();
+		if ( '' !== $bound && $bound !== $base ) {
+			return true;
+		}
+		$hash = (string) get_option( self::OPTION_IDENTITY_HASH, '' );
+		if ( '' !== $hash ) {
+			return ! hash_equals( $hash, hash( 'sha256', $base ) );
+		}
+		$made = (string) ( self::stored_connection()['installation_base'] ?? '' );
+		return '' !== $made && $made !== $base;
 	}
 
 	/** Whether this connection carries the marker that lets a copy be told from the original. */
@@ -92,7 +123,7 @@ class EMCP_Tools_Cloud {
 		delete_transient( EMCP_Tools_Cloud_Connect::PENDING_TRANSIENT );
 		delete_option( 'emcp_tools_gateway_provisioned' );
 		update_option( self::OPTION_SITE_UUID, wp_generate_uuid4(), false );
-		update_option( self::OPTION_IDENTITY_BASE, self::installation_base(), false );
+		self::bind_identity( self::installation_base() );
 	}
 
 	/**
@@ -101,9 +132,32 @@ class EMCP_Tools_Cloud {
 	 * @return array
 	 */
 	public static function get_connection(): array {
-		if ( self::identity_conflict() ) {
-			return array();
+		if ( null !== self::$leaving ) {
+			return self::$leaving;
 		}
+		return self::identity_conflict() ? array() : self::stored_connection();
+	}
+
+	/**
+	 * Forget the connection first, then run the last Cloud calls with it. Cloud can
+	 * take a minute to answer: a page loaded meanwhile, or a request the host cuts
+	 * off, must not find the site connected again (ticket 210).
+	 *
+	 * @param callable $calls Reads the connection with get_connection().
+	 * @return void
+	 */
+	public static function leave( callable $calls ): void {
+		self::$leaving = self::get_connection();
+		self::clear_connection();
+		try {
+			$calls();
+		} finally {
+			self::$leaving = null;
+		}
+	}
+
+	/** The stored bundle, whichever installation it belongs to. */
+	private static function stored_connection(): array {
 		$raw = (string) get_option( self::OPTION_CONNECTION, '' );
 		if ( '' === $raw ) {
 			return array();

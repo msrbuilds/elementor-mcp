@@ -92,10 +92,23 @@ describe( 'CloudSection account card', () => {
 		const dialog = await screen.findByRole( 'dialog', {
 			name: 'Give this installation a separate Cloud identity?',
 		} );
+		// Ticket 210: the dialog had no text at all.
+		expect( dialog ).toHaveTextContent( /original site stays connected/i );
+		expect( dialog ).toHaveTextContent( /Connect to EMCP Cloud/ );
 		await userEvent.click(
 			within( dialog ).getByRole( 'button', { name: 'Cancel' } )
 		);
 		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+	} );
+
+	it( 'explains what pulling settings overwrites', async () => {
+		mount( { sync: { entitled: true, nonce: 'n', billingUrl: '#' } } );
+		await userEvent.click(
+			screen.getByRole( 'button', { name: 'Pull settings from cloud' } )
+		);
+		expect( await screen.findByRole( 'dialog' ) ).toHaveTextContent(
+			/tool toggles/
+		);
 	} );
 	it( 'names the linked account, redacted, with the host and date', () => {
 		mount();
@@ -184,6 +197,10 @@ describe( 'CloudSection account card', () => {
 			).getByRole( 'button', { name: 'Disconnect' } )
 		);
 		expect( navigate ).toHaveBeenCalledWith( '/d' );
+		// Cloud can take a while to answer: show that it is under way.
+		expect(
+			screen.getByRole( 'button', { name: 'Disconnect' } )
+		).toBeDisabled();
 	} );
 
 	it( 'connecting uses a gateway switch that is on by default', async () => {

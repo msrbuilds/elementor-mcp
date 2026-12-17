@@ -55,4 +55,32 @@ EMCP_Tools_Cloud_Http::set_transport( function () {
 } );
 EMCP_Tools_Cloud_Connect::refresh();
 check( ! isset( EMCP_Tools_Cloud::$connection['refresh_retry_at'] ), 'Old failure must not poison reconnect' );
+
+// Ticket 210: a disconnect while a renewal is under way stays disconnected.
+foreach ( array(
+	array( 'code' => 200, 'json' => array( 'access_token' => 'new', 'refresh_token' => 'rotated', 'expires_in' => 3600 ) ),
+	array( 'code' => 400, 'json' => array( 'error' => 'invalid_grant' ) ),
+) as $answer ) {
+	seed();
+	EMCP_Tools_Cloud_Http::set_transport( function () use ( $answer ) {
+		EMCP_Tools_Cloud::$connection = array();
+		return $answer;
+	} );
+	check( ! EMCP_Tools_Cloud_Connect::refresh(), 'A renewal after a disconnect is not a connection' );
+	check( array() === EMCP_Tools_Cloud::$connection, 'A renewal must not bring a disconnected site back: ' . json_encode( EMCP_Tools_Cloud::$connection ) );
+}
+// A reconnect in the meantime keeps its own tokens.
+foreach ( array(
+	array( 'code' => 200, 'json' => array( 'access_token' => 'late', 'refresh_token' => 'late', 'expires_in' => 3600 ) ),
+	array( 'code' => 400, 'json' => array( 'error' => 'invalid_grant' ) ),
+) as $answer ) {
+	seed();
+	$replacement = array( 'client_id' => 'replacement', 'refresh_token' => 'replacement', 'access_token' => 'fresh', 'access_expires_at' => time() + 3600 );
+	EMCP_Tools_Cloud_Http::set_transport( function () use ( $answer, $replacement ) {
+		EMCP_Tools_Cloud::$connection = $replacement;
+		return $answer;
+	} );
+	check( EMCP_Tools_Cloud_Connect::refresh(), 'The new connection is usable' );
+	check( $replacement === EMCP_Tools_Cloud::$connection, 'A late renewal must not overwrite a reconnect' );
+}
 echo "PASS\n";

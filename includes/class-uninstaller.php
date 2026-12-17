@@ -57,6 +57,8 @@ class EMCP_Tools_Uninstaller {
 		delete_option( 'emcp_tools_defaults_checked' );
 		delete_option( 'emcp_tools_cloud_connection' );
 		delete_option( 'emcp_tools_site_uuid' );
+		delete_option( 'emcp_tools_cloud_identity_base' );
+		delete_option( 'emcp_tools_cloud_identity_hash' );
 		delete_option( 'emcp_tools_cloud_base_url' );
 		delete_option( 'emcp_tools_cloud_site_name_sent' );
 		delete_option( 'emcp_tools_cloud_site_name_hold' );

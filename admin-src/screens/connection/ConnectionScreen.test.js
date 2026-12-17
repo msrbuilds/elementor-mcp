@@ -439,6 +439,51 @@ describe( 'ConnectionScreen', () => {
 		).toBeInTheDocument();
 	} );
 
+	it( 'says what to do next after a site got its own identity', () => {
+		mount(
+			'/wp-admin/admin.php?page=emcp-tools-connection&cloud_separated=1'
+		);
+		expect( screen.getByRole( 'radio', { name: 'Cloud' } ) ).toBeChecked();
+		expect(
+			screen.getByText( /now has its own Cloud identity/ )
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole( 'button', { name: 'Connect to EMCP Cloud' } )
+		).toBeInTheDocument();
+	} );
+
+	it( 'does not ask to retry a copied identity', () => {
+		mount(
+			'/wp-admin/admin.php?page=emcp-tools-connection&cloud_error=site_identity_conflict'
+		);
+		expect( screen.queryByText( /Please try again/ ) ).toBeNull();
+		expect(
+			screen.getByText( /belongs to another site/ )
+		).toBeInTheDocument();
+	} );
+
+	it( 'says when gateway access could not be switched off', () => {
+		mount(
+			'/wp-admin/admin.php?page=emcp-tools-connection&cloud_gateway=still_on'
+		);
+		expect(
+			screen.getByText( /could not be switched off/ )
+		).toBeInTheDocument();
+	} );
+
+	it( 'shows a result once and stays on the Cloud section', () => {
+		mount(
+			'/wp-admin/admin.php?page=emcp-tools-connection&cloud_connected=1#emcp-conn-main'
+		);
+		const q = new URLSearchParams( window.location.search );
+		expect( q.has( 'cloud_connected' ) ).toBe( false );
+		expect( q.get( 'section' ) ).toBe( 'cloud' );
+		expect( q.get( 'page' ) ).toBe( 'emcp-tools-connection' );
+		expect(
+			screen.getByText( /connected to EMCP Cloud/ )
+		).toBeInTheDocument();
+	} );
+
 	it( 'tells the admin when the JetEngine MCP server is on', () => {
 		window.history.replaceState(
 			{},

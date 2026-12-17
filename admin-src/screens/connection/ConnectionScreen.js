@@ -1,4 +1,4 @@
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Notice, PageHeader, Segmented, useQueryState } from '@emcp/ui';
 import { McpSetup } from './McpSetup';
@@ -10,9 +10,11 @@ const CLOUD_FLAGS = [
 	'cloud_connected',
 	'cloud_error',
 	'cloud_disconnected',
+	'cloud_separated',
 	'cloud_gateway',
 	'synced',
 ];
+const CLOUD_DETAILS = [ 'sync_applied', 'sync_error' ];
 
 function flagNotice() {
 	const q = new URLSearchParams( window.location.search );
@@ -26,6 +28,24 @@ function flagNotice() {
 		return [
 			'info',
 			__( 'This site is disconnected from EMCP Cloud.', 'emcp-tools' ),
+		];
+	}
+	if ( q.get( 'cloud_separated' ) ) {
+		return [
+			'success',
+			__(
+				'This site now has its own Cloud identity. Connect it to EMCP Cloud below to finish.',
+				'emcp-tools'
+			),
+		];
+	}
+	if ( 'site_identity_conflict' === q.get( 'cloud_error' ) ) {
+		return [
+			'error',
+			__(
+				'The Cloud identity stored here belongs to another site. Choose "Connect as a separate site" below, then connect again.',
+				'emcp-tools'
+			),
 		];
 	}
 	if ( q.get( 'cloud_error' ) ) {
@@ -47,6 +67,15 @@ function flagNotice() {
 		return [
 			'success',
 			__( 'Gateway credential re-issued.', 'emcp-tools' ),
+		];
+	}
+	if ( 'still_on' === q.get( 'cloud_gateway' ) ) {
+		return [
+			'error',
+			__(
+				'Gateway access could not be switched off because it was in use. Try again in a minute.',
+				'emcp-tools'
+			),
 		];
 	}
 	if ( q.get( 'cloud_gateway' ) ) {
@@ -140,8 +169,10 @@ export function syncErrorMessage( code ) {
 }
 
 export function ConnectionScreen( { data } ) {
-	const fromCloud = CLOUD_FLAGS.some( ( f ) =>
-		new URLSearchParams( window.location.search ).has( f )
+	const [ fromCloud ] = useState( () =>
+		CLOUD_FLAGS.some( ( f ) =>
+			new URLSearchParams( window.location.search ).has( f )
+		)
 	);
 	const [ section, setSection ] = useQueryState(
 		'section',
@@ -155,6 +186,19 @@ export function ConnectionScreen( { data } ) {
 		siteUrl: data.siteUrl,
 	} );
 	const [ notice ] = useState( flagNotice );
+	// A result is shown once: after a refresh it could say the opposite of what is true.
+	useEffect( () => {
+		if ( ! fromCloud ) {
+			return;
+		}
+		const url = new URL( window.location.href );
+		[ ...CLOUD_FLAGS, ...CLOUD_DETAILS ].forEach( ( f ) =>
+			url.searchParams.delete( f )
+		);
+		url.searchParams.set( 'section', section );
+		window.history.replaceState( window.history.state, '', url.toString() );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival.
+	}, [] );
 	const options = [
 		{ value: 'mcp', label: __( 'MCP', 'emcp-tools' ) },
 		{ value: 'cloud', label: __( 'Cloud', 'emcp-tools' ) },

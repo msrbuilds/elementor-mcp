@@ -309,6 +309,11 @@ class EMCP_Tools_Cloud_Connect {
 			// (stored RT changed) or the access token is fresh again, this is
 			// just the loser of a race — succeed without touching the bundle.
 			$fresh = EMCP_Tools_Cloud::get_connection();
+			if ( empty( $fresh['refresh_token'] ) ) {
+				// Disconnected meanwhile: there is nothing left to mark.
+				self::db_unlock( $lock_key, $locked );
+				return false;
+			}
 			$won   = ( ! empty( $fresh['refresh_token'] ) && (string) $fresh['refresh_token'] !== $used_rt )
 				|| self::access_token_fresh( $fresh );
 			if ( $won ) {
@@ -322,9 +327,15 @@ class EMCP_Tools_Cloud_Connect {
 		}
 
 		// Success. Merge onto the freshest stored bundle so we never drop a
-		// concurrent write of an unrelated field.
-		$j                         = $res['json'];
-		$save                      = EMCP_Tools_Cloud::get_connection();
+		// concurrent write of an unrelated field. These tokens belong to the
+		// connection they were asked for: after a disconnect they would bring it
+		// back, and after a reconnect they would replace the new one's.
+		$j    = $res['json'];
+		$save = EMCP_Tools_Cloud::get_connection();
+		if ( ( $save['client_id'] ?? '' ) !== $c['client_id'] ) {
+			self::db_unlock( $lock_key, $locked );
+			return self::access_token_fresh( $save );
+		}
 		$save['access_token']      = (string) $j['access_token'];
 		$save['refresh_token']     = (string) ( $j['refresh_token'] ?? ( $save['refresh_token'] ?? $used_rt ) );
 		$save['access_expires_at'] = time() + (int) ( $j['expires_in'] ?? 3600 );
@@ -675,10 +686,8 @@ class EMCP_Tools_Cloud_Connect {
 		if ( EMCP_Tools_Cloud::identity_conflict() ) {
 			self::back( 'cloud_error=site_identity_conflict' );
 		}
-		if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
-			EMCP_Tools_Gateway_Credential::deprovision();
-		}
-		self::back( 'cloud_gateway=disabled' );
+		$off = ! class_exists( 'EMCP_Tools_Gateway_Credential' ) || EMCP_Tools_Gateway_Credential::deprovision();
+		self::back( $off ? 'cloud_gateway=disabled' : 'cloud_gateway=still_on' );
 	}
 
 	/**
@@ -700,20 +709,23 @@ class EMCP_Tools_Cloud_Connect {
 	 * Disconnect from Cloud: drop the Gateway credential, remove the site from
 	 * the account (Account > Connected Sites), revoke the refresh token and
 	 * clear the local connection. Both Cloud calls need the live access token,
-	 * so they run before the revoke; a failed or older Cloud never keeps the
-	 * site connected locally.
+	 * so they run before the revoke; a slow, failed or older Cloud never keeps
+	 * the site connected locally.
 	 *
 	 * @return void
 	 */
 	public static function disconnect(): void {
-		if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
-			EMCP_Tools_Gateway_Credential::deprovision();
-		}
-		if ( class_exists( 'EMCP_Tools_Cloud_Client' ) ) {
-			EMCP_Tools_Cloud_Client::disconnect_site();
-		}
-		self::revoke_remote();
-		EMCP_Tools_Cloud::clear_connection();
+		EMCP_Tools_Cloud::leave(
+			static function () {
+				if ( class_exists( 'EMCP_Tools_Gateway_Credential' ) ) {
+					EMCP_Tools_Gateway_Credential::deprovision();
+				}
+				if ( class_exists( 'EMCP_Tools_Cloud_Client' ) ) {
+					EMCP_Tools_Cloud_Client::disconnect_site();
+				}
+				self::revoke_remote();
+			}
+		);
 	}
 
 	/**

@@ -181,12 +181,12 @@ class EMCP_Tools_Gateway_Credential {
 	 * best-effort (it needs a live Cloud access token, which may already be
 	 * gone by the time this runs). Idempotent — safe to call repeatedly.
 	 *
-	 * @return void
+	 * @return bool Whether the local credential is gone.
 	 */
-	public static function deprovision(): void {
+	public static function deprovision(): bool {
 		$uris = self::registration_uris();
 		if ( ! EMCP_Tools_OAuth_Store::acquire_client_registration_lock( self::CLIENT_NAME, $uris ) ) {
-			return;
+			return false;
 		}
 		try {
 			$client_id = self::existing_client_id();
@@ -195,9 +195,9 @@ class EMCP_Tools_Gateway_Credential {
 					EMCP_Tools_Cloud_Client::delete_gateway_credential();
 				}
 				delete_option( self::OPTION_FLAG );
-				return;
+				return true;
 			}
-			self::revoke_registered_client_with_registration_lock( $client_id, false );
+			return self::revoke_registered_client_with_registration_lock( $client_id, false );
 		} finally {
 			EMCP_Tools_OAuth_Store::release_client_registration_lock( self::CLIENT_NAME, $uris );
 		}

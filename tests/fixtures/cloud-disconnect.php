@@ -7,6 +7,7 @@ define( 'ABSPATH', __DIR__ );
 $options = array();
 $calls = array();
 $site_disconnect_ok = true;
+$registration_lock = true;
 function get_option( $key, $default = false ) { return $GLOBALS['options'][ $key ] ?? $default; }
 function update_option( $key, $value, $autoload = null ) { $GLOBALS['options'][ $key ] = $value; }
 function delete_option( $key ) { unset( $GLOBALS['options'][ $key ] ); }
@@ -19,11 +20,20 @@ function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 class WP_Error {}
 class EMCP_Tools_OAuth_Store {
 	public static function find_client_by_registration( $name, $uris ) { return array(); }
-	public static function acquire_client_registration_lock( $name, $uris ) { return true; }
+	public static function acquire_client_registration_lock( $name, $uris ) { return $GLOBALS['registration_lock']; }
 	public static function release_client_registration_lock( $name, $uris ) {}
 }
 class EMCP_Tools_Cloud_Client {
-	public static function delete_gateway_credential() { $GLOBALS['calls'][] = 'gateway'; return true; }
+	public static function delete_gateway_credential() {
+		$GLOBALS['calls'][] = 'gateway';
+		// Another request (a refresh of the page while Cloud is slow) reads the database.
+		$GLOBALS['stored_during'][] = get_option( EMCP_Tools_Cloud::OPTION_CONNECTION );
+		// An expired access token is renewed on the way.
+		if ( isset( $GLOBALS['renewed'] ) ) {
+			EMCP_Tools_Cloud::save_connection( array( 'refresh_token' => $GLOBALS['renewed'] ) + EMCP_Tools_Cloud::get_connection() );
+		}
+		return true;
+	}
 	public static function disconnect_site() {
 		$GLOBALS['calls'][] = 'site:' . ( EMCP_Tools_Cloud::is_connected() ? 'connected' : 'not-connected' );
 		return $GLOBALS['site_disconnect_ok'];
@@ -47,6 +57,17 @@ check(
 );
 check( ! EMCP_Tools_Cloud::is_connected(), 'Disconnect must clear the local connection' );
 
+check( array( false ) === $stored_during, 'The site must already be disconnected while Cloud is still answering' );
+
+// A token renewed on the way out is the one to revoke, and does not bring the connection back.
+$calls = array();
+$renewed = 'rt-renewed';
+EMCP_Tools_Cloud::save_connection( array( 'access_token' => 'at', 'refresh_token' => 'rt', 'client_id' => 'c' ) );
+EMCP_Tools_Cloud_Connect::disconnect();
+check( in_array( 'revoke:rt-renewed', $calls, true ), 'The renewed token must be revoked: ' . json_encode( $calls ) );
+check( ! EMCP_Tools_Cloud::is_connected() && false === get_option( EMCP_Tools_Cloud::OPTION_CONNECTION ), 'A renewal must not bring the connection back' );
+unset( $renewed );
+
 // Cloud refusing or unreachable must never keep the site connected locally.
 $calls = array();
 $site_disconnect_ok = false;
@@ -54,5 +75,14 @@ EMCP_Tools_Cloud::save_connection( array( 'access_token' => 'at', 'refresh_token
 EMCP_Tools_Cloud_Connect::disconnect();
 check( in_array( 'revoke:rt2', $calls, true ), 'A failed site removal must still revoke' );
 check( ! EMCP_Tools_Cloud::is_connected(), 'A failed site removal must still clear the local connection' );
+
+// Switching Gateway access off must say when it did not happen.
+update_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG, 1 );
+$registration_lock = false;
+check( false === EMCP_Tools_Gateway_Credential::deprovision(), 'A busy credential must be reported' );
+check( 1 === get_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG ), 'A busy credential stays on' );
+$registration_lock = true;
+check( true === EMCP_Tools_Gateway_Credential::deprovision(), 'Switching off must be confirmed' );
+check( false === get_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG ), 'The switch must stay off' );
 
 echo "PASS\n";
