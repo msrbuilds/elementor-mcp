@@ -2199,7 +2199,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 					'emcp-tools/regenerate-css' => array(
 						'label' => __( 'Regenerate CSS & Data', 'emcp-tools' ),
-						'description' => __( 'Clears Elementor CSS and render/asset caches for one page, or site-wide with administrator permission and confirmation.', 'emcp-tools' ),
+						'description' => __( 'Clears the Elementor CSS and render/asset caches of one page and writes its stylesheet again, or clears them site-wide with administrator permission and confirmation.', 'emcp-tools' ),
 						'badges' => array(),
 					),
 				),

@@ -78,7 +78,7 @@ class EMCP_Tools_Page_Abilities {
 	private function register_regenerate_css(): void {
 		emcp_tools_register_ability( 'emcp-tools/regenerate-css', array(
 			'label' => __( 'Regenerate CSS & Data', 'emcp-tools' ),
-			'description' => __( 'Invalidates generated Elementor CSS and render/asset caches. scope=page writes post-{id}.css immediately so the public uploads URL is not 404 (MCP/CLI saves never hit a frontend view). Site-wide scope=site requires manage_options and confirm:true and still rebuilds on the next frontend request. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
+			'description' => __( 'Clears generated Elementor CSS and render/asset caches. scope=page (the default) requires post_id and permission to edit that post, and writes the page stylesheet again at once: regeneration is "immediate", or "on_next_frontend_request" when the page holds a widget that only exists on page views. scope=site requires manage_options and confirm:true, and every page rebuilds on its next frontend request. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
 			'category' => 'emcp-tools',
 			'execute_callback' => array( $this, 'execute_regenerate_css' ),
 			'permission_callback' => array( $this, 'check_regenerate_permission' ),
@@ -131,11 +131,15 @@ class EMCP_Tools_Page_Abilities {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		$regeneration = 'page' === $scope ? 'immediate' : 'on_next_frontend_request';
+		$regeneration = EMCP_Tools_Elementor_Cache::CSS_WRITTEN === $result ? 'immediate' : 'on_next_frontend_request';
 		return array( 'success' => true, 'scope' => $scope, 'post_id' => 'page' === $scope ? $post_id : 0, 'regeneration' => $regeneration );
 	}
 
-	/** Official Elementor cache APIs; isolated for tests without filesystem writes. */
+	/**
+	 * Official Elementor cache APIs; isolated for tests without filesystem writes.
+	 *
+	 * @return true|string|\WP_Error One page: what became of its stylesheet (EMCP_Tools_Elementor_Cache::CSS_*).
+	 */
 	protected function clear_elementor_cache( int $post_id ) {
 		if ( ! class_exists( '\Elementor\Plugin' ) || ! isset( \Elementor\Plugin::$instance->files_manager ) ) {
 			return new \WP_Error( 'elementor_unavailable', __( 'Elementor cache management is unavailable.', 'emcp-tools' ) );
@@ -145,12 +149,14 @@ class EMCP_Tools_Page_Abilities {
 			return true;
 		}
 		$result = EMCP_Tools_Elementor_Cache::clear_post( $post_id );
-		// Write post-{id}.css now — delete-only left MCP/CLI 404 until a
-		// frontend view.
-		if ( true === $result && ! EMCP_Tools_Data::write_post_css( $post_id ) ) {
-			return new \WP_Error( 'css_regeneration_failed', __( 'The caches were cleared, but the stylesheet could not be written. Check server logs and filesystem permissions.', 'emcp-tools' ) );
+		if ( is_wp_error( $result ) ) {
+			return $result;
 		}
-		return $result;
+		$css = EMCP_Tools_Elementor_Cache::write_post( $post_id );
+		if ( EMCP_Tools_Elementor_Cache::CSS_FAILED === $css ) {
+			return new \WP_Error( 'css_regeneration_failed', __( 'The caches were cleared, but the stylesheet could not be written now. The next page view tries again. Check the server log and the permissions of the uploads folder.', 'emcp-tools' ) );
+		}
+		return $css;
 	}
 
 	/**
