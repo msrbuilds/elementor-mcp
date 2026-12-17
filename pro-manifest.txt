@@ -43,6 +43,7 @@ assets/vendor/gsap
 skills
 includes/themer/dynamic/class-themer-dynamic-pro.php
 includes/themer/class-themer-pro.php
+includes/class-map-pro.php
 includes/themer/class-themer-pro-matchers.php
 includes/themer/class-themer-pro-conditions.php
 includes/themer/class-themer-loop-pro.php

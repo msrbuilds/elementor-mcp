@@ -455,6 +455,10 @@ final class EMCP_Tools_Pro_Loader {
 
 	/** require_once each Pro runtime file that exists (dual-root). */
 	public static function load_runtime(): void {
+		$map = self::path( 'includes/class-map-pro.php' );
+		if ( '' !== $map && EMCP_Tools_Autoloader::on_demand() && EMCP_Tools_Autoloader::add_map( $map, dirname( $map, 2 ) . '/' ) ) {
+			return;
+		}
 		foreach ( self::FILES as $rel ) {
 			$path = self::path( $rel );
 			if ( '' !== $path ) {
@@ -548,15 +552,38 @@ final class EMCP_Tools_Pro_Loader {
 
 	public static function wire_runtime_hooks(): void {
 		if ( class_exists( 'EMCP_Tools_Schema_Head' ) ) { EMCP_Tools_Schema_Head::boot(); }
-		if ( class_exists( 'EMCP_Tools_Sitekit_Search_Console_Api' ) ) { EMCP_Tools_Sitekit_Search_Console_Api::boot(); }
-		if ( class_exists( 'EMCP_Tools_Flatsome_Writer' ) ) { EMCP_Tools_Flatsome_Writer::boot(); }
-		if ( class_exists( 'EMCP_Tools_WPBakery_History' ) ) { EMCP_Tools_WPBakery_History::boot(); }
+		EMCP_Tools_Undo_Handlers::add(
+			'EMCP_Tools_Sitekit_Search_Console_Api',
+			array(
+				array( 'added_user_meta', 'on_meta', 10, 3 ),
+				array( 'deleted_user_meta', 'on_meta', 10, 3 ),
+				array( 'updated_user_meta', 'on_meta_updated', 10, 3 ),
+			)
+		);
+		EMCP_Tools_Undo_Handlers::add(
+			'EMCP_Tools_Flatsome_Writer',
+			array(
+				array( 'rest_pre_dispatch', 'rest_guard', -1000, 3 ),
+				array( 'rest_request_before_callbacks', 'rest_guard', PHP_INT_MAX, 3 ),
+				array( 'rest_request_after_callbacks', 'rest_release', PHP_INT_MAX, 1 ),
+				array( 'rest_post_dispatch', 'rest_release', PHP_INT_MAX, 1 ),
+				array( 'wp_insert_post_empty_content', 'post_guard', -1000, 2 ),
+				array( 'pre_delete_post', 'delete_guard', -1000, 3 ),
+				array( 'pre_trash_post', 'delete_guard', -1000, 3 ),
+				array( 'add_post_metadata', 'meta_guard', -1000, 3 ),
+				array( 'update_post_metadata', 'meta_guard', -1000, 3 ),
+				array( 'delete_post_metadata', 'meta_guard', -1000, 3 ),
+				array( 'pre_comment_approved', 'comment_guard', -1000, 2 ),
+				array( 'wp_update_comment_data', 'comment_update_guard', -1000, 2 ),
+			)
+		);
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_WPBakery_History' );
 		if ( class_exists( 'EMCP_Tools_Uncode_Wireframes_Import' ) ) { EMCP_Tools_Uncode_Wireframes_Import::wire(); }
 		if ( class_exists( 'EMCP_Tools_Uncode_Receipts' ) && 'uncode' === get_template() ) { EMCP_Tools_Uncode_Receipts::boot(); }
-		if ( class_exists( 'EMCP_Tools_Uncode_History' ) ) { EMCP_Tools_Uncode_History::boot(); }
-		if ( class_exists( 'EMCP_Tools_Ultimate_Member_Writer' ) ) { EMCP_Tools_Ultimate_Member_Writer::boot(); }
-		if ( class_exists( 'EMCP_Tools_Flamingo_Writer' ) ) { EMCP_Tools_Flamingo_Writer::boot(); }
-		if ( class_exists( 'EMCP_Tools_Bricks_Template_History' ) ) { EMCP_Tools_Bricks_Template_History::boot(); }
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Uncode_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Ultimate_Member_Writer' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Flamingo_Writer' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Bricks_Template_History', array( array( 'emcp_tools_template_image_sizes', 'generate_image_sizes', 10, 1 ) ) );
 		// AI Chat runtime wiring now lives in EMCP_Tools_AI_Chat_Module::register(),
 		// booted by the modules registry only when the module is active.
 
@@ -570,114 +597,72 @@ final class EMCP_Tools_Pro_Loader {
 		// FunnelKit History (3.19.0): undo handlers and the import-job cron on every request, since an
 		// undo runs in a later admin or MCP request. History is runtime; the write tool is in the
 		// deferred MCP surface (loaded after this runs), so a proxy answers the job-status filter.
-		if ( class_exists( 'EMCP_Tools_FunnelKit_History' ) ) {
-			EMCP_Tools_FunnelKit_History::boot();
+		if ( EMCP_Tools_Autoloader::has( 'EMCP_Tools_FunnelKit_History' ) ) {
+			EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_FunnelKit_History', array( array( 'emcp_tools_funnelkit_jobs', 'run_jobs', 10, 1 ) ) );
 			add_filter( 'emcp_tools_funnelkit_job_status', array( __CLASS__, 'funnelkit_job_status' ), 10, 2 );
 		}
 
 		// Page text and Polylang History (3.19.0): undo handlers on every request; the sync guard
 		// wraps page-text writes and does nothing while Polylang is inactive.
-		if ( class_exists( 'EMCP_Tools_Page_Text_History' ) ) {
-			EMCP_Tools_Page_Text_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Polylang_History' ) ) {
-			EMCP_Tools_Polylang_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Page_Text_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Polylang_History' );
 		// Find and replace History (3.23.0): undo from the admin History screen and WP-CLI.
-		if ( class_exists( 'EMCP_Tools_Find_Replace_History' ) ) {
-			EMCP_Tools_Find_Replace_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Polylang_Sync_Guard' ) ) {
-			EMCP_Tools_Polylang_Sync_Guard::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Find_Replace_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Polylang_Sync_Guard' );
 
 		// TranslatePress (3.19.0): string and settings undo on every request, and the render guard
 		// for EMCP's own preview renders (it does nothing without the X-EMCP-Render header).
-		if ( class_exists( 'EMCP_Tools_TranslatePress_History' ) ) {
-			EMCP_Tools_TranslatePress_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_TranslatePress_History' );
 		if ( class_exists( 'EMCP_Tools_TranslatePress_Render_Guard' ) ) {
 			EMCP_Tools_TranslatePress_Render_Guard::boot();
 		}
 
 		// TablePress (3.19.0): table, id and custom CSS undo on every request.
-		if ( class_exists( 'EMCP_Tools_TablePress_History' ) ) {
-			EMCP_Tools_TablePress_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Code_Snippets_History' ) ) {
-			EMCP_Tools_Code_Snippets_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_TablePress_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Code_Snippets_History' );
 		// Crocoblock: single-key Jet settings undo on every request.
-		if ( class_exists( 'EMCP_Tools_Jet_Option_History' ) ) {
-			EMCP_Tools_Jet_Option_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_JetEngine_History' ) ) {
-			EMCP_Tools_JetEngine_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_JetEngine_Data_History' ) ) {
-			EMCP_Tools_JetEngine_Data_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Smart_Filters_History' ) ) {
-			EMCP_Tools_Smart_Filters_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Search_History' ) ) {
-			EMCP_Tools_Search_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Theme_Core_History' ) ) {
-			EMCP_Tools_Theme_Core_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Popup_History' ) ) {
-			EMCP_Tools_Popup_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Menu_History' ) ) {
-			EMCP_Tools_Menu_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Woo_Builder_History' ) ) {
-			EMCP_Tools_Woo_Builder_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Booking_History' ) ) {
-			EMCP_Tools_Booking_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Appointments_History' ) ) {
-			EMCP_Tools_Appointments_History::boot();
-		}
-		if ( class_exists( 'EMCP_Tools_Reviews_History' ) ) {
-			EMCP_Tools_Reviews_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Jet_Option_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_JetEngine_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_JetEngine_Data_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Smart_Filters_History', array( array( 'pre_update_option_jet-smart-filters-settings', 'drop_settings_cache', PHP_INT_MIN, 1 ) ) );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Search_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Theme_Core_History', array( array( 'pre_update_option_jet_theme_core_settings', 'drop_settings_cache', PHP_INT_MIN, 1 ) ) );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Popup_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Menu_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Woo_Builder_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Booking_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Appointments_History' );
+		// Its boot() also schedules the sweep, but only in wp-admin and cron, where nothing waits.
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Reviews_History', array( array( 'emcp_tools_jet_review_copies_sweep', 'sweep', 10, 1 ) ) );
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),
 		// on every request. The guard acts only while an EMCP tool runs.
-		if ( class_exists( 'EMCP_Tools_Tutor_History' ) ) {
-			EMCP_Tools_Tutor_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Tutor_History' );
 		if ( class_exists( 'EMCP_Tools_Tutor_Lesson_Guard' ) ) {
 			EMCP_Tools_Tutor_Lesson_Guard::boot();
 		}
 
 		// LifterLMS (3.19.0): course, content, quiz, plan and enrolment undo on every request.
-		if ( class_exists( 'EMCP_Tools_LifterLMS_History' ) ) {
-			EMCP_Tools_LifterLMS_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_LifterLMS_History' );
 
 		// The Events Calendar (3.19.0): event, venue, organizer and category undo on every request.
-		if ( class_exists( 'EMCP_Tools_TEC_History' ) ) {
-			EMCP_Tools_TEC_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_TEC_History' );
 
 		// Amelia (3.19.0): catalog, people, appointment, event and attendee undo on every request.
-		if ( class_exists( 'EMCP_Tools_Amelia_History' ) ) {
-			EMCP_Tools_Amelia_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Amelia_History' );
 
 		// FluentCRM (3.19.0): undo on every request, and erasure in FluentCRM's admin redacts History.
-		if ( class_exists( 'EMCP_Tools_FluentCRM_History' ) ) {
-			EMCP_Tools_FluentCRM_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_FluentCRM_History', array( array( 'fluentcrm_before_subscribers_deleted', 'on_contacts_deleted', 10, 1 ) ) );
 
 		// MailPoet (3.19.0): undo on every request; MailPoet's deletes and WordPress privacy erasures redact History.
-		if ( class_exists( 'EMCP_Tools_MailPoet_History' ) ) {
-			EMCP_Tools_MailPoet_History::boot();
-		}
+		EMCP_Tools_Undo_Handlers::add(
+			'EMCP_Tools_MailPoet_History',
+			array(
+				array( 'mailpoet_subscriber_deleted', 'on_deleted', 10, 1 ),
+				array( 'mailpoet_multiple_subscribers_deleted', 'on_deleted', 10, 1 ),
+				array( 'wp_privacy_personal_data_erasers', 'wrap_erasers', PHP_INT_MAX - 1, 1 ),
+			)
+		);
 
 		// EMCP Themer Pro power-ups: attach granular matchers, priority ranking,
 		// unlimited quota, and granular selectors to the free seams (license-gated).

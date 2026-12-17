@@ -529,19 +529,3 @@ class EMCP_Tools_Schema_Compat {
 		return $prop;
 	}
 }
-
-if ( ! function_exists( 'emcp_tools_register_ability' ) ) {
-	/**
-	 * Back-compat global shim: the public ability-registration entry point used
-	 * by every ability class. Forwards to EMCP_Tools_Schema_Compat::register_ability().
-	 *
-	 * @since 1.4.3
-	 *
-	 * @param string $name The ability name.
-	 * @param array  $args The ability arguments.
-	 * @return mixed
-	 */
-	function emcp_tools_register_ability( string $name, array $args ) {
-		return EMCP_Tools_Schema_Compat::register_ability( $name, $args );
-	}
-}

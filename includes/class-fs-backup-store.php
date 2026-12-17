@@ -63,12 +63,6 @@ final class EMCP_Tools_FS_Backup_Store {
 		self::$url_override = $url;
 	}
 
-	/** Daily retention sweep and the move from the old folder. */
-	public static function init(): void {
-		add_action( self::CRON, array( __CLASS__, 'daily' ) );
-		add_action( 'admin_init', array( __CLASS__, 'maybe_schedule' ) );
-	}
-
 	/** Schedule the daily sweep once, from wp-admin. */
 	public static function maybe_schedule(): void {
 		if ( ! wp_next_scheduled( self::CRON ) ) {

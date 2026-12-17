@@ -307,17 +307,3 @@ class EMCP_Tools_Themer_Render_Controller {
 		self::$hello_rendered = array();
 	}
 }
-
-if ( ! function_exists( 'emcp_themer_location' ) ) {
-	/**
-	 * Template tag for unsupported themes to place a Themer header/footer manually.
-	 *
-	 * @param string $slot 'header' | 'footer'.
-	 */
-	function emcp_themer_location( string $slot ): void {
-		$slots = EMCP_Tools_Themer_Render_Controller::slots();
-		if ( ! empty( $slots[ $slot ] ) ) {
-			echo EMCP_Tools_Themer_Content_Renderer::render( (int) $slots[ $slot ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-	}
-}

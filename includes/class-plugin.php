@@ -98,13 +98,6 @@ class EMCP_Tools_Plugin {
 	 * @since 1.0.0
 	 */
 	private function init(): void {
-		// Instantiate core components.
-		$this->data             = new EMCP_Tools_Data();
-		$this->factory          = new EMCP_Tools_Element_Factory();
-		$this->schema_generator = new EMCP_Tools_Schema_Generator();
-		$validator              = new EMCP_Tools_Settings_Validator( $this->schema_generator );
-		$this->registrar        = new EMCP_Tools_Ability_Registrar( $this->data, $this->factory, $this->schema_generator, $validator );
-
 		// Admin settings page.
 		if ( is_admin() && class_exists( 'EMCP_Tools_Admin' ) ) {
 			$this->admin = new EMCP_Tools_Admin();
@@ -133,11 +126,9 @@ class EMCP_Tools_Plugin {
 
 		// Refuse MCP requests whose Host header no longer matches this site's
 		// home host (connector left pointed at an old/temporary domain).
-		require_once EMCP_TOOLS_DIR . 'includes/class-mcp-host-guard.php';
 		add_filter( 'rest_pre_dispatch', array( 'EMCP_Tools_MCP_Host_Guard', 'guard' ), 5, 3 );
 		// Adapter 0.7 requires MCP-Protocol-Version after initialize; fill it from
 		// the negotiated session for clients that omit it (the Cloud Gateway did).
-		require_once EMCP_TOOLS_DIR . 'includes/class-mcp-protocol-header.php';
 		add_filter( 'rest_pre_dispatch', array( 'EMCP_Tools_MCP_Protocol_Header', 'fill' ), 4, 3 );
 		// Never cache/buffer MCP responses (LiteSpeed/QUIC drop-suspect, Issue 1).
 		add_filter( 'rest_pre_serve_request', array( 'EMCP_Tools_MCP_Host_Guard', 'no_store_headers' ), 10, 4 );
@@ -318,6 +309,9 @@ class EMCP_Tools_Plugin {
 		// a no-op when boot() already loaded the surface for this request.
 		EMCP_Tools_Bootstrap::load_mcp_surface();
 		self::ensure_tool_defaults();
+		if ( null === $this->registrar ) {
+			$this->registrar = new EMCP_Tools_Ability_Registrar( $this->get_data(), $this->get_factory(), $this->get_schema_generator(), new EMCP_Tools_Settings_Validator( $this->get_schema_generator() ) );
+		}
 		$this->ability_names = $this->registrar->register_all( EMCP_Tools_Bootstrap::elementor_active() );
 	}
 
@@ -442,6 +436,9 @@ class EMCP_Tools_Plugin {
 	 * @return EMCP_Tools_Data
 	 */
 	public function get_data(): EMCP_Tools_Data {
+		if ( null === $this->data ) {
+			$this->data = new EMCP_Tools_Data();
+		}
 		return $this->data;
 	}
 
@@ -453,6 +450,9 @@ class EMCP_Tools_Plugin {
 	 * @return EMCP_Tools_Element_Factory
 	 */
 	public function get_factory(): EMCP_Tools_Element_Factory {
+		if ( null === $this->factory ) {
+			$this->factory = new EMCP_Tools_Element_Factory();
+		}
 		return $this->factory;
 	}
 
@@ -464,6 +464,9 @@ class EMCP_Tools_Plugin {
 	 * @return EMCP_Tools_Schema_Generator
 	 */
 	public function get_schema_generator(): EMCP_Tools_Schema_Generator {
+		if ( null === $this->schema_generator ) {
+			$this->schema_generator = new EMCP_Tools_Schema_Generator();
+		}
 		return $this->schema_generator;
 	}
 
