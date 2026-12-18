@@ -27,6 +27,9 @@ final class EMCP_Tools_Request_Scope {
 	/** Namespaces whose requests may be for an MCP server. */
 	const SERVER_NAMESPACES = array( 'mcp' );
 
+	/** Seconds ahead an event counts as due for cron_in_page(). */
+	const CRON_LOOKAHEAD = 30;
+
 	/**
 	 * Pure: the REST route of a request, null when it is not a REST URL.
 	 *
@@ -149,15 +152,22 @@ final class EMCP_Tools_Request_Scope {
 	 * Whether this page view will run due cron events itself (ALTERNATE_WP_CRON).
 	 */
 	public static function cron_in_page(): bool {
+		// Decided once per request: the boot gates ask several times, and an event
+		// coming due between two of them would mix a lazy boot with a fully wired
+		// module. Events due within CRON_LOOKAHEAD seconds count, for the same reason.
+		static $memo = null;
+		if ( null !== $memo ) {
+			return $memo;
+		}
 		if ( ! defined( 'ALTERNATE_WP_CRON' ) || ! ALTERNATE_WP_CRON || ! function_exists( '_get_cron_array' ) ) {
-			return false;
+			return $memo = false;
 		}
 		$crons = _get_cron_array();
-		return self::cron_runs_in_page(
+		return $memo = self::cron_runs_in_page(
 			true,
 			defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
 			is_array( $crons ) ? $crons : array(),
-			time(),
+			time() + self::CRON_LOOKAHEAD,
 			isset( $_GET['doing_wp_cron'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		);
 	}

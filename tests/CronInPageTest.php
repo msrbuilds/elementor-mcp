@@ -27,6 +27,12 @@ final class CronInPageTest extends TestCase {
 		$this->assertTrue( EMCP_Tools_Request_Scope::cron_runs_in_page( true, false, $this->crons( self::NOW - 5 ), self::NOW, false ) );
 	}
 
+	public function test_an_event_coming_due_during_boot_counts(): void {
+		$lookahead = EMCP_Tools_Request_Scope::CRON_LOOKAHEAD;
+		$this->assertGreaterThanOrEqual( 20, $lookahead );
+		$this->assertTrue( EMCP_Tools_Request_Scope::cron_runs_in_page( true, false, $this->crons( self::NOW + 20 ), self::NOW + $lookahead, false ) );
+	}
+
 	public function test_nothing_due_means_an_ordinary_page_view(): void {
 		$this->assertFalse( EMCP_Tools_Request_Scope::cron_runs_in_page( true, false, $this->crons( self::NOW + 60 ), self::NOW, false ) );
 	}
