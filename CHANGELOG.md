@@ -2,6 +2,10 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.23.4] - Unreleased
+
+- Improved: **Analyze Performance checks that OPcache actually caches** (ticket 197). It reported OPcache as a pass whenever it was switched on, also on hosts that keep plugin files out of it with an OPcache blacklist, where PHP compiles them on every request. It now reports the hit rate, blacklisted misses and free memory, and warns when the hit rate is below 90%, when most misses are blacklisted files (naming the blacklist file) or when the cache is full.
+
 ## [3.23.3] - 2026-12-18
 
 > Fixes from support tickets: BeTheme pages, staging copies and EMCP Cloud, Safe Updates on more hosts, background pushes, and lighter page views. A push installs EMCP Migrate Connector 1.4.3 by itself on sites that have 1.4.2.

@@ -23,6 +23,9 @@ class EMCP_Tools_Performance_Server_Audit {
 	const AUTOLOAD_CRIT_BYTES   = 3145728;     // 3 MB
 	const PLUGIN_WARN_COUNT     = 40;
 	const REVISIONS_WARN_COUNT  = 1000;
+	const OPCACHE_MIN_HIT_RATE  = 90;
+	const OPCACHE_MIN_REQUESTS  = 1000;
+	const OPCACHE_MIN_FREE_PCT  = 5;
 	const TOP_TABLES            = 5;
 	const TOP_AUTOLOAD_OPTIONS  = 5;
 
@@ -37,7 +40,7 @@ class EMCP_Tools_Performance_Server_Audit {
 
 		$findings[] = $this->evaluate_php_version( PHP_VERSION );
 		$findings[] = $this->evaluate_memory_limit( (string) ini_get( 'memory_limit' ) );
-		$findings[] = $this->evaluate_opcache( $this->opcache_enabled() );
+		$findings[] = $this->evaluate_opcache( $this->opcache_enabled(), $this->opcache_status(), (string) ini_get( 'opcache.blacklist_filename' ) );
 		$findings[] = $this->evaluate_object_cache( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() );
 		$findings[] = $this->evaluate_image_lib( extension_loaded( 'imagick' ), extension_loaded( 'gd' ) );
 
@@ -80,10 +83,66 @@ class EMCP_Tools_Performance_Server_Audit {
 		return EMCP_Tools_Performance_Finding::make( 'memory_limit', 'server', 'PHP memory limit', 'warning', $limit, sprintf( 'PHP memory limit is only %s.', $limit ), 'Raise memory_limit (and WP_MEMORY_LIMIT) to at least 128M to avoid out-of-memory errors under load.' );
 	}
 
-	public function evaluate_opcache( bool $enabled ): array {
-		return $enabled
-			? EMCP_Tools_Performance_Finding::make( 'opcache', 'server', 'PHP OPcache', 'pass', true, 'OPcache is enabled.' )
-			: EMCP_Tools_Performance_Finding::make( 'opcache', 'server', 'PHP OPcache', 'warning', false, 'OPcache is disabled.', 'Enable the Zend OPcache extension, it caches compiled PHP and dramatically reduces request time.' );
+	/**
+	 * OPcache on, and actually caching. An enabled OPcache can still miss most
+	 * requests: hosts blacklist plugin folders (opcache.blacklist_filename), or
+	 * the cache is full, and then PHP compiles those files on every request
+	 * (ticket 197: Hostinger Agency, 12.6% hits, nearly all misses blacklisted).
+	 *
+	 * @param bool       $enabled   OPcache is enabled.
+	 * @param array|null $status    opcache_get_status( false ), null when not readable (opcache.restrict_api).
+	 * @param string     $blacklist opcache.blacklist_filename.
+	 */
+	public function evaluate_opcache( bool $enabled, ?array $status = null, string $blacklist = '' ): array {
+		$label = 'PHP OPcache';
+		if ( ! $enabled ) {
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'warning', false, 'OPcache is disabled.', 'Enable the Zend OPcache extension, it caches compiled PHP and dramatically reduces request time.' );
+		}
+		$stats = is_array( $status['opcache_statistics'] ?? null ) ? $status['opcache_statistics'] : null;
+		if ( null === $stats ) {
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'pass', true, 'OPcache is enabled. Its statistics are not readable here, so the hit rate was not checked.' );
+		}
+
+		$hits     = (int) ( $stats['hits'] ?? 0 );
+		$misses   = (int) ( $stats['misses'] ?? 0 );
+		$black    = (int) ( $stats['blacklist_misses'] ?? 0 );
+		// PHP reports blacklisted files apart from `misses` but counts them in its
+		// own hit rate: a blacklisted plugin is compiled on every request.
+		$total    = $hits + $misses + $black;
+		$rate     = isset( $stats['opcache_hit_rate'] ) && is_numeric( $stats['opcache_hit_rate'] )
+			? round( (float) $stats['opcache_hit_rate'], 1 )
+			: ( $total > 0 ? round( $hits / $total * 100, 1 ) : 0.0 );
+		$memory   = is_array( $status['memory_usage'] ?? null ) ? $status['memory_usage'] : array();
+		$used     = (int) ( $memory['used_memory'] ?? 0 ) + (int) ( $memory['wasted_memory'] ?? 0 );
+		$free     = (int) ( $memory['free_memory'] ?? 0 );
+		$free_pct = ( $used + $free ) > 0 ? $free / ( $used + $free ) * 100 : 100;
+		$full     = ! empty( $status['cache_full'] );
+		$value    = array(
+			'hit_rate'         => $rate,
+			'hits'             => $hits,
+			'misses'           => $misses,
+			'blacklist_misses' => $black,
+			'cached_scripts'   => (int) ( $stats['num_cached_scripts'] ?? 0 ),
+			'max_cached_keys'  => (int) ( $stats['max_cached_keys'] ?? 0 ),
+			'free_memory'      => $free,
+			'cache_full'       => $full,
+			'blacklist_file'   => $blacklist,
+		);
+
+		if ( $full || $free_pct < self::OPCACHE_MIN_FREE_PCT ) {
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'warning', $value, sprintf( 'OPcache is full or nearly full (%s free), so new scripts are compiled on every request.', $this->human_bytes( $free ) ), 'Raise opcache.memory_consumption and opcache.max_accelerated_files, or ask your host to.' );
+		}
+		if ( $total < self::OPCACHE_MIN_REQUESTS ) {
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'pass', $value, sprintf( 'OPcache is enabled. Too few requests since it started (%d) to judge its hit rate.', $total ) );
+		}
+		if ( $rate < self::OPCACHE_MIN_HIT_RATE && $black > 0 && $black >= ( $misses + $black ) / 2 ) {
+			$where = '' !== $blacklist ? sprintf( ' (%s)', $blacklist ) : '';
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'warning', $value, sprintf( 'OPcache is enabled, but only %s%% of requests hit it: most misses are files on the OPcache blacklist, which PHP compiles on every request.', $rate ), sprintf( 'Ask your host which paths the OPcache blacklist%s covers, and to remove wp-content/plugins and wp-content/themes from it.', $where ) );
+		}
+		if ( $rate < self::OPCACHE_MIN_HIT_RATE ) {
+			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'warning', $value, sprintf( 'OPcache is enabled, but only %s%% of requests hit it.', $rate ), 'Check opcache.memory_consumption, opcache.max_accelerated_files and the blacklist: a low hit rate means PHP recompiles scripts often.' );
+		}
+		return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'pass', $value, sprintf( 'OPcache is enabled and serves %s%% of requests from cache.', $rate ) );
 	}
 
 	public function evaluate_object_cache( bool $persistent ): array {
@@ -154,6 +213,15 @@ class EMCP_Tools_Performance_Server_Audit {
 		}
 		$status = @opcache_get_status( false );
 		return is_array( $status ) && ! empty( $status['opcache_enabled'] );
+	}
+
+	/** @return array|null opcache_get_status( false ), null when it cannot be read. */
+	private function opcache_status(): ?array {
+		if ( ! function_exists( 'opcache_get_status' ) ) {
+			return null;
+		}
+		$status = @opcache_get_status( false ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- opcache.restrict_api warns.
+		return is_array( $status ) ? $status : null;
 	}
 
 	private function count_revisions( $wpdb ): int {
