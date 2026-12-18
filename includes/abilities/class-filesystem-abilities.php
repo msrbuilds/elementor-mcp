@@ -297,7 +297,7 @@ class EMCP_Tools_Filesystem_Abilities {
 			'emcp-tools/write-file',
 			array(
 				'label'               => __( 'Write File', 'emcp-tools' ),
-				'description'         => __( 'Create or overwrite a file inside the WordPress install. Backs up an existing file first. Refuses wp-config.php/.htaccess. For binary files (images, fonts, ZIP), pass the bytes base64-encoded with encoding "base64". Disabled by default; requires file-editing to be allowed.', 'emcp-tools' ),
+				'description'         => __( 'Create or overwrite a file inside the WordPress install. Backs up an existing file first. Refuses wp-config.php/.htaccess, and script files (.php and similar) in the uploads folder. For binary files (images, fonts, ZIP), pass the bytes base64-encoded with encoding "base64". Disabled by default; requires file-editing to be allowed.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_write_file' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -335,6 +335,10 @@ class EMCP_Tools_Filesystem_Abilities {
 		}
 		if ( EMCP_Tools_Filesystem_Guard::is_protected( $abs ) ) {
 			return new \WP_Error( 'protected', __( 'This file is protected from writes.', 'emcp-tools' ) );
+		}
+		$uploads = EMCP_Tools_Filesystem_Guard::uploads_refusal( $abs );
+		if ( null !== $uploads ) {
+			return $uploads;
 		}
 		$content  = (string) ( $input['content'] ?? '' );
 		$encoding = (string) ( $input['encoding'] ?? 'utf8' );
@@ -450,7 +454,7 @@ class EMCP_Tools_Filesystem_Abilities {
 			'emcp-tools/edit-file',
 			array(
 				'label'               => __( 'Edit File', 'emcp-tools' ),
-				'description'         => __( 'Replace an exact string in a file (must match once unless replace_all). Backs up first. Refuses wp-config.php/.htaccess. Disabled by default.', 'emcp-tools' ),
+				'description'         => __( 'Replace an exact string in a file (must match once unless replace_all). Backs up first. Refuses wp-config.php/.htaccess, and script files in the uploads folder. Disabled by default.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_edit_file' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -485,6 +489,10 @@ class EMCP_Tools_Filesystem_Abilities {
 		}
 		if ( EMCP_Tools_Filesystem_Guard::is_protected( $abs ) ) {
 			return new \WP_Error( 'protected', __( 'This file is protected from writes.', 'emcp-tools' ) );
+		}
+		$uploads = EMCP_Tools_Filesystem_Guard::uploads_refusal( $abs );
+		if ( null !== $uploads ) {
+			return $uploads;
 		}
 		if ( ! is_file( $abs ) ) {
 			return new \WP_Error( 'not_found', __( 'File not found.', 'emcp-tools' ) );

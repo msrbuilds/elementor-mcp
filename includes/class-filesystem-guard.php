@@ -78,6 +78,66 @@ class EMCP_Tools_Filesystem_Guard {
 	}
 
 	/**
+	 * Name parts a web server may run as a script. Checked on every part of the
+	 * name, so `shell.php.jpg` counts (Apache runs it with an AddHandler rule).
+	 *
+	 * @var string[]
+	 */
+	const SCRIPT_EXTENSIONS = array(
+		'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar', 'pgif',
+		'shtml', 'cgi', 'pl', 'py', 'asp', 'aspx', 'jsp', 'sh',
+	);
+
+	/**
+	 * Server configuration files that can switch script execution on in a folder.
+	 *
+	 * @var string[]
+	 */
+	const SCRIPT_CONFIG_FILES = array( '.user.ini', 'php.ini', 'web.config', '.htaccess' );
+
+	/**
+	 * Refusal for a write that would put a script, or a file that turns scripts
+	 * on, inside the uploads folder. Uploads are writable by the web server and
+	 * served from the web, so a PHP file there is a web shell wherever the server
+	 * runs PHP in that folder.
+	 *
+	 * @param string      $abs     Canonical absolute path (from resolve_path()).
+	 * @param string|null $uploads Uploads folder; defaults to the site's. Tests pass it.
+	 * @return \WP_Error|null
+	 */
+	public static function uploads_refusal( string $abs, ?string $uploads = null ): ?\WP_Error {
+		if ( null === $uploads ) {
+			$dir     = function_exists( 'wp_upload_dir' ) ? wp_upload_dir( null, false ) : array();
+			$uploads = (string) ( $dir['basedir'] ?? '' );
+		}
+		if ( '' === $uploads ) {
+			return null;
+		}
+		$real    = realpath( $uploads );
+		$uploads = false === $real ? $uploads : $real;
+
+		$norm = static function ( string $p ): string {
+			$p = rtrim( str_replace( '\\', '/', $p ), '/' );
+			return '\\' === DIRECTORY_SEPARATOR ? strtolower( $p ) : $p;
+		};
+		$path = $norm( $abs );
+		$base = $norm( $uploads );
+		if ( 0 !== strpos( $path, $base . '/' ) ) {
+			return null;
+		}
+
+		$name  = strtolower( basename( $path ) );
+		$parts = array_slice( explode( '.', $name ), 1 );
+		if ( in_array( $name, self::SCRIPT_CONFIG_FILES, true ) || array_intersect( $parts, self::SCRIPT_EXTENSIONS ) ) {
+			return new \WP_Error(
+				'executable_in_uploads',
+				__( 'Script files cannot be written to the uploads folder: the web server could run them. Put code in a plugin or theme instead.', 'emcp-tools' )
+			);
+		}
+		return null;
+	}
+
+	/**
 	 * Secret-bearing filenames read-file / search-files must never return.
 	 *
 	 * `.htaccess` is deliberately absent: it is not a secret, and it stays
