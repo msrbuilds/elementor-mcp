@@ -96,33 +96,66 @@ class EMCP_Tools_Filesystem_Guard {
 	const SCRIPT_CONFIG_FILES = array( '.user.ini', 'php.ini', 'web.config', '.htaccess' );
 
 	/**
+	 * Upload folders the script refusal covers. On a multisite subsite the
+	 * site's own folder is uploads/sites/N, so the network's uploads folder and
+	 * the old blogs.dir are covered too.
+	 *
+	 * @param string $basedir     wp_upload_dir()['basedir'].
+	 * @param bool   $multisite   Whether this is a multisite network.
+	 * @param string $content_dir WP_CONTENT_DIR.
+	 * @return string[]
+	 */
+	public static function uploads_roots( string $basedir, bool $multisite, string $content_dir ): array {
+		$roots = array();
+		if ( '' !== $basedir ) {
+			$roots[] = rtrim( $basedir, '/\\' );
+		}
+		if ( $multisite ) {
+			$network = preg_replace( '#[/\\\\]sites[/\\\\]\d+$#', '', rtrim( $basedir, '/\\' ) );
+			if ( '' !== (string) $network && ! in_array( $network, $roots, true ) ) {
+				$roots[] = $network;
+			}
+			if ( '' !== $content_dir ) {
+				$roots[] = rtrim( $content_dir, '/\\' ) . '/blogs.dir';
+			}
+		}
+		return $roots;
+	}
+
+	/**
 	 * Refusal for a write that would put a script, or a file that turns scripts
 	 * on, inside the uploads folder. Uploads are writable by the web server and
 	 * served from the web, so a PHP file there is a web shell wherever the server
 	 * runs PHP in that folder.
 	 *
-	 * @param string      $abs     Canonical absolute path (from resolve_path()).
-	 * @param string|null $uploads Uploads folder; defaults to the site's. Tests pass it.
+	 * @param string                    $abs     Canonical absolute path (from resolve_path()).
+	 * @param string|string[]|null $uploads Uploads folder(s); defaults to the site's. Tests pass them.
 	 * @return \WP_Error|null
 	 */
-	public static function uploads_refusal( string $abs, ?string $uploads = null ): ?\WP_Error {
+	public static function uploads_refusal( string $abs, $uploads = null ): ?\WP_Error {
 		if ( null === $uploads ) {
 			$dir     = function_exists( 'wp_upload_dir' ) ? wp_upload_dir( null, false ) : array();
-			$uploads = (string) ( $dir['basedir'] ?? '' );
+			$uploads = self::uploads_roots(
+				(string) ( $dir['basedir'] ?? '' ),
+				function_exists( 'is_multisite' ) && is_multisite(),
+				defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : ''
+			);
 		}
-		if ( '' === $uploads ) {
-			return null;
-		}
-		$real    = realpath( $uploads );
-		$uploads = false === $real ? $uploads : $real;
 
 		$norm = static function ( string $p ): string {
-			$p = rtrim( str_replace( '\\', '/', $p ), '/' );
+			$real = realpath( $p );
+			$p    = rtrim( str_replace( '\\', '/', false === $real ? $p : $real ), '/' );
 			return '\\' === DIRECTORY_SEPARATOR ? strtolower( $p ) : $p;
 		};
-		$path = $norm( $abs );
-		$base = $norm( $uploads );
-		if ( 0 !== strpos( $path, $base . '/' ) ) {
+		$path   = $norm( $abs );
+		$inside = false;
+		foreach ( (array) $uploads as $root ) {
+			if ( '' !== (string) $root && 0 === strpos( $path, $norm( (string) $root ) . '/' ) ) {
+				$inside = true;
+				break;
+			}
+		}
+		if ( ! $inside ) {
 			return null;
 		}
 
