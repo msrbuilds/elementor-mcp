@@ -78,15 +78,20 @@ class EMCP_Tools_Filesystem_Guard {
 	}
 
 	/**
-	 * Name parts a web server may run as a script. Checked on every part of the
-	 * name, so `shell.php.jpg` counts (Apache runs it with an AddHandler rule).
+	 * PHP name parts. Checked on every part of the name, so `shell.php.jpg`
+	 * counts (Apache runs it as PHP with an AddHandler rule).
 	 *
 	 * @var string[]
 	 */
-	const SCRIPT_EXTENSIONS = array(
-		'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar', 'pgif',
-		'shtml', 'cgi', 'pl', 'py', 'asp', 'aspx', 'jsp', 'sh',
-	);
+	const PHP_EXTENSIONS = array( 'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar', 'pgif' );
+
+	/**
+	 * Other script extensions, checked on the last part only: inner parts such
+	 * as the language code in `banner.pl.jpg` are common in media names.
+	 *
+	 * @var string[]
+	 */
+	const SCRIPT_EXTENSIONS = array( 'shtml', 'cgi', 'pl', 'py', 'asp', 'aspx', 'jsp', 'sh' );
 
 	/**
 	 * Server configuration files that can switch script execution on in a folder.
@@ -159,9 +164,17 @@ class EMCP_Tools_Filesystem_Guard {
 			return null;
 		}
 
-		$name  = strtolower( basename( $path ) );
-		$parts = array_slice( explode( '.', $name ), 1 );
-		if ( in_array( $name, self::SCRIPT_CONFIG_FILES, true ) || array_intersect( $parts, self::SCRIPT_EXTENSIONS ) ) {
+		// Windows drops trailing dots and spaces from a name, and a colon names an
+		// NTFS stream (`x.php::$DATA` writes x.php), so neither may hide a script.
+		$name  = rtrim( strtolower( substr( (string) strrchr( '/' . $path, '/' ), 1 ) ), '. ' );
+		$parts = array_map( 'trim', array_slice( explode( '.', $name ), 1 ) );
+		$last  = (string) end( $parts );
+		if (
+			false !== strpos( $name, ':' )
+			|| in_array( $name, self::SCRIPT_CONFIG_FILES, true )
+			|| array_intersect( $parts, self::PHP_EXTENSIONS )
+			|| in_array( $last, self::SCRIPT_EXTENSIONS, true )
+		) {
 			return new \WP_Error(
 				'executable_in_uploads',
 				__( 'Script files cannot be written to the uploads folder: the web server could run them. Put code in a plugin or theme instead.', 'emcp-tools' )

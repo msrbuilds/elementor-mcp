@@ -405,7 +405,8 @@ class EMCP_Tools_Bootstrap {
 	 * Whether this request needs the MCP tool surface loaded up front: the admin,
 	 * a REST request for EMCP's own routes, the MCP routes, the Abilities API or a
 	 * batch (EMCP_Tools_Request_Scope), WP-CLI (the mcp-adapter stdio bridge + our
-	 * CLI tools), or cron (background jobs / library refresh). A front-end page
+	 * CLI tools), cron (background jobs / library refresh), or a page view that
+	 * runs due cron events itself (ALTERNATE_WP_CRON). A front-end page
 	 * view, or another plugin's REST call, needs none of it; the abilities still
 	 * register on demand if anything asks the registry.
 	 *
@@ -421,6 +422,7 @@ class EMCP_Tools_Bootstrap {
 		return is_admin()
 			|| ( defined( 'WP_CLI' ) && WP_CLI )
 			|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
+			|| EMCP_Tools_Request_Scope::cron_in_page()
 			|| ( self::is_rest_request() && EMCP_Tools_Request_Scope::route_needs_surface( EMCP_Tools_Request_Scope::current_route() ) );
 	}
 

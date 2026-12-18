@@ -121,6 +121,48 @@ final class EMCP_Tools_Request_Scope {
 	}
 
 	/**
+	 * Pure: whether WordPress will run due cron events inside this page view.
+	 * With ALTERNATE_WP_CRON, spawn_cron() includes wp-cron.php in the visitor's
+	 * request instead of a loopback, so EMCP's cron callbacks (push worker,
+	 * scheduled backups, recovery) must be wired there or their events are
+	 * dropped. The redirected request (`doing_wp_cron` in the URL) runs nothing.
+	 *
+	 * @param bool  $alternate   ALTERNATE_WP_CRON is on.
+	 * @param bool  $disabled    DISABLE_WP_CRON is on.
+	 * @param array $crons       _get_cron_array().
+	 * @param int   $now         Current time.
+	 * @param bool  $doing_param The request carries doing_wp_cron.
+	 */
+	public static function cron_runs_in_page( bool $alternate, bool $disabled, array $crons, int $now, bool $doing_param ): bool {
+		if ( ! $alternate || $disabled || $doing_param ) {
+			return false;
+		}
+		foreach ( array_keys( $crons ) as $timestamp ) {
+			if ( is_int( $timestamp ) && $timestamp <= $now ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether this page view will run due cron events itself (ALTERNATE_WP_CRON).
+	 */
+	public static function cron_in_page(): bool {
+		if ( ! defined( 'ALTERNATE_WP_CRON' ) || ! ALTERNATE_WP_CRON || ! function_exists( '_get_cron_array' ) ) {
+			return false;
+		}
+		$crons = _get_cron_array();
+		return self::cron_runs_in_page(
+			true,
+			defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+			is_array( $crons ) ? $crons : array(),
+			time(),
+			isset( $_GET['doing_wp_cron'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		);
+	}
+
+	/**
 	 * Whether this is a REST request (REST_REQUEST is defined from
 	 * rest_api_loaded on) whose route is known and needs no MCP server.
 	 */

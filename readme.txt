@@ -238,6 +238,7 @@ Fixes from support tickets: BeTheme pages, staging copies and EMCP Cloud, Safe U
 * Fixed (Pro): A restore works where the server's mysql command cannot log in, and a failed restore no longer stops later cleanups.
 * Changed: The built-in MCP Adapter is updated to 0.7.4.
 * Security: Write File and Edit File refuse script files (such as .php) in the uploads folder.
+* Fixed (Pro): Scheduled backups and background pushes no longer stop on sites that run WP-Cron inside page views (ALTERNATE_WP_CRON).
 * Improved: The Winter Sale notice on the WordPress dashboard is a full card that says what is on sale.
 
 = 3.23.2 =
