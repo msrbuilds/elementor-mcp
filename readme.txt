@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.23.2
+Stable tag: 3.23.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,25 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.3 =
+
+Fixes from support tickets: BeTheme pages, staging copies and EMCP Cloud, Safe Updates on more hosts, background pushes, and lighter page views. A push installs EMCP Migrate Connector 1.4.3 by itself on sites that have 1.4.2.
+
+* Fixed (Pro): Adding a section to a BeTheme page saved in BeBuilder no longer deletes the rest of the page, and BeTheme writes keep backslashes, device column sizes and drafts' previews.
+* Fixed: A staging copy no longer uses or disconnects the original site's EMCP Cloud connection; it offers "Connect as a separate site" instead.
+* Fixed: Disconnecting from EMCP Cloud holds when the page is refreshed before Cloud answers.
+* Fixed: Safe Updates works with generated database columns and with WPML language folders.
+* Added: Safe Updates on hosting with a shared WordPress core, such as Hostinger Agency (#229).
+* Fixed (Pro): Backups and pushes keep tables with generated columns on MySQL, and undoing a change to such a table works.
+* Changed (Pro): Migrate Site and Sync to Live run in the background and answer within seconds, so the EMCP Cloud Gateway and hosts no longer cut them off.
+* New (Pro): Get Migration Status follows a push until the live site has finished, and can cancel it before the restore begins.
+* Fixed (Pro): A push picks up where the live site left off after a lost answer, and two pushes to the same site cannot run at once.
+* Fixed: Cached copies of an Elementor page keep their styles after an edit over MCP (#223, contributed by @ustramooner), and Regenerate CSS & Data writes the stylesheet at once.
+* Improved: Visitors' pages load far less of EMCP Tools, and admin pages run about half the database queries (#226).
+* Fixed (Pro): The folders wp-content/emcp-private-* and wp-content/emcp-backups-* are created only when they hold something, and removed again when empty.
+* Fixed (Pro): A restore works where the server's mysql command cannot log in, and a failed restore no longer stops later cleanups.
+* Improved: The Winter Sale notice on the WordPress dashboard is a full card that says what is on sale.
 
 = 3.23.2 =
 
