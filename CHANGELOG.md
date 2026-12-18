@@ -33,6 +33,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 - Fixed (Pro): **Restoring a backup failed where the server's `mysql` command cannot log in**, for example because of a self-signed certificate, although the site itself can reach its database. The restore now goes on through WordPress's own connection.
 - Fixed (Pro): **A restore that failed or was closed halfway stopped every later cleanup**, and left the unpacked copy of the site in the uploads folder. It now ends after a day without progress, and its files are removed.
 - Fixed (Pro): The Dashboard kept warning about old backups that could not be moved after you had deleted the old `wp-content/emcp-backups` folder yourself.
+- Changed: **The built-in MCP Adapter is updated to 0.7.4.** It serves when the official MCP Adapter plugin is not active. A WP-CLI connection (`wp mcp-adapter serve`) no longer works from stale cached data in a long session, and when a tool throws an error, AI clients get a standard message while the details go to the server log.
 - Improved: Safe Updates checks that WordPress can write files directly before maintenance starts, not after, and refuses MariaDB tables with system versioning, whose row history a rollback would lose.
 - Improved (Pro): BeTheme page changes are recorded in History and can be undone.
 - Improved: The Winter Sale notice on the WordPress dashboard is now a full card that says what is on sale.

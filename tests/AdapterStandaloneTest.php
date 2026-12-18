@@ -102,7 +102,7 @@ final class AdapterStandaloneTest extends TestCase {
 	}
 
 	public function test_the_bundled_fallback_is_0_7_2(): void {
-		$this->assertSame( '0.7.2', EMCP_Tools_Adapter_Bootstrap::bundled_version() );
+		$this->assertSame( '0.7.4', EMCP_Tools_Adapter_Bootstrap::bundled_version() );
 		$this->assertSame( EMCP_Tools_Adapter_Bootstrap::BUNDLED_VERSION, EMCP_Tools_Adapter_Bootstrap::bundled_version() );
 		$this->assertFileExists( EMCP_TOOLS_DIR . 'vendor/wordpress/php-mcp-schema/src/Record.php', 'its schema package ships too' );
 	}

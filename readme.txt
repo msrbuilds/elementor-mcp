@@ -236,6 +236,7 @@ Fixes from support tickets: BeTheme pages, staging copies and EMCP Cloud, Safe U
 * Improved: Visitors' pages load far less of EMCP Tools, and admin pages run about half the database queries (#226).
 * Fixed (Pro): The folders wp-content/emcp-private-* and wp-content/emcp-backups-* are created only when they hold something, and removed again when empty.
 * Fixed (Pro): A restore works where the server's mysql command cannot log in, and a failed restore no longer stops later cleanups.
+* Changed: The built-in MCP Adapter is updated to 0.7.4.
 * Improved: The Winter Sale notice on the WordPress dashboard is a full card that says what is on sale.
 
 = 3.23.2 =

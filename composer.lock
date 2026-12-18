@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d59a7e2b925ff4057987d862271cdcee",
+    "content-hash": "ffb87784b6574dd8d23d3f13a51ae4f6",
     "packages": [
         {
             "name": "automattic/jetpack-autoloader",
@@ -116,16 +116,16 @@
         },
         {
             "name": "wordpress/mcp-adapter",
-            "version": "v0.7.2",
+            "version": "v0.7.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/WordPress/mcp-adapter.git",
-                "reference": "6f10591a6415cc2d29a13f488348ce12b635a685"
+                "reference": "c1eff3f6f039f8ec76b5a20961a1733e8f59a13f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/6f10591a6415cc2d29a13f488348ce12b635a685",
-                "reference": "6f10591a6415cc2d29a13f488348ce12b635a685",
+                "url": "https://api.github.com/repos/WordPress/mcp-adapter/zipball/c1eff3f6f039f8ec76b5a20961a1733e8f59a13f",
+                "reference": "c1eff3f6f039f8ec76b5a20961a1733e8f59a13f",
                 "shasum": ""
             },
             "require": {
@@ -136,13 +136,12 @@
             },
             "require-dev": {
                 "automattic/vipwpcs": "^3.1",
-                "php-stubs/wordpress-stubs": "7.0.1 as 6.999.999",
-                "php-stubs/wp-cli-stubs": "^2.12",
-                "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha",
+                "php-stubs/wp-cli-stubs": "^2.12.0.1",
+                "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
                 "phpstan/extension-installer": "^1.3",
-                "phpstan/php-8-stubs": "^0.4.44",
-                "phpstan/phpstan": "^2.3.5",
-                "phpstan/phpstan-deprecation-rules": "^2.0.5",
+                "phpstan/php-8-stubs": "^0.4.45",
+                "phpstan/phpstan": "^2.3.7",
+                "phpstan/phpstan-deprecation-rules": "^2.0.6",
                 "phpunit/phpunit": "^9.6",
                 "slevomat/coding-standard": "^8.0",
                 "szepeviktor/phpstan-wordpress": "^2.0",
@@ -184,7 +183,7 @@
                 "issues": "https://github.com/wordpress/mcp-adapter/issues",
                 "source": "https://github.com/wordpress/mcp-adapter"
             },
-            "time": "2026-11-19T16:20:25+00:00"
+            "time": "2026-12-16T13:10:40+00:00"
         },
         {
             "name": "wordpress/php-mcp-schema",
