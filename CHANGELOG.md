@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.23.3] - Unreleased
+## [3.23.3] - 2026-12-18
 
 > Fixes from support tickets: BeTheme pages, staging copies and EMCP Cloud, Safe Updates on more hosts, background pushes, and lighter page views. A push installs EMCP Migrate Connector 1.4.3 by itself on sites that have 1.4.2.
 
