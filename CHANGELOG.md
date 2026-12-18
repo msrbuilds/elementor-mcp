@@ -5,6 +5,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 ## [3.23.4] - Unreleased
 
 - Improved: **Analyze Performance checks that OPcache actually caches** (ticket 197). It reported OPcache as a pass whenever it was switched on, also on hosts that keep plugin files out of it with an OPcache blacklist, where PHP compiles them on every request. It now reports the hit rate, blacklisted misses and free memory, and warns when the hit rate is below 90%, when most misses are blacklisted files (naming the blacklist file) or when the cache is full.
+- Fixed: **Find and replace skipped Nested Accordion titles (Pro)** ([#231](https://github.com/msrbuilds/elementor-mcp/issues/231)). `find-text` reported the item titles of Nested Accordion, Nested Tabs and Nested Carousel as form fields and left them out, because Elementor stores them in a repeater of its own type. They are now found and replaced like other text, with the usual dry run and History undo. Polylang and TranslatePress page text include them too.
 
 ## [3.23.3] - 2026-12-18
 
