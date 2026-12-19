@@ -412,6 +412,10 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
 		}
+		if ( $applied < 79 ) {
+			// 3.23.4: patch-option writes plugin options (#233); get-option stays on.
+			$add[] = 'emcp-tools/patch-option';
+		}
 		if ( $applied < 78 ) {
 			// Crocoblock: every Jet plugin's write tool ships disabled.
 			foreach ( array( 'jetengine', 'jetengine-data', 'jet-smart-filters', 'jet-search', 'jet-theme-core', 'jet-popup', 'jet-menu', 'jet-woo-builder', 'jet-booking', 'jet-appointments', 'jet-reviews', 'jet-compare-wishlist' ) as $jet ) {

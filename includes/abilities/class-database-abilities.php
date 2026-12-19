@@ -33,6 +33,8 @@ class EMCP_Tools_Database_Abilities {
 		$this->register_insert_row();
 		$this->register_update_rows();
 		$this->register_delete_rows();
+		$this->register_get_option();
+		$this->register_patch_option();
 	}
 
 	/** All database tools require manage_options. */
@@ -40,7 +42,12 @@ class EMCP_Tools_Database_Abilities {
 		return current_user_can( 'manage_options' );
 	}
 
-	private function ability( string $name, string $label, string $description, string $exec, array $props, array $required, bool $readonly ): void {
+	/** patch-option writes serialized values plugins print: manage_options and unfiltered_html. @since 3.23.4 */
+	public function check_option_write_permission(): bool {
+		return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+	}
+
+	private function ability( string $name, string $label, string $description, string $exec, array $props, array $required, bool $readonly, string $permission = 'check_permission' ): void {
 		$this->ability_names[] = $name;
 		emcp_tools_register_ability(
 			$name,
@@ -49,7 +56,7 @@ class EMCP_Tools_Database_Abilities {
 				'description'         => $description,
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, $exec ),
-				'permission_callback' => array( $this, 'check_permission' ),
+				'permission_callback' => array( $this, $permission ),
 				'input_schema'        => array( 'type' => 'object', 'properties' => $props, 'required' => $required ),
 				'output_schema'       => array( 'type' => 'object' ),
 				'meta'                => array( 'annotations' => array( 'readonly' => $readonly, 'destructive' => ! $readonly ), 'show_in_rest' => true ),
@@ -468,5 +475,81 @@ class EMCP_Tools_Database_Abilities {
 			return $out;
 		}
 		return array( 'table' => $table, 'affected' => (int) $out['result'], 'before_image_rows' => (int) $out['rows'] ) + self::undo_fields( $out );
+	}
+	// ---- options (#233) ------------------------------------------------
+
+	/** Path into an option value: keys and list indexes. */
+	private static function option_path_schema(): array {
+		return array(
+			'type'        => 'array',
+			'items'       => array( 'type' => array( 'string', 'integer' ) ),
+			'description' => __( 'Keys and list indexes from the top of the value, for example ["advanced", "paths", 0].', 'emcp-tools' ),
+		);
+	}
+
+	private function register_get_option(): void {
+		$this->ability(
+			'emcp-tools/get-option',
+			__( 'Get Option', 'emcp-tools' ),
+			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes for patch-option. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
+			'execute_get_option',
+			array(
+				'name' => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),
+				'path' => self::option_path_schema(),
+			),
+			array( 'name' ),
+			true
+		);
+	}
+
+	/** @return array|WP_Error */
+	public function execute_get_option( $input ) {
+		self::load_option_editor();
+		return EMCP_Tools_Option_Editor::get( (array) $input );
+	}
+
+	private function register_patch_option(): void {
+		$this->ability(
+			'emcp-tools/patch-option',
+			__( 'Patch Option', 'emcp-tools' ),
+			__( 'Change keys inside one PHP-serialized array option by path, for plugin settings without an API. changes: [ { op: set | delete | append, path: ["key", 0, ...], value } ]. Without confirm it is a dry run that shows each key before and after. With confirm: true and if_md5 (the md5 from get-option or the dry run) it writes through update_option, keeps autoload, and records an undoable History entry. Refuses WordPress core, EMCP, licence and other protected options, objects, and values over 1 MB. Needs unfiltered_html. Disabled by default.', 'emcp-tools' ),
+			'execute_patch_option',
+			array(
+				'name'    => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),
+				'changes' => array(
+					'type'     => 'array',
+					'minItems' => 1,
+					'items'    => array(
+						'type'       => 'object',
+						'properties' => array(
+							'op'    => array( 'type' => 'string', 'enum' => array( 'set', 'delete', 'append' ) ),
+							'path'  => self::option_path_schema(),
+							'value' => array( 'description' => __( 'The new value for set and append: any JSON value.', 'emcp-tools' ) ),
+						),
+						'required'   => array( 'op', 'path' ),
+					),
+				),
+				'confirm' => array( 'type' => 'boolean', 'description' => __( 'Write the change. Without it the call is a dry run.', 'emcp-tools' ) ),
+				'if_md5'  => array( 'type' => 'string', 'description' => __( 'With confirm: the md5 that get-option or the dry run gave. The write is refused when the stored value changed since.', 'emcp-tools' ) ),
+			),
+			array( 'name', 'changes' ),
+			false,
+			'check_option_write_permission'
+		);
+	}
+
+	/** @return array|WP_Error */
+	public function execute_patch_option( $input ) {
+		self::load_option_editor();
+		return EMCP_Tools_Option_Editor::patch( (array) $input );
+	}
+
+	/** The option editor files (loaded with the MCP surface; required here for direct calls). */
+	private static function load_option_editor(): void {
+		if ( ! class_exists( 'EMCP_Tools_Option_Editor' ) && defined( 'EMCP_TOOLS_DIR' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-value.php';
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-rows.php';
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-editor.php';
+		}
 	}
 }

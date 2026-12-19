@@ -620,6 +620,9 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/sql/class-sql-lexer.php';
 		require_once EMCP_TOOLS_DIR . 'includes/sql/class-sql-policy.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-database-guard.php';
+		require_once EMCP_TOOLS_DIR . 'includes/options/class-option-value.php';
+		require_once EMCP_TOOLS_DIR . 'includes/options/class-option-rows.php';
+		require_once EMCP_TOOLS_DIR . 'includes/options/class-option-editor.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-database-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/wpcli/class-wpcli-validator.php';
 		require_once EMCP_TOOLS_DIR . 'includes/wpcli/class-wpcli-runner.php';

@@ -401,6 +401,8 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					'emcp-tools/insert-row'     => array( 'label' => __( 'Insert Row', 'emcp-tools' ),     'description' => __( 'Insert a row (parameterized). Disabled by default.', 'emcp-tools' ),   'badges' => array() ),
 					'emcp-tools/update-rows'    => array( 'label' => __( 'Update Rows', 'emcp-tools' ),    'description' => __( 'Update rows matching a WHERE. Disabled by default.', 'emcp-tools' ),   'badges' => array() ),
 					'emcp-tools/delete-rows'    => array( 'label' => __( 'Delete Rows', 'emcp-tools' ),    'description' => __( 'Delete rows matching a WHERE (confirm). Disabled by default.', 'emcp-tools' ), 'badges' => array() ),
+					'emcp-tools/get-option'     => array( 'label' => __( 'Get Option', 'emcp-tools' ),     'description' => __( 'Read one option as JSON, with the MD5 of its stored value.', 'emcp-tools' ), 'badges' => array( 'read-only' ) ),
+					'emcp-tools/patch-option'   => array( 'label' => __( 'Patch Option', 'emcp-tools' ),   'description' => __( 'Change keys inside a serialized plugin option by path, with a dry run and undo. Needs unfiltered_html. Disabled by default.', 'emcp-tools' ), 'badges' => array() ),
 				),
 			),
 			'wpcli'            => array(

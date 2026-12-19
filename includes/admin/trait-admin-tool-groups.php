@@ -227,7 +227,7 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 	 * @return string[]
 	 */
 	public static function database_write_tool_slugs(): array {
-		return array( 'emcp-tools/insert-row', 'emcp-tools/update-rows', 'emcp-tools/delete-rows' );
+		return array( 'emcp-tools/insert-row', 'emcp-tools/update-rows', 'emcp-tools/delete-rows', 'emcp-tools/patch-option' );
 	}
 
 	/**
