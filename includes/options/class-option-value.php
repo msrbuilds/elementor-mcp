@@ -237,7 +237,7 @@ final class EMCP_Tools_Option_Value {
 				if ( ! is_int( $last ) && ! ( is_string( $last ) && (string) (int) $last === $last ) ) {
 					return self::error( 'not_a_map', __( 'This array is a list: address its items by position, not by name.', 'emcp-tools' ) );
 				}
-				if ( (int) $last > count( $parent ) ) {
+				if ( (int) $last < 0 || (int) $last > count( $parent ) ) {
 					return self::error( 'index_out_of_range', __( 'A list position can be at most the list length (which adds at the end).', 'emcp-tools' ) );
 				}
 			}

@@ -425,8 +425,9 @@ final class EMCP_Tools_Option_Editor {
 				$changes[ $i ]['warnings'][] = 'change_not_stored';
 				continue;
 			}
-			list( $exists, $now ) = EMCP_Tools_Option_Value::at( $stored, $c['path'] );
-			$kept = 'delete' === $c['op'] ? ! $exists : ( $exists && $now === $c['after'] );
+			// Judged against the whole planned value, so a list delete (later items move up) and
+			// several changes to one path are not reported as lost.
+			$kept = EMCP_Tools_Option_Value::at( $stored, $c['path'] ) === EMCP_Tools_Option_Value::at( $plan['value'], $c['path'] );
 			if ( ! $kept ) {
 				$changes[ $i ]['warnings'][] = 'change_not_stored';
 			}
@@ -525,7 +526,8 @@ final class EMCP_Tools_Option_Editor {
  */
 final class EMCP_Tools_Option_Boundary {
 
-	const PATTERN = '/^\s*(START\s+TRANSACTION|BEGIN|COMMIT|ROLLBACK|SET\s+(SESSION\s+)?autocommit|LOCK\s+TABLES|UNLOCK\s+TABLES)\b/i';
+	/** Statements that end or commit a transaction, DDL included (MySQL commits implicitly before it). */
+	const PATTERN = '/^\s*(START\s+TRANSACTION|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|SET\s+(SESSION\s+|@@(SESSION\.)?)?autocommit|LOCK\s+TABLES|UNLOCK\s+TABLES|CREATE|ALTER|DROP|RENAME|TRUNCATE)\b/i';
 
 	/** @var string|null */
 	private $seen = null;
