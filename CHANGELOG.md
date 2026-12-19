@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.23.4] - Unreleased
+## [3.23.4] - 2026-12-20
 
 > Requested by users: change links across the whole site in one run (Pro), and edit single keys of a plugin's settings. The Content Mirror folder moves to a private name: if Git or CI points at it, use the new path.
 
