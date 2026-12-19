@@ -41,21 +41,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  * net covers the one request (a premium activation) where the free copy has
  * already booted.
  */
-if ( ! function_exists( 'emcp_tools_retire_sibling' ) ) {
+if ( ! function_exists( 'emcp_tools_retire_free_copy' ) ) {
 	/**
-	 * Deactivate a sibling EMCP Tools build on the next admin_init.
+	 * Deactivate the free build on the next admin_init, because the premium build is active.
 	 *
-	 * @param string $basename Plugin basename to deactivate.
+	 * Not the old name emcp_tools_retire_sibling(): a free copy up to 3.23.3 defines that one
+	 * first, and it switched a network-wide free copy off for every site of the network.
+	 *
+	 * @param string $basename Plugin basename of the free build.
+	 * @param string $premium  Plugin basename of the premium build.
 	 */
-	function emcp_tools_retire_sibling( $basename ) {
+	function emcp_tools_retire_free_copy( $basename, $premium ) {
 		add_action(
 			'admin_init',
-			function () use ( $basename ) {
+			function () use ( $basename, $premium ) {
 				if ( ! current_user_can( 'activate_plugins' ) ) {
 					return;
 				}
 				if ( ! function_exists( 'deactivate_plugins' ) ) {
 					require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				}
+				// The other sites of the network still need it; on this site it stays paused by itself.
+				if ( is_plugin_active_for_network( $basename ) && ! is_plugin_active_for_network( $premium ) ) {
+					return;
 				}
 				if ( is_plugin_active( $basename ) ) {
 					deactivate_plugins( $basename );
@@ -75,7 +83,7 @@ $emcp_tools_premium_basename = 'emcp-pro/emcp-tools.php';
 // the next load runs premium alone.
 if ( defined( 'EMCP_TOOLS_VERSION' ) ) {
 	if ( $emcp_tools_is_premium_build ) {
-		emcp_tools_retire_sibling( $emcp_tools_free_basename );
+		emcp_tools_retire_free_copy( $emcp_tools_free_basename, $emcp_tools_premium_basename );
 	}
 	return;
 }
@@ -83,9 +91,12 @@ if ( defined( 'EMCP_TOOLS_VERSION' ) ) {
 // The free build yields to an active premium sibling (bail before defining or
 // requiring anything). A persistent notice tells the admin to remove the free copy.
 if ( ! $emcp_tools_is_premium_build ) {
-	$emcp_tools_premium_active = in_array( $emcp_tools_premium_basename, (array) get_option( 'active_plugins', array() ), true )
-		|| ( is_multisite() && array_key_exists( $emcp_tools_premium_basename, (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
-	if ( $emcp_tools_premium_active ) {
+	$emcp_tools_network_plugins = is_multisite() ? (array) get_site_option( 'active_sitewide_plugins', array() ) : array();
+	$emcp_tools_premium_network = array_key_exists( $emcp_tools_premium_basename, $emcp_tools_network_plugins );
+	if ( $emcp_tools_premium_network || in_array( $emcp_tools_premium_basename, (array) get_option( 'active_plugins', array() ), true ) ) {
+		if ( array_key_exists( $emcp_tools_free_basename, $emcp_tools_network_plugins ) && ! $emcp_tools_premium_network ) {
+			return; // Other sites of the network use the free copy: nothing to ask here.
+		}
 		add_action(
 			'admin_notices',
 			function () {
@@ -106,7 +117,7 @@ if ( ! $emcp_tools_is_premium_build ) {
 
 // The premium build retires an active free sibling.
 if ( $emcp_tools_is_premium_build ) {
-	emcp_tools_retire_sibling( $emcp_tools_free_basename );
+	emcp_tools_retire_free_copy( $emcp_tools_free_basename, $emcp_tools_premium_basename );
 	add_action(
 		'admin_notices',
 		function () {

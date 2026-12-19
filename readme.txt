@@ -231,6 +231,7 @@ Requested by users: change links across the whole site in one run (Pro), and edi
 * Changed: Content Mirror exports move from uploads/emcp-content-mirror to a folder with a private name, because nginx and Caddy do not honour the files that close it. The move happens on the first wp-admin visit and keeps your .git folder. list-content-exports returns the new path.
 * Improved: The Dashboard warns when your web server lets anyone download files from EMCP's private folders, with the nginx and Caddy rules that close them.
 * Improved: Compiled PHP snippets and Theme PHP templates stop when a browser requests the file directly.
+* Fixed: A site with Free and Pro both active no longer stops with a critical error, and Pro on one site of a network leaves a network-wide Free on for the others.
 
 = 3.23.3 =
 
