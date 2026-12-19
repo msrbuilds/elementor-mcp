@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.23.3
+Stable tag: 3.23.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,19 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.4 =
+
+Requested by users: change links across the whole site in one run (Pro), and edit single keys of a plugin's settings. The Content Mirror folder moves to a private name: if Git or CI points at it, use the new path.
+
+* New (Pro): Search and Replace Links changes up to 50 links across posts, pages, custom post types, menus and page builder data in one run, with a dry run first and one History entry per post that undo restores exactly (#230). Off by default.
+* New: Get Option and Patch Option read and change single keys inside a plugin's serialized settings, with a dry run and an exact undo (#233). Patch Option is off by default.
+* Fixed (Pro): Find and replace covers the item titles of Nested Accordion, Tabs and Carousel (#231).
+* Improved (Pro): With include_links, find and replace also changes link addresses written inside Text Editor content (#231).
+* Improved: Analyze Performance reports OPcache's real hit rate and warns when the server keeps plugin files out of it or the cache is full.
+* Changed: Content Mirror exports move from uploads/emcp-content-mirror to a folder with a private name, because nginx and Caddy do not honour the files that close it. The move happens on the first wp-admin visit and keeps your .git folder. list-content-exports returns the new path.
+* Improved: The Dashboard warns when your web server lets anyone download files from EMCP's private folders, with the nginx and Caddy rules that close them.
+* Improved: Compiled PHP snippets and Theme PHP templates stop when a browser requests the file directly.
 
 = 3.23.3 =
 
