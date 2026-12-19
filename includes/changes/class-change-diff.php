@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Change_Diff {
 
 	const MAX_BYTES = 262144;
-	const TYPES     = array( 'elementor-data', 'elementor-text', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create' );
+	const TYPES     = array( 'elementor-data', 'elementor-text', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create', 'option-bytes' );
 	const NOT_SET   = '(not set)';
 
 	/**
@@ -58,6 +58,8 @@ final class EMCP_Tools_Change_Diff {
 				return self::post_fields( (int) ( $rb['post_id'] ?? 0 ), (array) ( $rb['before'] ?? array() ) );
 			case 'meta-before-image':
 				return self::meta( (string) ( $rb['object'] ?? 'post' ), (int) ( $rb['id'] ?? 0 ), (array) ( $rb['before'] ?? array() ) );
+			case 'option-bytes':
+				return self::option_bytes( $rb );
 			case 'file-backup':
 				$copy = (string) ( $rb['backup_path'] ?? '' );
 				if ( '' !== $copy && class_exists( 'EMCP_Tools_FS_Backup_Store' ) ) {
@@ -67,6 +69,26 @@ final class EMCP_Tools_Change_Diff {
 			default: // file-create: nothing existed before.
 				return self::files( '', (string) ( $rb['target_path'] ?? '' ) );
 		}
+	}
+
+	/** patch-option (#233): decoded before and current value. */
+	private static function option_bytes( array $rb ): array {
+		if ( ! class_exists( 'EMCP_Tools_Option_Value' ) || ! class_exists( 'EMCP_Tools_Option_Rows' ) ) {
+			return self::none( 'unsupported' );
+		}
+		$before = EMCP_Tools_Option_Value::decode( (string) ( $rb['before_value'] ?? '' ) );
+		if ( is_wp_error( $before ) ) {
+			return self::none( $before->get_error_code() );
+		}
+		$row = EMCP_Tools_Option_Rows::driver()->read( (string) ( $rb['option'] ?? '' ) );
+		if ( null === $row ) {
+			return self::json( $before['value'], self::NOT_SET );
+		}
+		$after = EMCP_Tools_Option_Value::decode( $row['value'] );
+		if ( is_wp_error( $after ) ) {
+			return self::none( $after->get_error_code() );
+		}
+		return self::json( $before['value'], $after['value'] );
 	}
 
 	private static function none( string $reason ): array {

@@ -329,6 +329,79 @@ final class EMCP_Tools_Option_Editor {
 		);
 	}
 
+	/**
+	 * Hook the undo lease. Safe to call more than once.
+	 */
+	public static function boot(): void {
+		if ( function_exists( 'has_filter' ) && false === has_filter( 'emcp_tools_change_rollback_leases', array( __CLASS__, 'leases_for_rollback' ) ) ) {
+			add_filter( 'emcp_tools_change_rollback_leases', array( __CLASS__, 'leases_for_rollback' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * The option's lease for an undo of an option-bytes entry, so an undo and a confirm of the
+	 * same option never run at once.
+	 *
+	 * @param array $keys  Lease names so far.
+	 * @param array $entry History entry.
+	 * @return array
+	 */
+	public static function leases_for_rollback( $keys, $entry ): array {
+		$keys = (array) $keys;
+		$rb   = is_array( $entry ) && isset( $entry['rollback'] ) && is_array( $entry['rollback'] ) ? $entry['rollback'] : array();
+		if ( self::TYPE === ( $rb['type'] ?? '' ) && isset( $rb['option'] ) ) {
+			$keys[] = self::lease_key( (string) $rb['option'] );
+		}
+		return $keys;
+	}
+
+	/**
+	 * Undo of patch-option: put the exact stored bytes and autoload back. Runs inside the change
+	 * log's transaction (the entry is transactional) and writes the row directly, so no plugin
+	 * hook runs. Without force, the row must still hold what the write left.
+	 *
+	 * @param array $rb    Rollback payload with the before-image merged in.
+	 * @param bool  $force Overwrite a row that changed since.
+	 * @return true|WP_Error
+	 */
+	public static function rollback( array $rb, bool $force ) {
+		global $wpdb;
+		if ( class_exists( 'EMCP_Tools_Database_Guard' ) && isset( $wpdb->options ) && EMCP_Tools_Database_Guard::is_protected( (string) $wpdb->options ) ) {
+			return new WP_Error( 'protected_table', __( 'This site has protected its options table from EMCP database tools.', 'emcp-tools' ), array( 'status' => 403 ) );
+		}
+		$name = (string) ( $rb['option'] ?? '' );
+		if ( '' === $name || ! isset( $rb['before_value'], $rb['before_autoload'] ) || ! is_string( $rb['before_value'] ) ) {
+			return new WP_Error( 'rollback_failed', __( 'The before-image of this option change is missing.', 'emcp-tools' ) );
+		}
+		$before   = (string) $rb['before_value'];
+		$autoload = (string) $rb['before_autoload'];
+		$rows     = self::rows();
+		EMCP_Tools_Change_Log::after_exit(
+			static function ( $result ) use ( $rows, $name ) {
+				$rows->forget( $name );
+				return $result;
+			}
+		);
+		$row = $rows->lock( $name );
+		if ( null === $row ) {
+			return self::not_found();
+		}
+		if ( ! $force && ( ! hash_equals( (string) ( $rb['after_md5'] ?? '' ), md5( $row['value'] ) ) || (string) ( $rb['after_autoload'] ?? '' ) !== $row['autoload'] ) ) {
+			return new WP_Error( 'conflict', __( 'This option has changed since the recorded change. Roll back anyway with force to overwrite the newer value.', 'emcp-tools' ), array( 'status' => 409 ) );
+		}
+		if ( $row['value'] === $before && $row['autoload'] === $autoload ) {
+			return true;
+		}
+		if ( ! $rows->put( $name, $before, $autoload ) ) {
+			return new WP_Error( 'rollback_failed', __( 'The option could not be written back.', 'emcp-tools' ) );
+		}
+		$check = $rows->lock( $name );
+		if ( null === $check || $check['value'] !== $before || $check['autoload'] !== $autoload ) {
+			return new WP_Error( 'rollback_failed', __( 'The option did not read back as it was before the change, so the undo was cancelled.', 'emcp-tools' ) );
+		}
+		return true;
+	}
+
 	/** Decode and apply. @return array{current: array, value: array, changes: array}|WP_Error */
 	private static function plan( array $row, array $changes ) {
 		$decoded = EMCP_Tools_Option_Value::decode( $row['value'] );

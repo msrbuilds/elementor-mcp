@@ -804,6 +804,9 @@ class EMCP_Tools_Change_Log {
 		if ( is_wp_error( $authorization ) ) {
 			return $authorization;
 		}
+		if ( 'option-bytes' === ( $rb['type'] ?? '' ) ) {
+			self::option_editor_ready(); // Hooks the option's lease below.
+		}
 		// Leases an add-on names for this undo, taken before its transaction and never waiting,
 		// so they commit at once and a foreign ROLLBACK cannot remove them.
 		$keys = function_exists( 'apply_filters' ) ? (array) apply_filters( 'emcp_tools_change_rollback_leases', array(), $entry ) : array();
@@ -878,6 +881,23 @@ class EMCP_Tools_Change_Log {
 	}
 
 	/**
+	 * Load the option editor on demand (History can run outside the MCP surface) and hook its
+	 * undo lease.
+	 */
+	private static function option_editor_ready(): bool {
+		if ( ! class_exists( 'EMCP_Tools_Option_Editor' ) && defined( 'EMCP_TOOLS_DIR' ) && is_file( EMCP_TOOLS_DIR . 'includes/options/class-option-editor.php' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-value.php';
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-rows.php';
+			require_once EMCP_TOOLS_DIR . 'includes/options/class-option-editor.php';
+		}
+		if ( ! class_exists( 'EMCP_Tools_Option_Editor' ) ) {
+			return false;
+		}
+		EMCP_Tools_Option_Editor::boot();
+		return true;
+	}
+
+	/**
 	 * Apply the target post's object capability before any rollback write.
 	 *
 	 * Deleted post snapshots receive equivalent checks for executable EMCP
@@ -887,6 +907,10 @@ class EMCP_Tools_Change_Log {
 	 * @return true|WP_Error
 	 */
 	private static function authorize_rollback_target( array $rb ) {
+		// Options changed by patch-option: the capabilities the write needed.
+		if ( 'option-bytes' === ( $rb['type'] ?? '' ) && ! ( current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' ) ) ) {
+			return new WP_Error( 'cannot_rollback_target', __( 'Undoing an option change needs the manage_options and unfiltered_html capabilities.', 'emcp-tools' ) );
+		}
 		// Database rows: the capability the write needed (the database tools need manage_options).
 		if ( 'db-rows' === ( $rb['type'] ?? '' ) && ! current_user_can( (string) ( $rb['cap'] ?? 'manage_options' ) ) ) {
 			return new WP_Error( 'cannot_rollback_target', __( 'You do not have permission to undo this database change.', 'emcp-tools' ) );
@@ -1178,6 +1202,12 @@ class EMCP_Tools_Change_Log {
 					return true;
 				}
 				return new WP_Error( 'rollback_failed', __( 'Could not reverse the redirect change.', 'emcp-tools' ) );
+			case 'option-bytes':
+				// patch-option (#233): exact bytes and autoload back, under the row lock.
+				if ( self::option_editor_ready() ) {
+					return EMCP_Tools_Option_Editor::rollback( $rb, $force );
+				}
+				return new WP_Error( 'rollback_failed', __( 'The option editor is unavailable.', 'emcp-tools' ) );
 			case 'file-quarantine':
 				// Moves the quarantined item back; force restores over whatever sits there now.
 				// History can run outside the MCP surface, so load the classes on demand.
