@@ -634,6 +634,8 @@ final class EMCP_Tools_Pro_Loader {
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Appointments_History' );
 		// Its boot() also schedules the sweep, but only in wp-admin and cron, where nothing waits.
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Reviews_History', array( array( 'emcp_tools_jet_review_copies_sweep', 'sweep', 10, 1 ) ) );
+		// Its copies folder joins the weekly web check (by name: loads only when the check runs).
+		add_filter( 'emcp_tools_web_checked_folders', array( 'EMCP_Tools_Reviews_History', 'web_check_folder' ) );
 
 		// Tutor LMS (3.19.0): course, content, quiz and enrolment undo, and the lesson guard (D10),
 		// on every request. The guard acts only while an EMCP tool runs.

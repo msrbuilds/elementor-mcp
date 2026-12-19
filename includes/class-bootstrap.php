@@ -184,6 +184,7 @@ class EMCP_Tools_Bootstrap {
 		'includes/security/class-site-hardening.php',
 		'includes/class-snippet-save-guard.php',
 		'includes/class-fs-backup-store.php',
+		'includes/class-folder-web-check.php',
 		'includes/class-content-mirror.php',
 		'includes/class-admin-bar.php',
 		'includes/class-github-updater.php',
@@ -812,6 +813,12 @@ class EMCP_Tools_Bootstrap {
 		// Both by name, so the class loads only when one of them runs.
 		add_action( 'emcp_tools_fs_backup_prune', array( 'EMCP_Tools_FS_Backup_Store', 'daily' ) ); // EMCP_Tools_FS_Backup_Store::CRON.
 		add_action( 'admin_init', array( 'EMCP_Tools_FS_Backup_Store', 'maybe_schedule' ) );
+		// Weekly HTTP check of the content mirror and other private folders (3.23.4).
+		add_action( 'emcp_tools_folder_web_check', array( 'EMCP_Tools_Folder_Web_Check', 'daily' ) ); // EMCP_Tools_Folder_Web_Check::CRON.
+		add_action( 'admin_init', array( 'EMCP_Tools_Folder_Web_Check', 'maybe_schedule' ) );
+		add_action( 'admin_init', array( 'EMCP_Tools_Content_Mirror', 'maybe_migrate' ) );
+		// Once: compiled snippets and Theme PHP templates from before 3.23.4 get the ABSPATH guard.
+		add_action( 'admin_init', array( 'EMCP_Tools_PHP_Snippet_Store', 'guard_compiled_files' ) );
 		EMCP_Tools_Management_Access::init();
 		EMCP_Tools_Attention::init();
 		// structuredContent must be a JSON object; the adapter assigns a tool's

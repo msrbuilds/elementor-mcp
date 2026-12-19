@@ -1,7 +1,7 @@
 <?php
 /**
  * Content mirror — export Elementor page/template content to git-trackable JSON
- * files under uploads/, so an external VCS (the user's git/CI) can version and
+ * files under uploads/emcp-content-mirror-{20 hex}/, so an external VCS (the user's git/CI) can version and
  * diff page designs. The plugin never runs git itself.
  *
  * Complements AI-safe transactions: transactions are an in-DB recent-change
@@ -23,7 +23,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EMCP_Tools_Content_Mirror {
 
 	const OPTION_ENABLED = 'emcp_tools_content_mirror_enabled';
-	const MIRROR_DIR     = 'emcp-content-mirror';
+
+	/**
+	 * The folder is uploads/emcp-content-mirror-{20 hex}, a name from the auth
+	 * salt (3.23.4, GHSA-c2mj-7378-vwp3 follow-up). The fixed uploads/emcp-content-mirror
+	 * used before could be read on nginx and Caddy by guessing page-12-about.json;
+	 * it moves over on the first wp-admin visit or write.
+	 */
+	const PREFIX     = 'emcp-content-mirror-';
+	const LEGACY_DIR = 'emcp-content-mirror';
+	const MARKER     = '.emcp-content-mirror';
+
+	/** Files EMCP writes into the folder; anything else belongs to the owner (their .git included). */
+	const OWN_FILES = array( self::MARKER, '.htaccess', 'web.config', 'index.php', 'index.html', 'README.txt' );
 
 	/**
 	 * Whether the on-save auto-export is enabled.
@@ -43,13 +55,124 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
-	 * The mirror base directory (absolute).
+	 * Pure: the folder name for a salt.
 	 *
-	 * @return string
+	 * @param string $salt Auth salt.
+	 */
+	public static function folder_name( string $salt ): string {
+		return self::PREFIX . substr( hash_hmac( 'sha256', 'emcp-content-mirror', $salt ), 0, 20 );
+	}
+
+	/** This site's uploads folder, '' when unavailable. */
+	private static function uploads_base(): string {
+		$up = wp_upload_dir( null, false );
+		return empty( $up['basedir'] ) ? '' : rtrim( wp_normalize_path( (string) $up['basedir'] ), '/' );
+	}
+
+	/** Where the folder is or would be. Creates nothing. */
+	private static function target_dir(): string {
+		$base = self::uploads_base();
+		if ( '' === $base ) {
+			return '';
+		}
+		$dir = $base . '/' . self::folder_name( (string) wp_salt( 'auth' ) );
+		if ( ! is_dir( $dir ) ) {
+			// After a salt change, or a mirror deployed from another site: adopt the marked folder.
+			foreach ( (array) glob( $base . '/' . self::PREFIX . '*', GLOB_ONLYDIR ) as $found ) {
+				if ( is_file( $found . '/' . self::MARKER ) ) {
+					return wp_normalize_path( (string) $found );
+				}
+			}
+		}
+		return $dir;
+	}
+
+	/** The old fixed folder, '' when uploads are unavailable. */
+	public static function legacy_dir(): string {
+		$base = self::uploads_base();
+		return '' === $base ? '' : $base . '/' . self::LEGACY_DIR;
+	}
+
+	/**
+	 * The mirror folder, created and protected. Only a write calls this; '' when it cannot be made.
 	 */
 	public static function dir(): string {
-		$uploads = wp_upload_dir();
-		return trailingslashit( $uploads['basedir'] ) . self::MIRROR_DIR;
+		self::migrate_legacy();
+		$dir = self::target_dir();
+		if ( '' === $dir || ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) ) {
+			return '';
+		}
+		self::protect_dir( $dir );
+		return $dir;
+	}
+
+	/**
+	 * The folder reads use: the salted one, else the old one until it moves. Never creates it.
+	 */
+	public static function existing_dir(): string {
+		$dir = self::target_dir();
+		if ( '' !== $dir && is_dir( $dir ) ) {
+			return $dir;
+		}
+		$legacy = self::legacy_dir();
+		return '' !== $legacy && is_dir( $legacy ) ? $legacy : '';
+	}
+
+	/**
+	 * Move the old fixed folder to the salted one. The whole folder is renamed when
+	 * the new one does not exist yet, so an owner's .git moves with it; otherwise
+	 * only exports the new folder lacks move, and the old folder goes once only
+	 * EMCP's own files are left.
+	 */
+	public static function migrate_legacy(): void {
+		$legacy = self::legacy_dir();
+		if ( '' === $legacy || ! is_dir( $legacy ) || is_link( $legacy ) ) {
+			return;
+		}
+		$target = self::target_dir();
+		if ( '' === $target ) {
+			return;
+		}
+		if ( ! file_exists( $target ) ) {
+			if ( @rename( $legacy, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+				self::protect_dir( $target );
+			}
+			return;
+		}
+		if ( ! is_dir( $target ) ) {
+			return;
+		}
+		foreach ( (array) glob( $legacy . '/*.json' ) as $file ) {
+			$dest = $target . '/' . basename( (string) $file );
+			if ( is_file( (string) $file ) && ! file_exists( $dest ) ) {
+				@rename( (string) $file, $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+			}
+		}
+		$left = array_diff( (array) scandir( $legacy ), array( '.', '..' ), self::OWN_FILES );
+		if ( empty( $left ) ) {
+			foreach ( self::OWN_FILES as $own ) {
+				if ( is_file( $legacy . '/' . $own ) ) {
+					@unlink( $legacy . '/' . $own ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+				}
+			}
+			@rmdir( $legacy ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		}
+	}
+
+	/** wp-admin: move the old folder over. One is_dir() check when there is none. */
+	public static function maybe_migrate(): void {
+		$legacy = self::legacy_dir();
+		if ( '' !== $legacy && is_dir( $legacy ) ) {
+			self::migrate_legacy();
+		}
+	}
+
+	/**
+	 * For EMCP_Tools_Folder_Web_Check: the folder while it holds exports, else ''.
+	 */
+	public static function web_check_dir(): string {
+		$dir = self::existing_dir();
+		return '' !== $dir && ! empty( glob( $dir . '/*.json' ) ) ? $dir : '';
 	}
 
 	/**
@@ -99,9 +222,11 @@ class EMCP_Tools_Content_Mirror {
 			require_once EMCP_TOOLS_DIR . 'includes/class-file-quarantine.php'; // Its deny rules.
 		}
 		$files = array(
+			self::MARKER => "EMCP Tools content mirror.\n",
 			'.htaccess'  => EMCP_Tools_File_Quarantine::htaccess_rules(),
 			'web.config' => EMCP_Tools_File_Quarantine::web_config_rules(),
 			'index.php'  => "<?php\n// Silence is golden.\n",
+			'index.html' => '',
 		);
 		foreach ( $files as $name => $body ) {
 			if ( ! is_file( $dir . '/' . $name ) ) {
@@ -147,10 +272,9 @@ class EMCP_Tools_Content_Mirror {
 		);
 
 		$dir = self::dir();
-		if ( ! wp_mkdir_p( $dir ) ) {
+		if ( '' === $dir ) {
 			return new WP_Error( 'mkdir_failed', __( 'Could not create the mirror directory.', 'emcp-tools' ) );
 		}
-		self::protect_dir( $dir );
 		if ( ! is_file( $dir . '/.gitignore' ) ) {
 			// Do NOT ignore json — this dir is meant to be committed. Keep a README hint.
 			@file_put_contents( $dir . '/README.txt', "EMCP content mirror, commit the .json files to version your page designs.\n" ); // phpcs:ignore
@@ -179,8 +303,9 @@ class EMCP_Tools_Content_Mirror {
 			return new WP_Error( 'cannot_edit_post', __( 'You do not have permission to restore this post.', 'emcp-tools' ) );
 		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
-		$path = self::dir() . '/' . self::file_name( $type, $post_id, (string) $post->post_name );
-		if ( ! is_file( $path ) ) {
+		$dir  = self::existing_dir();
+		$path = $dir . '/' . self::file_name( $type, $post_id, (string) $post->post_name );
+		if ( '' === $dir || ! is_file( $path ) ) {
 			return new WP_Error( 'no_export', __( 'No mirror file exists for this post.', 'emcp-tools' ) );
 		}
 		$decoded = json_decode( (string) file_get_contents( $path ), true );
@@ -267,8 +392,9 @@ class EMCP_Tools_Content_Mirror {
 			return;
 		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
-		$path = self::dir() . '/' . self::file_name( $type, (int) $post_id, (string) $post->post_name );
-		if ( is_file( $path ) ) {
+		$dir  = self::existing_dir();
+		$path = $dir . '/' . self::file_name( $type, (int) $post_id, (string) $post->post_name );
+		if ( '' !== $dir && is_file( $path ) ) {
 			wp_delete_file( $path );
 		}
 	}

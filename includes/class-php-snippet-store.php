@@ -35,6 +35,15 @@ class EMCP_Tools_PHP_Snippet_Store {
 	const META_PRIORITY   = '_emcp_snippet_priority';
 	const META_VALIDATION = '_emcp_snippet_validation';
 	const META_HASH       = '_emcp_snippet_hash';
+
+	/**
+	 * First line after the open tag of every compiled file: a direct web request
+	 * stops before the function is defined (GHSA-c2mj-7378-vwp3 follow-up).
+	 */
+	const GUARD = "defined( 'ABSPATH' ) || exit;\n";
+
+	/** Set once compiled files from before 3.23.4 got the guard line. */
+	const GUARD_OPTION = 'emcp_tools_sandbox_guarded';
 	const META_ERROR      = '_emcp_snippet_error';
 
 	/** Allowed run contexts. */
@@ -412,6 +421,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 		$body = EMCP_Tools_PHP_Snippet_Validator::strip_tags( $code );
 		$func = self::func_name( $post_id );
 		$php  = "<?php\n"
+			. self::GUARD
 			. "// EMCP PHP Snippet {$post_id}, generated from the snippet stored in the database.\n"
 			. "// Do not edit: edits are ignored and fail the integrity check.\n"
 			. "if ( ! function_exists( '{$func}' ) ) {\n"
@@ -725,6 +735,89 @@ class EMCP_Tools_PHP_Snippet_Store {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$data = json_decode( (string) file_get_contents( $path ), true );
 		return is_array( $data ) ? $data : array();
+	}
+
+	/**
+	 * Pure: the compiled file with the guard line after its open tag, null when
+	 * it already has one or is not a file this plugin compiled.
+	 *
+	 * @param string $php Compiled file.
+	 */
+	public static function with_guard( string $php ): ?string {
+		if ( 0 !== strpos( $php, "<?php\n" ) || 0 === strpos( $php, "<?php\n" . self::GUARD ) ) {
+			return null;
+		}
+		return "<?php\n" . self::GUARD . substr( $php, 6 );
+	}
+
+	/**
+	 * Replace a compiled file in one step, so the loader never reads half of it.
+	 *
+	 * @param string $path     File.
+	 * @param string $contents New bytes.
+	 */
+	public static function replace_file( string $path, string $contents ): bool {
+		$tmp = $path . '.' . bin2hex( random_bytes( 4 ) ) . '.tmp';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if ( false === file_put_contents( $tmp, $contents ) ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+		if ( ! @rename( $tmp, $path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return false;
+		}
+		if ( function_exists( 'opcache_invalidate' ) ) {
+			opcache_invalidate( $path, true );
+		}
+		return true;
+	}
+
+	/**
+	 * Add the guard line to the files of the active snippets. Only a file whose
+	 * bytes still match both its recorded hash and its manifest entry changes:
+	 * the new bytes are the approved ones plus the guard, and both hashes move
+	 * with them, so the loader keeps running the snippet.
+	 */
+	public static function guard_existing(): void {
+		$manifest = self::read_manifest();
+		$changed  = false;
+		foreach ( $manifest as $i => $entry ) {
+			$id = (int) ( $entry['post_id'] ?? 0 );
+			if ( $id <= 0 || ( $entry['php_path'] ?? '' ) !== self::relative_php_path( $id ) ) {
+				continue;
+			}
+			$path = self::php_path( $id );
+			$old  = is_file( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$hash = (string) get_post_meta( $id, self::META_HASH, true );
+			if ( '' === $old || '' === $hash || ! hash_equals( $hash, hash( 'sha256', $old ) ) || (string) ( $entry['hash'] ?? '' ) !== $hash ) {
+				continue; // Tampered or out of step: the loader skips it anyway.
+			}
+			$new = self::with_guard( $old );
+			if ( null === $new || ! self::replace_file( $path, $new ) ) {
+				continue;
+			}
+			update_post_meta( $id, self::META_HASH, hash( 'sha256', $new ) );
+			$manifest[ $i ]['hash'] = hash( 'sha256', $new );
+			$changed                = true;
+		}
+		if ( $changed ) {
+			self::write_file( self::manifest_path(), (string) wp_json_encode( $manifest ) );
+		}
+	}
+
+	/**
+	 * Once, on wp-admin: give snippet and Theme PHP files compiled before 3.23.4 the guard line.
+	 */
+	public static function guard_compiled_files(): void {
+		if ( '1' === (string) get_option( self::GUARD_OPTION, '' ) ) {
+			return;
+		}
+		self::guard_existing();
+		if ( class_exists( 'EMCP_Tools_Themer_PHP_Store' ) ) {
+			EMCP_Tools_Themer_PHP_Store::guard_existing();
+		}
+		update_option( self::GUARD_OPTION, '1' );
 	}
 
 	// -------------------------------------------------------------------------

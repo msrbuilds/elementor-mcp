@@ -33,6 +33,7 @@ final class EMCP_Tools_Attention {
 			new EMCP_Tools_Attention_Cloud(),
 			new EMCP_Tools_Adapter_Attention(),
 			new EMCP_Tools_Attention_FS_Backups_Exposed(),
+			new EMCP_Tools_Attention_Folders_Exposed(),
 		);
 	}
 

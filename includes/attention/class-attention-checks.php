@@ -225,6 +225,44 @@ final class EMCP_Tools_Attention_FS_Backups_Exposed extends EMCP_Tools_Attention
 }
 
 /**
+ * The web server serves an EMCP folder that only Apache and IIS deny files
+ * close: the content mirror or the JetReviews copies (GHSA-c2mj-7378-vwp3
+ * follow-up). EMCP_Tools_Folder_Web_Check::run() checks them weekly.
+ */
+final class EMCP_Tools_Attention_Folders_Exposed extends EMCP_Tools_Attention_Base {
+	private static function exposed(): array {
+		return class_exists( 'EMCP_Tools_Folder_Web_Check' ) ? EMCP_Tools_Folder_Web_Check::exposed() : array();
+	}
+	public function id(): string {
+		return 'folders-exposed';
+	}
+	public function applies(): bool {
+		return ! empty( self::exposed() );
+	}
+	public function state(): string {
+		$parts = array();
+		foreach ( self::exposed() as $id => $r ) {
+			$parts[] = $id . ':' . ( $r['dir'] ?? '' );
+		}
+		sort( $parts );
+		return 'exposed|' . md5( implode( '|', $parts ) );
+	}
+	public function item(): array {
+		$lines = array();
+		foreach ( self::exposed() as $r ) {
+			$rule    = EMCP_Tools_Folder_Web_Check::nginx_rule( (string) ( $r['url'] ?? '' ) );
+			$lines[] = '' === $rule
+				? (string) ( $r['label'] ?? '' )
+				/* translators: 1: folder description, 2: an nginx location rule. */
+				: sprintf( __( '%1$s (nginx: %2$s)', 'emcp-tools' ), (string) ( $r['label'] ?? '' ), $rule );
+		}
+		/* translators: %s: the folders and the rules that close them. */
+		$body = sprintf( __( 'Your web server serves folders EMCP keeps private, and ignores the .htaccess and web.config files inside them. Block them in your server configuration: %s.', 'emcp-tools' ), implode( '; ', $lines ) );
+		return $this->make( 'danger', 'lock', __( 'Private EMCP folders can be downloaded from the web', 'emcp-tools' ), $body, __( 'Open Tools', 'emcp-tools' ), self::url( '-tools' ) );
+	}
+}
+
+/**
  * No MCP Adapter loads, the official plugin is too old, or EMCP runs on another
  * plugin's bundled copy. EMCP's own copy serving is not an item: it is a
  * permanent fallback. Same states and wording as the banner of

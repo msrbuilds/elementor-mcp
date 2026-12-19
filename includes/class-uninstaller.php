@@ -71,6 +71,7 @@ class EMCP_Tools_Uninstaller {
 		}
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_keepalive' );
 		wp_clear_scheduled_hook( 'emcp_tools_cloud_site_name' );
+		wp_clear_scheduled_hook( 'emcp_tools_folder_web_check' );
 		delete_transient( 'emcp_tools_pro_prompts_bundle' );
 		delete_transient( 'emcp_tools_pro_templates_bundle' );
 		delete_transient( 'emcp_tools_pro_brand_kits_bundle' );

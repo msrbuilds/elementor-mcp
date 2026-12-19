@@ -523,7 +523,7 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		);
 
 		// Content mirror auto-export (Tools tab). Off by default — when on, saving an
-		// Elementor page/template also writes its JSON to uploads/emcp-content-mirror/
+		// Elementor page/template also writes its JSON to uploads/emcp-content-mirror-{20 hex}/
 		// for external version control. The MCP export/restore tools work regardless.
 		register_setting(
 			self::SETTINGS_GROUP,

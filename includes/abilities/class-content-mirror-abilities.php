@@ -58,7 +58,7 @@ class EMCP_Tools_Content_Mirror_Abilities {
 			'emcp-tools/export-content',
 			array(
 				'label'               => __( 'Export Content', 'emcp-tools' ),
-				'description'         => __( 'Exports Elementor page/template content to git-trackable JSON files under uploads/emcp-content-mirror/, so an external version-control system can diff and version your designs. Pass post_id to export one page/template, or omit it to export all. (Enable auto-export-on-save in EMCP Tools → Tools to keep the mirror current automatically.)', 'emcp-tools' ),
+				'description'         => __( 'Exports Elementor page/template content to git-trackable JSON files in a private folder under uploads (emcp-content-mirror- followed by 20 characters; list-content-exports gives its path), so an external version-control system can diff and version your designs. Pass post_id to export one page/template, or omit it to export all. (Enable auto-export-on-save in EMCP Tools → Tools to keep the mirror current automatically.)', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_export' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -152,9 +152,9 @@ class EMCP_Tools_Content_Mirror_Abilities {
 	 * @return array
 	 */
 	public function execute_list( $input ) {
-		$dir     = EMCP_Tools_Content_Mirror::dir();
+		$dir     = EMCP_Tools_Content_Mirror::existing_dir();
 		$exports = array();
-		foreach ( (array) glob( $dir . '/*.json' ) as $file ) {
+		foreach ( '' === $dir ? array() : (array) glob( $dir . '/*.json' ) as $file ) {
 			$decoded = json_decode( (string) file_get_contents( $file ), true );
 			if ( ! is_array( $decoded ) ) {
 				continue;
