@@ -6,7 +6,8 @@
  * Arguments: the request (page, rest, admin), then "eager" to switch the
  * on-demand class loading off, then "undo" to also fire an undo hook, "classes" to
  * list the plugin's classes (a file as fifth argument: which of those names exist), or
- * "free" to boot without a licence. init does not run here.
+ * "free" to boot without a licence. init does not run here. EMCP_BOOT_DIR in the
+ * environment names another copy of the plugin to boot.
  *
  * @package EMCP_Tools
  */
@@ -18,7 +19,7 @@ list( , $request, $mode, $run, $names ) = array_pad( $argv, 5, '' );
 define( 'ABSPATH', sys_get_temp_dir() . '/emcp-visitor-boot/' );
 define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 define( 'WP_PLUGIN_DIR', WP_CONTENT_DIR . '/plugins' );
-define( 'EMCP_TOOLS_DIR', str_replace( '\\', '/', dirname( __DIR__, 2 ) ) . '/' );
+define( 'EMCP_TOOLS_DIR', rtrim( str_replace( '\\', '/', getenv( 'EMCP_BOOT_DIR' ) ?: dirname( __DIR__, 2 ) ), '/' ) . '/' );
 define( 'EMCP_TOOLS_URL', 'https://example.test/wp-content/plugins/emcp-tools/' );
 define( 'EMCP_TOOLS_BASENAME', 'emcp-tools/emcp-tools.php' );
 define( 'EMCP_TOOLS_VERSION', '0.0.0' );

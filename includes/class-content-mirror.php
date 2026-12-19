@@ -122,11 +122,12 @@ class EMCP_Tools_Content_Mirror {
 	 * Move the old fixed folder to the salted one. The whole folder is renamed when
 	 * the new one does not exist yet, so an owner's .git moves with it; otherwise
 	 * only exports the new folder lacks move, and the old folder goes once only
-	 * EMCP's own files are left.
+	 * EMCP's own files are left. A linked folder moves as the link; the files behind
+	 * it belong to the owner, so nothing there is deleted.
 	 */
 	public static function migrate_legacy(): void {
 		$legacy = self::legacy_dir();
-		if ( '' === $legacy || ! is_dir( $legacy ) || is_link( $legacy ) ) {
+		if ( '' === $legacy || ! is_dir( $legacy ) ) {
 			return;
 		}
 		$target = self::target_dir();
@@ -145,8 +146,12 @@ class EMCP_Tools_Content_Mirror {
 		foreach ( (array) glob( $legacy . '/*.json' ) as $file ) {
 			$dest = $target . '/' . basename( (string) $file );
 			if ( is_file( (string) $file ) && ! file_exists( $dest ) ) {
-				@rename( (string) $file, $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+				is_link( $legacy ) ? @copy( (string) $file, $dest ) : @rename( (string) $file, $dest );
 			}
+		}
+		if ( is_link( $legacy ) ) {
+			return;
 		}
 		$left = array_diff( (array) scandir( $legacy ), array( '.', '..' ), self::OWN_FILES );
 		if ( empty( $left ) ) {

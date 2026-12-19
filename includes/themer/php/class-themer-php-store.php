@@ -462,37 +462,6 @@ class EMCP_Tools_Themer_PHP_Store {
 	}
 
 	/**
-	 * Add the guard line to compiled templates whose bytes still match their
-	 * recorded hash and manifest entry (see EMCP_Tools_PHP_Snippet_Store::guard_existing()).
-	 */
-	public static function guard_existing(): void {
-		$manifest = self::read_manifest();
-		$changed  = false;
-		foreach ( $manifest as $i => $entry ) {
-			$id = (int) ( $entry['post_id'] ?? 0 );
-			if ( $id <= 0 || ( $entry['php_path'] ?? '' ) !== self::relative_php_path( $id ) ) {
-				continue;
-			}
-			$path = self::php_path( $id );
-			$old  = is_file( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
-			$hash = (string) get_post_meta( $id, self::META_HASH, true );
-			if ( '' === $old || '' === $hash || ! hash_equals( $hash, hash( 'sha256', $old ) ) || (string) ( $entry['hash'] ?? '' ) !== $hash ) {
-				continue;
-			}
-			$new = EMCP_Tools_PHP_Snippet_Store::with_guard( $old );
-			if ( null === $new || ! EMCP_Tools_PHP_Snippet_Store::replace_file( $path, $new ) ) {
-				continue;
-			}
-			update_post_meta( $id, self::META_HASH, hash( 'sha256', $new ) );
-			$manifest[ $i ]['hash'] = hash( 'sha256', $new );
-			$changed                = true;
-		}
-		if ( $changed ) {
-			self::write_file( self::manifest_path(), (string) wp_json_encode( $manifest ) );
-		}
-	}
-
-	/**
 	 * Read the manifest.
 	 *
 	 * @return array<int,array>

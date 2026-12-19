@@ -36,7 +36,7 @@ final class EMCP_Tools_Folder_Web_Check {
 		}
 	}
 
-	/** The cron callback: a fresh result is reused for a week. */
+	/** The cron callback: a fresh result is reused for a week, an exposed folder is checked again every day. */
 	public static function daily(): void {
 		self::run();
 	}
@@ -96,7 +96,7 @@ final class EMCP_Tools_Folder_Web_Check {
 			}
 			$dir  = rtrim( wp_normalize_path( $dir ), '/' );
 			$prev = $stored[ $id ] ?? null;
-			if ( ! $force && is_array( $prev ) && ( $prev['dir'] ?? '' ) === $dir && (int) ( $prev['at'] ?? 0 ) > time() - self::TTL ) {
+			if ( ! $force && is_array( $prev ) && ( $prev['dir'] ?? '' ) === $dir && 'exposed' !== ( $prev['state'] ?? '' ) && (int) ( $prev['at'] ?? 0 ) > time() - self::TTL ) {
 				$results[ $id ] = $prev;
 				continue;
 			}

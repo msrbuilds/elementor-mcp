@@ -728,7 +728,16 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @return array<int,array>
 	 */
 	public static function read_manifest(): array {
-		$path = self::manifest_path();
+		return self::manifest_entries( self::manifest_path() );
+	}
+
+	/**
+	 * The entries of a manifest file.
+	 *
+	 * @param string $path Manifest file.
+	 * @return array<int,array>
+	 */
+	private static function manifest_entries( string $path ): array {
 		if ( ! file_exists( $path ) ) {
 			return array();
 		}
@@ -757,9 +766,11 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @param string $contents New bytes.
 	 */
 	public static function replace_file( string $path, string $contents ): bool {
-		$tmp = $path . '.' . bin2hex( random_bytes( 4 ) ) . '.tmp';
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		if ( false === file_put_contents( $tmp, $contents ) ) {
+		// Same extension: a copy left by a killed request is PHP behind the guard, never plain text.
+		$tmp = $path . '.' . bin2hex( random_bytes( 8 ) ) . '.' . pathinfo( $path, PATHINFO_EXTENSION );
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if ( strlen( $contents ) !== @file_put_contents( $tmp, $contents ) ) {
+			@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			return false;
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
@@ -774,50 +785,100 @@ class EMCP_Tools_PHP_Snippet_Store {
 	}
 
 	/**
-	 * Add the guard line to the files of the active snippets. Only a file whose
-	 * bytes still match both its recorded hash and its manifest entry changes:
-	 * the new bytes are the approved ones plus the guard, and both hashes move
-	 * with them, so the loader keeps running the snippet.
+	 * Pure: whether a compiled file is the approved one. While the guard line is
+	 * being added, the file changes before its recorded hashes do, so the approved
+	 * bytes plus exactly that line, right after the open tag, count as well.
+	 *
+	 * @param string $php  File contents.
+	 * @param string $hash Recorded sha256.
 	 */
-	public static function guard_existing(): void {
-		$manifest = self::read_manifest();
-		$changed  = false;
-		foreach ( $manifest as $i => $entry ) {
-			$id = (int) ( $entry['post_id'] ?? 0 );
-			if ( $id <= 0 || ( $entry['php_path'] ?? '' ) !== self::relative_php_path( $id ) ) {
-				continue;
-			}
-			$path = self::php_path( $id );
-			$old  = is_file( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
-			$hash = (string) get_post_meta( $id, self::META_HASH, true );
-			if ( '' === $old || '' === $hash || ! hash_equals( $hash, hash( 'sha256', $old ) ) || (string) ( $entry['hash'] ?? '' ) !== $hash ) {
-				continue; // Tampered or out of step: the loader skips it anyway.
-			}
-			$new = self::with_guard( $old );
-			if ( null === $new || ! self::replace_file( $path, $new ) ) {
-				continue;
-			}
-			update_post_meta( $id, self::META_HASH, hash( 'sha256', $new ) );
-			$manifest[ $i ]['hash'] = hash( 'sha256', $new );
-			$changed                = true;
+	public static function matches_hash( string $php, string $hash ): bool {
+		if ( '' === $hash ) {
+			return false;
 		}
-		if ( $changed ) {
-			self::write_file( self::manifest_path(), (string) wp_json_encode( $manifest ) );
+		if ( hash_equals( $hash, hash( 'sha256', $php ) ) ) {
+			return true;
 		}
+		$head = "<?php\n" . self::GUARD;
+		return 0 === strpos( $php, $head )
+			&& hash_equals( $hash, hash( 'sha256', "<?php\n" . substr( $php, strlen( $head ) ) ) );
 	}
 
 	/**
-	 * Once, on wp-admin: give snippet and Theme PHP files compiled before 3.23.4 the guard line.
+	 * Add the guard line to the compiled files a manifest lists, snippets and Theme
+	 * PHP templates alike. Order per file: file, post meta, manifest. Every reader
+	 * uses matches_hash(), so a run that overlaps another or is killed at any point
+	 * leaves everything running, and the next run brings the hashes back in step
+	 * (a plugin version from before the guard line compares them exactly).
+	 *
+	 * @param string   $manifest_path Manifest file.
+	 * @param string   $meta_key      Post meta holding the recorded hash.
+	 * @param callable $relative      fn( int $id ): string, the file relative to the sandbox.
+	 * @return bool False when a file or manifest could not be written.
+	 */
+	public static function guard_files( string $manifest_path, string $meta_key, callable $relative ): bool {
+		$done = true;
+		foreach ( self::manifest_entries( $manifest_path ) as $entry ) {
+			$id  = (int) ( $entry['post_id'] ?? 0 );
+			$rel = $id > 0 ? (string) $relative( $id ) : '';
+			if ( '' === $rel || ( $entry['php_path'] ?? '' ) !== $rel ) {
+				continue;
+			}
+			$hash = (string) get_post_meta( $id, $meta_key, true );
+			$path = self::sandbox_dir() . '/' . $rel;
+			$old  = is_file( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( ! self::matches_hash( $old, $hash ) || ! self::matches_hash( $old, (string) ( $entry['hash'] ?? '' ) ) ) {
+				continue; // Tampered or out of step before the update: the loader skips it anyway.
+			}
+			$new = self::with_guard( $old );
+			if ( null !== $new && ! self::replace_file( $path, $new ) ) {
+				$done = false;
+				continue;
+			}
+			$sha = hash( 'sha256', $new ?? $old );
+			if ( $sha !== $hash ) {
+				update_post_meta( $id, $meta_key, $sha, $hash ); // Only over the hash read above.
+			}
+			if ( $sha !== (string) $entry['hash'] && ! self::set_manifest_hash( $manifest_path, $id, $new ?? $old ) ) {
+				$done = false;
+			}
+		}
+		return $done;
+	}
+
+	/**
+	 * Record a file's hash in its manifest entry. The manifest is read again first,
+	 * so an entry another request wrote meanwhile stays.
+	 */
+	private static function set_manifest_hash( string $manifest_path, int $id, string $php ): bool {
+		$manifest = self::manifest_entries( $manifest_path );
+		foreach ( $manifest as $i => $entry ) {
+			if ( (int) ( $entry['post_id'] ?? 0 ) === $id && self::matches_hash( $php, (string) ( $entry['hash'] ?? '' ) ) ) {
+				$manifest[ $i ]['hash'] = hash( 'sha256', $php );
+				return self::replace_file( $manifest_path, (string) wp_json_encode( $manifest ) );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Once, on wp-admin: give snippet and Theme PHP files compiled before 3.23.4 the
+	 * guard line. A sandbox that cannot be written is tried again after a day.
 	 */
 	public static function guard_compiled_files(): void {
-		if ( '1' === (string) get_option( self::GUARD_OPTION, '' ) ) {
+		$state = (string) get_option( self::GUARD_OPTION, '' );
+		if ( '1' === $state || (int) $state > time() || wp_doing_ajax() ) {
 			return;
 		}
-		self::guard_existing();
+		$done = self::guard_files( self::manifest_path(), self::META_HASH, array( __CLASS__, 'relative_php_path' ) );
 		if ( class_exists( 'EMCP_Tools_Themer_PHP_Store' ) ) {
-			EMCP_Tools_Themer_PHP_Store::guard_existing();
+			$done = self::guard_files(
+				EMCP_Tools_Themer_PHP_Store::manifest_path(),
+				EMCP_Tools_Themer_PHP_Store::META_HASH,
+				array( 'EMCP_Tools_Themer_PHP_Store', 'relative_php_path' )
+			) && $done;
 		}
-		update_option( self::GUARD_OPTION, '1' );
+		update_option( self::GUARD_OPTION, $done ? '1' : (string) ( time() + DAY_IN_SECONDS ) );
 	}
 
 	// -------------------------------------------------------------------------

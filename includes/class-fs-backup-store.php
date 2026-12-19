@@ -91,7 +91,7 @@ final class EMCP_Tools_FS_Backup_Store {
 			return;
 		}
 		self::protect( $dir );
-		self::web_check(); // Weekly: a fresh result is reused.
+		self::web_check(); // Weekly: a fresh result is reused, unless it said exposed.
 	}
 
 	// ---- Web check -----------------------------------------------------
@@ -152,7 +152,7 @@ final class EMCP_Tools_FS_Backup_Store {
 			return array( 'state' => 'none', 'at' => time(), 'url' => '' );
 		}
 		$stored = get_option( self::CHECK_OPTION, array() );
-		if ( ! $force && is_array( $stored ) && ( $stored['dir'] ?? '' ) === $dir && (int) ( $stored['at'] ?? 0 ) > time() - self::CHECK_TTL ) {
+		if ( ! $force && is_array( $stored ) && ( $stored['dir'] ?? '' ) === $dir && 'exposed' !== ( $stored['state'] ?? '' ) && (int) ( $stored['at'] ?? 0 ) > time() - self::CHECK_TTL ) {
 			return $stored;
 		}
 		$base   = self::folder_url( $dir );

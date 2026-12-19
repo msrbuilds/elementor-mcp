@@ -10,7 +10,7 @@
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-8892BF.svg)](https://php.net)
 [![WordPress](https://img.shields.io/badge/WordPress-%3E%3D6.9-21759B.svg)](https://wordpress.org)
 [![Free MCP Tools](https://img.shields.io/badge/Free_MCP_Tools-251-orange.svg)](https://emcptools.com/docs/tools/overview/)
-[![Total MCP Tools with Pro](https://img.shields.io/badge/Total_MCP_Tools_with_Pro-606-blue.svg)](https://emcptools.com/free-vs-pro/)
+[![Total MCP Tools with Pro](https://img.shields.io/badge/Total_MCP_Tools_with_Pro-640-blue.svg)](https://emcptools.com/free-vs-pro/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![GitHub Issues](https://img.shields.io/github/issues/msrbuilds/elementor-mcp)](https://github.com/msrbuilds/elementor-mcp/issues)
 [![GitHub Stars](https://img.shields.io/github/stars/msrbuilds/elementor-mcp?style=social)](https://github.com/msrbuilds/elementor-mcp)

@@ -207,12 +207,22 @@ class EMCP_Tools_Performance_Server_Audit {
 
 	// ---- Live gatherers (exercised in live verification, not unit tests) ----
 
+	/**
+	 * Pure: whether OPcache runs. opcache.restrict_api hides the status from WordPress
+	 * while the cache works, so the setting decides then.
+	 *
+	 * @param array|null $status  opcache_get_status( false ), null when it cannot be read.
+	 * @param string     $setting The opcache.enable setting.
+	 */
+	public static function opcache_is_on( ?array $status, string $setting ): bool {
+		return null === $status ? filter_var( $setting, FILTER_VALIDATE_BOOLEAN ) : ! empty( $status['opcache_enabled'] );
+	}
+
 	private function opcache_enabled(): bool {
 		if ( ! function_exists( 'opcache_get_status' ) ) {
 			return false;
 		}
-		$status = @opcache_get_status( false );
-		return is_array( $status ) && ! empty( $status['opcache_enabled'] );
+		return self::opcache_is_on( $this->opcache_status(), (string) ini_get( 'cli' === PHP_SAPI ? 'opcache.enable_cli' : 'opcache.enable' ) );
 	}
 
 	/** @return array|null opcache_get_status( false ), null when it cannot be read. */

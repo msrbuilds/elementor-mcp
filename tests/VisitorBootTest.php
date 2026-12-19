@@ -73,6 +73,39 @@ class VisitorBootTest extends TestCase {
 		$this->assertSame( array(), array_values( array_filter( $this->boot( 'page' )['not_callable'], $known ) ) );
 	}
 
+	/**
+	 * The free zip has no pro/ folder, so a hook that names a Pro class would stop every request
+	 * or cron run in which it fires.
+	 *
+	 * @dataProvider free_boots
+	 */
+	public function test_every_callback_can_be_called_without_the_pro_files( string $request, string $mode ): void {
+		$copy = sys_get_temp_dir() . '/emcp-free-' . bin2hex( random_bytes( 6 ) );
+		$from = dirname( __DIR__ ) . '/includes';
+		mkdir( $copy . '/includes', 0777, true );
+		$all = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST );
+		foreach ( $all as $item ) {
+			$to = $copy . '/includes/' . substr( $item->getPathname(), strlen( $from ) + 1 );
+			$item->isDir() ? mkdir( $to ) : copy( $item->getPathname(), $to );
+		}
+		putenv( 'EMCP_BOOT_DIR=' . realpath( $copy ) ); // Windows hands out a short name.
+		try {
+			$out = $this->boot( $request, $mode, 'free' );
+		} finally {
+			putenv( 'EMCP_BOOT_DIR' );
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $copy, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) as $item ) {
+				$item->isDir() ? rmdir( $item->getPathname() ) : unlink( $item->getPathname() );
+			}
+			rmdir( $copy );
+		}
+		$this->assertGreaterThan( 30, count( $out['files'] ) );
+		$this->assertSame( array(), $out['not_callable'] );
+	}
+
+	public static function free_boots(): array {
+		return array( 'page view' => array( 'page', '' ), 'everything loaded' => array( 'page', 'eager' ), 'wp-admin' => array( 'admin', '' ) );
+	}
+
 	/** An undo in a visitor request (a plugin's own route can run one) finds every handler. */
 	public function test_the_undo_handlers_attach_on_first_use(): void {
 		$eager = $this->boot( 'page', 'eager', 'undo' );

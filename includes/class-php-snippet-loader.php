@@ -111,7 +111,7 @@ class EMCP_Tools_PHP_Snippet_Loader {
 
 			// Tamper guard: contents must match the recorded hash.
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-			if ( '' === $hash || hash( 'sha256', (string) file_get_contents( $path ) ) !== $hash ) {
+			if ( ! EMCP_Tools_PHP_Snippet_Store::matches_hash( (string) file_get_contents( $path ), $hash ) ) {
 				continue;
 			}
 
