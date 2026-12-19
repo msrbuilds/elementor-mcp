@@ -487,6 +487,24 @@ class EMCP_Tools_Database_Abilities {
 		);
 	}
 
+	/**
+	 * Any JSON value. WordPress logs warnings for a schema without a type, OpenAI refuses a list
+	 * type without items, and WordPress converts a value to the first type of the list it fits:
+	 * text before numbers before booleans keeps "1", 1 and true apart.
+	 */
+	private static function any_value_schema( string $description ): array {
+		$scalar = array( 'string', 'integer', 'number', 'boolean' );
+		$types  = array_merge( $scalar, array( 'array', 'object', 'null' ) );
+		return array(
+			'type'        => $types,
+			'items'       => array(
+				'type'  => $types,
+				'items' => array( 'type' => array_merge( $scalar, array( 'object', 'null' ) ) ),
+			),
+			'description' => $description,
+		);
+	}
+
 	private function register_get_option(): void {
 		$this->ability(
 			'emcp-tools/get-option',
@@ -524,7 +542,7 @@ class EMCP_Tools_Database_Abilities {
 						'properties' => array(
 							'op'    => array( 'type' => 'string', 'enum' => array( 'set', 'delete', 'append' ) ),
 							'path'  => self::option_path_schema(),
-							'value' => array( 'description' => __( 'The new value for set and append: any JSON value.', 'emcp-tools' ) ),
+							'value' => self::any_value_schema( __( 'The new value for set and append: any JSON value.', 'emcp-tools' ) ),
 						),
 						'required'   => array( 'op', 'path' ),
 					),
