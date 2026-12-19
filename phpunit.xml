@@ -83,6 +83,9 @@
         <testsuite name="Filesystem">
             <directory>pro/tests/unit/Filesystem</directory>
         </testsuite>
+        <testsuite name="Options">
+            <directory>pro/tests/unit/options</directory>
+        </testsuite>
         <testsuite name="Database">
             <directory>pro/tests/unit/Database</directory>
         </testsuite>
