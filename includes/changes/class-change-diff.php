@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Change_Diff {
 
 	const MAX_BYTES = 262144;
-	const TYPES     = array( 'elementor-data', 'elementor-text', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create', 'option-bytes' );
+	const TYPES     = array( 'elementor-data', 'elementor-text', 'post-fields', 'meta-before-image', 'option', 'file-backup', 'file-create', 'option-bytes', 'search-replace' );
 	const NOT_SET   = '(not set)';
 
 	/**
@@ -60,6 +60,8 @@ final class EMCP_Tools_Change_Diff {
 				return self::meta( (string) ( $rb['object'] ?? 'post' ), (int) ( $rb['id'] ?? 0 ), (array) ( $rb['before'] ?? array() ) );
 			case 'option-bytes':
 				return self::option_bytes( $rb );
+			case 'search-replace':
+				return self::links( $rb );
 			case 'file-backup':
 				$copy = (string) ( $rb['backup_path'] ?? '' );
 				if ( '' !== $copy && class_exists( 'EMCP_Tools_FS_Backup_Store' ) ) {
@@ -89,6 +91,33 @@ final class EMCP_Tools_Change_Diff {
 			return self::none( $after->get_error_code() );
 		}
 		return self::json( $before['value'], $after['value'] );
+	}
+
+	/** search-replace (#230): the fields it wrote, as stored before and now. */
+	private static function links( array $rb ): array {
+		if ( ! class_exists( 'EMCP_Tools_Link_Rows' ) ) {
+			return self::none( 'unsupported' );
+		}
+		$rows   = EMCP_Tools_Link_Rows::driver();
+		$id     = (int) ( $rb['post_id'] ?? 0 );
+		$before = (array) ( $rb['before'] ?? array() );
+		$post   = $rows->post( $id );
+		$b      = '';
+		$a      = '';
+		foreach ( array( 'content' => 'post_content', 'excerpt' => 'post_excerpt' ) as $field => $column ) {
+			if ( isset( $before[ $field ] ) ) {
+				$b .= self::section( $column, $before[ $field ] );
+				$a .= self::section( $column, $post[ $column ] ?? self::NOT_SET );
+			}
+		}
+		$meta = (array) ( $before['meta'] ?? array() );
+		$now  = array_column( $rows->meta( $id, array_map( 'intval', array_keys( $meta ) ) ), 'meta_value', 'meta_id' );
+		foreach ( $meta as $meta_id => $value ) {
+			$key = 'meta: ' . (string) ( $rb['after']['meta'][ $meta_id ]['key'] ?? $meta_id );
+			$b  .= self::section( $key, $value );
+			$a  .= self::section( $key, $now[ (int) $meta_id ] ?? self::NOT_SET );
+		}
+		return self::result( 'text', rtrim( $b ) . "\n", rtrim( $a ) . "\n" );
 	}
 
 	private static function none( string $reason ): array {

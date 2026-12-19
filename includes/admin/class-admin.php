@@ -399,7 +399,7 @@ class EMCP_Tools_Admin {
 	 *
 	 * @since 1.8.0
 	 */
-	const DEFAULTS_VERSION = 79;
+	const DEFAULTS_VERSION = 80;
 
 	/**
 	 * '1' when updates should leave new tools on: the defaults seeding then
@@ -969,6 +969,7 @@ class EMCP_Tools_Admin {
 				self::funnelkit_automations_tool_slugs(),
 				self::polylang_tool_slugs(),
 				self::find_replace_tool_slugs(),
+				self::link_replace_tool_slugs(),
 				self::translatepress_tool_slugs(),
 				self::tablepress_tool_slugs(),
 				self::code_snippets_tool_slugs(),

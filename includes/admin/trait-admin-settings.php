@@ -412,6 +412,10 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
 		}
+		if ( $applied < 80 ) {
+			// 3.23.4: search-replace writes links across the whole site (#230).
+			$add[] = 'emcp-tools/search-replace';
+		}
 		if ( $applied < 79 ) {
 			// 3.23.4: patch-option writes plugin options (#233); get-option stays on.
 			$add[] = 'emcp-tools/patch-option';

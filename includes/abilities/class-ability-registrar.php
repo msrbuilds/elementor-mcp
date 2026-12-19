@@ -352,6 +352,13 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $find_replace->get_ability_names() );
 		}
 
+		// Link search and replace (Pro, 3.23.4): the whole site, with or without Elementor.
+		if ( class_exists( 'EMCP_Tools_Search_Replace_Abilities' ) && EMCP_Tools_Search_Replace_Abilities::available() ) {
+			$link_replace = new EMCP_Tools_Search_Replace_Abilities();
+			$link_replace->register();
+			$this->ability_names = array_merge( $this->ability_names, $link_replace->get_ability_names() );
+		}
+
 		// Polylang (3.19.0): languages, linked translations and page text, while Polylang is active.
 		if ( class_exists( 'EMCP_Tools_Polylang_Integration' ) && EMCP_Tools_Polylang_Integration::polylang_active() ) {
 			$polylang = new EMCP_Tools_Polylang_Integration();

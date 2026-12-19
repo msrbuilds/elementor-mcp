@@ -359,6 +359,11 @@ trait EMCP_Tools_Admin_Tool_Groups_Trait {
 		return array( 'emcp-tools/find-text', 'emcp-tools/replace-text' );
 	}
 
+	/** Link search and replace (Pro, 3.23.4): registered only with the licence. */
+	public static function link_replace_tool_slugs(): array {
+		return array( 'emcp-tools/search-replace' );
+	}
+
 	/** The Polylang integration's conditional dispatcher slugs (3.19.0). */
 	public static function polylang_tool_slugs(): array {
 		return array( 'emcp-tools/polylang-read', 'emcp-tools/polylang-write' );

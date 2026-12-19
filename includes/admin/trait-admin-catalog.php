@@ -2152,6 +2152,19 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'link_replace'     => array(
+				'platform' => 'wordpress',
+				'pro'      => true,
+				'label'    => __( 'Search and Replace', 'emcp-tools' ),
+				'note'     => __( 'Change links across posts, pages, menus, custom fields and page builder data in one run. A dry run shows every change first, and each changed post gets its own History entry that undo restores exactly.', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/search-replace' => array(
+						'label'       => __( 'Search and Replace Links', 'emcp-tools' ),
+						'description' => __( 'Up to 50 links per run, in post content, excerpts and custom fields, however they are stored. Nothing is written without a dry run. Needs an administrator with unfiltered HTML.', 'emcp-tools' ),
+						'badges'      => array( 'destructive' ),
+					),
+				),
+			),
 			'find_replace'     => array(
 				'platform' => 'elementor',
 				'pro'      => true,
