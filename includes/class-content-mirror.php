@@ -168,6 +168,18 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * For EMCP_Tools_Folder_Web_Check: the old fixed folder while it holds exports
+	 * and reads no longer use it (the new folder exists beside it), else ''.
+	 */
+	public static function web_check_legacy_dir(): string {
+		$legacy = self::legacy_dir();
+		if ( '' === $legacy || ! is_dir( $legacy ) || wp_normalize_path( $legacy ) === wp_normalize_path( self::existing_dir() ) ) {
+			return '';
+		}
+		return ! empty( glob( $legacy . '/*.json' ) ) ? $legacy : '';
+	}
+
+	/**
 	 * For EMCP_Tools_Folder_Web_Check: the folder while it holds exports, else ''.
 	 */
 	public static function web_check_dir(): string {

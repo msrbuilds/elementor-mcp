@@ -250,11 +250,12 @@ final class EMCP_Tools_Attention_Folders_Exposed extends EMCP_Tools_Attention_Ba
 	public function item(): array {
 		$lines = array();
 		foreach ( self::exposed() as $r ) {
-			$rule    = EMCP_Tools_Folder_Web_Check::nginx_rule( (string) ( $r['url'] ?? '' ) );
+			$url     = (string) ( $r['url'] ?? '' );
+			$rule    = EMCP_Tools_Folder_Web_Check::nginx_rule( $url );
 			$lines[] = '' === $rule
 				? (string) ( $r['label'] ?? '' )
-				/* translators: 1: folder description, 2: an nginx location rule. */
-				: sprintf( __( '%1$s (nginx: %2$s)', 'emcp-tools' ), (string) ( $r['label'] ?? '' ), $rule );
+				/* translators: 1: folder description, 2: an nginx location rule, 3: a Caddy directive. */
+				: sprintf( __( '%1$s (nginx: %2$s; Caddy, before file_server: %3$s)', 'emcp-tools' ), (string) ( $r['label'] ?? '' ), $rule, EMCP_Tools_Folder_Web_Check::caddy_rule( $url ) );
 		}
 		/* translators: %s: the folders and the rules that close them. */
 		$body = sprintf( __( 'Your web server serves folders EMCP keeps private, and ignores the .htaccess and web.config files inside them. Block them in your server configuration: %s.', 'emcp-tools' ), implode( '; ', $lines ) );

@@ -53,6 +53,12 @@ final class EMCP_Tools_Folder_Web_Check {
 				'dir'    => array( 'EMCP_Tools_Content_Mirror', 'web_check_dir' ),
 				'suffix' => '.json',
 			),
+			// The old fixed folder while it still holds exports beside the new one, or could not move.
+			'content-mirror-old' => array(
+				'label'  => __( 'Old Content Mirror folder', 'emcp-tools' ),
+				'dir'    => array( 'EMCP_Tools_Content_Mirror', 'web_check_legacy_dir' ),
+				'suffix' => '.json',
+			),
 		);
 		$folders = apply_filters( 'emcp_tools_web_checked_folders', $folders );
 		$out     = array();
@@ -213,6 +219,17 @@ final class EMCP_Tools_Folder_Web_Check {
 	public static function nginx_rule( string $url ): string {
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		return '' === trim( $path, '/' ) ? '' : 'location ^~ /' . trim( $path, '/' ) . '/ { deny all; }';
+	}
+
+	/**
+	 * The Caddy (and FrankenPHP) line that closes a folder, '' without a URL.
+	 * Checked on caddy:2-alpine: placed before file_server, the folder answers 403.
+	 *
+	 * @param string $url The folder's URL.
+	 */
+	public static function caddy_rule( string $url ): string {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		return '' === trim( $path, '/' ) ? '' : 'respond /' . trim( $path, '/' ) . '/* 403';
 	}
 
 	/**
