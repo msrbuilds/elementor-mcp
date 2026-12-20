@@ -45,6 +45,7 @@ class EMCP_Tools_Blocksy_Theme_Integration extends EMCP_Tools_Theme_Integration 
         if(!is_array($values)||!$values) { return new WP_Error('invalid_values',__('Provide layout setting values.','emcp-tools')); }
         foreach($values as $key=>$value) {
             if(!isset(self::SETTINGS[$key]) || (!is_int($value)&&!is_float($value)) || !is_finite((float)$value) || $value<self::SETTINGS[$key][1] || $value>self::SETTINGS[$key][2]) {
+                /* translators: %s: setting name. */
                 return new WP_Error('invalid_setting',sprintf(__('Unknown or out-of-range setting: %s','emcp-tools'),$key));
             }
         }

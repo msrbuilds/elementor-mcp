@@ -121,6 +121,7 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 			return new WP_Error( 'not_found', __( 'Post not found.', 'emcp-tools' ), array( 'status' => 404 ) );
 		}
 		if ( ! EMCP_Tools_Blocksy_Blocks_Catalog::is_known( $name ) ) {
+			/* translators: %s: block name. */
 			return new WP_Error( 'unknown_block', sprintf( __( 'Unknown or unavailable Blocksy block: %s', 'emcp-tools' ), $name ), array( 'status' => 404 ) );
 		}
 		$attrs    = ( isset( $input['attributes'] ) && is_array( $input['attributes'] ) ) ? $input['attributes'] : array();
@@ -180,6 +181,7 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		);
 		$child = EMCP_Tools_Blocksy_Blocks_Catalog::container_child( $name );
 		if ( null !== $child ) {
+			/* translators: %s: child block name. */
 			$entry['inner_blocks'] = sprintf( __( 'Container: add-block scaffolds a %s child so the loop renders.', 'emcp-tools' ), $child );
 		}
 		if ( empty( $real ) ) {
