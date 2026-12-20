@@ -667,6 +667,10 @@ class EMCP_Tools_Ability_Registrar {
 		if ( class_exists( 'EMCP_Tools_Uncode_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Uncode_Integration();
 		}
+		// Enfold (Pro): theme options; its pages have tools of their own above.
+		if ( class_exists( 'EMCP_Tools_Enfold_Theme_Integration' ) ) {
+			$theme_integrations[] = new EMCP_Tools_Enfold_Theme_Integration();
+		}
 		// Blocksy blocks register independently above; theme and Companion have separate tools.
 		if ( class_exists( 'EMCP_Tools_Blocksy_Theme_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Blocksy_Theme_Integration();

@@ -331,6 +331,7 @@ includes/enfold/class-enfold-page-view.php
 includes/enfold/enfold-verified.php
 includes/enfold/enfold-option-list.php
 includes/abilities/class-enfold-integration.php
+includes/abilities/class-enfold-theme-integration.php
 includes/link-replace
 includes/link-replace/class-link-followers.php
 includes/link-replace/class-link-history.php

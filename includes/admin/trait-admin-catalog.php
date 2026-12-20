@@ -2113,6 +2113,30 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'theme_enfold'     => array(
+				'platform' => 'themes',
+				'pro'      => true,
+				'label'    => __( 'Enfold', 'emcp-tools' ),
+				'note'     => __( 'Enfold (Kriesi): theme options, read and changed by name, with the stylesheet rebuilt and undo in History. Keys and tokens are never shown. Pages built with Enfold\'s layout builder have their own tools under Page builders. Enabled only when Enfold is the active theme (a child theme counts).', 'emcp-tools' ),
+				'tools'    => array(
+					'emcp-tools/enfold-read'  => array(
+						'label'       => __( 'Enfold Read', 'emcp-tools' ),
+						'description' => __( 'Read Enfold\'s theme option sections and options with label, type, choices and value. Keys and tokens are shown only as set or not set.', 'emcp-tools' ),
+						'badges'      => array( 'read-only', 'pro' ),
+						'operations'  => array( 'get-context', 'list-sections', 'get-options' ),
+						'available'   => class_exists( 'EMCP_Tools_Enfold_Native' ) && EMCP_Tools_Enfold_Native::active(),
+						'requires'    => array( 'name' => 'Enfold 8.3.1 or later', 'kind' => 'theme' ),
+					),
+					'emcp-tools/enfold-write' => array(
+						'label'       => __( 'Enfold Write', 'emcp-tools' ),
+						'description' => __( 'Change Enfold theme options by name (checked by type, undo from History) and rebuild Enfold\'s stylesheet.', 'emcp-tools' ),
+						'badges'      => array( 'pro' ),
+						'operations'  => array( 'update-options', 'rebuild-css' ),
+						'available'   => class_exists( 'EMCP_Tools_Enfold_Native' ) && EMCP_Tools_Enfold_Native::active(),
+						'requires'    => array( 'name' => 'Enfold 8.3.1 or later', 'kind' => 'theme' ),
+					),
+				),
+			),
 			'theme_blocksy'    => array(
 				'platform' => 'themes',
 				'label'    => __( 'Blocksy', 'emcp-tools' ),

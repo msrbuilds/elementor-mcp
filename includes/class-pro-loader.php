@@ -233,6 +233,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/enfold/class-enfold-edits.php',
 		'includes/enfold/class-enfold-page-view.php',
 		'includes/abilities/class-enfold-integration.php',
+		'includes/abilities/class-enfold-theme-integration.php',
 		'includes/link-replace/class-link-pairs.php',
 		'includes/link-replace/class-link-matcher.php',
 		'includes/link-replace/class-link-serialized.php',

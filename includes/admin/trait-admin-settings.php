@@ -412,6 +412,12 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
 		}
+		if ( $applied < 81 ) {
+			// 3.24.0: every Enfold tool that writes.
+			foreach ( array( 'create-page', 'set-layout', 'update-page-settings', 'publish-page', 'refresh-page', 'add-element', 'update-element', 'move-element', 'duplicate-element', 'remove-element', 'write' ) as $enfold ) {
+				$add[] = 'emcp-tools/enfold-' . $enfold;
+			}
+		}
 		if ( $applied < 80 ) {
 			// 3.23.4: search-replace writes links across the whole site (#230).
 			$add[] = 'emcp-tools/search-replace';
