@@ -65,6 +65,7 @@ class EMCP_Tools_Block_Pack_Integration {
         $args=is_array($input['arguments']??null)?$input['arguments']:array();
         if(!$this->allowed($args)) { return new WP_Error('block_pack_forbidden','Block integration or post permission unavailable.'); }
         if($mode==='write' && !empty($input['operation']) && empty($args['post_id'])) { return new WP_Error('invalid_post','A post ID is required.'); }
+        if($mode==='write' && !empty($args['post_id']) && EMCP_Tools_Content_Abilities::enfold_page(absint($args['post_id']))) { return EMCP_Tools_Content_Abilities::enfold_refusal(); }
         return $this->adapter->{'run_'.$mode}($input);
     }
     private function page(int $id) {
@@ -79,6 +80,7 @@ class EMCP_Tools_Block_Pack_Integration {
         if(!$defs[$slug][1]) { return $this->adapter->run_read(array('operation'=>$slug,'arguments'=>$args)); }
         $id=(int)($args['post_id']??0);
         if(!$id) { return new WP_Error('invalid_post','A post ID is required.'); }
+        if(EMCP_Tools_Content_Abilities::enfold_page($id)) { return EMCP_Tools_Content_Abilities::enfold_refusal(); }
         $lock='emcp_block_pack_lock_'.$id;
         if(!add_option($lock,time(),'',false)) { return new WP_Error('page_locked','Another block integration save is in progress.'); }
         try {
