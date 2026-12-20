@@ -220,6 +220,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/find-replace/class-find-replace-plan.php',
 		'includes/abilities/class-find-replace-abilities.php',
 		// Link search and replace (3.23.4).
+		// Enfold tools.
+		'includes/enfold/class-enfold-elements.php',
 		'includes/link-replace/class-link-pairs.php',
 		'includes/link-replace/class-link-matcher.php',
 		'includes/link-replace/class-link-serialized.php',
