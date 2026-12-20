@@ -33,7 +33,7 @@ class EMCP_Tools_Blocksy_Theme_Integration extends EMCP_Tools_Theme_Integration 
     }
     public function execute(string $op,array $args) {
         if(!$this->can_read()) { return new WP_Error('forbidden',__('Blocksy theme access is unavailable.','emcp-tools')); }
-        if($op==='get-context') { return array('theme'=>get_template(),'stylesheet'=>get_stylesheet(),'version'=>wp_get_theme('blocksy')->get('Version'),'companion'=>class_exists('Blocksy\\ExtensionsManager'),'content_blocks'=>post_type_exists('ct_content_block'),'blocks_integration'=>'blocksy-blocks','companion_tools'=>'blocksy-extensions-read, blocksy-content-read'); }
+        if($op==='get-context') { return array('theme'=>get_template(),'stylesheet'=>get_stylesheet(),'version'=>wp_get_theme('blocksy')->get('Version'),'companion'=>class_exists('Blocksy\\ExtensionsManager'),'content_blocks'=>post_type_exists('ct_content_block'),'blocks_integration'=>'blocksy-blocks','companion_tools'=>class_exists('EMCP_Tools_Blocksy_Extensions_Integration')?'blocksy-extensions-read, blocksy-content-read':'EMCP Pro'); }
         if($op==='get-settings') { return $this->settings(); }
         if($op==='get-design-settings') {
             $keys=array('colorPalette','typography','h1Typography','h2Typography','h3Typography','h4Typography','h5Typography','h6Typography','contentAreaSpacing','contentEdgeSpacing','header_placements','footer_placements');
