@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.24.0] - Unreleased
+## [3.24.0] - 2026-12-21
 
 > Enfold: build pages with the theme's own layout builder and change its options (Pro).
 
