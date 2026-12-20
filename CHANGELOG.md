@@ -6,6 +6,8 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 ### Fixed
 
+- **Security: a Contributor could write protected post fields through Create Post and Update Post.** A custom field name with a space or punctuation in front of the underscore passed the check and was then saved as the protected field, Elementor's page data included, so a Contributor could place a script in a draft that runs when an editor previews it. The check now looks at the name that is saved, and names that end up empty or the same as another one are refused. Custom fields registered with their own permission rule keep that rule.
+- **Security: Apply Template copied from pages the user may not read.** An Author could copy the Elementor content of another user's private or draft page into their own. The template must now be readable by the user.
 - **Undoing a settings change no longer warns "This target has changed" when nothing changed.** It happened with settings that hold a number, such as the front page or posts per page, and with number and true/false fields on ACF options pages: the value was compared as a number with the text the database returns. Changes already in History can be undone as well.
 
 ## [3.23.4] - 2026-12-20

@@ -332,15 +332,25 @@ class EMCP_Tools_Content_Abilities {
 	}
 
 	/**
-	 * Validate a meta map against the protected-meta guard.
+	 * The meta map under the keys that will be written, or an error.
 	 *
-	 * @param array $meta
-	 * @return true|\WP_Error
+	 * The protected-meta guard must see the key that reaches the database: sanitize_key()
+	 * turns " _elementor_data" into "_elementor_data", so a check of the key as it was sent
+	 * let a contributor write Elementor data. Write only what this method returns.
+	 *
+	 * @param array $meta Meta map as sent.
+	 * @return array|\WP_Error
 	 */
-	private function reject_protected_meta( array $meta ) {
+	private function checked_meta( array $meta ) {
 		$allowed = (array) apply_filters( 'emcp_tools_content_allowed_protected_meta', array() );
-		foreach ( array_keys( $meta ) as $key ) {
-			$key = (string) $key;
+		$out     = array();
+		foreach ( $meta as $raw => $value ) {
+			$key = sanitize_key( (string) $raw );
+			if ( '' === $key || array_key_exists( $key, $out ) ) {
+				/* translators: %s: meta key */
+				return new \WP_Error( 'invalid_meta_key', sprintf( __( 'The meta key "%s" is empty or the same as another key once it is reduced to lowercase letters, digits, "_" and "-".', 'emcp-tools' ), (string) $raw ) );
+			}
+			$out[ $key ] = $value;
 			if ( in_array( $key, $allowed, true ) ) {
 				continue;
 			}
@@ -348,7 +358,7 @@ class EMCP_Tools_Content_Abilities {
 				return new \WP_Error( 'protected_meta', sprintf( /* translators: %s: meta key */ __( 'Refusing to write protected meta key "%s". Use the featured_image param for thumbnails; Elementor data is never writable here.', 'emcp-tools' ), $key ) );
 			}
 		}
-		return true;
+		return $out;
 	}
 
 	/**
@@ -390,7 +400,13 @@ class EMCP_Tools_Content_Abilities {
 		}
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
 			foreach ( $input['meta'] as $key => $value ) {
-				update_post_meta( $post_id, sanitize_key( $key ), wp_slash( $value ) );
+				$key = (string) $key; // Already checked and normalised by checked_meta().
+				// A key registered with its own auth_callback keeps that rule. Protected keys get here only through the allow filter.
+				if ( ! is_protected_meta( $key, 'post' ) && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
+					$warnings[] = sprintf( 'meta[%s]: not allowed to edit this custom field', $key );
+					continue;
+				}
+				update_post_meta( $post_id, $key, wp_slash( $value ) );
 			}
 		}
 		if ( array_key_exists( 'featured_image', $input ) ) {
@@ -587,9 +603,9 @@ class EMCP_Tools_Content_Abilities {
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
-			$guard = $this->reject_protected_meta( $input['meta'] );
-			if ( is_wp_error( $guard ) ) {
-				return $guard;
+			$input['meta'] = $this->checked_meta( $input['meta'] );
+			if ( is_wp_error( $input['meta'] ) ) {
+				return $input['meta'];
 			}
 		}
 		$terms_guard = $this->authorize_input_terms( $input );
@@ -857,9 +873,9 @@ class EMCP_Tools_Content_Abilities {
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
-			$guard = $this->reject_protected_meta( $input['meta'] );
-			if ( is_wp_error( $guard ) ) {
-				return $guard;
+			$input['meta'] = $this->checked_meta( $input['meta'] );
+			if ( is_wp_error( $input['meta'] ) ) {
+				return $input['meta'];
 			}
 		}
 		$terms_guard = $this->authorize_input_terms( $input );

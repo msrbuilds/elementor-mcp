@@ -331,6 +331,11 @@ class EMCP_Tools_Template_Abilities {
 			return new \WP_Error( 'missing_params', __( 'post_id and template_id are required.', 'emcp-tools' ) );
 		}
 
+		// The shared checks cover post_id only; the source may be another user's private page.
+		if ( false === EMCP_Tools_Post_Read_Access::can_read( $template_id ) ) {
+			return new \WP_Error( 'cannot_read_post', __( 'You are not allowed to read this template.', 'emcp-tools' ), array( 'status' => 403 ) );
+		}
+
 		// Get the template elements.
 		$template_data = $this->data->get_page_data( $template_id );
 
