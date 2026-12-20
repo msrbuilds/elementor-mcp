@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.23.4
+Stable tag: 3.23.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,14 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.23.5 =
+
+Security release: please update, above all if people with a Contributor or Author account work on your site. Found by an external security audit of EMCP Lite.
+
+* Security: Create Post and Update Post could write protected post fields. A user with the Contributor role could write protected post fields, Elementor's page data included, by disguising the name of a custom field, and so place a script in a draft that runs when an editor opens it. The check now looks at the name that is saved. Names that end up empty, or the same as another name in the call, are refused, and custom fields registered with their own permission rule keep that rule.
+* Security: Apply Template copied from pages the user may not read. It checked only the page it writes to, so a user could copy the Elementor content of another user's private or draft page. The template must now be one the user may read.
+* Fixed: Undoing a change to a number setting no longer warns that the setting has changed since, when nothing had.
 
 = 3.23.4 =
 

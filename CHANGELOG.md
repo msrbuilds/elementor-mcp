@@ -2,13 +2,13 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.23.5] - Unreleased
+## [3.23.5] - 2026-12-20
 
-### Fixed
+> Security release: please update, above all if people with a Contributor or Author account work on your site. Found by an external security audit of EMCP Lite.
 
-- **Security: a Contributor could write protected post fields through Create Post and Update Post.** A custom field name with a space or punctuation in front of the underscore passed the check and was then saved as the protected field, Elementor's page data included, so a Contributor could place a script in a draft that runs when an editor previews it. The check now looks at the name that is saved, and names that end up empty or the same as another one are refused. Custom fields registered with their own permission rule keep that rule.
-- **Security: Apply Template copied from pages the user may not read.** An Author could copy the Elementor content of another user's private or draft page into their own. The template must now be readable by the user.
-- **Undoing a settings change no longer warns "This target has changed" when nothing changed.** It happened with settings that hold a number, such as the front page or posts per page, and with number and true/false fields on ACF options pages: the value was compared as a number with the text the database returns. Changes already in History can be undone as well.
+- Security: **Create Post and Update Post could write protected post fields**. A user with the Contributor role could write protected post fields, Elementor's page data included, by disguising the name of a custom field, and so place a script in a draft that runs when an editor opens it. The check now looks at the name that is saved. Names that end up empty, or the same as another name in the call, are refused, and custom fields registered with their own permission rule keep that rule.
+- Security: **Apply Template copied from pages the user may not read**. It checked only the page it writes to, so a user could copy the Elementor content of another user's private or draft page. The template must now be one the user may read.
+- Fixed: **Undoing a settings change could warn that it had changed since, when nothing had**. It happened with settings that hold a number, such as the front page or posts per page, and with number and true/false fields on ACF options pages, because the saved number was compared with the text the database returns. Changes already in History can be undone as well.
 
 ## [3.23.4] - 2026-12-20
 
