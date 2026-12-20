@@ -150,6 +150,7 @@ final class EMCP_Tools_Pro_Loader {
 		// Enfold pages and theme options: undo needs them outside the MCP surface.
 		'includes/enfold/class-enfold-native.php',
 		'includes/enfold/class-enfold-document.php',
+		'includes/enfold/class-enfold-trust.php',
 		'includes/link-replace/class-link-rows.php',
 		'includes/link-replace/class-link-followers.php',
 		'includes/link-replace/class-link-history.php',

@@ -317,6 +317,7 @@ includes/abilities/class-find-replace-abilities.php
 includes/enfold
 includes/enfold/class-enfold-native.php
 includes/enfold/class-enfold-document.php
+includes/enfold/class-enfold-trust.php
 includes/enfold/class-enfold-elements.php
 includes/enfold/enfold-verified.php
 includes/link-replace
