@@ -48,6 +48,16 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @param int $applied Last defaults version applied (0 for a fresh install).
 	 * @return array{add: string[], strip: string[]}
 	 */
+	/**
+	 * Read tools of the integrations that moved from Pro to the free plugin in 3.24.0.
+	 *
+	 * @return string[]
+	 */
+	public static function free_since_324_read_slugs(): array {
+		$slugs = array( 'yoast-read', 'wpforms-read', 'flamingo-read', 'fluentsmtp-read', 'blocksy-theme-read', 'blocksy-blocks-read', 'blocksy-blocks-get-context', 'blocksy-blocks-list-blocks', 'blocksy-blocks-get-block-schema', 'blocksy-blocks-get-post-blocks' );
+		return array_map( static fn( string $slug ): string => 'emcp-tools/' . $slug, $slugs );
+	}
+
 	public function default_disabled_changes( int $applied ): array {
 		$add   = array();
 		$strip = array();
@@ -411,6 +421,14 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-backup';
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
+		}
+		if ( $applied < 82 && ! ( function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code() ) ) {
+			// 3.24.0: Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP became free.
+			// Their tools sat in Pro categories, so step 1 switched all of them off
+			// and an unlicensed site could not switch them on: give such sites the
+			// reads back once. The tools that write stay off; licensed sites keep
+			// whatever they chose.
+			$strip = array_merge( $strip, self::free_since_324_read_slugs() );
 		}
 		if ( $applied < 81 ) {
 			// 3.24.0: every Enfold tool that writes.

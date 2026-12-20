@@ -399,7 +399,7 @@ class EMCP_Tools_Admin {
 	 *
 	 * @since 1.8.0
 	 */
-	const DEFAULTS_VERSION = 81;
+	const DEFAULTS_VERSION = 82;
 
 	/**
 	 * '1' when updates should leave new tools on: the defaults seeding then

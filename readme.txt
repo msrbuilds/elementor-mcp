@@ -225,7 +225,7 @@ Enfold: build pages with the theme's own layout builder and change its options (
 
 * New in Pro: Enfold pages. Read, build and edit pages made with the Enfold theme's layout builder, element by element, with drafts, publishing and exact undo from History. 79 of Enfold's 88 elements can be added and changed; the others can be read, moved and removed. Needs Enfold 8.3.1 or later. The tools that write ship switched off.
 * New in Pro: Enfold theme options. Read and change colours, fonts, header, footer, logo and more by name, with the stylesheet rebuilt and undo from History. API keys and tokens are never shown by these tools.
-* Changed: Blocksy theme settings and Blocksy Blocks, Yoast SEO, WPForms, Flamingo and FluentSMTP are now free (they were Pro). The tools that write ship switched off. Blocksy Companion extensions and Content Blocks stay in Pro.
+* Changed: Blocksy theme settings and Blocksy Blocks, Yoast SEO, WPForms, Flamingo and FluentSMTP are now free (they were Pro). On sites without a Pro licence their read tools are switched on with this update; the tools that write ship switched off. Blocksy Companion extensions and Content Blocks stay in Pro.
 * Changed: Update Post and the block tools refuse the content of pages built with Enfold's layout builder, because visitors would not see the change. Title, status, terms and other fields work as before.
 * Improved: Get Post and List Posts say when a page is built with Enfold's layout builder.
 
