@@ -1,6 +1,6 @@
 <?php
 /**
- * Yoast SEO integration (Pro) — two dispatcher tools (yoast-read / yoast-write)
+ * Yoast SEO integration (free since 3.24.0) — two dispatcher tools (yoast-read / yoast-write)
  * over Yoast's post meta + term option + settings option.
  *
  * Verified live against Yoast SEO 28.0:

@@ -1,6 +1,6 @@
 <?php
 /**
- * WPForms integration (Pro) — two dispatcher tools (wpforms-read /
+ * WPForms integration (free since 3.24.0) — two dispatcher tools (wpforms-read /
  * wpforms-write) over the wpforms() API.
  *
  * Verified live against WPForms Lite 2.0.0.2 (forms/fields/notifications) with

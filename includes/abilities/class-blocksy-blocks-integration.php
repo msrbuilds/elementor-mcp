@@ -1,6 +1,6 @@
 <?php
 /**
- * Blocksy blocks integration (Pro).
+ * Blocksy blocks integration (free since 3.24.0).
  *
  * `blocksy-blocks-read`  : list-blocks, get-block-schema
  * `blocksy-blocks-write` : add-block (insert a blocksy/* block)
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Blocksy block catalog + insertion (Pro).
+ * Blocksy block catalog + insertion.
  */
 class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration {
 
