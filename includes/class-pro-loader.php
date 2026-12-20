@@ -147,6 +147,8 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/find-replace/class-find-replace.php',
 		'includes/find-replace/class-find-replace-history.php',
 		// Link search and replace (3.23.4): the undo runs from the admin History screen.
+		// Enfold pages and theme options: undo needs them outside the MCP surface.
+		'includes/enfold/class-enfold-native.php',
 		'includes/link-replace/class-link-rows.php',
 		'includes/link-replace/class-link-followers.php',
 		'includes/link-replace/class-link-history.php',

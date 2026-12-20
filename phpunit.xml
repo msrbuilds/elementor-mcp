@@ -203,6 +203,9 @@
         <testsuite name="FindReplace">
             <directory>pro/tests/unit/find-replace</directory>
         </testsuite>
+        <testsuite name="Enfold">
+            <directory>pro/tests/unit/enfold</directory>
+        </testsuite>
         <testsuite name="LinkReplace">
             <directory>pro/tests/unit/link-replace</directory>
         </testsuite>
