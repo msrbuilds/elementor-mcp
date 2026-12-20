@@ -294,6 +294,9 @@ class EMCP_Tools_Gutenberg_Abilities {
 		if ( ! $post ) {
 			return array( null, array( 'error' => __( 'Post not found.', 'emcp-tools' ) ) );
 		}
+		if ( EMCP_Tools_Content_Abilities::enfold_page( $post_id ) ) {
+			return array( null, array( 'error' => EMCP_Tools_Content_Abilities::enfold_refusal()->get_error_message() ) );
+		}
 		return array( $post, null );
 	}
 

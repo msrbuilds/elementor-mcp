@@ -729,7 +729,7 @@ class EMCP_Tools_Content_Abilities {
 			'emcp-tools/get-post',
 			array(
 				'label'               => __( 'Get Post', 'emcp-tools' ),
-				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor (edit those with the Elementor tools, not update-post).', 'emcp-tools' ),
+				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor (edit those with the Elementor tools, not update-post); builder is "enfold" for a page built with the Enfold theme\'s layout builder.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_post' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -750,6 +750,7 @@ class EMCP_Tools_Content_Abilities {
 					'terms' => array( 'type' => 'object' ), 'meta' => array( 'type' => 'object' ),
 					'featured_image' => array( 'type' => array( 'object', 'null' ) ),
 					'is_elementor' => array( 'type' => 'boolean' ),
+					'builder' => array( 'type' => 'string' ),
 				) ),
 				'meta'                => array(
 					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
@@ -841,6 +842,29 @@ class EMCP_Tools_Content_Abilities {
 			'meta'           => (object) $meta,
 			'featured_image' => $featured,
 			'is_elementor'   => 'builder' === get_post_meta( $post_id, '_elementor_edit_mode', true ),
+			'builder'        => self::enfold_page( $post_id ) ? 'enfold' : '',
+		);
+	}
+
+	/**
+	 * Whether visitors get this page from Enfold's layout builder. A published builder page shows a
+	 * copy of its own, kept in post meta, so writing post_content would change nothing they see.
+	 *
+	 * @since 3.24.0
+	 */
+	public static function enfold_page( int $post_id ): bool {
+		return 'enfold' === get_template() && 'active' === get_post_meta( $post_id, '_aviaLayoutBuilder_active', true );
+	}
+
+	/** @since 3.24.0 */
+	public static function enfold_refusal(): \WP_Error {
+		$tools = function_exists( 'wp_has_ability' ) && wp_has_ability( 'emcp-tools/enfold-set-layout' );
+		return new \WP_Error(
+			'enfold_builder_page',
+			__( 'This page is built with Enfold\'s layout builder, which shows visitors its own copy of the page. Changing the content here would have no effect for them, so nothing was changed.', 'emcp-tools' ) . ' ' . ( $tools
+				? __( 'Use enfold-get-page and then enfold-update-element or enfold-set-layout. They may have to be switched on in EMCP Tools first.', 'emcp-tools' )
+				: __( 'Edit the page in Enfold\'s layout builder in WordPress. Title, status, terms and other fields can still be changed here.', 'emcp-tools' ) ),
+			array( 'status' => 409 )
 		);
 	}
 
@@ -854,7 +878,7 @@ class EMCP_Tools_Content_Abilities {
 			'emcp-tools/update-post',
 			array(
 				'label'               => __( 'Update Post', 'emcp-tools' ),
-				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, use the Elementor tools for builder pages.', 'emcp-tools' ),
+				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, use the Elementor tools for builder pages. The content of a page built with Enfold\'s layout builder is refused.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_update_post' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
@@ -907,6 +931,9 @@ class EMCP_Tools_Content_Abilities {
 		}
 		if ( ! $this->is_writable_post_type( (string) $post->post_type ) ) {
 			return new \WP_Error( 'invalid_post_type', __( 'That post type is not writable here.', 'emcp-tools' ) );
+		}
+		if ( array_key_exists( 'content', $input ) && self::enfold_page( $post_id ) ) {
+			return self::enfold_refusal();
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
@@ -1138,7 +1165,7 @@ class EMCP_Tools_Content_Abilities {
 			'emcp-tools/list-posts',
 			array(
 				'label'               => __( 'List Posts', 'emcp-tools' ),
-				'description'         => __( 'Lists/searches posts, pages, or any CPT. Filter by type, status, search text, taxonomy term, author, or parent; paginated. Returns compact rows (no content body), call get-post for the full content. The is_elementor flag flags builder pages.', 'emcp-tools' ),
+				'description'         => __( 'Lists/searches posts, pages, or any CPT. Filter by type, status, search text, taxonomy term, author, or parent; paginated. Returns compact rows (no content body), call get-post for the full content. The is_elementor flag flags Elementor pages; builder is "enfold" for pages built with Enfold\'s layout builder.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_posts' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -1239,6 +1266,7 @@ class EMCP_Tools_Content_Abilities {
 				'author_id'    => (int) ( $p->post_author ?? 0 ),
 				'permalink'    => (string) get_permalink( (int) $p->ID ),
 				'is_elementor' => 'builder' === get_post_meta( (int) $p->ID, '_elementor_edit_mode', true ),
+				'builder'      => self::enfold_page( (int) $p->ID ) ? 'enfold' : '',
 			);
 		}
 		return array(
