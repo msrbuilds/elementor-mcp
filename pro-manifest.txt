@@ -316,6 +316,7 @@ includes/find-replace/class-find-replace-scope.php
 includes/abilities/class-find-replace-abilities.php
 includes/enfold
 includes/enfold/class-enfold-native.php
+includes/enfold/class-enfold-document.php
 includes/link-replace
 includes/link-replace/class-link-followers.php
 includes/link-replace/class-link-history.php
