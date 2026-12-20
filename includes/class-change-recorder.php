@@ -370,9 +370,97 @@ class EMCP_Tools_Change_Recorder {
 		$snap = array();
 		sort( $names );
 		foreach ( $names as $n ) {
-			$snap[ (string) $n ] = maybe_serialize( get_option( (string) $n, null ) );
+			$snap[ (string) $n ] = maybe_serialize( self::as_stored( get_option( (string) $n, null ) ) );
 		}
 		return sha1( (string) wp_json_encode( $snap ) );
+	}
+
+	/**
+	 * A value as the next request reads it from the options table.
+	 *
+	 * WordPress keeps a number or boolean it just saved as it is in memory, while the
+	 * table holds text: 12 comes back as '12', true as '1'. Comparing the two as they
+	 * are reads as a change nobody made. Values inside an array keep their type there.
+	 *
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	public static function as_stored( $value ) {
+		return is_scalar( $value ) ? (string) $value : $value;
+	}
+
+	/**
+	 * Whether an entry recorded by 3.23.4 or older still matches its target.
+	 *
+	 * Those hashes hold each number or boolean either as it was saved or as text, so the
+	 * current values are tried in both forms. Every form stands for the same stored value.
+	 *
+	 * @param array  $rb       Rollback ref (`option` or `acf-fields`).
+	 * @param string $expected Recorded hash.
+	 * @return bool
+	 */
+	public static function matches_old_hash( array $rb, string $expected ): bool {
+		$type = (string) ( $rb['type'] ?? '' );
+		if ( 'option' === $type && isset( $rb['option_keys'] ) && is_array( $rb['option_keys'] ) ) {
+			$algo  = 'sha1';
+			$names = $rb['option_keys'];
+			sort( $names );
+			$state = array();
+			foreach ( $names as $name ) {
+				$state[ (string) $name ] = maybe_serialize( get_option( (string) $name, null ) );
+			}
+		} elseif ( 'acf-fields' === $type && function_exists( 'get_field' ) ) {
+			$algo  = 'sha256';
+			$state = self::acf_state( $rb['acf_target'] ?? 0, (array) ( $rb['field_keys'] ?? array() ) );
+		} else {
+			return false;
+		}
+
+		$states = array( $state );
+		foreach ( $state as $key => $value ) {
+			$forms = self::memory_forms( $value );
+			if ( count( $states ) * count( $forms ) > 1024 ) {
+				break;
+			}
+			$next = array();
+			foreach ( $states as $one ) {
+				foreach ( $forms as $form ) {
+					$one[ $key ] = $form;
+					$next[]      = $one;
+				}
+			}
+			$states = $next;
+		}
+		foreach ( $states as $one ) {
+			$json = wp_json_encode( $one );
+			if ( false !== $json && hash_equals( $expected, hash( $algo, $json ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The forms a stored value can have had in the memory of the request that saved it.
+	 *
+	 * @param mixed $value Current value.
+	 * @return array
+	 */
+	private static function memory_forms( $value ): array {
+		if ( ! is_scalar( $value ) ) {
+			return array( $value );
+		}
+		$text  = (string) $value;
+		$forms = array( $text );
+		if ( (string) (int) $text === $text ) {
+			$forms[] = (int) $text;
+		} elseif ( is_numeric( $text ) && (string) (float) $text === $text ) {
+			$forms[] = (float) $text;
+		}
+		if ( '1' === $text || '' === $text ) {
+			$forms[] = '1' === $text;
+		}
+		return $forms;
 	}
 
 	/**
@@ -695,13 +783,18 @@ class EMCP_Tools_Change_Recorder {
 		if ( ! function_exists( 'get_field' ) ) {
 			return '';
 		}
+		$json = wp_json_encode( array_map( array( self::class, 'as_stored' ), self::acf_state( $target, $keys ) ) );
+		return false === $json ? '' : hash( 'sha256', $json );
+	}
+
+	/** Raw ACF values by field key, in a fixed order. */
+	private static function acf_state( $target, array $keys ): array {
 		sort( $keys );
 		$state = array();
 		foreach ( $keys as $key ) {
 			$state[ $key ] = get_field( (string) $key, $target, false );
 		}
-		$json = wp_json_encode( $state );
-		return false === $json ? '' : hash( 'sha256', $json );
+		return $state;
 	}
 
 	/**

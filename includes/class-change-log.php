@@ -1079,7 +1079,7 @@ class EMCP_Tools_Change_Log {
 		if ( '' === $current ) {
 			return new WP_Error( 'conflict', __( 'The current target state could not be verified. The target may have been removed or become unreadable.', 'emcp-tools' ) );
 		}
-		if ( ! hash_equals( $expected, $current ) ) {
+		if ( ! hash_equals( $expected, $current ) && ! EMCP_Tools_Change_Recorder::matches_old_hash( $rb, $expected ) ) {
 			return new WP_Error( 'conflict', __( 'This target has changed since the recorded change. Roll back anyway with force to overwrite the newer state.', 'emcp-tools' ) );
 		}
 		return true;
@@ -1446,7 +1446,7 @@ class EMCP_Tools_Change_Log {
 		}
 		foreach ( $before as $key => $value ) {
 			update_field( (string) $key, wp_slash( $value ), $target );
-			if ( ! function_exists( 'get_field' ) || maybe_serialize( get_field( (string) $key, $target, false ) ) !== maybe_serialize( $value ) ) {
+			if ( ! function_exists( 'get_field' ) || maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( get_field( (string) $key, $target, false ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( $value ) ) ) {
 				return new WP_Error( 'rollback_failed', __( 'Could not restore an ACF field value.', 'emcp-tools' ) );
 			}
 		}
@@ -1475,7 +1475,7 @@ class EMCP_Tools_Change_Log {
 				}
 			} else {
 				update_option( $name, $value );
-				if ( maybe_serialize( get_option( $name ) ) !== maybe_serialize( $value ) ) {
+				if ( maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( get_option( $name ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( $value ) ) ) {
 					return new WP_Error( 'rollback_failed', __( 'Could not restore the option value.', 'emcp-tools' ) );
 				}
 			}

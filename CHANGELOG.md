@@ -2,6 +2,12 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.23.5] - Unreleased
+
+### Fixed
+
+- **Undoing a settings change no longer warns "This target has changed" when nothing changed.** It happened with settings that hold a number, such as the front page or posts per page, and with number and true/false fields on ACF options pages: the value was compared as a number with the text the database returns. Changes already in History can be undone as well.
+
 ## [3.23.4] - 2026-12-20
 
 > Requested by users: change links across the whole site in one run (Pro), and edit single keys of a plugin's settings. The Content Mirror folder moves to a private name: if Git or CI points at it, use the new path.
