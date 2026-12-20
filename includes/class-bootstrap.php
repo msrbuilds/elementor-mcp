@@ -162,6 +162,11 @@ class EMCP_Tools_Bootstrap {
 		'includes/abilities/pods/class-pods-api.php',
 		'includes/abilities/pods/class-pods-writer.php',
 		'includes/abilities/pods/class-pods-integration.php',
+		'includes/abilities/flamingo/class-flamingo-api.php',
+		'includes/abilities/flamingo/class-flamingo-writer.php',
+		'includes/abilities/flamingo/class-flamingo-integration.php',
+		'includes/abilities/fluentsmtp/class-fluentsmtp-api.php',
+		'includes/abilities/fluentsmtp/class-fluentsmtp-integration.php',
 		'includes/class-management-policy.php',
 		'includes/class-management-access.php',
 		'includes/class-mcp-request-log.php',
@@ -512,6 +517,7 @@ class EMCP_Tools_Bootstrap {
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Redirection_Writer' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Cptui_Writer' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Pods_Writer' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Flamingo_Writer' );
 		add_action( 'init', array( 'EMCP_Tools_Nav_Menu_Shortcode', 'register' ) );
 		// Translations shipped in the plugin's own languages/ folder (the plugin is not
 		// on translate.wordpress.org, so just-in-time loading would never find them).
@@ -604,9 +610,14 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/blocks-catalog/class-kadence-blocks-catalog.php';
 		require_once EMCP_TOOLS_DIR . 'includes/blocks-catalog/class-kadence-pattern-library.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-kadence-blocks-integration.php';
+		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-blocksy-theme-integration.php';
+		require_once EMCP_TOOLS_DIR . 'includes/blocks-catalog/class-blocksy-blocks-catalog.php';
+		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-blocksy-blocks-integration.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/forms/class-cf7-integration.php';
+		require_once EMCP_TOOLS_DIR . 'includes/abilities/forms/class-wpforms-integration.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/seo/class-slimseo-integration.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/seo/class-visibility-integration.php';
+		require_once EMCP_TOOLS_DIR . 'includes/abilities/seo/class-yoast-integration.php';
 		require_once EMCP_TOOLS_DIR . 'includes/performance/class-performance-finding.php';
 		require_once EMCP_TOOLS_DIR . 'includes/performance/class-performance-server-audit.php';
 		require_once EMCP_TOOLS_DIR . 'includes/performance/class-performance-page-audit.php';

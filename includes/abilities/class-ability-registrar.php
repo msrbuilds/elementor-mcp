@@ -282,11 +282,11 @@ class EMCP_Tools_Ability_Registrar {
 			$litespeed = new EMCP_Tools_Litespeed_Integration(); $litespeed->register();
 			$this->ability_names = array_merge( $this->ability_names, $litespeed->get_ability_names() );
 		}
-		if ( class_exists( 'EMCP_Tools_Flamingo_Integration' ) && EMCP_Tools_Flamingo_Api::licensed() && EMCP_Tools_Flamingo_Api::active() ) {
+		if ( class_exists( 'EMCP_Tools_Flamingo_Integration' ) && EMCP_Tools_Flamingo_Api::active() ) {
 			$flamingo = new EMCP_Tools_Flamingo_Integration(); $flamingo->register();
 			$this->ability_names = array_merge( $this->ability_names, $flamingo->get_ability_names() );
 		}
-		if ( class_exists( 'EMCP_Tools_Fluentsmtp_Integration' ) && EMCP_Tools_Fluentsmtp_Api::licensed() && EMCP_Tools_Fluentsmtp_Api::active() ) {
+		if ( class_exists( 'EMCP_Tools_Fluentsmtp_Integration' ) && EMCP_Tools_Fluentsmtp_Api::active() ) {
 			$fluentsmtp = new EMCP_Tools_Fluentsmtp_Integration(); $fluentsmtp->register();
 			$this->ability_names = array_merge( $this->ability_names, $fluentsmtp->get_ability_names() );
 		}
@@ -496,15 +496,16 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $metabox->get_ability_names() );
 		}
 
-		// Forms-tab integrations. CF7 is free; the five entry-storing plugins are
-		// Pro. Each registers only when its plugin is active (is_available()).
+		// Forms-tab integrations. CF7 and WPForms (since 3.24.0) are free; the other
+		// entry-storing plugins are Pro. Each registers only when its plugin is active.
 		$form_integrations = array();
-		if ( class_exists( 'EMCP_Tools_CF7_Integration' ) ) {
-			$form_integrations[] = new EMCP_Tools_CF7_Integration();
+		foreach ( array( 'EMCP_Tools_CF7_Integration', 'EMCP_Tools_WPForms_Integration' ) as $emcp_form_class ) {
+			if ( class_exists( $emcp_form_class ) ) {
+				$form_integrations[] = new $emcp_form_class();
+			}
 		}
 		if ( function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code() ) {
 			foreach ( array(
-				'EMCP_Tools_WPForms_Integration',
 				'EMCP_Tools_GravityForms_Integration',
 				'EMCP_Tools_FluentForms_Integration',
 				'EMCP_Tools_NinjaForms_Integration',
@@ -525,8 +526,8 @@ class EMCP_Tools_Ability_Registrar {
 			}
 		}
 
-		// SEO-plugin integrations. Slim SEO is free; the other 6 are Pro. Each
-		// registers only when its SEO plugin is active.
+		// SEO-plugin integrations. Slim SEO, Visibility and Yoast (since 3.24.0) are
+		// free; the other five are Pro. Each registers only when its SEO plugin is active.
 		$seo_integrations = array();
 		if ( class_exists( 'EMCP_Tools_SlimSEO_Integration' ) ) {
 			$seo_integrations[] = new EMCP_Tools_SlimSEO_Integration();
@@ -534,9 +535,11 @@ class EMCP_Tools_Ability_Registrar {
 		if ( class_exists( 'EMCP_Tools_Visibility_Integration' ) ) {
 			$seo_integrations[] = new EMCP_Tools_Visibility_Integration();
 		}
+		if ( class_exists( 'EMCP_Tools_Yoast_Integration' ) ) {
+			$seo_integrations[] = new EMCP_Tools_Yoast_Integration();
+		}
 		if ( function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code() ) {
 			foreach ( array(
-				'EMCP_Tools_Yoast_Integration',
 				'EMCP_Tools_RankMath_Integration',
 				'EMCP_Tools_AIOSEO_Integration',
 				'EMCP_Tools_SeoPress_Integration',
@@ -671,7 +674,7 @@ class EMCP_Tools_Ability_Registrar {
 		if ( class_exists( 'EMCP_Tools_Enfold_Theme_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Enfold_Theme_Integration();
 		}
-		// Blocksy blocks register independently above; theme and Companion have separate tools.
+		// Blocksy blocks register independently above; theme (free since 3.24.0) and Companion (Pro) have separate tools.
 		if ( class_exists( 'EMCP_Tools_Blocksy_Theme_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Blocksy_Theme_Integration();
 		}

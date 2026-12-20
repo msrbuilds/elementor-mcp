@@ -121,7 +121,7 @@ class EMCP_Tools_Block_Pack_Integration {
             $api=new self($id);
             foreach($api->definitions() as $slug=>$d) {
                 $key=$id.'_'.strtolower($d[0]);
-                if(!isset($out[$key])) { $out[$key]=array('platform'=>$id,'label'=>$pack['label'].': '.$d[0],'pro'=>in_array($id,array('generateblocks','blocksy-blocks'),true),'tools'=>array()); }
+                if(!isset($out[$key])) { $out[$key]=array('platform'=>$id,'label'=>$pack['label'].': '.$d[0],'pro'=>$id==='generateblocks','tools'=>array()); }
                 $out[$key]['tools']['emcp-tools/'.$id.'-'.$slug]=array('label'=>ucwords(str_replace('-',' ',$slug)),'description'=>$d[2],'badges'=>$d[1]?array():array('read-only'),'available'=>EMCP_Tools_Page_Builders::available($id),'requires'=>array('name'=>$pack['label'],'kind'=>'plugin'));
             }
         }

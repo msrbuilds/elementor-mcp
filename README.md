@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-8892BF.svg)](https://php.net)
 [![WordPress](https://img.shields.io/badge/WordPress-%3E%3D6.9-21759B.svg)](https://wordpress.org)
-[![Free MCP Tools](https://img.shields.io/badge/Free_MCP_Tools-251-orange.svg)](https://emcptools.com/docs/tools/overview/)
+[![Free MCP Tools](https://img.shields.io/badge/Free_MCP_Tools-271-orange.svg)](https://emcptools.com/docs/tools/overview/)
 [![Total MCP Tools with Pro](https://img.shields.io/badge/Total_MCP_Tools_with_Pro-657-blue.svg)](https://emcptools.com/free-vs-pro/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![GitHub Issues](https://img.shields.io/github/issues/msrbuilds/elementor-mcp)](https://github.com/msrbuilds/elementor-mcp/issues)
@@ -33,7 +33,7 @@ EMCP Tools is a WordPress plugin that exposes your site as **[MCP](https://model
 
 ## What it does
 
-**251 Free tools, 657 total with Pro.** These are catalog totals across all supported integrations, including 406 Pro tools. The tools available to your AI client depend on your installed plugins, selected builder, and enabled tools. See the [tool catalog](https://emcptools.com/tools/) for every tool and what it needs.
+**271 Free tools, 657 total with Pro.** These are catalog totals across all supported integrations, including 386 Pro tools. The tools available to your AI client depend on your installed plugins, selected builder, and enabled tools. See the [tool catalog](https://emcptools.com/tools/) for every tool and what it needs.
 
 **Build pages.** Dedicated integrations cover Elementor, Bricks, Breakdance, Avada, Divi 5, Thrive Architect, Oxygen, Kirki, WPBakery, Beaver Builder, BeBuilder, Visual Composer, Flatsome and Enfold (from 3.24.0), and in 3.22.0 the Uncode theme, with its own elements, Wireframes sections and theme options. Select one standalone builder while Gutenberg stays available. Spectra, Kadence Blocks, GenerateBlocks, Blocksy Blocks and Otter Blocks have independent toggles. Pro adapters expose native features verified on their tested vendor versions and accept later releases; see each bundled skill for scope and limitations. The Pro Templates library offers ready-made Elementor and, from 3.22.0, Bricks page designs.
 
@@ -41,7 +41,7 @@ EMCP Tools is a WordPress plugin that exposes your site as **[MCP](https://model
 
 **Understand and undo.** One-call page snapshots, public front-end HTML inspection, content search across your own pages and templates, a change ledger with rollback, and read-only performance and security scans that return a scored report.
 
-**Speak your plugins.** Integrations that register only when the plugin is active: ACF, Meta Box, WooCommerce, 8 form builders, 7 SEO plugins, and the Elementor addon packs. New in 3.21.1, free: Redirection, Custom Post Type UI, Pods, WP Mail SMTP, LiteSpeed Cache and Wordfence; in Pro: FluentSMTP, Flamingo, Site Kit and Ultimate Member. Pro also covers Polylang, TranslatePress, TablePress, Tutor LMS, LifterLMS, The Events Calendar, Amelia, FluentCRM, MailPoet and FunnelKit. See the [integrations directory](https://emcptools.com/integrations/).
+**Speak your plugins.** Integrations that register only when the plugin is active: ACF, Meta Box, WooCommerce, 8 form builders, 7 SEO plugins, and the Elementor addon packs. New in 3.21.1, free: Redirection, Custom Post Type UI, Pods, WP Mail SMTP, LiteSpeed Cache and Wordfence; in Pro: Site Kit and Ultimate Member. Free since 3.24.0: Yoast SEO, WPForms, Flamingo, FluentSMTP, Blocksy theme settings and Blocksy Blocks. Pro also covers Polylang, TranslatePress, TablePress, Tutor LMS, LifterLMS, The Events Calendar, Amelia, FluentCRM, MailPoet and FunnelKit. See the [integrations directory](https://emcptools.com/integrations/).
 
 **Animate with GSAP.** Pro includes an opt-in local GSAP 3.15.0 integration: core plus all 24 distributed plugins, stable WordPress handles, context and per-plugin switches, and MCP read/write management.
 

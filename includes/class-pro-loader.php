@@ -38,8 +38,6 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/sitekit/class-sitekit-api.php',
 		'includes/abilities/sitekit/class-sitekit-search-console-api.php',
 		'includes/abilities/ultimate-member/class-ultimate-member-writer.php',
-		'includes/abilities/flamingo/class-flamingo-api.php',
-		'includes/abilities/flamingo/class-flamingo-writer.php',
 		'includes/class-sandbox-template-compiler.php',
 		// Runtime, not MCP surface: generated widgets call it on every front-end render.
 		'includes/class-widget-query.php',
@@ -69,7 +67,7 @@ final class EMCP_Tools_Pro_Loader {
 		// stays on the generic add-free-widget tool).
 		// SEO integrations (Pro adapters; the base + Slim SEO are free-tree).
 		// GeneratePress + GenerateBlocks theme integration (Pro).
-		// Blocksy theme integration (Pro): blocks + Companion extensions.
+		// Blocksy Companion extensions and Content Blocks (Pro); the theme settings and blocks are free since 3.24.0.
 		'includes/class-skill-catalog.php',
 		'includes/skills/class-custom-skills.php',
 		'includes/class-page-snapshot-pro.php',
@@ -192,9 +190,6 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/ultimate-member/class-ultimate-member-integration.php',
 		'includes/abilities/sitekit/class-sitekit-integration.php',
 		'includes/abilities/sitekit/class-sitekit-search-console.php',
-		'includes/abilities/flamingo/class-flamingo-integration.php',
-		'includes/abilities/fluentsmtp/class-fluentsmtp-api.php',
-		'includes/abilities/fluentsmtp/class-fluentsmtp-integration.php',
 		'includes/class-color-contrast.php',
 		'includes/class-content-extractor.php',
 		'includes/class-seo-meta.php',
@@ -304,7 +299,6 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/mailpoet/class-mailpoet-api.php',
 		'includes/abilities/mailpoet/class-mailpoet-writer.php',
 		'includes/abilities/mailpoet/class-mailpoet-integration.php',
-		'includes/abilities/forms/class-wpforms-integration.php',
 		'includes/abilities/forms/class-gravityforms-integration.php',
 		'includes/abilities/forms/class-fluentforms-integration.php',
 		'includes/abilities/forms/class-ninjaforms-integration.php',
@@ -316,7 +310,6 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/addons/class-essential-addons-integration.php',
 		'includes/abilities/addons/class-premium-addons-integration.php',
 		'includes/abilities/addons/class-uae-integration.php',
-		'includes/abilities/seo/class-yoast-integration.php',
 		'includes/abilities/seo/class-rankmath-redirects.php',
 		'includes/abilities/seo/class-rankmath-integration.php',
 		'includes/abilities/seo/class-aioseo-integration.php',
@@ -325,10 +318,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/seo/class-surerank-integration.php',
 		'includes/blocks-catalog/class-generateblocks-catalog.php',
 		'includes/abilities/class-generateblocks-integration.php',
-		'includes/blocks-catalog/class-blocksy-blocks-catalog.php',
-		'includes/abilities/class-blocksy-blocks-integration.php',
 		'includes/abilities/class-blocksy-extensions-integration.php',
-		'includes/abilities/class-blocksy-theme-integration.php',
 		'includes/abilities/class-blocksy-content-integration.php',
 		'includes/abilities/class-betheme-integration.php',
 		'includes/bricks/class-bricks-tree.php',
@@ -613,7 +603,6 @@ final class EMCP_Tools_Pro_Loader {
 		if ( class_exists( 'EMCP_Tools_Uncode_Receipts' ) && 'uncode' === get_template() ) { EMCP_Tools_Uncode_Receipts::boot(); }
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Uncode_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Ultimate_Member_Writer' );
-		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Flamingo_Writer' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Bricks_Template_History', array( array( 'emcp_tools_template_image_sizes', 'generate_image_sizes', 10, 1 ) ) );
 		// AI Chat runtime wiring now lives in EMCP_Tools_AI_Chat_Module::register(),
 		// booted by the modules registry only when the module is active.

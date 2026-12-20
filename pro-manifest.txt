@@ -76,7 +76,6 @@ assets/css/editor.css
 assets/emcp-prompts-v1.zip
 tests
 tools
-includes/abilities/forms/class-wpforms-integration.php
 includes/abilities/forms/class-gravityforms-integration.php
 includes/abilities/forms/class-fluentforms-integration.php
 includes/abilities/forms/class-ninjaforms-integration.php
@@ -88,7 +87,6 @@ includes/abilities/addons/class-addon-pack-integration.php
 includes/abilities/addons/class-essential-addons-integration.php
 includes/abilities/addons/class-premium-addons-integration.php
 includes/abilities/addons/class-uae-integration.php
-includes/abilities/seo/class-yoast-integration.php
 includes/abilities/seo/class-rankmath-integration.php
 includes/abilities/seo/class-rankmath-redirects.php
 includes/abilities/seo/class-aioseo-integration.php
@@ -97,8 +95,6 @@ includes/abilities/seo/class-seoframework-integration.php
 includes/abilities/seo/class-surerank-integration.php
 includes/blocks-catalog/class-generateblocks-catalog.php
 includes/abilities/class-generateblocks-integration.php
-includes/blocks-catalog/class-blocksy-blocks-catalog.php
-includes/abilities/class-blocksy-blocks-integration.php
 includes/abilities/class-blocksy-extensions-integration.php
 includes/abilities/class-betheme-integration.php
 includes/bricks/class-bricks-tree.php
@@ -186,7 +182,6 @@ includes/abilities/class-wpbakery-integration.php
 includes/beaver/class-beaver-document.php
 includes/abilities/class-beaver-integration.php
 
-includes/abilities/class-blocksy-theme-integration.php
 includes/abilities/class-blocksy-content-integration.php
 includes/abilities/class-visual-composer-integration.php
 includes/abilities/class-otter-integration.php
@@ -358,11 +353,6 @@ includes/admin/class-pro-usage.php
 # Pro admin screen bundles and sources (admin redesign)
 assets/admin/build-pro
 admin-src-pro
-includes/abilities/fluentsmtp/class-fluentsmtp-api.php
-includes/abilities/fluentsmtp/class-fluentsmtp-integration.php
-includes/abilities/flamingo/class-flamingo-api.php
-includes/abilities/flamingo/class-flamingo-writer.php
-includes/abilities/flamingo/class-flamingo-integration.php
 includes/abilities/ultimate-member/class-ultimate-member-api.php
 includes/abilities/ultimate-member/class-ultimate-member-writer.php
 includes/abilities/ultimate-member/class-ultimate-member-integration.php
