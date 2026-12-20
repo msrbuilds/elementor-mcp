@@ -3087,6 +3087,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 		}
 		if (class_exists('EMCP_Tools_Beaver_Integration')) { $tools=array_merge($tools,EMCP_Tools_Beaver_Integration::admin_categories()); }
 		if (class_exists('EMCP_Tools_Visual_Composer_Integration')) { $tools=array_merge($tools,EMCP_Tools_Visual_Composer_Integration::admin_categories()); }
+		if (class_exists('EMCP_Tools_Enfold_Integration')) { $tools=array_merge($tools,EMCP_Tools_Enfold_Integration::admin_categories()); }
 		if (class_exists('EMCP_Tools_WPBakery_Integration')) { $tools=array_merge($tools,EMCP_Tools_WPBakery_Integration::admin_categories()); }
 		if (class_exists('EMCP_Tools_Kirki_Integration')) { $tools=array_merge($tools,EMCP_Tools_Kirki_Integration::admin_categories()); }
 		if (class_exists('EMCP_Tools_Oxygen_Integration')) { $tools=array_merge($tools,EMCP_Tools_Oxygen_Integration::admin_categories()); }

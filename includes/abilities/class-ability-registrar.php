@@ -581,6 +581,13 @@ class EMCP_Tools_Ability_Registrar {
 			$this->ability_names = array_merge( $this->ability_names, $flatsome->get_ability_names() );
 		}
 
+		if ( EMCP_Tools_Page_Builders::enabled( 'enfold' ) ) {
+			$enfold = new EMCP_Tools_Enfold_Integration();
+			EMCP_Tools_Page_Builders::$registering = 'enfold';
+			try { $enfold->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			$this->ability_names = array_merge( $this->ability_names, $enfold->get_ability_names() );
+		}
+
 		if ( EMCP_Tools_Page_Builders::enabled( 'beaver' ) ) {
 			$beaver = new EMCP_Tools_Beaver_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'beaver';

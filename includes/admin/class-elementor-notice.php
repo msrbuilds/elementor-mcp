@@ -43,7 +43,7 @@ class EMCP_Tools_Elementor_Notice {
 		if ( ! $screen || false === strpos( $screen->id, 'emcp-tools' ) ) {
 			return false;
 		}
-		if ( class_exists( 'EMCP_Tools_Page_Builders' ) && in_array( EMCP_Tools_Page_Builders::selected(), array( 'bricks', 'bebuilder', 'breakdance', 'avada' ), true ) ) {
+		if ( class_exists( 'EMCP_Tools_Page_Builders' ) && in_array( EMCP_Tools_Page_Builders::selected(), array( 'bricks', 'bebuilder', 'breakdance', 'avada', 'enfold' ), true ) ) {
 			return false;
 		}
 		// Admins only.

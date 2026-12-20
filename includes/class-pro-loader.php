@@ -147,13 +147,17 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/find-replace/class-find-replace.php',
 		'includes/find-replace/class-find-replace-history.php',
 		// Link search and replace (3.23.4): the undo runs from the admin History screen.
+		'includes/link-replace/class-link-rows.php',
+		'includes/link-replace/class-link-followers.php',
+		'includes/link-replace/class-link-history.php',
 		// Enfold pages and theme options: undo needs them outside the MCP surface.
 		'includes/enfold/class-enfold-native.php',
 		'includes/enfold/class-enfold-document.php',
 		'includes/enfold/class-enfold-trust.php',
-		'includes/link-replace/class-link-rows.php',
-		'includes/link-replace/class-link-followers.php',
-		'includes/link-replace/class-link-history.php',
+		'includes/enfold/class-enfold-rows.php',
+		'includes/enfold/class-enfold-saver.php',
+		'includes/enfold/class-enfold-history.php',
+		'includes/enfold/class-enfold-lifecycle.php',
 		// Tutor LMS (3.19.0): History undoes outside the MCP surface; the lesson guard runs on every save.
 		'includes/abilities/class-captured-json.php',
 		'includes/abilities/tutor/class-tutor-history.php',
@@ -223,6 +227,9 @@ final class EMCP_Tools_Pro_Loader {
 		// Link search and replace (3.23.4).
 		// Enfold tools.
 		'includes/enfold/class-enfold-elements.php',
+		'includes/enfold/class-enfold-edits.php',
+		'includes/enfold/class-enfold-page-view.php',
+		'includes/abilities/class-enfold-integration.php',
 		'includes/link-replace/class-link-pairs.php',
 		'includes/link-replace/class-link-matcher.php',
 		'includes/link-replace/class-link-serialized.php',
@@ -629,6 +636,7 @@ final class EMCP_Tools_Pro_Loader {
 		// Find and replace History (3.23.0): undo from the admin History screen and WP-CLI.
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Find_Replace_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Link_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Enfold_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Polylang_Sync_Guard' );
 
 		// TranslatePress (3.19.0): string and settings undo on every request, and the render guard

@@ -318,8 +318,15 @@ includes/enfold
 includes/enfold/class-enfold-native.php
 includes/enfold/class-enfold-document.php
 includes/enfold/class-enfold-trust.php
+includes/enfold/class-enfold-rows.php
+includes/enfold/class-enfold-saver.php
+includes/enfold/class-enfold-history.php
+includes/enfold/class-enfold-lifecycle.php
 includes/enfold/class-enfold-elements.php
+includes/enfold/class-enfold-edits.php
+includes/enfold/class-enfold-page-view.php
 includes/enfold/enfold-verified.php
+includes/abilities/class-enfold-integration.php
 includes/link-replace
 includes/link-replace/class-link-followers.php
 includes/link-replace/class-link-history.php
