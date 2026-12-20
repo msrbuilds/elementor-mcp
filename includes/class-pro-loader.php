@@ -158,6 +158,9 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/enfold/class-enfold-saver.php',
 		'includes/enfold/class-enfold-history.php',
 		'includes/enfold/class-enfold-lifecycle.php',
+		'includes/enfold/class-enfold-options.php',
+		'includes/enfold/class-enfold-css.php',
+		'includes/enfold/class-enfold-option-writer.php',
 		// Tutor LMS (3.19.0): History undoes outside the MCP surface; the lesson guard runs on every save.
 		'includes/abilities/class-captured-json.php',
 		'includes/abilities/tutor/class-tutor-history.php',
@@ -637,6 +640,7 @@ final class EMCP_Tools_Pro_Loader {
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Find_Replace_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Link_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Enfold_History' );
+		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Enfold_Option_Writer' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Polylang_Sync_Guard' );
 
 		// TranslatePress (3.19.0): string and settings undo on every request, and the render guard

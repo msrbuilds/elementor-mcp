@@ -322,6 +322,9 @@ includes/enfold/class-enfold-rows.php
 includes/enfold/class-enfold-saver.php
 includes/enfold/class-enfold-history.php
 includes/enfold/class-enfold-lifecycle.php
+includes/enfold/class-enfold-options.php
+includes/enfold/class-enfold-css.php
+includes/enfold/class-enfold-option-writer.php
 includes/enfold/class-enfold-elements.php
 includes/enfold/class-enfold-edits.php
 includes/enfold/class-enfold-page-view.php
