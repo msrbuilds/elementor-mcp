@@ -1446,7 +1446,7 @@ class EMCP_Tools_Change_Log {
 		}
 		foreach ( $before as $key => $value ) {
 			update_field( (string) $key, wp_slash( $value ), $target );
-			if ( ! function_exists( 'get_field' ) || maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( get_field( (string) $key, $target, false ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( $value ) ) ) {
+			if ( ! function_exists( 'get_field' ) || maybe_serialize( EMCP_Tools_Change_Recorder::as_stored_deep( get_field( (string) $key, $target, false ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored_deep( $value ) ) ) {
 				return new WP_Error( 'rollback_failed', __( 'Could not restore an ACF field value.', 'emcp-tools' ) );
 			}
 		}
@@ -1527,6 +1527,15 @@ class EMCP_Tools_Change_Log {
 		$before  = ( isset( $rb['before'] ) && is_array( $rb['before'] ) ) ? $rb['before'] : array();
 		if ( $post_id <= 0 || ! get_post( $post_id ) ) {
 			return new WP_Error( 'rollback_failed', __( 'The post no longer exists.', 'emcp-tools' ) );
+		}
+		// Entries up to 3.23.4 name a mixed-case key in lowercase and took its value for absent. The database
+		// ignores case, so "delete eventdate" would remove the owner's "eventDate".
+		$names = array_map( 'strval', array_keys( (array) get_post_meta( $post_id ) ) );
+		foreach ( (array) ( $before['meta'] ?? array() ) as $key => $value ) {
+			if ( '__DELETE__' === $value && ! in_array( (string) $key, $names, true ) && in_array( strtolower( (string) $key ), array_map( 'strtolower', $names ), true ) ) {
+				/* translators: %s: custom field name */
+				return new WP_Error( 'snapshot_incomplete', sprintf( __( 'This entry did not record the earlier value of the custom field "%s". Nothing was changed.', 'emcp-tools' ), (string) $key ) );
+			}
 		}
 		$fields = ( isset( $before['fields'] ) && is_array( $before['fields'] ) ) ? $before['fields'] : array();
 		if ( ! empty( $fields ) ) {

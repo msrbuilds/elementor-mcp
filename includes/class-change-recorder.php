@@ -390,6 +390,24 @@ class EMCP_Tools_Change_Recorder {
 	}
 
 	/**
+	 * as_stored() at every level: ACF keeps each sub-field of a group or repeater in an option of its own.
+	 *
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	public static function as_stored_deep( $value ) {
+		return is_array( $value ) ? array_map( array( self::class, 'as_stored_deep' ), $value ) : self::as_stored( $value );
+	}
+
+	/** Every whole number in text back to a number, at every level: what the request that saved them saw. */
+	private static function with_numbers( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( array( self::class, 'with_numbers' ), $value );
+		}
+		return is_string( $value ) && (string) (int) $value === $value ? (int) $value : $value;
+	}
+
+	/**
 	 * Whether an entry recorded by 3.23.4 or older still matches its target.
 	 *
 	 * Those hashes hold each number or boolean either as it was saved or as text, so the
@@ -414,6 +432,12 @@ class EMCP_Tools_Change_Recorder {
 			$state = self::acf_state( $rb['acf_target'] ?? 0, (array) ( $rb['field_keys'] ?? array() ) );
 		} else {
 			return false;
+		}
+
+		// All numbers at once first: the combinations below stop growing at 1024.
+		$json = wp_json_encode( self::with_numbers( $state ) );
+		if ( false !== $json && hash_equals( $expected, hash( $algo, $json ) ) ) {
+			return true;
 		}
 
 		$states = array( $state );
@@ -783,7 +807,7 @@ class EMCP_Tools_Change_Recorder {
 		if ( ! function_exists( 'get_field' ) ) {
 			return '';
 		}
-		$json = wp_json_encode( array_map( array( self::class, 'as_stored' ), self::acf_state( $target, $keys ) ) );
+		$json = wp_json_encode( self::as_stored_deep( self::acf_state( $target, $keys ) ) );
 		return false === $json ? '' : hash( 'sha256', $json );
 	}
 

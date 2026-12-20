@@ -332,33 +332,70 @@ class EMCP_Tools_Content_Abilities {
 	}
 
 	/**
-	 * The meta map under the keys that will be written, or an error.
+	 * The meta map under the keys that will be written, or an error. Write only what it returns.
 	 *
 	 * The protected-meta guard must see the key that reaches the database: sanitize_key()
 	 * turns " _elementor_data" into "_elementor_data", so a check of the key as it was sent
-	 * let a contributor write Elementor data. Write only what this method returns.
+	 * let a contributor write Elementor data.
 	 *
-	 * @param array $meta Meta map as sent.
+	 * @param array  $meta      Meta map as sent.
+	 * @param string $post_type Post type.
+	 * @param int    $post_id   The post, or 0 while it does not exist yet.
 	 * @return array|\WP_Error
 	 */
-	private function checked_meta( array $meta ) {
+	private function checked_meta( array $meta, string $post_type, int $post_id = 0 ) {
 		$allowed = (array) apply_filters( 'emcp_tools_content_allowed_protected_meta', array() );
+		$known   = $this->known_meta_keys( $allowed, $post_type, $post_id );
 		$out     = array();
 		foreach ( $meta as $raw => $value ) {
-			$key = sanitize_key( (string) $raw );
-			if ( '' === $key || array_key_exists( $key, $out ) ) {
+			$raw   = (string) $raw;
+			$plain = sanitize_key( $raw );
+			$key   = in_array( $raw, $known, true ) ? $raw : ( $known[ self::same_meta_key( $plain ) ] ?? $plain );
+			if ( '' === $plain || array_key_exists( $key, $out ) ) {
 				/* translators: %s: meta key */
-				return new \WP_Error( 'invalid_meta_key', sprintf( __( 'The meta key "%s" is empty or the same as another key once it is reduced to lowercase letters, digits, "_" and "-".', 'emcp-tools' ), (string) $raw ) );
+				return new \WP_Error( 'invalid_meta_key', sprintf( __( 'The meta key "%s" is empty or the same as another key once it is reduced to lowercase letters, digits, "_" and "-".', 'emcp-tools' ), $raw ) );
 			}
 			$out[ $key ] = $value;
 			if ( in_array( $key, $allowed, true ) ) {
 				continue;
 			}
-			if ( '_' === substr( $key, 0, 1 ) || is_protected_meta( $key, 'post' ) ) {
-				return new \WP_Error( 'protected_meta', sprintf( /* translators: %s: meta key */ __( 'Refusing to write protected meta key "%s". Use the featured_image param for thumbnails; Elementor data is never writable here.', 'emcp-tools' ), $key ) );
+			if ( '_' === $plain[0] || '_' === substr( $key, 0, 1 ) || is_protected_meta( $key, 'post' ) || is_protected_meta( $plain, 'post' ) ) {
+				return new \WP_Error( 'protected_meta', sprintf( /* translators: %s: meta key */ __( 'Refusing to write protected meta key "%s". Use the featured_image param for thumbnails; Elementor data is never writable here.', 'emcp-tools' ), $plain ) );
+			}
+			// A key registered with its own auth_callback keeps that rule; checked here so a refusal changes nothing.
+			if ( $post_id && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
+				/* translators: %s: meta key */
+				return new \WP_Error( 'cannot_edit_meta', sprintf( __( 'You are not allowed to edit the custom field "%s".', 'emcp-tools' ), $key ), array( 'status' => 403 ) );
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The spellings in use, by same_meta_key(): keys the post has, registered keys and keys of the allow filter.
+	 *
+	 * The database compares keys without case or accents, while WordPress looks up a key's own permission
+	 * rule, and its value for History, by the exact name. Writing "secretprice" changed the row
+	 * "secretPrice" without asking its rule, so a key is written the way it is already spelt.
+	 *
+	 * @param array  $allowed   Keys of the allow filter.
+	 * @param string $post_type Post type.
+	 * @param int    $post_id   Post id or 0.
+	 * @return array<string,string>
+	 */
+	private function known_meta_keys( array $allowed, string $post_type, int $post_id ): array {
+		$keys  = $post_id ? array_keys( (array) get_post_meta( $post_id ) ) : array();
+		$keys  = array_merge( $keys, array_keys( get_registered_meta_keys( 'post', $post_type ) ), array_keys( get_registered_meta_keys( 'post' ) ), $allowed );
+		$known = array();
+		foreach ( $keys as $key ) {
+			$known += array( self::same_meta_key( (string) $key ) => (string) $key );
+		}
+		return $known;
+	}
+
+	/** What the database treats as one key: no case, no accents, no trailing spaces. */
+	private static function same_meta_key( string $key ): string {
+		return strtolower( remove_accents( rtrim( $key ) ) );
 	}
 
 	/**
@@ -400,8 +437,8 @@ class EMCP_Tools_Content_Abilities {
 		}
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
 			foreach ( $input['meta'] as $key => $value ) {
-				$key = (string) $key; // Already checked and normalised by checked_meta().
-				// A key registered with its own auth_callback keeps that rule. Protected keys get here only through the allow filter.
+				$key = (string) $key; // The exact key checked_meta() returned.
+				// A new post had no id to ask for before. Protected keys get here only through the allow filter.
 				if ( ! is_protected_meta( $key, 'post' ) && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
 					$warnings[] = sprintf( 'meta[%s]: not allowed to edit this custom field', $key );
 					continue;
@@ -603,7 +640,7 @@ class EMCP_Tools_Content_Abilities {
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
-			$input['meta'] = $this->checked_meta( $input['meta'] );
+			$input['meta'] = $this->checked_meta( $input['meta'], $post_type );
 			if ( is_wp_error( $input['meta'] ) ) {
 				return $input['meta'];
 			}
@@ -873,7 +910,7 @@ class EMCP_Tools_Content_Abilities {
 		}
 
 		if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
-			$input['meta'] = $this->checked_meta( $input['meta'] );
+			$input['meta'] = $this->checked_meta( $input['meta'], (string) $post->post_type, $post_id );
 			if ( is_wp_error( $input['meta'] ) ) {
 				return $input['meta'];
 			}
@@ -930,7 +967,7 @@ class EMCP_Tools_Content_Abilities {
 			$emcp_bm = array();
 			if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
 				foreach ( array_keys( $input['meta'] ) as $emcp_mk ) {
-					$emcp_mk   = sanitize_key( $emcp_mk );
+					$emcp_mk   = (string) $emcp_mk; // The exact key checked_meta() returned.
 					$emcp_cur  = get_post_meta( $post_id, $emcp_mk, true );
 					$emcp_bm[ $emcp_mk ] = ( '' === $emcp_cur || array() === $emcp_cur ) ? '__DELETE__' : $emcp_cur;
 				}
