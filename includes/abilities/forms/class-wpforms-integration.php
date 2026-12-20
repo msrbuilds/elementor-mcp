@@ -121,6 +121,9 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		$has_pro = $this->entries_available();
 		$out     = array();
 		foreach ( (array) ( $forms ?: array() ) as $form ) {
+			if ( ! self::form_allowed( 'view_form_single', (int) $form->ID ) ) {
+				continue;
+			}
 			$row = array(
 				'id'    => (int) $form->ID,
 				'title' => $form->post_title,
@@ -186,7 +189,7 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 	 * @return array|WP_Error
 	 */
 	public function op_update_notification( array $args ) {
-		$data = $this->form_data( $args );
+		$data = $this->form_data( $args, 'edit_form_single' );
 		if ( is_wp_error( $data ) ) {
 			return $data;
 		}
@@ -198,6 +201,10 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		}
 		if ( ! $patch ) {
 			return new WP_Error( 'missing_argument', __( 'Missing required argument: fields (object of notification keys to change).', 'emcp-tools' ), array( 'status' => 400 ) );
+		}
+		$patch = self::clean_notification_patch( $patch, current_user_can( 'unfiltered_html' ) );
+		if ( is_wp_error( $patch ) ) {
+			return $patch;
 		}
 		$decoded['settings']['notifications'][ $nid ] = array_merge( $decoded['settings']['notifications'][ $nid ], $patch );
 		wpforms()->form->update( $id, $decoded );
@@ -216,6 +223,9 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		$id = isset( $args['form_id'] ) ? absint( $args['form_id'] ) : 0;
 		if ( ! $id ) {
 			return $this->missing( 'form_id' );
+		}
+		if ( ! self::form_allowed( 'view_entries_form_single', $id ) ) {
+			return self::forbidden();
 		}
 		$limit   = isset( $args['limit'] ) ? absint( $args['limit'] ) : 50;
 		$limit   = $limit > 0 ? min( $limit, 200 ) : 50;
@@ -248,6 +258,9 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		if ( ! $e ) {
 			return $this->not_found( 'entry', $id );
 		}
+		if ( ! self::form_allowed( 'view_entries_form_single', (int) $e->form_id ) ) {
+			return self::forbidden();
+		}
 		return array(
 			'id'         => (int) $e->entry_id,
 			'form_id'    => (int) $e->form_id,
@@ -273,6 +286,13 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		if ( '' === $status ) {
 			return $this->missing( 'status' );
 		}
+		$e = wpforms()->entry->get( $id );
+		if ( ! $e ) {
+			return $this->not_found( 'entry', $id );
+		}
+		if ( ! self::form_allowed( 'edit_entries_form_single', (int) $e->form_id ) ) {
+			return self::forbidden();
+		}
 		wpforms()->entry->update( $id, array( 'status' => $status ) );
 		return array( 'updated' => true, 'entry_id' => $id, 'status' => $status );
 	}
@@ -293,6 +313,9 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		if ( ! $e ) {
 			return $this->not_found( 'entry', $id );
 		}
+		if ( ! self::form_allowed( 'delete_entries_form_single', (int) $e->form_id ) ) {
+			return self::forbidden();
+		}
 		$ok = wpforms()->entry->delete( $id );
 		return array( 'deleted' => (bool) $ok, 'entry_id' => $id );
 	}
@@ -312,7 +335,7 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 	 * @param array $args Operation arguments.
 	 * @return array|WP_Error
 	 */
-	private function form_data( array $args ) {
+	private function form_data( array $args, string $cap = 'view_form_single' ) {
 		$id = isset( $args['form_id'] ) ? absint( $args['form_id'] ) : 0;
 		if ( ! $id ) {
 			return $this->missing( 'form_id' );
@@ -321,11 +344,66 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		if ( ! $post || empty( $post->ID ) ) {
 			return $this->not_found( 'form', $id );
 		}
+		if ( ! self::form_allowed( $cap, $id ) ) {
+			return self::forbidden();
+		}
 		$decoded = wpforms_decode( $post->post_content );
 		if ( ! is_array( $decoded ) ) {
 			$decoded = array();
 		}
 		return array( $id, $decoded );
+	}
+
+	/**
+	 * WPForms' own per-form access rule (view_form_single, edit_form_single,
+	 * view_entries_form_single, ...), which its access controls can narrow to the
+	 * forms a user owns. Without the function the tool's capability check stands.
+	 *
+	 * @param string $cap     WPForms capability.
+	 * @param int    $form_id Form id.
+	 * @return bool
+	 */
+	public static function form_allowed( string $cap, int $form_id ): bool {
+		if ( ! function_exists( 'wpforms_current_user_can' ) ) {
+			return true;
+		}
+		return (bool) wpforms_current_user_can( $cap, $form_id );
+	}
+
+	/**
+	 * Notification changes are stored and mailed as given: keys must be plain
+	 * names, values plain scalars, and without unfiltered_html the text passes
+	 * through wp_kses_post as it would in a post.
+	 *
+	 * @param array $patch      Requested changes.
+	 * @param bool  $unfiltered Whether the user may store unfiltered HTML.
+	 * @return array|WP_Error
+	 */
+	public static function clean_notification_patch( array $patch, bool $unfiltered ) {
+		$out = array();
+		foreach ( $patch as $key => $value ) {
+			if ( ! is_string( $key ) || ! preg_match( '/^[a-z][a-z0-9_]{0,63}$/', $key ) ) {
+				return new WP_Error( 'invalid_notification_key', __( 'Notification keys are lowercase names such as email, subject or message.', 'emcp-tools' ), array( 'status' => 400 ) );
+			}
+			if ( is_bool( $value ) ) {
+				$out[ $key ] = $value ? '1' : '0';
+				continue;
+			}
+			if ( is_int( $value ) ) {
+				$out[ $key ] = (string) $value;
+				continue;
+			}
+			if ( ! is_string( $value ) ) {
+				return new WP_Error( 'invalid_notification_value', __( 'Notification values must be text.', 'emcp-tools' ), array( 'status' => 400, 'key' => $key ) );
+			}
+			$out[ $key ] = $unfiltered ? $value : wp_kses_post( $value );
+		}
+		return $out;
+	}
+
+	/** @return WP_Error */
+	private static function forbidden(): WP_Error {
+		return new WP_Error( 'forbidden', __( 'You are not allowed to work with this form.', 'emcp-tools' ), array( 'status' => 403 ) );
 	}
 
 	/** @return WP_Error */
