@@ -360,4 +360,7 @@ includes/abilities/sitekit/class-sitekit-api.php
 includes/abilities/sitekit/class-sitekit-search-console-api.php
 includes/abilities/sitekit/class-sitekit-integration.php
 includes/abilities/sitekit/class-sitekit-search-console.php
+includes/search-console/class-sc-transport.php
+includes/search-console/class-sc-client.php
+includes/search-console/class-sc-connection.php
 includes/modules/class-telemetry-module.php

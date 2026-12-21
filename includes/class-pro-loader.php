@@ -37,6 +37,9 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/ultimate-member/class-ultimate-member-api.php',
 		'includes/abilities/sitekit/class-sitekit-api.php',
 		'includes/abilities/sitekit/class-sitekit-search-console-api.php',
+		'includes/search-console/class-sc-transport.php',
+		'includes/search-console/class-sc-client.php',
+		'includes/search-console/class-sc-connection.php',
 		'includes/abilities/ultimate-member/class-ultimate-member-writer.php',
 		'includes/class-sandbox-template-compiler.php',
 		// Runtime, not MCP surface: generated widgets call it on every front-end render.
