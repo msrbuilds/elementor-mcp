@@ -193,6 +193,12 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/abilities/ultimate-member/class-ultimate-member-integration.php',
 		'includes/abilities/sitekit/class-sitekit-integration.php',
 		'includes/abilities/sitekit/class-sitekit-search-console.php',
+		'includes/search-console/class-sc-cache.php',
+		'includes/search-console/class-sc-urls.php',
+		'includes/search-console/class-sc-reports.php',
+		'includes/search-console/class-sc-inspection.php',
+		'includes/search-console/class-sc-sitemaps.php',
+		'includes/abilities/search-console/class-search-console-abilities.php',
 		'includes/class-color-contrast.php',
 		'includes/class-content-extractor.php',
 		'includes/class-seo-meta.php',
@@ -392,6 +398,7 @@ final class EMCP_Tools_Pro_Loader {
 		'includes/admin/rest/class-admin-rest-templates.php',
 		'includes/admin/data/class-admin-backup-data.php',
 		'includes/admin/rest/class-admin-rest-backup.php',
+		'includes/admin/rest/class-admin-rest-search-console.php',
 		'includes/admin/data/class-admin-skills-data.php',
 		'includes/admin/data/class-admin-custom-skills-data.php',
 		'includes/admin/rest/class-admin-rest-skills.php',
@@ -725,6 +732,11 @@ final class EMCP_Tools_Pro_Loader {
 		// Backup & Migrate screen REST (3.18.0 redesign, spec 8.20).
 		if ( class_exists( 'EMCP_Tools_Admin_REST_Backup' ) ) {
 			( new EMCP_Tools_Admin_REST_Backup() )->register();
+		}
+
+		// Search Console card on the Connection screen, and Google's redirect (#219).
+		if ( class_exists( 'EMCP_Tools_Admin_REST_Search_Console' ) ) {
+			( new EMCP_Tools_Admin_REST_Search_Console() )->register();
 		}
 
 		// Agent Skills screen REST (3.18.0 redesign).

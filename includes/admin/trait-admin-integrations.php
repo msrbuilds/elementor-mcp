@@ -529,6 +529,9 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	 * @return string Badge text, or '' when the tool is available.
 	 */
 	public static function requirement_badge( array $tool ): string {
+		if ( ! empty( $tool['unavailable_badge'] ) ) {
+			return (string) $tool['unavailable_badge'];
+		}
 		$name = isset( $tool['requires']['name'] ) ? (string) $tool['requires']['name'] : '';
 		if ( '' !== $name ) {
 			/* translators: %s: the name of a required plugin or theme */

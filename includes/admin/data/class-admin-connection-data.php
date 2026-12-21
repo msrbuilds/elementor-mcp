@@ -304,7 +304,7 @@ final class EMCP_Tools_Admin_Connection_Data {
 		$actor = wp_get_current_user();
 		usort( $users, static function ( $a, $b ) use ( $me ) { return ( $b['id'] === $me ) <=> ( $a['id'] === $me ); } );
 
-		return array(
+		$payload = array(
 			'endpoint'        => EMCP_Tools_Site_Context::mcp_endpoint(),
 			'siteUrl'         => EMCP_Tools_Site_Context::public_base_url(),
 			'detectedBaseUrl' => EMCP_Tools_Site_Context::detected_base_url(),
@@ -332,6 +332,12 @@ final class EMCP_Tools_Admin_Connection_Data {
 			),
 			'adminPostUrl'    => admin_url( 'admin-post.php' ),
 		);
+		/**
+		 * Filters the Connection screen's data, so Pro can add its cards.
+		 *
+		 * @param array $payload Screen data.
+		 */
+		return (array) apply_filters( 'emcp_tools_connection_payload', $payload );
 	}
 
 	private function cloud(): ?array {

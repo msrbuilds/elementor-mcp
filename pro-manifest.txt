@@ -363,4 +363,11 @@ includes/abilities/sitekit/class-sitekit-search-console.php
 includes/search-console/class-sc-transport.php
 includes/search-console/class-sc-client.php
 includes/search-console/class-sc-connection.php
+includes/search-console/class-sc-cache.php
+includes/search-console/class-sc-urls.php
+includes/search-console/class-sc-reports.php
+includes/search-console/class-sc-inspection.php
+includes/search-console/class-sc-sitemaps.php
+includes/abilities/search-console/class-search-console-abilities.php
+includes/admin/rest/class-admin-rest-search-console.php
 includes/modules/class-telemetry-module.php

@@ -270,6 +270,11 @@ class EMCP_Tools_Ability_Registrar {
 				$this->ability_names = array_merge( $this->ability_names, $search_console->get_ability_names() );
 			}
 		}
+		if ( class_exists( 'EMCP_Tools_Search_Console_Abilities' ) && EMCP_Tools_Search_Console_Abilities::licensed() ) {
+			$search_console = new EMCP_Tools_Search_Console_Abilities();
+			$search_console->register();
+			$this->ability_names = array_merge( $this->ability_names, $search_console->get_ability_names() );
+		}
 		if ( class_exists( 'EMCP_Tools_Ultimate_Member_Integration' ) && EMCP_Tools_Ultimate_Member_Api::licensed() && EMCP_Tools_Ultimate_Member_Api::active() ) {
 			$um = new EMCP_Tools_Ultimate_Member_Integration(); $um->register();
 			$this->ability_names = array_merge( $this->ability_names, $um->get_ability_names() );

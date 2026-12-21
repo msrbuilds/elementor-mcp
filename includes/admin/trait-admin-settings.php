@@ -422,6 +422,10 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/delete-code-snippet';
 			$add[] = 'emcp-tools/purge-fs-backups';
 		}
+		if ( $applied < 83 ) {
+			// Search Console through the owner's own Google connection (#219): calls Google.
+			$add[] = 'emcp-tools/search-console-read';
+		}
 		if ( $applied < 82 && ! ( function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code() ) ) {
 			// 3.24.0: Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP became free.
 			// Their tools sat in Pro categories, so step 1 switched all of them off

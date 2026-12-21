@@ -539,6 +539,16 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 					),
 				),
 			),
+			'search_console' => array(
+				'platform' => 'plugins', 'group' => 'other', 'pro' => true,
+				'label' => __( 'Google Search Console', 'emcp-tools' ), 'note' => __( 'Uses the Google account you connect under Connection, Services. Read-only, calls Google and ships off.', 'emcp-tools' ),
+				'tools' => array(
+					'emcp-tools/search-console-read' => array(
+						'label' => __( 'Search Console Read', 'emcp-tools' ), 'description' => __( 'Search performance, index status and rich results of pages, and sitemaps. Results include the terms people typed into Google.', 'emcp-tools' ),
+						'badges' => array( 'read-only' ), 'operations' => array( 'get-setup', 'search-performance', 'compare-performance', 'inspect-url', 'inspect-urls', 'list-sitemaps', 'get-sitemap' ),
+					),
+				),
+			),
 			'wp_sitekit' => array(
 				'platform' => 'plugins', 'group' => 'other', 'pro' => true,
 				'label' => __( 'Site Kit', 'emcp-tools' ), 'note' => __( 'Site Kit by Google. Site Kit Read is local only; Search Console Read calls Google and ships off.', 'emcp-tools' ),
@@ -549,9 +559,12 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 						'available' => class_exists( 'EMCP_Tools_Sitekit_Api' ) && EMCP_Tools_Sitekit_Api::active(), 'requires' => array( 'name' => 'Site Kit by Google', 'kind' => 'plugin' ),
 					),
 					'emcp-tools/sitekit-search-console-read' => array(
-						'label' => __( 'Search Console Read', 'emcp-tools' ), 'description' => __( 'Search performance (clicks, impressions, CTR, position) through your own Site Kit connection. Calls Google; results include search queries.', 'emcp-tools' ),
+						'label' => __( 'Search Console Read (Site Kit)', 'emcp-tools' ), 'description' => __( 'Going away in the next release. Search performance through your own Site Kit connection; use Search Console Read with your own Google connection instead.', 'emcp-tools' ),
 						'badges' => array( 'read-only' ), 'operations' => array( 'get-setup', 'search-performance', 'compare-performance' ),
-						'available' => class_exists( 'EMCP_Tools_Sitekit_Api' ) && EMCP_Tools_Sitekit_Api::active(), 'requires' => array( 'name' => 'Site Kit by Google', 'kind' => 'plugin' ),
+						// Where it is off it stays off (#219). Leaving the row out would drop it from the disabled list and so switch it on.
+						'available' => class_exists( 'EMCP_Tools_Sitekit_Api' ) && EMCP_Tools_Sitekit_Api::active() && ! in_array( 'emcp-tools/sitekit-search-console-read', (array) get_option( self::OPTION_DISABLED_TOOLS, array() ), true ),
+						'requires' => array( 'name' => 'Site Kit by Google', 'kind' => 'plugin' ),
+						'unavailable_note' => __( 'Replaced by Search Console Read, which uses your own Google connection instead of Site Kit by Google.', 'emcp-tools' ), 'unavailable_badge' => __( 'Replaced', 'emcp-tools' ),
 					),
 				),
 			),
