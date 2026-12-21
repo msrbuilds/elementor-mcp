@@ -10,6 +10,7 @@ const base = {
 	client_saved: false,
 	connected: false,
 	problem: '',
+	client_problem: false,
 	property: '',
 	connected_at: 0,
 	testing_mode: false,
@@ -184,6 +185,48 @@ describe( 'SearchConsoleCard', () => {
 		expect( screen.getByText( 'Reconnect needed' ) ).toBeVisible();
 		expect(
 			screen.getByRole( 'button', { name: 'Connect again' } )
+		).toBeVisible();
+	} );
+
+	it( 'asks for new client details when the saved ones cannot work', () => {
+		mount( {
+			...connected,
+			problem: 'reconnect_required',
+			client_problem: true,
+		} );
+		expect( screen.getByLabelText( 'Client secret' ) ).toBeVisible();
+		expect(
+			screen.queryByRole( 'button', { name: 'Connect again' } )
+		).toBeNull();
+		expect(
+			screen.getByRole( 'button', { name: 'Disconnect' } )
+		).toBeVisible();
+	} );
+
+	it( 'offers to change the client beside connecting again', async () => {
+		mount( { ...connected, problem: 'reconnect_required' } );
+		await userEvent.click(
+			screen.getByRole( 'button', { name: 'Change client' } )
+		);
+		expect( screen.getByLabelText( 'Client ID' ) ).toBeVisible();
+	} );
+
+	it( 'notices a dead sign-in while the properties load', async () => {
+		apiFetch.mockImplementation( ( { path } ) =>
+			path.endsWith( '/properties' )
+				? Promise.reject( {
+						code: 'reconnect_required',
+						message: 'Connect again.',
+					} )
+				: Promise.resolve( {
+						...base,
+						...connected,
+						problem: 'reconnect_required',
+					} )
+		);
+		mount( { ...connected, property: '' } );
+		expect(
+			await screen.findByRole( 'button', { name: 'Connect again' } )
 		).toBeVisible();
 	} );
 

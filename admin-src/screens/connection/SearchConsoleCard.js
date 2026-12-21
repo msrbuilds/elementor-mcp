@@ -207,7 +207,7 @@ function ClientForm( { state, busy, onSave, onCancel } ) {
 	);
 }
 
-function PropertyPicker( { current, busy, onChoose, onCancel } ) {
+function PropertyPicker( { current, busy, onChoose, onCancel, onDead } ) {
 	const [ list, setList ] = useState( null );
 	const [ value, setValue ] = useState( '' );
 	const [ error, setError ] = useState( '' );
@@ -226,10 +226,23 @@ function PropertyPicker( { current, busy, onChoose, onCancel } ) {
 					);
 				}
 			} )
-			.catch( ( e ) => live && setError( errorMessage( e ) ) );
+			.catch( ( e ) => {
+				if ( live ) {
+					setError( errorMessage( e ) );
+					// The connection itself is the problem: show its own state.
+					if (
+						[ 'reconnect_required', 'site_copied' ].includes(
+							e?.code
+						)
+					) {
+						onDead();
+					}
+				}
+			} );
 		return () => {
 			live = false;
 		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- onDead is new on every render.
 	}, [ current, attempt ] );
 	if ( error ) {
 		return (
@@ -404,16 +417,35 @@ export function SearchConsoleCard( { initial, navigate = defaultNavigate } ) {
 				) }
 			</>
 		);
-	} else if ( ! state.client_saved || 'client' === editing ) {
+	} else if (
+		! state.client_saved ||
+		state.client_problem ||
+		'client' === editing
+	) {
 		body = (
-			<ClientForm
-				state={ state }
-				busy={ busy }
-				onSave={ ( data ) => send( '/client', 'POST', data ) }
-				onCancel={
-					state.client_saved ? () => setEditing( '' ) : undefined
-				}
-			/>
+			<>
+				{ state.client_problem && (
+					<Notice tone="warning">
+						{ __(
+							'The saved client ID and secret do not work any more: Google refuses them, or this site can no longer read them. Enter them again, or create a new client in Google Cloud.',
+							'emcp-tools'
+						) }
+					</Notice>
+				) }
+				<ClientForm
+					state={ state }
+					busy={ busy }
+					onSave={ ( data ) => send( '/client', 'POST', data ) }
+					onCancel={
+						state.client_saved && ! state.client_problem
+							? () => setEditing( '' )
+							: undefined
+					}
+				/>
+				{ state.client_problem && (
+					<div className="eui-conn__actions">{ removal }</div>
+				) }
+			</>
 		);
 	} else if ( ! state.connected ) {
 		body = (
@@ -477,6 +509,13 @@ export function SearchConsoleCard( { initial, navigate = defaultNavigate } ) {
 					>
 						{ __( 'Connect again', 'emcp-tools' ) }
 					</Button>
+					<Button
+						variant="ghost"
+						disabled={ busy }
+						onClick={ () => setEditing( 'client' ) }
+					>
+						{ __( 'Change client', 'emcp-tools' ) }
+					</Button>
 					{ removal }
 				</div>
 			</>
@@ -510,6 +549,11 @@ export function SearchConsoleCard( { initial, navigate = defaultNavigate } ) {
 					<PropertyPicker
 						current={ state.property }
 						busy={ busy }
+						onDead={ () =>
+							request( API )
+								.then( setState )
+								.catch( () => {} )
+						}
 						onChoose={ ( property ) =>
 							send( '/property', 'POST', { property } )
 						}
