@@ -44,6 +44,28 @@ class EMCP_Tools_Secret {
 	}
 
 	/**
+	 * Whether this site has a key of its own. Without one, encrypt() still returns a
+	 * token, but anybody can build its key: secrets that must not leak are refused then.
+	 *
+	 * @since 3.25.0
+	 * @return bool
+	 */
+	public static function has_private_key(): bool {
+		return self::is_private_key( defined( 'AUTH_KEY' ) ? (string) AUTH_KEY : '', defined( 'SECURE_AUTH_KEY' ) ? (string) SECURE_AUTH_KEY : '' );
+	}
+
+	/**
+	 * Pure: one of the two keys is set and is not WordPress's sample text.
+	 *
+	 * @param string $auth   AUTH_KEY.
+	 * @param string $secure SECURE_AUTH_KEY.
+	 * @return bool
+	 */
+	public static function is_private_key( string $auth, string $secure ): bool {
+		return array() !== array_diff( array( trim( $auth ), trim( $secure ) ), array( '', 'put your unique phrase here' ) );
+	}
+
+	/**
 	 * Encrypt a plaintext secret. Empty input returns '' (nothing to store).
 	 *
 	 * @param string $plain Plaintext secret.

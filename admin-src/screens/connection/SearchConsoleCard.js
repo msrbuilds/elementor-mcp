@@ -287,7 +287,7 @@ function PropertyPicker( { current, busy, onChoose, onCancel, onDead } ) {
 			<Field
 				label={ __( 'Property', 'emcp-tools' ) }
 				help={ __(
-					'AI agents can read this one property and no other.',
+					'AI agents read this one property through this tool. Other administrators who manage EMCP Tools can see this list and choose another property.',
 					'emcp-tools'
 				) }
 			>
@@ -359,7 +359,7 @@ export function SearchConsoleCard( { initial, navigate = defaultNavigate } ) {
 						'emcp-tools'
 					)
 				: __(
-						'The sign-in and the client are removed from this site. AI agents can no longer read Search Console here.',
+						'The sign-in and the client are removed from this site. AI agents can no longer read Search Console here. Google still lists the access in your Google Account until you remove it there.',
 						'emcp-tools'
 					),
 			confirmLabel: __( 'Disconnect', 'emcp-tools' ),
