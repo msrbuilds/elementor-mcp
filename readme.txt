@@ -208,6 +208,8 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 
 **AI model providers (Pro AI Chat).** Only with your own API key, when you chat: Anthropic, OpenAI, OpenRouter, Google Gemini, DeepSeek, Moonshot, Z.ai, OpenCode, or a local Ollama or LM Studio server. Your messages, the page context and tool results are sent to the provider you pick, under that provider's terms and privacy policy. The list of available models is refreshed weekly with the same key.
 
+**Google Search Console (Pro).** Only after an administrator connects their own Google Cloud project on Connection > 3rd-party services. Connecting opens Google's sign-in (accounts.google.com). While connected, the Search Console tool sends the chosen property, dates, page addresses and sitemap addresses an AI agent asks for to Google (oauth2.googleapis.com, www.googleapis.com, searchconsole.googleapis.com) and reads the answers; they go to your AI client. The access is read-only. Google [API terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy).
+
 **Live data widgets (Pro).** Custom widgets that use a live data source call the service you configure, with the key you add under Connection > Live data providers: OpenWeather, Google Places, Yelp Fusion, or a JSON address you enter. Each request sends the key and the location, place or business you set.
 
 **Your own sites (Pro).** Backup & Migrate pushes signed archives to a destination site you paired, and the Oxygen design library reads from an Oxygen site you choose.

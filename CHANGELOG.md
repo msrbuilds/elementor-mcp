@@ -2,6 +2,12 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.25.0] - Unreleased
+
+- New (Pro): **Google Search Console** ([#219](https://github.com/msrbuilds/elementor-mcp/issues/219)). Connect Search Console with a Google Cloud project of your own under Connection, 3rd-party services, and let agents read it with `search-console-read`: clicks, impressions, CTR and position, index status, last crawl, canonicals and rich results of up to 50 pages in one call, and your sitemaps with their errors. It is read-only, reads the one property you choose and ships switched off. Before you connect, the screen says what is read and where the answers go. The sign-in is stored encrypted, a copy of the site does not use it, and you can disconnect at any time.
+- Changed (Pro): **Search Console reports through Site Kit are going away**. `sitekit-search-console-read` works as before where it is switched on, says in every answer that `search-console-read` replaces it, and is removed in the next release. Where it is off it can no longer be switched on. Site Kit Read is not affected.
+- Fixed: **Failed connections were easy to miss**. On the Connection screen the messages for a failed Cloud connection, Gateway change or settings sync had no colour or icon. The service cards on that screen also fit on phones now.
+
 ## [3.24.1] - Unreleased
 
 - Fixed: **Find Broken Links reported working links as dead.** It only knew single posts and pages, so links to images and other uploads, category and tag pages, archives, author pages and feeds were listed as dead. It now recognises all of these and asks your own site about any address it doesn't know, such as pages another plugin creates. Links it can't settle are listed separately as `unverified` instead of dead. Links that your site already redirects are reported with the address they lead to. Reported by a customer.

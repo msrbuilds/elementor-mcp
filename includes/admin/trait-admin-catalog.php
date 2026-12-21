@@ -541,7 +541,7 @@ trait EMCP_Tools_Admin_Catalog_Trait {
 			),
 			'search_console' => array(
 				'platform' => 'plugins', 'group' => 'other', 'pro' => true,
-				'label' => __( 'Google Search Console', 'emcp-tools' ), 'note' => __( 'Uses the Google account you connect under Connection, Services. Read-only, calls Google and ships off.', 'emcp-tools' ),
+				'label' => __( 'Google Search Console', 'emcp-tools' ), 'note' => __( 'Uses the Google account you connect under Connection, 3rd-party services. Read-only, calls Google and ships off.', 'emcp-tools' ),
 				'tools' => array(
 					'emcp-tools/search-console-read' => array(
 						'label' => __( 'Search Console Read', 'emcp-tools' ), 'description' => __( 'Search performance, index status and rich results of pages, and sitemaps. Results include the terms people typed into Google.', 'emcp-tools' ),
