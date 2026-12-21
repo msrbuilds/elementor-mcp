@@ -246,6 +246,7 @@ class EMCP_Tools_Bootstrap {
 		// validate drafts via MCP; only an admin can activate. The loader runs
 		// ACTIVE snippets (hash-verified, fatal-isolated).
 		'includes/class-php-snippet-validator.php',
+		'includes/class-own-meta.php',
 		'includes/class-php-snippet-store.php',
 		'includes/class-php-snippet-loader.php',
 		// Atomic elements support (Elementor 4.0+).

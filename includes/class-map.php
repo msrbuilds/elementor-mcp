@@ -118,6 +118,7 @@ return array(
 	'emcp_tools_oauth_store' => 'includes/oauth/class-oauth-store.php',
 	'emcp_tools_oauth_token' => 'includes/oauth/class-oauth-token.php',
 	'emcp_tools_oauth_util' => 'includes/oauth/class-oauth-util.php',
+	'emcp_tools_own_meta' => 'includes/class-own-meta.php',
 	'emcp_tools_page_builders' => 'includes/class-page-builders.php',
 	'emcp_tools_php_snippet_loader' => 'includes/class-php-snippet-loader.php',
 	'emcp_tools_php_snippet_store' => 'includes/class-php-snippet-store.php',

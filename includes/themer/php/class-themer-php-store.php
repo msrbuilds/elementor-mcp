@@ -27,6 +27,15 @@ class EMCP_Tools_Themer_PHP_Store {
 	const META_HASH       = '_emcp_theme_php_hash';
 	const META_ERROR      = '_emcp_theme_php_error';
 
+	/** The meta keys the store owns, read straight from the database. */
+	const META_KEYS = array(
+		self::META_CODE,
+		self::META_TYPE,
+		self::META_VALIDATION,
+		self::META_HASH,
+		self::META_ERROR,
+	);
+
 	/** Region types a template may target. `any` = attachable to any slot type. */
 	const TYPES = array( 'header', 'footer', 'single', 'archive', 'any' );
 
@@ -69,6 +78,42 @@ class EMCP_Tools_Themer_PHP_Store {
 	private static function sanitize_type( $type ): string {
 		$type = is_string( $type ) ? $type : '';
 		return in_array( $type, self::TYPES, true ) ? $type : 'any';
+	}
+
+	/**
+	 * The stored meta of one template, by key.
+	 *
+	 * @param int $id Template id.
+	 */
+	private static function stored_meta( int $id ): array {
+		return EMCP_Tools_Own_Meta::read( array( $id ), self::META_KEYS )[ $id ] ?? array();
+	}
+
+	/**
+	 * One stored value as a string ('' when the row is missing).
+	 *
+	 * @param array  $meta Meta by key, from stored_meta().
+	 * @param string $key  Meta key.
+	 */
+	private static function meta( array $meta, string $key ): string {
+		$value = $meta[ $key ] ?? '';
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
+	/**
+	 * Store values, each checked in the database.
+	 *
+	 * @param int                  $id     Template id.
+	 * @param array<string,string> $values Values by meta key.
+	 * @return true|WP_Error
+	 */
+	private static function persist_meta( int $id, array $values ) {
+		foreach ( $values as $key => $value ) {
+			if ( ! EMCP_Tools_Own_Meta::write( $id, $key, $value ) ) {
+				return new WP_Error( 'not_saved', __( 'The database did not store the change. Read the template again before you use it.', 'emcp-tools' ) );
+			}
+		}
+		return true;
 	}
 
 	// -------------------------------------------------------------------------
@@ -135,9 +180,18 @@ class EMCP_Tools_Themer_PHP_Store {
 			return $post_id;
 		}
 
-		update_post_meta( (int) $post_id, self::META_CODE, wp_slash( $code ) );
-		update_post_meta( (int) $post_id, self::META_TYPE, self::sanitize_type( $args['type'] ?? 'any' ) );
-		update_post_meta( (int) $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+		$saved = self::persist_meta(
+			(int) $post_id,
+			array(
+				self::META_CODE       => $code,
+				self::META_TYPE       => self::sanitize_type( $args['type'] ?? 'any' ),
+				self::META_VALIDATION => (string) wp_json_encode( $validation ),
+			)
+		);
+		if ( is_wp_error( $saved ) ) {
+			wp_delete_post( (int) $post_id, true );
+			return $saved;
+		}
 
 		return self::get( (int) $post_id );
 	}
@@ -159,7 +213,7 @@ class EMCP_Tools_Themer_PHP_Store {
 			return new WP_Error( 'not_found', __( 'Template not found.', 'emcp-tools' ) );
 		}
 
-		$code       = array_key_exists( 'code', $args ) ? (string) $args['code'] : (string) get_post_meta( $id, self::META_CODE, true );
+		$code       = array_key_exists( 'code', $args ) ? (string) $args['code'] : self::meta( self::stored_meta( $id ), self::META_CODE );
 		$validation = EMCP_Tools_PHP_Snippet_Validator::validate( $code );
 		if ( ! $validation['valid'] ) {
 			return new WP_Error( 'invalid_php', sprintf( /* translators: %s: parse error */ __( 'The template is not valid PHP: %s', 'emcp-tools' ), $validation['parse_error'] ), array( 'validation' => $validation ) );
@@ -171,17 +225,22 @@ class EMCP_Tools_Themer_PHP_Store {
 		if ( isset( $args['title'] ) && '' !== trim( (string) $args['title'] ) ) {
 			wp_update_post( array( 'ID' => $id, 'post_title' => sanitize_text_field( (string) $args['title'] ) ) );
 		}
+		$values = array();
 		if ( array_key_exists( 'code', $args ) ) {
-			update_post_meta( $id, self::META_CODE, wp_slash( $code ) );
+			$values[ self::META_CODE ] = $code;
 		}
 		if ( array_key_exists( 'type', $args ) ) {
-			update_post_meta( $id, self::META_TYPE, self::sanitize_type( $args['type'] ) );
+			$values[ self::META_TYPE ] = self::sanitize_type( $args['type'] );
 		}
-		update_post_meta( $id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
-		delete_post_meta( $id, self::META_ERROR );
+		$values[ self::META_VALIDATION ] = (string) wp_json_encode( $validation );
+		$saved                           = self::persist_meta( $id, $values );
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+		EMCP_Tools_Own_Meta::delete( $id, self::META_ERROR );
 
 		// Recompile in place if this template is currently compiled.
-		if ( '' !== (string) get_post_meta( $id, self::META_HASH, true ) ) {
+		if ( '' !== self::meta( self::stored_meta( $id ), self::META_HASH ) ) {
 			self::ensure_compiled( $id );
 		}
 
@@ -199,40 +258,54 @@ class EMCP_Tools_Themer_PHP_Store {
 	 * @return array|WP_Error
 	 */
 	public static function get( int $id ) {
-		$summary = self::summary( $id );
+		$meta    = self::stored_meta( $id );
+		$summary = self::summary( $id, $meta );
 		if ( is_wp_error( $summary ) ) {
 			return $summary;
 		}
-		$summary['code']       = (string) get_post_meta( $id, self::META_CODE, true );
-		$summary['validation'] = self::get_validation( $id );
+		$summary['code']       = self::meta( $meta, self::META_CODE );
+		$summary['validation'] = self::validation_from( $meta );
 		return $summary;
 	}
 
 	/**
 	 * Compact summary (no code body).
 	 *
-	 * @param int $id Template id.
+	 * @param int        $id   Template id.
+	 * @param array|null $meta Its stored meta, or null to read it here.
 	 * @return array|WP_Error
 	 */
-	public static function summary( int $id ) {
+	public static function summary( int $id, ?array $meta = null ) {
 		$post = get_post( $id );
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
 			return new WP_Error( 'not_found', __( 'Template not found.', 'emcp-tools' ) );
 		}
-		$compiled = '' !== (string) get_post_meta( $id, self::META_HASH, true );
+		if ( null === $meta ) {
+			$meta = self::stored_meta( $id );
+		}
+		$type = self::meta( $meta, self::META_TYPE );
 		return array(
 			'template_id' => (int) $id,
 			'title'       => (string) $post->post_title,
-			'type'        => (string) ( get_post_meta( $id, self::META_TYPE, true ) ?: 'any' ),
+			'type'        => '' !== $type ? $type : 'any',
 			'status'      => 'draft',
-			'compiled'    => $compiled,
-			'last_error'  => (string) get_post_meta( $id, self::META_ERROR, true ),
+			'compiled'    => '' !== self::meta( $meta, self::META_HASH ),
+			'last_error'  => self::meta( $meta, self::META_ERROR ),
 			'updated'     => (string) $post->post_modified,
 		);
 	}
 
 	public static function get_validation( int $id ): array {
-		$raw = get_post_meta( $id, self::META_VALIDATION, true );
+		return self::validation_from( self::stored_meta( $id ) );
+	}
+
+	/**
+	 * The validation report in a template's stored meta.
+	 *
+	 * @param array $meta Meta by key, from stored_meta().
+	 */
+	private static function validation_from( array $meta ): array {
+		$raw = $meta[ self::META_VALIDATION ] ?? '';
 		if ( empty( $raw ) ) {
 			return array( 'valid' => true, 'safe' => true, 'parse_error' => '', 'findings' => array() );
 		}
@@ -257,9 +330,10 @@ class EMCP_Tools_Themer_PHP_Store {
 				'no_found_rows'  => true,
 			)
 		);
+		$all = EMCP_Tools_Own_Meta::read( wp_list_pluck( $query->posts, 'ID' ), self::META_KEYS );
 		$out = array();
 		foreach ( $query->posts as $post ) {
-			$summary = self::summary( (int) $post->ID );
+			$summary = self::summary( (int) $post->ID, $all[ (int) $post->ID ] ?? array() );
 			if ( is_wp_error( $summary ) ) {
 				continue;
 			}
@@ -343,10 +417,10 @@ class EMCP_Tools_Themer_PHP_Store {
 		if ( ! $post || self::POST_TYPE !== $post->post_type ) {
 			return new WP_Error( 'not_found', __( 'Template not found.', 'emcp-tools' ) );
 		}
-		$code       = (string) get_post_meta( $id, self::META_CODE, true );
+		$code       = self::meta( self::stored_meta( $id ), self::META_CODE );
 		$validation = EMCP_Tools_PHP_Snippet_Validator::validate( $code );
 		if ( ! $validation['valid'] || ! $validation['safe'] ) {
-			update_post_meta( $id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+			EMCP_Tools_Own_Meta::write( $id, self::META_VALIDATION, (string) wp_json_encode( $validation ) );
 			return new WP_Error( 'compile_blocked', __( 'Cannot compile, the template fails validation.', 'emcp-tools' ), array( 'validation' => $validation ) );
 		}
 
@@ -376,7 +450,10 @@ class EMCP_Tools_Themer_PHP_Store {
 		if ( ! self::write_file( $path, $php ) ) {
 			return new WP_Error( 'write_failed', __( 'Could not write the template file to the sandbox.', 'emcp-tools' ) );
 		}
-		update_post_meta( $id, self::META_HASH, hash( 'sha256', $php ) );
+		if ( ! EMCP_Tools_Own_Meta::write( $id, self::META_HASH, hash( 'sha256', $php ) ) ) {
+			self::delete_file( $path );
+			return new WP_Error( 'not_saved', __( 'The database did not store the template file\'s checksum, so the template cannot run.', 'emcp-tools' ) );
+		}
 		self::rebuild_manifest();
 		return true;
 	}
@@ -388,7 +465,7 @@ class EMCP_Tools_Themer_PHP_Store {
 	 */
 	public static function decompile( int $id ): void {
 		self::delete_file( self::php_path( $id ) );
-		delete_post_meta( $id, self::META_HASH );
+		EMCP_Tools_Own_Meta::delete( $id, self::META_HASH );
 		self::rebuild_manifest();
 	}
 
@@ -440,10 +517,13 @@ class EMCP_Tools_Themer_PHP_Store {
 				'no_found_rows'  => true,
 			)
 		);
+		$all     = EMCP_Tools_Own_Meta::read( $query->posts, array( self::META_HASH, self::META_TYPE ) );
 		$entries = array();
 		foreach ( $query->posts as $pid ) {
 			$pid  = (int) $pid;
-			$hash = (string) get_post_meta( $pid, self::META_HASH, true );
+			$meta = $all[ $pid ] ?? array();
+			$hash = self::meta( $meta, self::META_HASH );
+			$type = self::meta( $meta, self::META_TYPE );
 			if ( '' === $hash ) {
 				continue;
 			}
@@ -452,7 +532,7 @@ class EMCP_Tools_Themer_PHP_Store {
 				'func'     => self::func_name( $pid ),
 				'php_path' => self::relative_php_path( $pid ),
 				'hash'     => $hash,
-				'type'     => (string) ( get_post_meta( $pid, self::META_TYPE, true ) ?: 'any' ),
+				'type'     => '' !== $type ? $type : 'any',
 			);
 		}
 		$ensured = self::ensure_dir();
@@ -484,7 +564,7 @@ class EMCP_Tools_Themer_PHP_Store {
 	 * @param string $error Captured error.
 	 */
 	public static function mark_error( int $id, string $error ): void {
-		update_post_meta( $id, self::META_ERROR, sanitize_text_field( $error ) );
+		EMCP_Tools_Own_Meta::write( $id, self::META_ERROR, sanitize_text_field( $error ) );
 		self::decompile( $id );
 	}
 }

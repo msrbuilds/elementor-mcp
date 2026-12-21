@@ -223,7 +223,11 @@ class EMCP_Tools_PHP_Snippet_Store {
 			return $post_id;
 		}
 
-		self::persist_meta( (int) $post_id, $args, $validation );
+		$saved = self::persist_meta( (int) $post_id, $args, $validation );
+		if ( is_wp_error( $saved ) ) {
+			wp_delete_post( (int) $post_id, true );
+			return $saved;
+		}
 
 		return self::get( (int) $post_id );
 	}
@@ -269,15 +273,18 @@ class EMCP_Tools_PHP_Snippet_Store {
 		}
 
 		$args['code'] = $code;
-		self::persist_meta( $post_id, $args, $validation );
-		delete_post_meta( $post_id, self::META_ERROR );
+		$saved        = self::persist_meta( $post_id, $args, $validation );
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+		EMCP_Tools_Own_Meta::delete( $post_id, self::META_ERROR );
 
 		// If active, re-write the executable file from the new code.
 		if ( 'publish' === get_post_status( $post_id ) ) {
 			$written = self::write_executable( $post_id, $code );
 			if ( is_wp_error( $written ) ) {
 				wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
-				update_post_meta( $post_id, self::META_ERROR, sanitize_text_field( $written->get_error_message() ) );
+				EMCP_Tools_Own_Meta::write( $post_id, self::META_ERROR, sanitize_text_field( $written->get_error_message() ) );
 			}
 			self::rebuild_manifest();
 		}
@@ -293,25 +300,35 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @param int   $post_id    Snippet ID.
 	 * @param array $args       Input.
 	 * @param array $validation Validation report.
+	 * @return true|WP_Error Error when the database does not hold the new values.
 	 */
-	private static function persist_meta( int $post_id, array $args, array $validation ): void {
+	private static function persist_meta( int $post_id, array $args, array $validation ) {
+		$values = array();
 		if ( array_key_exists( 'code', $args ) ) {
-			update_post_meta( $post_id, self::META_CODE, wp_slash( (string) $args['code'] ) );
+			$values[ self::META_CODE ] = (string) $args['code'];
 		}
 		if ( array_key_exists( 'context', $args ) ) {
-			$ctx = in_array( $args['context'], self::CONTEXTS, true ) ? (string) $args['context'] : 'shortcode';
-			update_post_meta( $post_id, self::META_CONTEXT, $ctx );
+			$values[ self::META_CONTEXT ] = in_array( $args['context'], self::CONTEXTS, true ) ? (string) $args['context'] : 'shortcode';
 		} elseif ( '' === self::meta( self::stored_meta( $post_id ), self::META_CONTEXT ) ) {
-			update_post_meta( $post_id, self::META_CONTEXT, 'shortcode' );
+			$values[ self::META_CONTEXT ] = 'shortcode';
 		}
 		if ( array_key_exists( 'hook', $args ) ) {
-			update_post_meta( $post_id, self::META_HOOK, self::sanitize_hook( (string) $args['hook'] ) );
+			$values[ self::META_HOOK ] = self::sanitize_hook( (string) $args['hook'] );
 		}
 		if ( array_key_exists( 'priority', $args ) ) {
-			update_post_meta( $post_id, self::META_PRIORITY, (int) $args['priority'] );
+			$values[ self::META_PRIORITY ] = (int) $args['priority'];
 		}
-		update_post_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+		$values[ self::META_VALIDATION ] = (string) wp_json_encode( $validation );
+
+		$saved = true;
+		foreach ( $values as $key => $value ) {
+			if ( ! EMCP_Tools_Own_Meta::write( $post_id, $key, $value ) ) {
+				$saved = new WP_Error( 'not_saved', __( 'The database did not store the change. Read the snippet again before you use it.', 'emcp-tools' ) );
+				break;
+			}
+		}
 		self::flush_cache( $post_id );
+		return $saved;
 	}
 
 	/**
@@ -334,10 +351,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * database, in one query for all of them. A persistent object cache can
 	 * keep serving an empty meta array for a new post through every write and
 	 * every delete request (W3 Total Cache on Valkey, #182), so the store never
-	 * trusts the meta cache for its own keys. Values match what single
-	 * get_post_meta() reads give: the first row by meta_id, unserialized.
-	 *
-	 * Falls back to get_post_meta() where there is no real database (unit tests).
+	 * trusts the meta cache for its own keys.
 	 *
 	 * @since 3.21.5
 	 *
@@ -345,45 +359,8 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @return array Meta by key for one ID, or by ID then key for a list.
 	 */
 	private static function stored_meta( $post_ids ): array {
-		$single = ! is_array( $post_ids );
-		$ids    = array_values( array_unique( array_filter( array_map( 'intval', (array) $post_ids ) ) ) );
-		$out    = array_fill_keys( $ids, array() );
-
-		global $wpdb;
-		if ( $ids && class_exists( 'wpdb', false ) && $wpdb instanceof wpdb ) {
-			$id_marks  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-			$key_marks = implode( ',', array_fill( 0, count( self::META_KEYS ), '%s' ) );
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$id_marks}) AND meta_key IN ({$key_marks}) ORDER BY meta_id ASC",
-					array_merge( $ids, self::META_KEYS )
-				),
-				ARRAY_A
-			);
-			// phpcs:enable
-			foreach ( (array) $rows as $row ) {
-				$id  = (int) $row['post_id'];
-				$key = (string) $row['meta_key'];
-				if ( isset( $out[ $id ] ) && ! array_key_exists( $key, $out[ $id ] ) ) {
-					$out[ $id ][ $key ] = maybe_unserialize( $row['meta_value'] );
-				}
-			}
-		} else {
-			foreach ( $ids as $id ) {
-				foreach ( self::META_KEYS as $key ) {
-					$value = get_post_meta( $id, $key, true );
-					if ( '' !== $value && null !== $value ) {
-						$out[ $id ][ $key ] = $value;
-					}
-				}
-			}
-		}
-
-		if ( $single ) {
-			return $ids ? $out[ $ids[0] ] : array();
-		}
-		return $out;
+		$out = EMCP_Tools_Own_Meta::read( (array) $post_ids, self::META_KEYS );
+		return is_array( $post_ids ) ? $out : ( $out[ (int) $post_ids ] ?? array() );
 	}
 
 	/**
@@ -441,7 +418,10 @@ class EMCP_Tools_PHP_Snippet_Store {
 		if ( ! self::write_file( $path, $php ) ) {
 			return new WP_Error( 'write_failed', __( 'Could not write the snippet file to the sandbox.', 'emcp-tools' ) );
 		}
-		update_post_meta( $post_id, self::META_HASH, hash( 'sha256', $php ) );
+		if ( ! EMCP_Tools_Own_Meta::write( $post_id, self::META_HASH, hash( 'sha256', $php ) ) ) {
+			self::delete_file( $path );
+			return new WP_Error( 'not_saved', __( 'The database did not store the snippet file\'s checksum, so the snippet cannot run.', 'emcp-tools' ) );
+		}
 		return true;
 	}
 
@@ -469,18 +449,18 @@ class EMCP_Tools_PHP_Snippet_Store {
 			$code       = self::meta( self::stored_meta( $post_id ), self::META_CODE );
 			$validation = EMCP_Tools_PHP_Snippet_Validator::validate( $code );
 			if ( ! $validation['valid'] || ! $validation['safe'] ) {
-				update_post_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+				EMCP_Tools_Own_Meta::write( $post_id, self::META_VALIDATION, (string) wp_json_encode( $validation ) );
 				return new WP_Error( 'activation_blocked', __( 'Cannot activate, the snippet fails validation. Fix the flagged code and try again.', 'emcp-tools' ), array( 'validation' => $validation ) );
 			}
 			$written = self::write_executable( $post_id, $code );
 			if ( is_wp_error( $written ) ) {
 				return $written;
 			}
-			delete_post_meta( $post_id, self::META_ERROR );
+			EMCP_Tools_Own_Meta::delete( $post_id, self::META_ERROR );
 			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ) );
 		} else {
 			self::delete_file( self::php_path( $post_id ) );
-			delete_post_meta( $post_id, self::META_HASH );
+			EMCP_Tools_Own_Meta::delete( $post_id, self::META_HASH );
 			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
 		}
 
@@ -521,9 +501,9 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @param string $error   Captured error.
 	 */
 	public static function mark_error( int $post_id, string $error ): void {
-		update_post_meta( $post_id, self::META_ERROR, sanitize_text_field( $error ) );
+		EMCP_Tools_Own_Meta::write( $post_id, self::META_ERROR, sanitize_text_field( $error ) );
 		self::delete_file( self::php_path( $post_id ) );
-		delete_post_meta( $post_id, self::META_HASH );
+		EMCP_Tools_Own_Meta::delete( $post_id, self::META_HASH );
 		wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
 		self::flush_cache( $post_id );
 		self::rebuild_manifest();

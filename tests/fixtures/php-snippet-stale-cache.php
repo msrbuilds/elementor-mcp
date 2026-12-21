@@ -58,6 +58,8 @@ class wpdb {
 	}
 	public function get_results( $prepared, $output = OBJECT ) {
 		$GLOBALS['_queries']++;
+		check( ! isset( $GLOBALS['_seen'][ $prepared ] ), 'the same SQL text was sent twice: a query cache would answer the second one' );
+		$GLOBALS['_seen'][ $prepared ] = true;
 		$req = json_decode( substr( $prepared, 5 ), true );
 		check( false !== strpos( $req['q'], 'wp_postmeta' ), 'query does not name the postmeta table' );
 		check( false !== stripos( $req['q'], 'ORDER BY meta_id' ), 'query is not ordered by meta_id' );
@@ -66,11 +68,30 @@ class wpdb {
 		$out  = array();
 		foreach ( $GLOBALS['_rows'] as $row ) {
 			if ( in_array( $row[1], $ids, true ) && in_array( $row[2], $keys, true ) ) {
-				$r   = array( 'post_id' => (string) $row[1], 'meta_key' => $row[2], 'meta_value' => $row[3] );
+				$r   = array( 'meta_id' => (string) $row[0], 'post_id' => (string) $row[1], 'meta_key' => $row[2], 'meta_value' => $row[3] );
 				$out[] = ARRAY_A === $output ? $r : (object) $r;
 			}
 		}
 		return $out;
+	}
+	public function update( $table, $data, $where ) {
+		if ( ! empty( $GLOBALS['_db_refuses'] ) ) {
+			return false;
+		}
+		foreach ( $GLOBALS['_rows'] as $i => $row ) {
+			if ( $row[0] === (int) $where['meta_id'] ) {
+				$GLOBALS['_rows'][ $i ][3] = (string) $data['meta_value'];
+			}
+		}
+		return 1;
+	}
+	public function delete( $table, $where ) {
+		foreach ( $GLOBALS['_rows'] as $i => $row ) {
+			if ( $row[0] === (int) $where['meta_id'] ) {
+				unset( $GLOBALS['_rows'][ $i ] );
+			}
+		}
+		return 1;
 	}
 }
 $GLOBALS['wpdb'] = new wpdb();
@@ -121,7 +142,10 @@ function clean_post_cache( $id ) { $GLOBALS['_cleaned'][] = is_object( $id ) ? (
 // Writes reach the database. The cache is never refreshed by them.
 function update_post_meta( $post_id, $key, $value ) {
 	$value = wp_unslash( $value );
-	foreach ( $GLOBALS['_rows'] as $i => $row ) {
+	if ( ! empty( $GLOBALS['_db_refuses'] ) ) {
+		return false;
+	}
+	foreach ( empty( $GLOBALS['_lookup_empty'] ) ? $GLOBALS['_rows'] : array() as $i => $row ) {
 		if ( $row[1] === $post_id && $row[2] === $key ) {
 			$GLOBALS['_rows'][ $i ][3] = (string) $value;
 			return true;
@@ -130,8 +154,18 @@ function update_post_meta( $post_id, $key, $value ) {
 	$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $post_id, $key, (string) $value );
 	return true;
 }
+function add_post_meta( $post_id, $key, $value ) {
+	if ( ! empty( $GLOBALS['_db_refuses'] ) ) {
+		return false;
+	}
+	$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $post_id, $key, (string) wp_unslash( $value ) );
+	return $GLOBALS['_meta_id'];
+}
+function stored_rows( $post_id, $key ) {
+	return array_values( array_column( array_filter( $GLOBALS['_rows'], static fn( $r ) => $r[1] === $post_id && $r[2] === $key ), 3 ) );
+}
 function delete_post_meta( $post_id, $key ) {
-	foreach ( $GLOBALS['_rows'] as $i => $row ) {
+	foreach ( empty( $GLOBALS['_lookup_empty'] ) ? $GLOBALS['_rows'] : array() as $i => $row ) {
 		if ( $row[1] === $post_id && $row[2] === $key ) {
 			unset( $GLOBALS['_rows'][ $i ] );
 		}
@@ -161,7 +195,11 @@ function update_meta_cache( ...$a ) { return array(); }
 
 require ABSPATH . 'includes/sandbox/class-sandbox-paths.php';
 require ABSPATH . 'includes/class-php-snippet-validator.php';
+if ( is_file( ABSPATH . 'includes/class-own-meta.php' ) ) {
+	require ABSPATH . 'includes/class-own-meta.php';
+}
 require ABSPATH . 'includes/class-php-snippet-store.php';
+require ABSPATH . 'includes/themer/php/class-themer-php-store.php';
 
 // An older snippet, cached correctly long ago.
 $old = wp_insert_post( array( 'post_type' => 'emcp_php_snippet', 'post_status' => 'draft', 'post_title' => 'Old' ) );
@@ -217,5 +255,56 @@ check( 20 === $got['priority'] && "return 'a\\\\b';" === $got['code'], 'get: ' .
 $empty = wp_insert_post( array( 'post_type' => 'emcp_php_snippet', 'post_status' => 'draft', 'post_title' => 'Empty' ) );
 $res   = EMCP_Tools_PHP_Snippet_Store::update( $empty, array( 'priority' => 3 ) );
 check( is_wp_error( $res ) && 'snippet_empty' === $res->get_error_code(), 'empty stored code: ' . ( is_wp_error( $res ) ? $res->get_error_code() : 'no error' ) );
+
+// 6. #234: WordPress looks a row up before it updates it. When that lookup wrongly
+// answers "no row", update_post_meta() adds a second one and delete_post_meta()
+// deletes nothing. The store must end with one row holding the new value.
+$code_key = '_emcp_snippet_code';
+$dup      = EMCP_Tools_PHP_Snippet_Store::create_draft( array( 'title' => 'Dup', 'code' => "return 'v1';", 'context' => 'hook', 'hook' => 'init' ) )['snippet_id'];
+$GLOBALS['_lookup_empty'] = true;
+$res = EMCP_Tools_PHP_Snippet_Store::update( $dup, array( 'code' => "return 'v2\\\\n';", 'hook' => 'wp_head' ) );
+check( is_array( $res ) && "return 'v2\\\\n';" === $res['code'] && 'wp_head' === $res['hook'], 'update answered the old values: ' . json_encode( $res ) );
+check( array( "return 'v2\\\\n';" ) === stored_rows( $dup, $code_key ), 'rows after update: ' . json_encode( stored_rows( $dup, $code_key ) ) );
+check( 1 === count( stored_rows( $dup, '_emcp_snippet_validation' ) ), 'validation rows were duplicated' );
+
+// 7. A snippet that already holds two rows reads its latest code, and activates it.
+$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $dup, $code_key, "return 'v3';" );
+check( "return 'v3';" === EMCP_Tools_PHP_Snippet_Store::get( $dup )['code'], 'get should answer the latest row' );
+$res = EMCP_Tools_PHP_Snippet_Store::set_status( $dup, 'active' );
+check( is_array( $res ) && 'active' === $res['status'], 'activate' );
+check( false !== strpos( (string) file_get_contents( EMCP_Tools_PHP_Snippet_Store::php_path( $dup ) ), "return 'v3';" ), 'activation compiled the old code' );
+$res = EMCP_Tools_PHP_Snippet_Store::update( $dup, array( 'code' => "return 'v4';" ) );
+check( array( "return 'v4';" ) === stored_rows( $dup, $code_key ), 'an update should leave one row' );
+$hash = stored_rows( $dup, '_emcp_snippet_hash' );
+check( array( hash( 'sha256', (string) file_get_contents( EMCP_Tools_PHP_Snippet_Store::php_path( $dup ) ) ) ) === $hash, 'recorded hash does not match the compiled file: ' . json_encode( $hash ) );
+EMCP_Tools_PHP_Snippet_Store::set_status( $dup, 'draft' );
+check( array() === stored_rows( $dup, '_emcp_snippet_hash' ), 'deactivation left the hash behind' );
+
+// 8. A database that refuses the write is an error, never a success with the old code.
+$GLOBALS['_db_refuses'] = true;
+$res = EMCP_Tools_PHP_Snippet_Store::update( $dup, array( 'code' => "return 'v5';" ) );
+check( is_wp_error( $res ) && 'not_saved' === $res->get_error_code(), 'refused write: ' . json_encode( $res ) );
+$count = count( $GLOBALS['_posts'] );
+$res   = EMCP_Tools_PHP_Snippet_Store::create_draft( array( 'code' => "return 'v6';" ) );
+check( is_wp_error( $res ) && 'not_saved' === $res->get_error_code(), 'refused create: ' . json_encode( $res ) );
+check( count( $GLOBALS['_posts'] ) === $count, 'a refused create left an empty draft' );
+$GLOBALS['_db_refuses'] = false;
+
+// 9. Theme PHP templates are stored the same way.
+$tpl = EMCP_Tools_Themer_PHP_Store::create_draft( array( 'title' => 'T', 'code' => 'echo 1;', 'type' => 'header' ) );
+check( is_array( $tpl ) && 'header' === $tpl['type'] && 'echo 1;' === $tpl['code'], 'template create: ' . json_encode( $tpl ) );
+$tid = $tpl['template_id'];
+check( true === EMCP_Tools_Themer_PHP_Store::ensure_compiled( $tid ), 'template compile' );
+$tpl = EMCP_Tools_Themer_PHP_Store::update( $tid, array( 'code' => 'echo 2;', 'type' => 'footer' ) );
+check( 'echo 2;' === $tpl['code'] && 'footer' === $tpl['type'] && true === $tpl['compiled'], 'template update: ' . json_encode( $tpl ) );
+check( array( 'echo 2;' ) === stored_rows( $tid, '_emcp_theme_php_code' ), 'template rows were duplicated' );
+check( false !== strpos( (string) file_get_contents( EMCP_Tools_Themer_PHP_Store::php_path( $tid ) ), 'echo 2;' ), 'template compiled the old code' );
+$entry = EMCP_Tools_Themer_PHP_Store::read_manifest()[0] ?? array();
+check( hash( 'sha256', (string) file_get_contents( EMCP_Tools_Themer_PHP_Store::php_path( $tid ) ) ) === ( $entry['hash'] ?? '' ), 'template manifest hash' );
+EMCP_Tools_Themer_PHP_Store::decompile( $tid );
+check( false === EMCP_Tools_Themer_PHP_Store::summary( $tid )['compiled'] && array() === EMCP_Tools_Themer_PHP_Store::read_manifest(), 'decompile left the hash behind' );
+$GLOBALS['_db_refuses'] = true;
+$res = EMCP_Tools_Themer_PHP_Store::update( $tid, array( 'code' => 'echo 3;' ) );
+check( is_wp_error( $res ) && 'not_saved' === $res->get_error_code(), 'refused template write: ' . json_encode( $res ) );
 
 echo "PASS\n";
