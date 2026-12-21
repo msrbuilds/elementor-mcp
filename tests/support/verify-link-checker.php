@@ -18,8 +18,15 @@ if ( 'setup' === $phase ) {
 add_action( 'init', function () {
 	register_taxonomy( 'smoke_zone', 'smoke_service', array( 'public' => true, 'rewrite' => array( 'slug' => 'zona' ) ) );
 	register_post_type( 'smoke_service', array( 'public' => true, 'has_archive' => true, 'rewrite' => array( 'slug' => 'servicio-contratado' ) ) );
+	add_rewrite_rule( '^catalogo/([^/]+)/?$', 'index.php?smoke_item=$matches[1]', 'top' );
 	register_post_type( 'smoke_plain', array( 'public' => true, 'query_var' => false, 'rewrite' => array( 'slug' => 'plano' ) ) );
 } );
+add_filter( 'query_vars', function ( $vars ) { $vars[] = 'smoke_item'; return $vars; } );
+add_action( 'template_redirect', function () {
+	$item = get_query_var( 'smoke_item' );
+	if ( '' !== $item && 'real' !== $item ) { global $wp_query; $wp_query->set_404(); status_header( 404 ); }
+} );
+add_filter( 'wp_is_application_passwords_available', '__return_true' );
 // What a language or permalink plugin does: an address WordPress has no rule for.
 add_filter( 'do_parse_request', function ( $go, $wp ) {
 	if ( 0 === strpos( $_SERVER['REQUEST_URI'], '/en/' ) ) { status_header( 200 ); exit; }
@@ -44,6 +51,7 @@ if ( 'cleanup' === $phase || 'check' === $phase ) {
 }
 if ( 'cleanup' === $phase ) {
 	if ( is_file( $mu ) ) { unlink( $mu ); }
+	delete_option( 'rewrite_rules' ); // Rebuilt without the smoke rules on the next request.
 	return;
 }
 if ( 'check' !== $phase ) { WP_CLI::error( 'phase: setup, check or cleanup' ); }
@@ -96,6 +104,11 @@ $want = array(
 	$was                                                => 'redirected',
 	home_url( '/miembros/' )                            => 'unverified',
 	'relativo/pagina'                                   => 'unverified',
+	home_url( '/catalogo/real/' )                       => 'ok',
+	home_url( '/catalogo/nada/' )                       => 'dead',
+	home_url( '/wp-json/linksmoke-nada' )               => 'dead',
+	home_url( '/wp-sitemap-posts-nada-1.xml' )          => 'dead',
+	home_url( '/page/999/' )                            => 'dead',
 	home_url( '/linksmoke-nada/' )                      => 'dead',
 	home_url( '/servicio-contratado/linksmoke-nada/' )  => 'dead',
 	home_url( '/category/linksmoke-nada/' )             => 'dead',
@@ -106,20 +119,51 @@ $want = array(
 	$gone                                               => 'dead',
 );
 
+if ( ! wp_sitemaps_get_server()->sitemaps_enabled() ) { // An SEO plugin serves its own and redirects these.
+	unset( $want[ home_url( '/wp-sitemap.xml' ) ], $want[ home_url( '/wp-sitemap-posts-nada-1.xml' ) ] );
+}
+
 $html = '';
 foreach ( $want as $url => $kind ) { $html .= '<a href="' . esc_attr( $url ) . '">x</a> '; }
 $page = $make( array( 'post_type' => 'post', 'post_name' => 'linksmoke-links', 'post_content' => $html ) );
 
+$opts  = array( 'max_posts' => 2000, 'max_seconds' => 30 );
+$judge = static function ( string $how, array $r, float $seconds ) use ( $want, $page ) {
+	$got = array();
+	foreach ( array_merge( $r['findings'], $r['unverified'] ) as $f ) {
+		if ( $page === (int) $f['post_id'] ) { $got[ html_entity_decode( $f['href'] ) ] = $f; }
+	}
+	$bad = 0;
+	foreach ( $want as $url => $kind ) {
+		$is = $got[ $url ]['kind'] ?? 'ok';
+		if ( $is !== $kind ) { ++$bad; }
+		printf( "%s %-4s %-11s %s%s\n", $is === $kind ? 'PASS' : 'FAIL', $how, $is, $url, $is === $kind ? '' : "  (expected $kind)" );
+	}
+	printf( "%s: %d checks, %d failed, scanned %d, %.1f s, partial %s\n", $how, count( $want ), $bad, $r['scanned'], $seconds, wp_json_encode( $r['partial'] ) );
+};
+
 $start = microtime( true );
-$r     = ( new EMCP_Tools_Redirect_Abilities() )->execute_find_broken_links( array( 'max_posts' => 2000, 'max_seconds' => 30 ) );
-$got   = array();
-foreach ( array_merge( $r['findings'], $r['unverified'] ) as $f ) {
-	if ( $page === $f['post_id'] ) { $got[ html_entity_decode( $f['href'] ) ] = $f; }
+$judge( 'cli', ( new EMCP_Tools_Redirect_Abilities() )->execute_find_broken_links( $opts ), microtime( true ) - $start );
+
+// The same scan over MCP, inside a web request.
+list( $password, $item ) = WP_Application_Passwords::create_new_application_password( 1, array( 'name' => 'emcp link smoke' ) );
+$session = '';
+$call    = static function ( string $method, array $params, ?int $id ) use ( &$session, $password ) {
+	$headers = array( 'Authorization' => 'Basic ' . base64_encode( get_userdata( 1 )->user_login . ':' . $password ), 'Content-Type' => 'application/json', 'Accept' => 'application/json, text/event-stream' );
+	if ( $session ) { $headers += array( 'Mcp-Session-Id' => $session, 'MCP-Protocol-Version' => '2025-06-18' ); }
+	$body = array( 'jsonrpc' => '2.0', 'method' => $method, 'params' => (object) $params ) + ( null === $id ? array() : array( 'id' => $id ) );
+	$res  = wp_remote_post( rest_url( 'mcp/' . ( defined( 'EMCP_LINK_SMOKE_SERVER' ) ? EMCP_LINK_SMOKE_SERVER : 'emcp-tools-server' ) ), array( 'timeout' => 60, 'headers' => $headers, 'body' => wp_json_encode( $body ) ) );
+	$session = (string) ( wp_remote_retrieve_header( $res, 'mcp-session-id' ) ?: $session );
+	return array( wp_remote_retrieve_response_code( $res ), json_decode( wp_remote_retrieve_body( $res ), true ) );
+};
+$call( 'initialize', array( 'protocolVersion' => '2025-06-18', 'capabilities' => (object) array(), 'clientInfo' => array( 'name' => 'smoke', 'version' => '1' ) ), 1 );
+$call( 'notifications/initialized', array(), null );
+$start          = microtime( true );
+list( $code, $answer ) = $call( 'tools/call', array( 'name' => 'emcp-tools-find-broken-links', 'arguments' => $opts ), 2 );
+WP_Application_Passwords::delete_application_password( 1, $item['uuid'] );
+$result = $answer['result']['structuredContent'] ?? null;
+if ( $result ) {
+	$judge( 'http', $result, microtime( true ) - $start );
+} else {
+	echo "FAIL http $code ", substr( (string) wp_json_encode( $answer ), 0, 400 ), "\n";
 }
-$bad = 0;
-foreach ( $want as $url => $kind ) {
-	$is = $got[ $url ]['kind'] ?? 'ok';
-	if ( $is !== $kind ) { ++$bad; }
-	printf( "%s %-11s %s%s\n", $is === $kind ? 'PASS' : 'FAIL', $is, $url, $is === $kind ? '' : "  (expected $kind)" );
-}
-printf( "%d checks, %d failed, scanned %d, %.1f s, partial %s, %d database queries\n", count( $want ), $bad, $r['scanned'], microtime( true ) - $start, wp_json_encode( $r['partial'] ), get_num_queries() );

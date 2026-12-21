@@ -139,10 +139,11 @@ class EMCP_Tools_Link_Checker {
 	/**
 	 * Ask the site for an address WordPress could not place.
 	 *
-	 * @param string $url Address from look_up().
+	 * @param string $url    Address from look_up().
+	 * @param bool   $follow Whether to follow one redirect that only changes the spelling.
 	 * @return array{kind:string,suggestion:string}
 	 */
-	public function confirm( string $url ): array {
+	public function confirm( string $url, bool $follow = true ): array {
 		if ( ! array_key_exists( $url, $this->answers ) ) {
 			$left = $this->deadline - microtime( true );
 			if ( $left <= 0.5 ) {
@@ -169,10 +170,17 @@ class EMCP_Tools_Link_Checker {
 			return self::verdict( 'dead', __( 'The site answers "not found" at this address. Fix the link or add a redirect.', 'emcp-tools' ) );
 		}
 		if ( $status >= 300 && $status < 400 && '' !== $answer['location'] ) {
-			if ( self::same_page( $url, $answer['location'] ) ) {
-				return self::verdict( 'ok' ); // Only the scheme, the slash or the spelling differs.
+			$same = self::same_page( $url, $answer['location'] );
+			if ( $same && $follow ) {
+				// Only the scheme, the slash or the spelling differs. Some servers add the
+				// slash before they know whether there is a page, so ask once more.
+				$next = $answer['location'];
+				if ( '/' === $next[0] && 0 !== strpos( $next, '//' ) ) {
+					$next = (string) preg_replace( '#^(https?://[^/]+).*$#i', '$1', $url ) . $next;
+				}
+				return $this->confirm( $next, false );
 			}
-			if ( 301 === $status || 308 === $status ) {
+			if ( ! $same && ( 301 === $status || 308 === $status ) ) {
 				return self::verdict(
 					'redirected',
 					/* translators: %s: address the link is redirected to. */
@@ -261,11 +269,22 @@ class EMCP_Tools_Link_Checker {
 		}
 		$vars = wp_resolve_numeric_slug_conflicts( $vars );
 
+		// These send their own status, so a matching rule proves nothing.
+		if ( isset( $vars['rest_route'] ) ) {
+			return '' === trim( (string) $vars['rest_route'], '/' ) ? 'ok' : '';
+		}
+		if ( ! empty( $vars['sitemap'] ) || ! empty( $vars['sitemap-stylesheet'] ) ) {
+			return 'index' === ( $vars['sitemap'] ?? '' ) ? 'ok' : '';
+		}
+
 		$q = new WP_Query( array_merge( $vars, array( 'fields' => 'ids', 'no_found_rows' => true ) ) );
+		if ( '' !== $request && $q->is_home && array_diff_key( $vars, array( 'paged' => 1, 'feed' => 1 ) ) ) {
+			return ''; // WP_Query ignored the variables: another plugin decides what this address shows.
+		}
 		if ( $q->posts ) {
 			return $q->is_singular && ! self::is_public( (int) $q->posts[0] ) ? 'unpublished' : 'ok';
 		}
-		if ( $q->is_feed || $q->is_robots || $q->is_favicon || ! empty( $vars['sitemap'] ) || ! empty( $vars['rest_route'] ) ) {
+		if ( $q->is_feed || $q->is_robots || $q->is_favicon ) {
 			return 'ok';
 		}
 		if ( $q->is_paged ) {

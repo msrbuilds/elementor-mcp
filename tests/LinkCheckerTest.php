@@ -119,6 +119,10 @@ class LinkCheckerTest extends \PHPUnit\Framework\TestCase {
 			'http://example.test/gone'           => array( 'status' => 410, 'location' => '' ),
 			'http://example.test/moved'          => array( 'status' => 301, 'location' => 'http://example.test/new/' ),
 			'http://example.test/slash'          => array( 'status' => 301, 'location' => 'https://example.test/slash/' ),
+			'https://example.test/slash/'        => array( 'status' => 200, 'location' => '' ),
+			'http://example.test/nada'           => array( 'status' => 301, 'location' => '/nada/' ),
+			'http://example.test/loop'           => array( 'status' => 301, 'location' => 'http://example.test/loop/' ),
+			'http://example.test/loop/'          => array( 'status' => 301, 'location' => 'http://example.test/loop' ),
 			'http://example.test/members'        => array( 'status' => 302, 'location' => 'http://example.test/login' ),
 			'http://example.test/blocked'        => array( 'status' => 403, 'location' => '' ),
 			'http://example.test/broken'         => array( 'status' => 500, 'location' => '' ),
@@ -130,6 +134,8 @@ class LinkCheckerTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( 'redirected', $moved['kind'] );
 		$this->assertStringContainsString( 'http://example.test/new/', $moved['suggestion'] );
 		$this->assertSame( 'ok', $this->kind( $c, '/slash' ) );
+		$this->assertSame( 'dead', $this->kind( $c, '/nada' ), 'a server that only adds the slash' );
+		$this->assertSame( 'unverified', $this->kind( $c, '/loop' ) );
 		$this->assertSame( 'unverified', $this->kind( $c, '/members' ) );
 		$this->assertSame( 'unverified', $this->kind( $c, '/blocked' ) );
 		$this->assertSame( 'unverified', $this->kind( $c, '/broken' ) );
