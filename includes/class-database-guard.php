@@ -316,8 +316,8 @@ class EMCP_Tools_Database_Guard {
 		return false;
 	}
 
-	/** OAuth clients and tokens, and the secrets of paired sites. */
-	private const SECRET_TABLES = 'oauth_clients|oauth_tokens|migrate_targets';
+	/** OAuth clients and tokens, the secrets of paired sites, and backup jobs: a restore keeps the administrator's password hash there. */
+	private const SECRET_TABLES = 'oauth_clients|oauth_tokens|migrate_targets|migrate_jobs';
 
 	/** Whether $table is one of these EMCP tables, on any site of a network. */
 	private static function is_own_table( string $table, string $names ): bool {
