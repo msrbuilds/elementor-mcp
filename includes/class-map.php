@@ -151,6 +151,7 @@ return array(
 	'emcp_tools_search_index' => 'includes/class-search-index.php',
 	'emcp_tools_search_ranker' => 'includes/class-search-ranker.php',
 	'emcp_tools_secret' => 'includes/class-secret.php',
+	'emcp_tools_secret_reseal' => 'includes/class-secret-reseal.php',
 	'emcp_tools_seo_integration' => 'includes/abilities/seo/class-seo-integration.php',
 	'emcp_tools_settings_sync' => 'includes/cloud/class-settings-sync.php',
 	'emcp_tools_settings_validator' => 'includes/validators/class-settings-validator.php',
