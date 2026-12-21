@@ -103,6 +103,9 @@ function wp_json_encode( $v ) { return json_encode( $v ); }
 function wp_slash( $v ) { return is_array( $v ) ? array_map( 'wp_slash', $v ) : addslashes( (string) $v ); }
 function wp_unslash( $v ) { return is_array( $v ) ? array_map( 'wp_unslash', $v ) : stripslashes( (string) $v ); }
 function maybe_unserialize( $v ) { return is_string( $v ) && ( 'b:0;' === $v || false !== @unserialize( $v ) ) ? unserialize( $v ) : $v; }
+function is_serialized( $v ) { return is_string( $v ) && ( 'b:0;' === $v || false !== @unserialize( $v, array( 'allowed_classes' => false ) ) ); }
+// Like core: a text that already looks serialized is serialized once more.
+function maybe_serialize( $v ) { return is_array( $v ) || is_object( $v ) || is_serialized( $v ) ? serialize( $v ) : $v; }
 function sanitize_text_field( $s ) { return trim( (string) $s ); }
 function current_user_can( $cap ) { return true; }
 function get_current_user_id() { return 1; }
@@ -141,7 +144,7 @@ function clean_post_cache( $id ) { $GLOBALS['_cleaned'][] = is_object( $id ) ? (
 
 // Writes reach the database. The cache is never refreshed by them.
 function update_post_meta( $post_id, $key, $value ) {
-	$value = wp_unslash( $value );
+	$value = maybe_serialize( wp_unslash( $value ) );
 	if ( ! empty( $GLOBALS['_db_refuses'] ) ) {
 		return false;
 	}
@@ -158,7 +161,7 @@ function add_post_meta( $post_id, $key, $value ) {
 	if ( ! empty( $GLOBALS['_db_refuses'] ) ) {
 		return false;
 	}
-	$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $post_id, $key, (string) wp_unslash( $value ) );
+	$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $post_id, $key, (string) maybe_serialize( wp_unslash( $value ) ) );
 	return $GLOBALS['_meta_id'];
 }
 function stored_rows( $post_id, $key ) {
@@ -306,5 +309,19 @@ check( false === EMCP_Tools_Themer_PHP_Store::summary( $tid )['compiled'] && arr
 $GLOBALS['_db_refuses'] = true;
 $res = EMCP_Tools_Themer_PHP_Store::update( $tid, array( 'code' => 'echo 3;' ) );
 check( is_wp_error( $res ) && 'not_saved' === $res->get_error_code(), 'refused template write: ' . json_encode( $res ) );
+
+$GLOBALS['_db_refuses'] = false;
+
+// 10. A text that looks like serialized PHP comes back as that text, never as an
+// object, whichever way it was stored.
+foreach ( array( false, true ) as $empty_lookup ) {
+	$GLOBALS['_lookup_empty'] = $empty_lookup;
+	foreach ( array( 'before', 'O:8:"stdClass":0:{}', 'O:8:"stdClass":0:{}', 'a:0:{}', 'after' ) as $text ) {
+		check( EMCP_Tools_Own_Meta::write( 5000, '_k', $text ), 'write refused: ' . $text );
+		check( $text === ( EMCP_Tools_Own_Meta::read( array( 5000 ), array( '_k' ) )[5000]['_k'] ?? null ), 'serialized-looking text changed: ' . $text );
+	}
+}
+$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], 5001, '_k', 'O:8:"stdClass":0:{}' );
+check( ! ( EMCP_Tools_Own_Meta::read( array( 5001 ), array( '_k' ) )[5001]['_k'] instanceof stdClass ), 'a stored object was created' );
 
 echo "PASS\n";

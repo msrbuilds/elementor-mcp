@@ -37,7 +37,7 @@ class EMCP_Tools_Own_Meta {
 
 		if ( self::has_database() ) {
 			foreach ( self::rows( $ids, $keys ) as $row ) {
-				$out[ (int) $row['post_id'] ][ (string) $row['meta_key'] ] = maybe_unserialize( $row['meta_value'] );
+				$out[ (int) $row['post_id'] ][ (string) $row['meta_key'] ] = self::decode( (string) $row['meta_value'] );
 			}
 			return $out;
 		}
@@ -68,7 +68,7 @@ class EMCP_Tools_Own_Meta {
 			return true;
 		}
 
-		$want = (string) $value;
+		$want = (string) maybe_serialize( $value ); // As WordPress stores it: a text that looks serialized is wrapped.
 		$rows = self::rows( array( $post_id ), array( $key ) );
 		if ( self::holds( $rows, $want ) ) {
 			return true;
@@ -109,6 +109,17 @@ class EMCP_Tools_Own_Meta {
 				wp_cache_delete( $post_id, 'post_meta' );
 			}
 		}
+	}
+
+	/**
+	 * A stored value. These keys hold text and numbers only, so no object is ever created.
+	 *
+	 * @param string $raw Stored bytes.
+	 * @return mixed
+	 */
+	private static function decode( string $raw ) {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions, WordPress.PHP.NoSilencedErrors
+		return is_serialized( $raw ) ? @unserialize( trim( $raw ), array( 'allowed_classes' => false ) ) : $raw;
 	}
 
 	/**
