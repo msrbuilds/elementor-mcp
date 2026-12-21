@@ -5,6 +5,7 @@ import { McpSetup } from './McpSetup';
 import { ServerRail } from './ServerRail';
 import { CloudSection } from './CloudSection';
 import { ServicesSection } from './ServicesSection';
+import { resultNotice } from './SearchConsoleCard';
 
 const CLOUD_FLAGS = [
 	'cloud_connected',
@@ -16,8 +17,14 @@ const CLOUD_FLAGS = [
 ];
 const CLOUD_DETAILS = [ 'sync_applied', 'sync_error' ];
 
+// Set by the page Google returns to after a Search Console sign-in.
+const GOOGLE_FLAG = 'gsc';
+
 function flagNotice() {
 	const q = new URLSearchParams( window.location.search );
+	if ( q.has( GOOGLE_FLAG ) ) {
+		return resultNotice( q.get( GOOGLE_FLAG ) );
+	}
 	const stillOn = 'still_on' === q.get( 'cloud_gateway' );
 	if ( stillOn && q.get( 'cloud_disconnected' ) ) {
 		return [
@@ -39,7 +46,7 @@ function flagNotice() {
 	}
 	if ( stillOn ) {
 		return [
-			'error',
+			'danger',
 			__(
 				'Gateway access could not be switched off because it was in use. Try again in a minute.',
 				'emcp-tools'
@@ -69,7 +76,7 @@ function flagNotice() {
 	}
 	if ( 'site_identity_conflict' === q.get( 'cloud_error' ) ) {
 		return [
-			'error',
+			'danger',
 			__(
 				'The Cloud identity stored here belongs to another site. Choose "Connect as a separate site" below, then connect again.',
 				'emcp-tools'
@@ -78,7 +85,7 @@ function flagNotice() {
 	}
 	if ( q.get( 'cloud_error' ) ) {
 		return [
-			'error',
+			'danger',
 			__(
 				'Connecting to EMCP Cloud failed. Please try again.',
 				'emcp-tools'
@@ -99,7 +106,7 @@ function flagNotice() {
 	}
 	if ( q.get( 'cloud_gateway' ) ) {
 		return [
-			'error',
+			'danger',
 			__(
 				'The gateway credential could not be issued. Reconnect with gateway access switched on, then try again.',
 				'emcp-tools'
@@ -134,7 +141,7 @@ function flagNotice() {
 		];
 	}
 	if ( 'err' === q.get( 'synced' ) ) {
-		return [ 'error', syncErrorMessage( q.get( 'sync_error' ) || '' ) ];
+		return [ 'danger', syncErrorMessage( q.get( 'sync_error' ) || '' ) ];
 	}
 	return null;
 }
@@ -207,11 +214,11 @@ export function ConnectionScreen( { data } ) {
 	const [ notice ] = useState( flagNotice );
 	// A result is shown once: after a refresh it could say the opposite of what is true.
 	useEffect( () => {
-		if ( ! fromCloud ) {
+		const url = new URL( window.location.href );
+		if ( ! fromCloud && ! url.searchParams.has( GOOGLE_FLAG ) ) {
 			return;
 		}
-		const url = new URL( window.location.href );
-		[ ...CLOUD_FLAGS, ...CLOUD_DETAILS ].forEach( ( f ) =>
+		[ ...CLOUD_FLAGS, ...CLOUD_DETAILS, GOOGLE_FLAG ].forEach( ( f ) =>
 			url.searchParams.delete( f )
 		);
 		url.searchParams.set( 'section', section );

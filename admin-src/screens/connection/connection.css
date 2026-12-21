@@ -310,6 +310,49 @@
 	}
 }
 
+/* Search Console card */
+.eui-conn__gsc {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.eui-conn__gsc p {
+	margin: 0;
+}
+
+.eui-conn__gsc .eui-conn__actions {
+	margin-block-start: 0;
+}
+
+.eui-conn__gsc-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding-inline-start: 20px;
+}
+
+.eui-conn__gsc-steps .eui-copy-field {
+	margin-block-start: 8px;
+}
+
+.eui-conn__gsc-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.eui-conn__gsc-form .eui-select {
+	display: flex;
+}
+
+.eui-conn__gsc-form .eui-select select {
+	flex: 1;
+	min-inline-size: 0;
+	max-inline-size: none; /* core wp-admin caps select at 25rem */
+}
+
 /* Cloud account card */
 .eui-conn__account-row {
 	display: flex;

@@ -497,6 +497,26 @@ describe( 'ConnectionScreen', () => {
 		).toBeInTheDocument();
 	} );
 
+	it( 'shows the result of a Google sign-in once, on the services section', () => {
+		mount(
+			'/wp-admin/admin.php?page=emcp-tools-connection&section=services&gsc=connected'
+		);
+		expect(
+			screen.getByText( 'Your Google account is connected.' )
+		).toBeInTheDocument();
+		const q = new URLSearchParams( window.location.search );
+		expect( q.has( 'gsc' ) ).toBe( false );
+		expect( q.get( 'section' ) ).toBe( 'services' );
+	} );
+
+	it.each( [
+		[ '&section=services&gsc=constructor', /Connecting to Google failed/ ],
+		[ '&cloud_error=x', /Connecting to EMCP Cloud failed/ ],
+	] )( 'shows a failure as an alert (%s)', ( query, text ) => {
+		mount( '/wp-admin/admin.php?page=emcp-tools-connection' + query );
+		expect( screen.getByRole( 'alert' ) ).toHaveTextContent( text );
+	} );
+
 	it( 'tells the admin when the JetEngine MCP server is on', () => {
 		window.history.replaceState(
 			{},

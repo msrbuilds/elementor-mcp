@@ -11,6 +11,7 @@ import {
 	useSettingsForm,
 	useToast,
 } from '@emcp/ui';
+import { SearchConsoleCard } from './SearchConsoleCard';
 
 const API = '/emcp-tools/v1/admin/connection';
 const GROUPS = () => [
@@ -178,6 +179,9 @@ export function ServicesSection( { data } ) {
 					</Card>
 				);
 			} ) }
+			{ data.searchConsole && (
+				<SearchConsoleCard initial={ data.searchConsole } />
+			) }
 			<SaveBar
 				count={ form.count }
 				hint={ __( 'Keys are stored encrypted', 'emcp-tools' ) }
