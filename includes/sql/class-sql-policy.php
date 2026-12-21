@@ -177,7 +177,7 @@ class EMCP_Tools_SQL_Policy {
 			if ( EMCP_Tools_SQL_Lexer::T_IDENT !== $t['t'] ) {
 				continue;
 			}
-			$lower = strtolower( $t['name'] );
+			$lower = self::fold( $t['name'] );
 
 			// A BARE identifier can be a keyword; a quoted one never is.
 			if ( ! $t['quoted'] ) {
@@ -405,6 +405,18 @@ class EMCP_Tools_SQL_Policy {
 		// `LIMIT n`, `LIMIT skip, count` and `LIMIT count OFFSET skip` all put the
 		// ROW COUNT in a different slot; the largest is the safe reading.
 		return max( $counts );
+	}
+
+	/**
+	 * A name as a server compares it that ignores the case of table names: such a
+	 * server also reads a dotted capital I as i, and the Kelvin sign as k.
+	 *
+	 * @since 3.24.1
+	 * @param string $name Identifier.
+	 * @return string
+	 */
+	public static function fold( string $name ): string {
+		return strtolower( str_replace( array( "\u{0130}", "\u{212A}" ), array( 'i', 'k' ), $name ) );
 	}
 
 	/**

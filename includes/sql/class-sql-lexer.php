@@ -196,6 +196,30 @@ class EMCP_Tools_SQL_Lexer {
 				continue;
 			}
 
+			// --- names that start with a digit -----------------------------------
+			// `9x_users` is one name to MySQL, and directly after `name.` so is every
+			// run of digits and letters. Reading it as a number and a shorter name
+			// would hide the table (3.24.1).
+			$after_name = count( $tokens ) > 1 && '.' === end( $tokens )['v'] && self::T_IDENT === $tokens[ count( $tokens ) - 2 ]['t'];
+			if ( self::is_digit( $c ) || ( '.' === $c && ! $after_name && $tokens && self::T_IDENT === end( $tokens )['t'] ) ) {
+				if ( '.' === $c ) {
+					$tokens[] = self::tok( self::T_PUNCT, '.' );
+					$i++;
+					continue;
+				}
+				$run = '';
+				for ( $j = $i; $j < $len && self::is_ident_char( $sql[ $j ] ); $j++ ) {
+					$run .= $sql[ $j ];
+				}
+				$number = preg_match( '/^(\d+|0x[0-9a-f]+|0b[01]+|\d+e\d.*)$/Dis', $run )
+					|| ( preg_match( '/^\d+e$/Di', $run ) && preg_match( '/^[+-]\d/', substr( $sql, $j, 2 ) ) );
+				if ( $after_name || ! $number ) {
+					$tokens[] = self::tok( self::T_IDENT, $run, $run, false );
+					$i        = $j;
+					continue;
+				}
+			}
+
 			// --- numbers -------------------------------------------------------
 			// Leading digit only. A leading dot is punctuation followed by digits,
 			// which the number branch below still resolves correctly for `.5`.
@@ -206,6 +230,8 @@ class EMCP_Tools_SQL_Lexer {
 					while ( $i < $len && ctype_xdigit( $sql[ $i ] ) ) {
 						$i++;
 					}
+				} elseif ( '0' === $c && $i + 1 < $len && 'b' === strtolower( $sql[ $i + 1 ] ) ) {
+					$i += 2 + strspn( $sql, '01', $i + 2 );
 				} else {
 					while ( $i < $len && ( self::is_digit( $sql[ $i ] ) || '.' === $sql[ $i ] ) ) {
 						$i++;
@@ -225,6 +251,9 @@ class EMCP_Tools_SQL_Lexer {
 							$i = $save; // Not an exponent after all.
 						}
 					}
+				}
+				if ( $i < $len && self::is_ident_char( $sql[ $i ] ) ) {
+					return self::err( 'sql_unparsable', __( 'The query has a number directly followed by a letter. Put a space between them, or backticks around the name.', 'emcp-tools' ) );
 				}
 				$tokens[] = self::tok( self::T_NUMBER, substr( $sql, $start, $i - $start ) );
 				continue;

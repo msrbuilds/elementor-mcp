@@ -304,9 +304,24 @@ class EMCP_Tools_Database_Guard {
 	public static function query_touches_protected( string $sql ): bool {
 		global $wpdb;
 		$protected = apply_filters( 'emcp_tools_db_protected_tables', array( $wpdb->users, $wpdb->usermeta ) );
-		// OAuth clients and tokens, and the secrets of paired sites.
-		$own = array( $wpdb->prefix . 'emcp_oauth_clients', $wpdb->prefix . 'emcp_oauth_tokens', $wpdb->prefix . 'emcp_migrate_targets' );
-		return self::query_touches_tables( $sql, array_merge( (array) $protected, $own ) );
+		if ( self::query_touches_tables( $sql, (array) $protected ) ) {
+			return true;
+		}
+		// OAuth clients and tokens, and the secrets of paired sites, of every site in a network.
+		$own  = '/^' . preg_quote( strtolower( self::base_prefix() ), '/' ) . '(\d+_)?emcp_(oauth_clients|oauth_tokens|migrate_targets)$/D';
+		$read = EMCP_Tools_SQL_Policy::analyze( $sql );
+		return ! is_wp_error( $read ) && array() !== preg_grep( $own, $read['identifiers'] );
+	}
+
+	/**
+	 * The part of the table prefix every site of a network shares.
+	 *
+	 * @since 3.24.1
+	 * @return string
+	 */
+	public static function base_prefix(): string {
+		global $wpdb;
+		return (string) ( $wpdb->base_prefix ?? $wpdb->prefix ?? 'wp_' );
 	}
 
 	/**

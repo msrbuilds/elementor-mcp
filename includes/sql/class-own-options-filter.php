@@ -83,8 +83,7 @@ final class EMCP_Tools_Own_Options_Filter {
 
 	/** The options table a name means, '' for any other. */
 	private static function table( string $name, string $prefix ): string {
-		// Servers that ignore the case of table names also fold these two letters.
-		$name = strtolower( str_replace( array( "\u{0130}", "\u{212A}" ), array( 'i', 'k' ), $name ) );
+		$name = EMCP_Tools_SQL_Policy::fold( $name );
 		if ( 1 !== preg_match( '/^' . preg_quote( strtolower( $prefix ), '/' ) . '((?:\d+_)?options|sitemeta)$/D', $name, $m ) ) {
 			return '';
 		}

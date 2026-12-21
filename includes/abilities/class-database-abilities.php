@@ -136,7 +136,7 @@ class EMCP_Tools_Database_Abilities {
 		if ( is_wp_error( $bounded ) ) {
 			return $bounded;
 		}
-		$filtered = EMCP_Tools_Own_Options_Filter::apply( $bounded, (string) ( $wpdb->base_prefix ?? $wpdb->prefix ?? 'wp_' ) );
+		$filtered = EMCP_Tools_Own_Options_Filter::apply( $bounded, EMCP_Tools_Database_Guard::base_prefix() );
 		if ( is_wp_error( $filtered ) ) {
 			return $filtered;
 		}
