@@ -582,6 +582,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-snapshot-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-transaction-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-search-abilities.php';
+		require_once EMCP_TOOLS_DIR . 'includes/redirects/class-link-checker.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-redirect-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-content-mirror-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-content-abilities.php';

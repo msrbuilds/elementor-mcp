@@ -2,6 +2,10 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.24.1] - Unreleased
+
+- Fixed: **Find Broken Links reported working links as dead.** It only knew single posts and pages, so links to images and other uploads, category and tag pages, archives, author pages and feeds were listed as dead. It now recognises all of these and asks your own site about any address it doesn't know, such as pages another plugin creates. Links it can't settle are listed separately as `unverified` instead of dead. Links that your site already redirects are reported with the address they lead to. Reported by a customer.
+
 ## [3.24.0] - 2026-12-21
 
 > Enfold: build pages with the theme's own layout builder and change its options (Pro). Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP are now in the free plugin.

@@ -23,6 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EMCP_Tools_Redirect_Abilities {
 
+	/** Most unverified links listed by find-broken-links; the count covers all. */
+	const MAX_UNVERIFIED = 50;
+
 	/**
 	 * The suggestion queue option + cap.
 	 */
@@ -331,7 +334,7 @@ class EMCP_Tools_Redirect_Abilities {
 			'emcp-tools/find-broken-links',
 			array(
 				'label'               => __( 'Find Broken Links', 'emcp-tools' ),
-				'description'         => __( 'Scans published content for internal links that point at trashed/missing pages (dead), or at a path that already has a redirect (should link straight to the target). Read-only — proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
+				'description'         => __( 'Scans published content for internal links that are dead or already redirected. Knows posts, archives, categories, authors, feeds and uploaded files; any other address is checked with a request to this site. Links it cannot settle are listed under unverified: open those before changing them. Read-only: proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_find_broken_links' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
@@ -343,9 +346,11 @@ class EMCP_Tools_Redirect_Abilities {
 					),
 				),
 				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'scanned'  => array( 'type' => 'integer' ),
-					'findings' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'partial'  => array( 'type' => 'boolean' ),
+					'scanned'          => array( 'type' => 'integer' ),
+					'findings'         => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+					'unverified'       => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+					'unverified_count' => array( 'type' => 'integer' ),
+					'partial'          => array( 'type' => 'boolean' ),
 				) ),
 				'meta'                => array(
 					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
@@ -369,17 +374,19 @@ class EMCP_Tools_Redirect_Abilities {
 	 * trips). Read-only.
 	 *
 	 * @param array $opts { max_posts:int, max_seconds:int }.
-	 * @return array { scanned, findings, partial }.
+	 * @return array { scanned, findings, unverified, unverified_count, partial }.
 	 */
 	public function scan_broken_links( array $opts ): array {
 		$max_posts   = max( 1, min( 2000, (int) ( $opts['max_posts'] ?? 200 ) ) );
 		$max_seconds = max( 1, min( 60, (int) ( $opts['max_seconds'] ?? 10 ) ) );
-		$start       = microtime( true );
+		$deadline    = microtime( true ) + $max_seconds;
 
 		$sources = array();
 		if ( class_exists( 'EMCP_Tools_Redirect_Store' ) ) {
 			foreach ( EMCP_Tools_Redirect_Store::all( array( 'enabled' => true, 'limit' => 500 ) ) as $r ) {
-				$sources[] = (string) $r['source_path'];
+				if ( '' === (string) ( $r['source_query'] ?? '' ) ) { // A rule with a query does not answer the plain path.
+					$sources[] = (string) $r['source_path'];
+				}
 			}
 		}
 
@@ -392,30 +399,55 @@ class EMCP_Tools_Redirect_Abilities {
 			'fields'         => 'ids',
 		) );
 
-		$findings = array();
-		$scanned  = 0;
-		$partial  = false;
+		// First everything the site knows by itself, then the requests, so that
+		// slow answers never keep later posts from being read.
+		$checker = new EMCP_Tools_Link_Checker( $sources, $deadline );
+		$known   = array();
+		$links   = array();
+		$scanned = 0;
+		$partial = false;
 		foreach ( (array) $query->posts as $pid ) {
-			if ( microtime( true ) - $start > $max_seconds ) {
+			if ( microtime( true ) > $deadline ) {
 				$partial = true;
 				break;
 			}
 			++$scanned;
-			$content = (string) get_post_field( 'post_content', (int) $pid );
-			foreach ( $this->extract_hrefs( $content ) as $href ) {
-				$c = $this->classify_href( $href, $sources );
-				if ( in_array( $c['kind'], array( 'dead', 'redirected' ), true ) ) {
-					$findings[] = array(
-						'post_id'    => (int) $pid,
-						'post_title' => get_the_title( (int) $pid ),
-						'href'       => $href,
-						'kind'       => $c['kind'],
-						'suggestion' => $c['suggestion'] ?? '',
-					);
+			foreach ( $this->extract_hrefs( (string) get_post_field( 'post_content', (int) $pid ) ) as $href ) {
+				$known[ $href ] = $known[ $href ] ?? $checker->look_up( $href );
+				if ( ! in_array( $known[ $href ]['kind'], array( 'ok', 'external' ), true ) ) {
+					$links[] = array( (int) $pid, $href );
 				}
 			}
 		}
-		return array( 'scanned' => $scanned, 'findings' => $findings, 'partial' => $partial );
+
+		$findings   = array();
+		$unverified = array();
+		$count      = 0;
+		foreach ( $links as list( $pid, $href ) ) {
+			$verdict = '' === $known[ $href ]['request'] ? $known[ $href ] : $checker->confirm( $known[ $href ]['request'] );
+			if ( 'ok' === $verdict['kind'] ) {
+				continue;
+			}
+			$row = array(
+				'post_id'    => $pid,
+				'post_title' => get_the_title( $pid ),
+				'href'       => $href,
+				'kind'       => $verdict['kind'],
+				'suggestion' => $verdict['suggestion'],
+			);
+			if ( 'unverified' !== $verdict['kind'] ) {
+				$findings[] = $row;
+			} elseif ( ++$count <= self::MAX_UNVERIFIED ) {
+				$unverified[] = $row;
+			}
+		}
+		return array(
+			'scanned'          => $scanned,
+			'findings'         => $findings,
+			'unverified'       => $unverified,
+			'unverified_count' => $count,
+			'partial'          => $partial || $checker->out_of_time(),
+		);
 	}
 
 	/**
@@ -429,59 +461,6 @@ class EMCP_Tools_Redirect_Abilities {
 			return array();
 		}
 		return array_values( array_unique( $m[1] ) );
-	}
-
-	/**
-	 * Classify a single href. `$redirect_sources` is the set of enabled,
-	 * normalized redirect source paths. Returns { kind, suggestion? } where kind
-	 * is external | ok | dead | redirected.
-	 *
-	 * @param string   $href            Raw href.
-	 * @param string[] $redirect_sources Enabled normalized source paths.
-	 * @return array
-	 */
-	public function classify_href( string $href, array $redirect_sources ): array {
-		$path = $this->internal_path( $href );
-		if ( '' === $path ) {
-			return array( 'kind' => 'external' );
-		}
-		if ( in_array( $path, $redirect_sources, true ) ) {
-			return array( 'kind' => 'redirected', 'suggestion' => __( 'This path already has a redirect — link straight to the target instead.', 'emcp-tools' ) );
-		}
-		$pid = function_exists( 'url_to_postid' ) ? (int) url_to_postid( home_url( $path ) ) : 0;
-		if ( ! $pid ) {
-			return array( 'kind' => 'dead', 'suggestion' => __( 'Points at a URL with no published content — fix the link or add a redirect.', 'emcp-tools' ) );
-		}
-		$status = function_exists( 'get_post_status' ) ? get_post_status( $pid ) : 'publish';
-		if ( ! in_array( $status, array( 'publish', 'inherit' ), true ) ) {
-			return array( 'kind' => 'dead', 'suggestion' => __( 'Points at trashed/unpublished content — fix the link or add a redirect.', 'emcp-tools' ) );
-		}
-		return array( 'kind' => 'ok' );
-	}
-
-	/**
-	 * Return the normalized internal path of an href, or '' when it is external,
-	 * an anchor, or a non-http scheme.
-	 *
-	 * @param string $href Raw href.
-	 * @return string
-	 */
-	private function internal_path( string $href ): string {
-		$href = trim( $href );
-		if ( '' === $href || 0 === strpos( $href, '#' ) || 0 === strpos( $href, 'mailto:' ) || 0 === strpos( $href, 'tel:' ) ) {
-			return '';
-		}
-		$parts = wp_parse_url( $href );
-		$home  = wp_parse_url( home_url( '/' ) );
-		if ( ! empty( $parts['host'] ) ) {
-			if ( empty( $home['host'] ) || strtolower( $parts['host'] ) !== strtolower( (string) $home['host'] ) ) {
-				return ''; // External host.
-			}
-		}
-		if ( ! class_exists( 'EMCP_Tools_Redirect_Store' ) ) {
-			return '';
-		}
-		return EMCP_Tools_Redirect_Store::normalize_path( $href );
 	}
 
 	// ---------------------------------------------------------------------

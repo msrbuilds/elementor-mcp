@@ -583,4 +583,5 @@ require_once EMCP_TOOLS_DIR . 'includes/abilities/class-metabox-abilities.php';
 require_once EMCP_TOOLS_DIR . 'includes/class-package-guard.php';
 require_once EMCP_TOOLS_DIR . 'includes/class-version-gate.php';
 require_once EMCP_TOOLS_DIR . 'includes/redirects/class-redirect-store.php';
+require_once EMCP_TOOLS_DIR . 'includes/redirects/class-link-checker.php';
 require_once EMCP_TOOLS_DIR . 'includes/abilities/class-redirect-abilities.php';
