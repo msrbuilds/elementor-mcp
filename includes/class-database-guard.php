@@ -273,8 +273,7 @@ class EMCP_Tools_Database_Guard {
 		$protected = apply_filters( 'emcp_tools_db_protected_tables', array( $wpdb->users, $wpdb->usermeta ) );
 		// History is never written through the row tools: undo trusts what an entry stores
 		// (security review 2026-12-01). Reads stay allowed.
-		$history = array( $wpdb->prefix . 'emcp_changes', $wpdb->prefix . 'emcp_change_blobs' );
-		return self::table_is_protected( $table, array_merge( (array) $protected, $history ) );
+		return self::table_is_protected( $table, (array) $protected ) || self::is_own_table( $table, self::SECRET_TABLES . '|changes|change_blobs' );
 	}
 
 	/**
@@ -308,9 +307,21 @@ class EMCP_Tools_Database_Guard {
 			return true;
 		}
 		// OAuth clients and tokens, and the secrets of paired sites, of every site in a network.
-		$own  = '/^' . preg_quote( strtolower( self::base_prefix() ), '/' ) . '(\d+_)?emcp_(oauth_clients|oauth_tokens|migrate_targets)$/D';
 		$read = EMCP_Tools_SQL_Policy::analyze( $sql );
-		return ! is_wp_error( $read ) && array() !== preg_grep( $own, $read['identifiers'] );
+		foreach ( is_wp_error( $read ) ? array() : $read['identifiers'] as $name ) {
+			if ( self::is_own_table( $name, self::SECRET_TABLES ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** OAuth clients and tokens, and the secrets of paired sites. */
+	private const SECRET_TABLES = 'oauth_clients|oauth_tokens|migrate_targets';
+
+	/** Whether $table is one of these EMCP tables, on any site of a network. */
+	private static function is_own_table( string $table, string $names ): bool {
+		return 1 === preg_match( '/^' . preg_quote( strtolower( self::base_prefix() ), '/' ) . '(\d+_)?emcp_(' . $names . ')$/D', EMCP_Tools_SQL_Policy::fold( $table ) );
 	}
 
 	/**
