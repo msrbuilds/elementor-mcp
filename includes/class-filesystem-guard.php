@@ -71,7 +71,7 @@ class EMCP_Tools_Filesystem_Guard {
 	 */
 	public static function is_protected( string $abs ): bool {
 		$base      = strtolower( basename( $abs ) );
-		$protected = array( 'wp-config.php', '.htaccess' );
+		$protected = array( 'wp-config.php', '.htaccess', 'emcp-key.php' );
 		/** Filter the write/delete-protected basenames. */
 		$protected = (array) apply_filters( 'emcp_tools_fs_protected_paths', $protected, $abs );
 		return in_array( $base, array_map( 'strtolower', $protected ), true );
@@ -192,6 +192,7 @@ class EMCP_Tools_Filesystem_Guard {
 	 * @var string[]
 	 */
 	const READ_PROTECTED = array(
+		'emcp-key.php',         // EMCP's encryption key on sites without security keys.
 		'wp-config.php',        // DB credentials and auth salts.
 		'wp-config-local.php',  // Bedrock and several hosting stacks.
 		'.env',                 // Bedrock, Docker, most containerized setups.

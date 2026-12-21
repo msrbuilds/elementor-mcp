@@ -121,6 +121,7 @@ class EMCP_Tools_Bootstrap {
 		'includes/validators/class-widget-setting-keys.php',
 		// Widget catalog, source of truth for the 5 catalog-backed widget tools.
 		'includes/class-secret.php',
+		'includes/class-secret-reseal.php',
 		'includes/class-remote-keys.php',
 		'includes/oauth/class-oauth-util.php',
 		'includes/cloud/class-cloud.php',
@@ -633,6 +634,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-filesystem-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/sql/class-sql-lexer.php';
 		require_once EMCP_TOOLS_DIR . 'includes/sql/class-sql-policy.php';
+		require_once EMCP_TOOLS_DIR . 'includes/sql/class-own-options-filter.php';
 		require_once EMCP_TOOLS_DIR . 'includes/class-database-guard.php';
 		require_once EMCP_TOOLS_DIR . 'includes/options/class-option-value.php';
 		require_once EMCP_TOOLS_DIR . 'includes/options/class-option-rows.php';
@@ -830,6 +832,7 @@ class EMCP_Tools_Bootstrap {
 		add_action( 'emcp_tools_folder_web_check', array( 'EMCP_Tools_Folder_Web_Check', 'daily' ) ); // EMCP_Tools_Folder_Web_Check::CRON.
 		add_action( 'admin_init', array( 'EMCP_Tools_Folder_Web_Check', 'maybe_schedule' ) );
 		add_action( 'admin_init', array( 'EMCP_Tools_Content_Mirror', 'maybe_migrate' ) );
+		add_action( 'admin_init', array( 'EMCP_Tools_Secret_Reseal', 'maybe_run' ) );
 		// Once: compiled snippets and Theme PHP templates from before 3.23.4 get the ABSPATH guard.
 		add_action( 'admin_init', array( 'EMCP_Tools_PHP_Snippet_Store', 'guard_compiled_files' ) );
 		EMCP_Tools_Management_Access::init();

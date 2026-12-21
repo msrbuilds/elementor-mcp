@@ -99,7 +99,7 @@ class EMCP_Tools_Database_Abilities {
 	}
 
 	private function register_query(): void {
-		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
+		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
 	}
 	public function execute_query( $input ) {
 		$sql = (string) ( $input['sql'] ?? '' );
@@ -122,7 +122,7 @@ class EMCP_Tools_Database_Abilities {
 		if ( EMCP_Tools_Database_Guard::query_touches_protected( $sql ) ) {
 			return new \WP_Error(
 				'protected_read',
-				__( 'Reading the user tables (passwords, session tokens, activation keys) via raw SQL is not allowed. Use the list-users / get-user tools instead.', 'emcp-tools' )
+				__( 'Reading the user tables (passwords, session tokens, activation keys) or the sign-in and paired-site tables of EMCP Tools via raw SQL is not allowed. For users, use the list-users / get-user tools.', 'emcp-tools' )
 			);
 		}
 		global $wpdb;
@@ -136,11 +136,15 @@ class EMCP_Tools_Database_Abilities {
 		if ( is_wp_error( $bounded ) ) {
 			return $bounded;
 		}
+		$filtered = EMCP_Tools_Own_Options_Filter::apply( $bounded, (string) ( $wpdb->base_prefix ?? $wpdb->prefix ?? 'wp_' ) );
+		if ( is_wp_error( $filtered ) ) {
+			return $filtered;
+		}
 
 		// Server-side statement timeout, restored in the finally block below.
 		$restore_timeout = EMCP_Tools_Database_Guard::apply_statement_timeout( $wpdb );
 		try {
-			$rows = $wpdb->get_results( $bounded, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
+			$rows = $wpdb->get_results( $filtered, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
 		} finally {
 			if ( is_callable( $restore_timeout ) ) {
 				$restore_timeout();
@@ -153,7 +157,8 @@ class EMCP_Tools_Database_Abilities {
 		if ( $truncated ) {
 			$rows = array_slice( $rows, 0, $limit );
 		}
-		return array( 'rows' => $rows, 'row_count' => count( $rows ), 'truncated' => $truncated );
+		$out = array( 'rows' => $rows, 'row_count' => count( $rows ), 'truncated' => $truncated );
+		return $filtered === $bounded ? $out : $out + array( 'note' => EMCP_Tools_Own_Options_Filter::note() );
 	}
 
 	// ---- writes (disabled by default) ---------------------------------

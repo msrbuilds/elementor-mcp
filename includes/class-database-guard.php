@@ -304,7 +304,9 @@ class EMCP_Tools_Database_Guard {
 	public static function query_touches_protected( string $sql ): bool {
 		global $wpdb;
 		$protected = apply_filters( 'emcp_tools_db_protected_tables', array( $wpdb->users, $wpdb->usermeta ) );
-		return self::query_touches_tables( $sql, (array) $protected );
+		// OAuth clients and tokens, and the secrets of paired sites.
+		$own = array( $wpdb->prefix . 'emcp_oauth_clients', $wpdb->prefix . 'emcp_oauth_tokens', $wpdb->prefix . 'emcp_migrate_targets' );
+		return self::query_touches_tables( $sql, array_merge( (array) $protected, $own ) );
 	}
 
 	/**

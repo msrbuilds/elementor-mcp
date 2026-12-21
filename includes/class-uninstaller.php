@@ -240,6 +240,11 @@ class EMCP_Tools_Uninstaller {
 			}
 		}
 
+		$key_file = WP_CONTENT_DIR . '/emcp-key.php'; // EMCP_Tools_Secret::file_key().
+		if ( is_file( $key_file ) ) {
+			wp_delete_file( $key_file );
+		}
+
 		// History, redirects, search index and Backup & Migrate (its paired
 		// targets hold connector secrets). OAuth's tables went with its store.
 		foreach ( array( 'emcp_changes', 'emcp_change_blobs', 'emcp_redirects', 'emcp_search_index', 'emcp_migrate_backups', 'emcp_migrate_jobs', 'emcp_migrate_targets', 'emcp_static_pages', 'emcp_static_state', 'emcp_static_invalidations' ) as $table ) {
