@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.0
+Stable tag: 3.24.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,17 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.1 =
+
+Security and bug fix release. We recommend updating.
+
+* Security: Query on sites whose table prefix starts with a digit. With a prefix such as `9x_`, the read-only query tool did not recognise the user tables and could read them, password hashes included. Only connected administrators could run the tool.
+* Security: Query leaves out EMCP's own settings, licence data and stored security keys. EMCP's sign-in, paired-site and backup job tables can no longer be read or written by any database tool. JetEngine SQL queries over the options table can no longer be created, edited or deleted through EMCP (Pro).
+* Security: Saved keys are safe on sites without security keys. If wp-config.php has no AUTH_KEY and SECURE_AUTH_KEY, saved keys are now encrypted with a random key in wp-content/emcp-key.php, outside the database. Existing values are encrypted again the next time an administrator opens wp-admin. Keep that file, or the keys must be entered again.
+* New: The Dashboard says when your AI app gets too few tools, with the reason. Thanks to miyanialkesh7.
+* Fixed: Find Broken Links reported working links as dead, such as uploads, category pages, archives, author pages and feeds.
+* Fixed: Update PHP Snippet could report success and keep the old code on some sites with a database cache. If an active snippet is affected, save it once after updating.
 
 = 3.24.0 =
 

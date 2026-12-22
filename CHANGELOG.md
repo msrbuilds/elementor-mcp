@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.24.1] - Unreleased
+## [3.24.1] - 2026-12-22
 
 - New: **The Dashboard says when your AI app gets too few tools** (#227, #236). A plugin that changes tool definitions or filters the tool list could leave an AI app connected with no tools, and nothing showed why. "Needs your attention" on the Dashboard now names the tools that were left out and the reason, or says that the list arrived empty. The note goes away by itself once the tools are back. Thanks to miyanialkesh7 for the idea and the first version.
 - Fixed: **Find Broken Links reported working links as dead.** It only knew single posts and pages, so links to images and other uploads, category and tag pages, archives, author pages and feeds were listed as dead. It now recognises all of these and asks your own site about any address it doesn't know, such as pages another plugin creates. Links it can't settle are listed separately as `unverified` instead of dead. Links that your site already redirects are reported with the address they lead to. Reported by a customer.
