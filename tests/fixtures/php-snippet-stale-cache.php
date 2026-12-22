@@ -64,7 +64,11 @@ class wpdb {
 		$ids  = array_values( array_filter( $req['a'], 'is_int' ) );
 		$keys = array_values( array_filter( $req['a'], 'is_string' ) );
 		$out  = array();
-		foreach ( $GLOBALS['_rows'] as $row ) {
+		$rows = $GLOBALS['_rows'];
+		if ( false !== stripos( $req['q'], 'meta_id DESC' ) ) {
+			usort( $rows, static fn( $a, $b ) => $b[0] <=> $a[0] );
+		}
+		foreach ( $rows as $row ) {
 			if ( in_array( $row[1], $ids, true ) && in_array( $row[2], $keys, true ) ) {
 				$r   = array( 'post_id' => (string) $row[1], 'meta_key' => $row[2], 'meta_value' => $row[3] );
 				$out[] = ARRAY_A === $output ? $r : (object) $r;
@@ -136,6 +140,10 @@ function delete_post_meta( $post_id, $key ) {
 			unset( $GLOBALS['_rows'][ $i ] );
 		}
 	}
+	return true;
+}
+function add_post_meta( $post_id, $key, $value, $unique = false ) {
+	$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $post_id, $key, (string) wp_unslash( $value ) );
 	return true;
 }
 // Reads come from the cache when it holds the post, as WordPress does.
@@ -217,5 +225,19 @@ check( 20 === $got['priority'] && "return 'a\\\\b';" === $got['code'], 'get: ' .
 $empty = wp_insert_post( array( 'post_type' => 'emcp_php_snippet', 'post_status' => 'draft', 'post_title' => 'Empty' ) );
 $res   = EMCP_Tools_PHP_Snippet_Store::update( $empty, array( 'priority' => 3 ) );
 check( is_wp_error( $res ) && 'snippet_empty' === $res->get_error_code(), 'empty stored code: ' . ( is_wp_error( $res ) ? $res->get_error_code() : 'no error' ) );
+
+// 6. #234: duplicate code rows left by a stale cache. An update leaves one row
+// with the new code, and a read of a snippet that still has two answers the newer.
+$dup = wp_insert_post( array( 'post_type' => 'emcp_php_snippet', 'post_status' => 'draft', 'post_title' => 'Dup' ) );
+$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $dup, '_emcp_snippet_code', "// v1\nreturn '';" );
+$GLOBALS['_rows'][] = array( ++$GLOBALS['_meta_id'], $dup, '_emcp_snippet_code', "// v2\nreturn '';" );
+$seen = EMCP_Tools_PHP_Snippet_Store::get( $dup );
+check( 0 === strpos( $seen['code'], '// v2' ), 'read of duplicates: ' . $seen['code'] );
+$res = EMCP_Tools_PHP_Snippet_Store::update( $dup, array( 'code' => "// v3\nreturn '';" ) );
+check( is_array( $res ) && 0 === strpos( $res['code'], '// v3' ), 'update answered: ' . json_encode( $res ) );
+$rows = array_filter( $GLOBALS['_rows'], static fn( $r ) => $r[1] === $dup && '_emcp_snippet_code' === $r[2] );
+check( 1 === count( $rows ), 'code rows after update: ' . count( $rows ) );
+$again = EMCP_Tools_PHP_Snippet_Store::get( $dup );
+check( 0 === strpos( $again['code'], '// v3' ), 'get after update: ' . $again['code'] );
 
 echo "PASS\n";

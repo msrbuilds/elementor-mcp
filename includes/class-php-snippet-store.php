@@ -296,22 +296,40 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 */
 	private static function persist_meta( int $post_id, array $args, array $validation ): void {
 		if ( array_key_exists( 'code', $args ) ) {
-			update_post_meta( $post_id, self::META_CODE, wp_slash( (string) $args['code'] ) );
+			self::write_meta( $post_id, self::META_CODE, wp_slash( (string) $args['code'] ) );
 		}
 		if ( array_key_exists( 'context', $args ) ) {
 			$ctx = in_array( $args['context'], self::CONTEXTS, true ) ? (string) $args['context'] : 'shortcode';
-			update_post_meta( $post_id, self::META_CONTEXT, $ctx );
+			self::write_meta( $post_id, self::META_CONTEXT, $ctx );
 		} elseif ( '' === self::meta( self::stored_meta( $post_id ), self::META_CONTEXT ) ) {
-			update_post_meta( $post_id, self::META_CONTEXT, 'shortcode' );
+			self::write_meta( $post_id, self::META_CONTEXT, 'shortcode' );
 		}
 		if ( array_key_exists( 'hook', $args ) ) {
-			update_post_meta( $post_id, self::META_HOOK, self::sanitize_hook( (string) $args['hook'] ) );
+			self::write_meta( $post_id, self::META_HOOK, self::sanitize_hook( (string) $args['hook'] ) );
 		}
 		if ( array_key_exists( 'priority', $args ) ) {
-			update_post_meta( $post_id, self::META_PRIORITY, (int) $args['priority'] );
+			self::write_meta( $post_id, self::META_PRIORITY, (int) $args['priority'] );
 		}
-		update_post_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+		self::write_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
 		self::flush_cache( $post_id );
+	}
+
+	/**
+	 * Stores a meta value as the one and only row for its key (#234).
+	 *
+	 * update_post_meta() asks the object cache whether a row exists. A persistent
+	 * cache that keeps serving an empty list (W3 Total Cache on Valkey) makes it
+	 * insert a second row, and the store then read the older one, so an update of
+	 * a draft answered the old code. Deleting by key goes to the database and
+	 * removes every row, duplicates from earlier writes included.
+	 *
+	 * @param int    $post_id Snippet ID.
+	 * @param string $key     Meta key.
+	 * @param mixed  $value   Value, slashed as update_post_meta() expects.
+	 */
+	private static function write_meta( int $post_id, string $key, $value ): void {
+		delete_post_meta( $post_id, $key );
+		add_post_meta( $post_id, $key, $value, true );
 	}
 
 	/**
@@ -356,7 +374,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$id_marks}) AND meta_key IN ({$key_marks}) ORDER BY meta_id ASC",
+					"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$id_marks}) AND meta_key IN ({$key_marks}) ORDER BY meta_id DESC",
 					array_merge( $ids, self::META_KEYS )
 				),
 				ARRAY_A
@@ -469,7 +487,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 			$code       = self::meta( self::stored_meta( $post_id ), self::META_CODE );
 			$validation = EMCP_Tools_PHP_Snippet_Validator::validate( $code );
 			if ( ! $validation['valid'] || ! $validation['safe'] ) {
-				update_post_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
+				self::write_meta( $post_id, self::META_VALIDATION, wp_slash( (string) wp_json_encode( $validation ) ) );
 				return new WP_Error( 'activation_blocked', __( 'Cannot activate, the snippet fails validation. Fix the flagged code and try again.', 'emcp-tools' ), array( 'validation' => $validation ) );
 			}
 			$written = self::write_executable( $post_id, $code );
