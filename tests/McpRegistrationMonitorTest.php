@@ -1,51 +1,43 @@
 <?php
-/**
- * #227: the MCP Adapter drops an ability it cannot turn into a tool and says
- * nothing, so a client sees a connected server with no tools. EMCP now keeps
- * those refusals.
- */
+/** #227: tools the MCP Adapter leaves out, or another plugin removes from the list. */
 
 use PHPUnit\Framework\TestCase;
 
-if ( ! function_exists( 'wp_strip_all_tags' ) ) {
-	function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
-}
-
-require_once dirname( __DIR__ ) . '/includes/class-mcp-registration-monitor.php';
-require_once dirname( __DIR__ ) . '/includes/attention/interface-attention-check.php';
-require_once dirname( __DIR__ ) . '/includes/attention/class-attention-checks.php';
-
 final class McpRegistrationMonitorTest extends TestCase {
 
-	protected function setUp(): void {
-		EMCP_Tools_MCP_Registration_Monitor::reset();
+	/** Each scenario runs in its own process, because the public suite has no WordPress stubs. */
+	private function run_scenario( string $name ): array {
+		$out = shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/mcp-registration-monitor.php' ) . ' ' . escapeshellarg( $name ) );
+		$got = json_decode( (string) $out, true );
+		$this->assertIsArray( $got, (string) $out );
+		return $got;
 	}
 
-	public function test_a_failed_tool_conversion_is_recorded(): void {
-		EMCP_Tools_MCP_Registration_Monitor::record( 'Filter returned invalid MCP tool name: x y', array( 'McpTool::fromAbility::emcp-tools/list-pages' ) );
-		$this->assertSame(
-			array( array( 'ability' => 'emcp-tools/list-pages', 'message' => 'Filter returned invalid MCP tool name: x y' ) ),
-			EMCP_Tools_MCP_Registration_Monitor::pending()
-		);
+	public function test_both_message_formats_of_the_adapter_count_once_per_tool(): void {
+		$got = $this->run_scenario( 'broken' );
+		$this->assertSame( array( 'count' => 3, 'items' => array( 'emcp-tools/a' => 'bad name', 'x/gone' => 'no ability', 'emcp-tools-b' => 'bad schema' ) ), $got['stored'] );
+		$this->assertStringStartsWith( '3 tools may be missing', $got['item']['title'] );
+		$this->assertStringContainsString( 'First reason: bad name', $got['item']['body'] );
 	}
 
-	public function test_a_missing_ability_is_recorded(): void {
-		EMCP_Tools_MCP_Registration_Monitor::record( "WordPress ability 'a/b' does not exist.", array( 'RegisterAbilityAsMcpTool::a/b' ) );
-		$this->assertSame( 'a/b', EMCP_Tools_MCP_Registration_Monitor::pending()[0]['ability'] );
+	public function test_a_clean_run_removes_the_note_and_writes_nothing_twice(): void {
+		$got = $this->run_scenario( 'recovered' );
+		$this->assertSame( array(), $got['stored'] );
+		$this->assertFalse( $got['applies'] );
+		$this->assertSame( 2, $got['writes'], 'one write and one delete' );
 	}
 
-	public function test_other_adapter_messages_are_ignored(): void {
-		EMCP_Tools_MCP_Registration_Monitor::record( 'Something else', array( 'HttpTransport::handle' ) );
-		EMCP_Tools_MCP_Registration_Monitor::record( 'No context', array() );
-		$this->assertSame( array(), EMCP_Tools_MCP_Registration_Monitor::pending() );
+	public function test_a_wp_cli_command_leaves_the_note_alone(): void {
+		$got = $this->run_scenario( 'cli-keeps' );
+		$this->assertSame( array( 1, 0 ), array( $got['stored']['count'], $got['writes'] ) );
 	}
 
-	public function test_the_attention_item_follows_the_stored_result(): void {
-		$none = new EMCP_Tools_Attention_Tool_Registration( array() );
-		$this->assertFalse( $none->applies() );
-
-		$some = new EMCP_Tools_Attention_Tool_Registration( array( 'requested' => 190, 'count' => 190, 'items' => array() ) );
-		$this->assertTrue( $some->applies() );
-		$this->assertSame( '190:190', $some->state() );
+	public function test_an_emptied_list_is_noted_for_administrators_only(): void {
+		$got = $this->run_scenario( 'emptied' );
+		$this->assertSame( array( 'emptied' => true ), $got['stored'] );
+		$this->assertStringContainsString( 'empty tool list', $got['item']['title'] );
+		$this->assertSame( array(), $this->run_scenario( 'emptied-other-user' )['stored'] );
+		$this->assertSame( array(), $this->run_scenario( 'emptied-other-server' )['stored'] );
+		$this->assertSame( array(), $this->run_scenario( 'refilled' )['stored'] );
 	}
 }

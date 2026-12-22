@@ -24,6 +24,7 @@ function get_option( $key, $default = false ) {
 }
 function __( $text, $domain = '' ) { return $text; }
 function wp_unslash( $v ) { return $v; }
+function add_filter( ...$a ) { return true; }
 function rest_get_url_prefix() { return 'wp-json'; }
 if ( in_array( $scenario, array( 'other-route', 'mcp-route' ), true ) ) {
 	define( 'REST_REQUEST', true );

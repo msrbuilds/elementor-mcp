@@ -418,7 +418,8 @@ class EMCP_Tools_Plugin {
 				: null                                                // transport_permission_callback
 		);
 
-		EMCP_Tools_MCP_Registration_Monitor::flush( count( $tools ) );
+		EMCP_Tools_MCP_Registration_Monitor::flush();
+		add_filter( 'mcp_adapter_tools_list', array( 'EMCP_Tools_MCP_Registration_Monitor', 'watch_list' ), PHP_INT_MAX, 2 );
 	}
 
 	/**

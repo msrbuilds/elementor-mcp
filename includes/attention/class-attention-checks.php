@@ -169,20 +169,22 @@ final class EMCP_Tools_Attention_Tool_Registration extends EMCP_Tools_Attention_
 		return 'tool-registration';
 	}
 	public function applies(): bool {
-		return ! empty( $this->stored()['count'] );
+		return array() !== $this->stored();
 	}
 	public function state(): string {
 		$s = $this->stored();
-		return (string) ( $s['count'] ?? 0 ) . ':' . (string) ( $s['requested'] ?? 0 );
+		return ( $s['count'] ?? 0 ) . ( empty( $s['emptied'] ) ? '' : ':emptied' );
 	}
 	public function item(): array {
-		$s     = $this->stored();
-		$n     = (int) ( $s['count'] ?? 0 );
-		$names = array_slice( array_map( static fn( $i ) => (string) ( $i['ability'] ?? '' ), (array) ( $s['items'] ?? array() ) ), 0, 3 );
+		$s = $this->stored();
+		if ( empty( $s['count'] ) ) {
+			return $this->make( 'warning', 'wrench', __( 'Your AI app received an empty tool list', 'emcp-tools' ), __( 'EMCP offered its tools, but another plugin or custom code removed all of them from the list. Switch off other plugins one by one and reconnect to find it.', 'emcp-tools' ), __( 'Open the MCP Log', 'emcp-tools' ), self::url( '-mcp-log' ) );
+		}
+		$n = (int) $s['count'];
 		/* translators: %d: number of tools. */
-		$title = sprintf( _n( '%d tool was left out of the MCP server', '%d tools were left out of the MCP server', $n, 'emcp-tools' ), $n );
-		/* translators: %s: tool names. */
-		$body = sprintf( __( 'The MCP Adapter could not register: %s. Another plugin may be changing tool definitions. Turn on WP_DEBUG_LOG for details.', 'emcp-tools' ), implode( ', ', $names ) );
+		$title = sprintf( _n( '%d tool may be missing in your AI app', '%d tools may be missing in your AI app', $n, 'emcp-tools' ), $n );
+		/* translators: 1: tool names, 2: reason. */
+		$body = sprintf( __( 'The MCP Adapter could not use: %1$s. Another plugin may be changing tool definitions. First reason: %2$s', 'emcp-tools' ), implode( ', ', array_slice( array_keys( $s['items'] ), 0, 3 ) ), (string) reset( $s['items'] ) );
 		return $this->make( 'warning', 'wrench', $title, $body, __( 'Review tools', 'emcp-tools' ), self::url( '-tools' ) );
 	}
 }

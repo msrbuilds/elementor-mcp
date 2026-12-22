@@ -89,7 +89,7 @@ final class EMCP_Tools_Attention {
 
 	/** Recompute when the conditions of the constant-state checks change. */
 	public static function init(): void {
-		foreach ( array( 'emcp_tools_server_enabled', 'emcp_tools_cloud_connection' ) as $option ) {
+		foreach ( array( 'emcp_tools_server_enabled', 'emcp_tools_cloud_connection', 'emcp_tools_registration_failures' ) as $option ) {
 			add_action( 'update_option_' . $option, array( __CLASS__, 'flush' ) );
 			add_action( 'add_option_' . $option, array( __CLASS__, 'flush' ) );
 			add_action( 'delete_option_' . $option, array( __CLASS__, 'flush' ) );
