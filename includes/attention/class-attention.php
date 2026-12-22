@@ -29,6 +29,7 @@ final class EMCP_Tools_Attention {
 			new EMCP_Tools_Attention_History(),
 			new EMCP_Tools_Attention_Sandbox(),
 			new EMCP_Tools_Attention_Tools(),
+			new EMCP_Tools_Attention_Tool_Registration(),
 			new EMCP_Tools_Attention_Updates(),
 			new EMCP_Tools_Attention_Cloud(),
 			new EMCP_Tools_Adapter_Attention(),

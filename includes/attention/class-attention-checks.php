@@ -146,6 +146,47 @@ final class EMCP_Tools_Attention_Tools extends EMCP_Tools_Attention_Base {
 	}
 }
 
+/** Abilities the MCP Adapter refused to turn into tools (issue #227). */
+final class EMCP_Tools_Attention_Tool_Registration extends EMCP_Tools_Attention_Base {
+
+	/** @var array|null Stored result, for tests. */
+	private $stored;
+
+	public function __construct( ?array $stored = null ) {
+		$this->stored = $stored;
+	}
+
+	private function stored(): array {
+		if ( null !== $this->stored ) {
+			return $this->stored;
+		}
+		if ( ! class_exists( 'EMCP_Tools_MCP_Registration_Monitor' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-mcp-registration-monitor.php';
+		}
+		return EMCP_Tools_MCP_Registration_Monitor::stored();
+	}
+	public function id(): string {
+		return 'tool-registration';
+	}
+	public function applies(): bool {
+		return ! empty( $this->stored()['count'] );
+	}
+	public function state(): string {
+		$s = $this->stored();
+		return (string) ( $s['count'] ?? 0 ) . ':' . (string) ( $s['requested'] ?? 0 );
+	}
+	public function item(): array {
+		$s     = $this->stored();
+		$n     = (int) ( $s['count'] ?? 0 );
+		$names = array_slice( array_map( static fn( $i ) => (string) ( $i['ability'] ?? '' ), (array) ( $s['items'] ?? array() ) ), 0, 3 );
+		/* translators: %d: number of tools. */
+		$title = sprintf( _n( '%d tool was left out of the MCP server', '%d tools were left out of the MCP server', $n, 'emcp-tools' ), $n );
+		/* translators: %s: tool names. */
+		$body = sprintf( __( 'The MCP Adapter could not register: %s. Another plugin may be changing tool definitions. Turn on WP_DEBUG_LOG for details.', 'emcp-tools' ), implode( ', ', $names ) );
+		return $this->make( 'warning', 'wrench', $title, $body, __( 'Review tools', 'emcp-tools' ), self::url( '-tools' ) );
+	}
+}
+
 /** Plugin and theme updates from core's update transients. */
 final class EMCP_Tools_Attention_Updates extends EMCP_Tools_Attention_Base {
 	/** @return int[] { plugins, themes } */

@@ -392,6 +392,13 @@ class EMCP_Tools_Plugin {
 			$tools = array_merge( $tools, self::passthrough_names( $tools ) );
 		}
 
+		// The adapter's default error handler hides every ability it cannot turn
+		// into a tool, which leaves a connected client with an empty list (#227).
+		require_once __DIR__ . '/class-mcp-registration-monitor.php';
+		require_once __DIR__ . '/class-mcp-error-handler.php';
+		EMCP_Tools_MCP_Registration_Monitor::reset();
+		$error_handler = class_exists( 'EMCP_Tools_MCP_Error_Handler', false ) ? 'EMCP_Tools_MCP_Error_Handler' : null;
+
 		$mcp_adapter->create_server(
 			'emcp-tools-server',                                   // server_id
 			'mcp',                                                    // route_namespace
@@ -400,7 +407,7 @@ class EMCP_Tools_Plugin {
 			EMCP_Tools_Site_Context::server_instructions(),         // description (base + env + profile + site context)
 			'v' . EMCP_TOOLS_VERSION,                              // version
 			array( \WP\MCP\Transport\HttpTransport::class ),          // transports
-			null,                                                     // error_handler (use default)
+			$error_handler,                                           // error_handler (records dropped tools)
 			EMCP_Tools_MCP_Log_Recorder::observability_class(),       // observability_handler (null: REST fallback logs)
 			$tools,                                                   // tools
 			array(),                                                  // resources
@@ -410,6 +417,8 @@ class EMCP_Tools_Plugin {
 				? array( 'EMCP_Tools_OAuth_Bearer', 'permission_callback' )
 				: null                                                // transport_permission_callback
 		);
+
+		EMCP_Tools_MCP_Registration_Monitor::flush( count( $tools ) );
 	}
 
 	/**
