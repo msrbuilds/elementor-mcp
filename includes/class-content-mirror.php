@@ -343,27 +343,39 @@ class EMCP_Tools_Content_Mirror {
 	 * @return array{pages:int,templates:int}
 	 */
 	public static function export_all(): array {
-		$counts = array( 'pages' => 0, 'templates' => 0 );
+		$counts = array(
+			'pages'     => 0,
+			'templates' => 0,
+		);
 
-		$pages = new WP_Query( array(
-			'post_type'      => array( 'page', 'post' ),
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'meta_query'     => array( array( 'key' => '_elementor_edit_mode', 'value' => 'builder' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
-		) );
+		$pages = new WP_Query(
+			array(
+				'post_type'      => array( 'page', 'post' ),
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'   => '_elementor_edit_mode',
+						'value' => 'builder',
+					),
+				),
+			)
+		);
 		foreach ( (array) $pages->posts as $id ) {
 			if ( ! is_wp_error( self::export_post( (int) $id ) ) ) {
 				++$counts['pages'];
 			}
 		}
 
-		$templates = new WP_Query( array(
-			'post_type'      => 'elementor_library',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-		) );
+		$templates = new WP_Query(
+			array(
+				'post_type'      => 'elementor_library',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
 		foreach ( (array) $templates->posts as $id ) {
 			if ( ! is_wp_error( self::export_post( (int) $id ) ) ) {
 				++$counts['templates'];

@@ -927,7 +927,6 @@ class EMCP_Tools_Bootstrap {
 		// self-gates on capability + is_admin_bar_showing()).
 		( new EMCP_Tools_Admin_Bar() )->init();
 
-
 		// Free-tier updates from GitHub releases (self-disables on premium builds,
 		// where Freemius owns updates).
 		( new EMCP_Tools_GitHub_Updater() )->init();
@@ -964,7 +963,6 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/admin/class-upgrade-notice.php';
 		( new EMCP_Tools_Upgrade_Notice() )->init();
 		( new EMCP_Tools_Sale_Banner() )->init();
-
 	}
 
 	/**

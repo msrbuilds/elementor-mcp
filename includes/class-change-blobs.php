@@ -82,8 +82,8 @@ class EMCP_Tools_Change_Blobs {
 	 */
 	public static function put( array $data ): string {
 		global $wpdb;
-		$id  = self::uid();
-		$ok  = $wpdb->insert(
+		$id = self::uid();
+		$ok = $wpdb->insert(
 			self::table(),
 			array(
 				'blob_id'    => $id,

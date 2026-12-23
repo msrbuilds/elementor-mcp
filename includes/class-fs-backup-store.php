@@ -39,7 +39,10 @@ final class EMCP_Tools_FS_Backup_Store {
 	const SUFFIX     = '.bak';
 	const OPTION     = 'emcp_tools_fs_backup_retention';
 	const CRON       = 'emcp_tools_fs_backup_prune';
-	const DEFAULTS   = array( 'days' => 30, 'max_mb' => 0 );
+	const DEFAULTS   = array(
+		'days'   => 30,
+		'max_mb' => 0,
+	);
 	const MAX_LIST   = 2000;
 
 	/** Last web check of the folder: {state, at, dir, url}. */
@@ -149,14 +152,23 @@ final class EMCP_Tools_FS_Backup_Store {
 		$dir = self::existing_dir();
 		if ( '' === $dir || empty( self::entries() ) ) {
 			delete_option( self::CHECK_OPTION );
-			return array( 'state' => 'none', 'at' => time(), 'url' => '' );
+			return array(
+				'state' => 'none',
+				'at'    => time(),
+				'url'   => '',
+			);
 		}
 		$stored = get_option( self::CHECK_OPTION, array() );
 		if ( ! $force && is_array( $stored ) && ( $stored['dir'] ?? '' ) === $dir && 'exposed' !== ( $stored['state'] ?? '' ) && (int) ( $stored['at'] ?? 0 ) > time() - self::CHECK_TTL ) {
 			return $stored;
 		}
 		$base   = self::folder_url( $dir );
-		$result = array( 'state' => 'closed', 'at' => time(), 'dir' => $dir, 'url' => '' );
+		$result = array(
+			'state' => 'closed',
+			'at'    => time(),
+			'dir'   => $dir,
+			'url'   => '',
+		);
 		if ( null !== $base && is_writable( $dir ) ) {
 			$token = bin2hex( random_bytes( 16 ) );
 			$name  = 'emcp-web-check-' . bin2hex( random_bytes( 6 ) ) . self::SUFFIX;
@@ -182,7 +194,14 @@ final class EMCP_Tools_FS_Backup_Store {
 	 * @return array{0: int, 1: string}|null
 	 */
 	private static function fetch( string $url ): ?array {
-		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 3, 'sslverify' => false ) );
+		$res = wp_remote_get(
+			$url,
+			array(
+				'timeout'     => 10,
+				'redirection' => 3,
+				'sslverify'   => false,
+			)
+		);
 		if ( is_wp_error( $res ) ) {
 			return null;
 		}
@@ -302,11 +321,11 @@ final class EMCP_Tools_FS_Backup_Store {
 			require_once EMCP_TOOLS_DIR . 'includes/class-file-quarantine.php'; // Its deny rules.
 		}
 		$files = array(
-			self::MARKER  => "EMCP Tools filesystem backups.\n",
-			'.htaccess'   => EMCP_Tools_File_Quarantine::htaccess_rules(),
-			'web.config'  => EMCP_Tools_File_Quarantine::web_config_rules(),
-			'index.php'   => "<?php\n// Silence is golden.\n",
-			'index.html'  => '',
+			self::MARKER => "EMCP Tools filesystem backups.\n",
+			'.htaccess'  => EMCP_Tools_File_Quarantine::htaccess_rules(),
+			'web.config' => EMCP_Tools_File_Quarantine::web_config_rules(),
+			'index.php'  => "<?php\n// Silence is golden.\n",
+			'index.html' => '',
 		);
 		foreach ( $files as $name => $body ) {
 			if ( ! is_file( $dir . '/' . $name ) ) {
@@ -501,8 +520,8 @@ final class EMCP_Tools_FS_Backup_Store {
 				if ( $total <= $max_mb * MB_IN_BYTES ) {
 					break;
 				}
-				$drop[]  = $e['name'];
-				$total  -= $e['size'];
+				$drop[] = $e['name'];
+				$total -= $e['size'];
 			}
 		}
 		return $drop;
@@ -529,7 +548,10 @@ final class EMCP_Tools_FS_Backup_Store {
 				$bytes    += $size;
 			}
 		}
-		return array( 'removed' => $removed, 'bytes_freed' => $bytes );
+		return array(
+			'removed'     => $removed,
+			'bytes_freed' => $bytes,
+		);
 	}
 
 	/**
@@ -573,7 +595,14 @@ final class EMCP_Tools_FS_Backup_Store {
 	 * @param int $max_mb MB, 0 = no cap.
 	 */
 	public static function save_retention( int $days, int $max_mb ): array {
-		update_option( self::OPTION, array( 'days' => max( 0, min( 3650, $days ) ), 'max_mb' => max( 0, min( 1048576, $max_mb ) ) ), false );
+		update_option(
+			self::OPTION,
+			array(
+				'days'   => max( 0, min( 3650, $days ) ),
+				'max_mb' => max( 0, min( 1048576, $max_mb ) ),
+			),
+			false
+		);
 		return self::retention();
 	}
 
@@ -598,12 +627,22 @@ final class EMCP_Tools_FS_Backup_Store {
 		$out    = array();
 		$cursor = null;
 		for ( $page = 0; $page < 20; $page++ ) {
-			$q = EMCP_Tools_Change_Log::query( array( 'domain' => 'filesystem', 'limit' => 200, 'cursor' => $cursor ) );
+			$q = EMCP_Tools_Change_Log::query(
+				array(
+					'domain' => 'filesystem',
+					'limit'  => 200,
+					'cursor' => $cursor,
+				)
+			);
 			foreach ( (array) ( $q['items'] ?? array() ) as $e ) {
 				$rb = (array) ( $e['rollback'] ?? array() );
 				$bp = basename( wp_normalize_path( (string) ( $rb['backup_path'] ?? '' ) ) );
 				if ( '' !== $bp && isset( $want[ $bp ] ) && empty( $e['rolled_back'] ) ) {
-					$out[] = array( 'id' => (string) $e['id'], 'summary' => (string) ( $e['summary'] ?? '' ), 'file' => $bp );
+					$out[] = array(
+						'id'      => (string) $e['id'],
+						'summary' => (string) ( $e['summary'] ?? '' ),
+						'file'    => $bp,
+					);
 				}
 			}
 			$cursor = $q['next_cursor'] ?? null;

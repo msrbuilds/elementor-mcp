@@ -303,12 +303,12 @@ class EMCP_Tools_Change_Log {
 		if ( self::$suppress ) {
 			return '';
 		}
-		$id    = self::uid();
-		$ctx   = class_exists( 'EMCP_Tools_Request_Context' ) ? EMCP_Tools_Request_Context::current() : array(
+		$id      = self::uid();
+		$ctx     = class_exists( 'EMCP_Tools_Request_Context' ) ? EMCP_Tools_Request_Context::current() : array(
 			'client'  => '',
 			'session' => '',
 		);
-		$entry = array_merge(
+		$entry   = array_merge(
 			array(
 				'target'   => '',
 				'summary'  => '',
@@ -414,10 +414,10 @@ class EMCP_Tools_Change_Log {
 	 * @return array<int, array{date: string, kept: int, rolled: int}>
 	 */
 	public static function daily( int $days, ?int $now = null ): array {
-		$now   = $now ?? time();
-		$days  = max( 1, min( 90, $days ) );
-		$tz    = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
-		$today = ( new DateTimeImmutable( '@' . $now ) )->setTimezone( $tz )->setTime( 0, 0 );
+		$now    = $now ?? time();
+		$days   = max( 1, min( 90, $days ) );
+		$tz     = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+		$today  = ( new DateTimeImmutable( '@' . $now ) )->setTimezone( $tz )->setTime( 0, 0 );
 		$dates  = array();
 		$bounds = array();
 		for ( $i = $days - 1; $i >= 0; $i-- ) {
@@ -986,13 +986,15 @@ class EMCP_Tools_Change_Log {
 			}
 			return new WP_Error( 'rollback_state_failed', __( 'The target was restored, but History could not save completion. Inspect the target before retrying.', 'emcp-tools' ) );
 		}
-		$comp = self::record( array(
-			'domain'   => $entry['domain'] ?? '',
-			'action'   => 'rollback',
-			'target'   => $entry['target'] ?? '',
-			'summary'  => 'Rolled back: ' . ( $entry['summary'] ?? $id ),
-			'rollback' => null,
-		) );
+		$comp = self::record(
+			array(
+				'domain'   => $entry['domain'] ?? '',
+				'action'   => 'rollback',
+				'target'   => $entry['target'] ?? '',
+				'summary'  => 'Rolled back: ' . ( $entry['summary'] ?? $id ),
+				'rollback' => null,
+			)
+		);
 		if ( '' === $comp && ! $was_suppressed ) {
 			if ( $atomic ) {
 				return new WP_Error( 'rollback_audit_failed', __( 'History could not record the undo, so it was cancelled and nothing changed. Try again.', 'emcp-tools' ) );
@@ -1322,7 +1324,7 @@ class EMCP_Tools_Change_Log {
 		}
 		// Validate every required backup before creating a post or copying files.
 		foreach ( (array) ( $snap['files'] ?? array() ) as $file ) {
-			$orig = (string) ( $file['orig'] ?? '' );
+			$orig   = (string) ( $file['orig'] ?? '' );
 			$backup = (string) ( $file['trashed'] ?? '' );
 			if ( '' === $orig || '' === $backup || ! is_readable( $backup ) || ! is_file( $backup ) ) {
 				return new WP_Error( 'backup_missing', __( 'A required attachment backup is unavailable. Nothing was restored.', 'emcp-tools' ) );
@@ -1365,7 +1367,7 @@ class EMCP_Tools_Change_Log {
 				if ( ! is_dir( $parent ) && function_exists( 'wp_mkdir_p' ) ) {
 					wp_mkdir_p( $parent );
 				}
-				$copied = @copy( $trashed, $orig ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- failure returned below.
+				$copied      = @copy( $trashed, $orig ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- failure returned below.
 				$source_hash = $copied ? @hash_file( 'sha256', $trashed ) : false;
 				$target_hash = $copied ? @hash_file( 'sha256', $orig ) : false;
 				if ( false === $source_hash || false === $target_hash || ! hash_equals( $source_hash, $target_hash ) ) {
@@ -1540,7 +1542,7 @@ class EMCP_Tools_Change_Log {
 		$fields = ( isset( $before['fields'] ) && is_array( $before['fields'] ) ) ? $before['fields'] : array();
 		if ( ! empty( $fields ) ) {
 			$fields['ID'] = $post_id;
-			$result = wp_update_post( wp_slash( $fields ), true );
+			$result       = wp_update_post( wp_slash( $fields ), true );
 			if ( is_wp_error( $result ) || ! $result ) {
 				return is_wp_error( $result ) ? $result : new WP_Error( 'rollback_failed', __( 'Could not restore the post fields.', 'emcp-tools' ) );
 			}
@@ -1591,7 +1593,7 @@ class EMCP_Tools_Change_Log {
 			}
 		}
 		foreach ( (array) ( $before['terms'] ?? array() ) as $tax => $ids ) {
-			$ids = array_map( 'intval', (array) $ids );
+			$ids    = array_map( 'intval', (array) $ids );
 			$result = wp_set_object_terms( $post_id, $ids, (string) $tax, false );
 			if ( is_wp_error( $result ) ) {
 				return $result;
@@ -1630,7 +1632,7 @@ class EMCP_Tools_Change_Log {
 			}
 			return true; // Already gone.
 		}
-		$post = get_post( $post_id );
+		$post  = get_post( $post_id );
 		$files = ! empty( $rb['creation_guard'] ) && 'attachment' === ( $post->post_type ?? '' )
 			? EMCP_Tools_Change_Recorder::attachment_files( $post_id ) : array();
 		$files = array_unique( array_merge( $files, (array) ( $rb['created_files'] ?? array() ) ) );
@@ -1640,7 +1642,7 @@ class EMCP_Tools_Change_Log {
 		$native_path = static function ( $file, $attachment_id ) use ( $post_id ) {
 			return (int) $attachment_id === $post_id ? ( realpath( $file ) ?: $file ) : $file;
 		};
-		$normalize = '\\' === DIRECTORY_SEPARATOR && ! empty( $files ) && function_exists( 'add_filter' );
+		$normalize   = '\\' === DIRECTORY_SEPARATOR && ! empty( $files ) && function_exists( 'add_filter' );
 		if ( $normalize ) {
 			add_filter( 'get_attached_file', $native_path, PHP_INT_MAX, 2 );
 		}
@@ -1677,7 +1679,7 @@ class EMCP_Tools_Change_Log {
 				return new WP_Error( 'rollback_failed', __( 'Missing post id.', 'emcp-tools' ) );
 			}
 			// Core untrashes to draft; undo puts back the status the post had (3.22.1).
-			$keep   = static function ( $status, $id, $previous ) use ( $post_id ) {
+			$keep = static function ( $status, $id, $previous ) use ( $post_id ) {
 				return (int) $id === $post_id && is_string( $previous ) && '' !== $previous ? $previous : $status;
 			};
 			add_filter( 'wp_untrash_post_status', $keep, 10, 3 );

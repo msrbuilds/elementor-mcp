@@ -63,7 +63,7 @@ class EMCP_Tools_Migration {
 			'elementor_mcp_defaults_applied' => 'emcp_tools_defaults_applied',
 			'elementor_mcp_server_enabled'   => 'emcp_tools_server_enabled',
 		);
-		$sentinel = '__emcp_tools_missing__';
+		$sentinel   = '__emcp_tools_missing__';
 		foreach ( $option_map as $old => $new ) {
 			// CRITICAL: only seed the new key from the legacy one when the new key
 			// has NEVER been set. The legacy elementor_mcp_* options linger in the

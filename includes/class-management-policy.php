@@ -6,7 +6,8 @@
  *
  * @package EMCP_Tools
  */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 final class EMCP_Tools_Management_Policy {
 
@@ -19,7 +20,10 @@ final class EMCP_Tools_Management_Policy {
 	private static $store;
 
 	/** @var array{request:string,sites:array<int,array>} What this web request has read, per site. */
-	private static $memo = array( 'request' => '', 'sites' => array() );
+	private static $memo = array(
+		'request' => '',
+		'sites'   => array(),
+	);
 
 	/** @var bool|null Whether this process serves one web request at a time; test seam. */
 	private static $web;
@@ -35,14 +39,20 @@ final class EMCP_Tools_Management_Policy {
 		$raw   = $store->get( self::OPTION );
 		if ( $store instanceof EMCP_Tools_Lease_Options_Store ) {
 			global $wpdb;
-			if ( $wpdb->last_error ) { throw new RuntimeException( 'storage_error' ); }
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( 'storage_error' ); }
 		}
 		return $raw;
 	}
 
 	/** Validate stored data strictly; malformed policies never grant access. */
 	public static function decode( ?string $raw ): array {
-		if ( null === $raw ) { return array( 'version' => 0, 'mode' => 'all_admins', 'users' => array() ); }
+		if ( null === $raw ) {
+			return array(
+				'version' => 0,
+				'mode'    => 'all_admins',
+				'users'   => array(),
+			); }
 		$policy = json_decode( $raw, true, 8, JSON_THROW_ON_ERROR );
 		if ( ! is_array( $policy ) || count( $policy ) !== 3 || array_diff( array_keys( $policy ), array( 'version', 'mode', 'users' ) )
 			|| ! is_int( $policy['version'] ?? null ) || $policy['version'] < 1
@@ -51,7 +61,8 @@ final class EMCP_Tools_Management_Policy {
 			throw new RuntimeException( 'invalid_policy' );
 		}
 		foreach ( $policy['users'] as $id ) {
-			if ( ! is_int( $id ) || $id < 1 ) { throw new RuntimeException( 'invalid_policy' ); }
+			if ( ! is_int( $id ) || $id < 1 ) {
+				throw new RuntimeException( 'invalid_policy' ); }
 		}
 		if ( count( array_unique( $policy['users'] ) ) !== count( $policy['users'] )
 			|| ( 'all_admins' === $policy['mode'] && $policy['users'] )
@@ -63,15 +74,20 @@ final class EMCP_Tools_Management_Policy {
 
 	/** @return array|WP_Error Current local policy, without exposing storage diagnostics. */
 	public static function read() {
-		if ( self::locked_by_config() ) { return self::config_policy( constant( self::CONSTANT ) ); }
+		if ( self::locked_by_config() ) {
+			return self::config_policy( constant( self::CONSTANT ) ); }
 		try {
 			$request = self::request_key();
-			if ( '' === $request ) { return self::decode( self::raw() ); }
-			if ( self::$memo['request'] !== $request ) { self::$memo = array( 'request' => $request, 'sites' => array() ); }
+			if ( '' === $request ) {
+				return self::decode( self::raw() ); }
+			if ( self::$memo['request'] !== $request ) {
+				self::$memo = array(
+					'request' => $request,
+					'sites'   => array(),
+				); }
 			// switch_to_blog() changes the options table, so every site keeps its own.
 			return self::$memo['sites'][ get_current_blog_id() ] ??= self::decode( self::raw() );
-		}
-		catch ( Throwable $error ) {
+		} catch ( Throwable $error ) {
 			return new WP_Error( 'emcp_management_policy_unavailable', __( 'Management access could not be verified. Use the documented host recovery command.', 'emcp-tools' ), array( 'status' => 503 ) );
 		}
 	}
@@ -104,7 +120,12 @@ final class EMCP_Tools_Management_Policy {
 	 */
 	public static function config_policy( $value ) {
 		if ( is_string( $value ) && 'all' === strtolower( trim( $value ) ) ) {
-			return array( 'version' => 0, 'mode' => 'all_admins', 'users' => array(), 'source' => 'config' );
+			return array(
+				'version' => 0,
+				'mode'    => 'all_admins',
+				'users'   => array(),
+				'source'  => 'config',
+			);
 		}
 		if ( is_array( $value ) && $value && array_values( $value ) === $value && ! array_filter( $value, static fn( $id ) => ! is_int( $id ) ) ) {
 			$value = implode( ',', $value );
@@ -115,7 +136,12 @@ final class EMCP_Tools_Management_Policy {
 		}
 		$users = array_values( array_unique( $users ) );
 		sort( $users, SORT_NUMERIC );
-		return array( 'version' => 0, 'mode' => 'allowlist', 'users' => $users, 'source' => 'config' );
+		return array(
+			'version' => 0,
+			'mode'    => 'allowlist',
+			'users'   => $users,
+			'source'  => 'config',
+		);
 	}
 
 	/** User membership is checked in addition to their current WordPress capabilities. */
@@ -130,11 +156,13 @@ final class EMCP_Tools_Management_Policy {
 		if ( count( $parts ) <= 100 && strlen( $text ) <= 2000 ) {
 			foreach ( $parts as $part ) {
 				$part = trim( $part );
-				$id = filter_var( $part, FILTER_VALIDATE_INT );
-				if ( false === $id || $id < 1 || (string) $id !== $part ) { break; }
+				$id   = filter_var( $part, FILTER_VALIDATE_INT );
+				if ( false === $id || $id < 1 || (string) $id !== $part ) {
+					break; }
 				$users[] = $id;
 			}
-			if ( count( $users ) === count( $parts ) ) { return $users; }
+			if ( count( $users ) === count( $parts ) ) {
+				return $users; }
 		}
 		return new WP_Error( 'emcp_management_invalid_user', __( 'Supply comma-separated positive administrator IDs.', 'emcp-tools' ), array( 'status' => 400 ) );
 	}
@@ -177,29 +205,39 @@ final class EMCP_Tools_Management_Policy {
 		self::$memo['sites'] = array();
 		try {
 			$raw = self::raw();
-			try { $current = self::decode( $raw ); }
-			catch ( Throwable $error ) {
-				if ( ! $recovery || 0 !== $expected_version ) { throw $error; }
-				$current = array( 'version' => 0, 'mode' => 'all_admins', 'users' => array() );
-			}
-			if ( ! $recovery && ! self::allows( $current, $actor ) ) {
-				return new WP_Error( 'emcp_management_forbidden', __( 'Your management access has changed.', 'emcp-tools' ), array( 'status' => 403 ) );
-			}
-			if ( $current['version'] !== $expected_version ) {
-				return new WP_Error( 'emcp_management_policy_changed', __( 'The policy changed. Reload before saving.', 'emcp-tools' ), array( 'status' => 409 ) );
-			}
-			$next = array( 'version' => $current['version'] + 1, 'mode' => $mode, 'users' => $users );
-			$value = wp_json_encode( $next );
-			$store = self::store();
-			$saved = null === $raw ? $store->insert( self::OPTION, $value ) : $store->swap( self::OPTION, $raw, $value );
-			if ( $store instanceof EMCP_Tools_Lease_Options_Store ) {
-				global $wpdb;
-				if ( $wpdb->last_error ) { throw new RuntimeException( 'storage_error' ); }
-			}
-			if ( ! $saved ) {
-				return new WP_Error( 'emcp_management_policy_changed', __( 'The policy could not be saved. Reload before retrying.', 'emcp-tools' ), array( 'status' => 409 ) );
-			}
-			return $next;
+			try {
+				$current = self::decode( $raw ); } catch ( Throwable $error ) {
+				if ( ! $recovery || 0 !== $expected_version ) {
+					throw $error; }
+				$current = array(
+					'version' => 0,
+					'mode'    => 'all_admins',
+					'users'   => array(),
+				);
+				}
+				if ( ! $recovery && ! self::allows( $current, $actor ) ) {
+					return new WP_Error( 'emcp_management_forbidden', __( 'Your management access has changed.', 'emcp-tools' ), array( 'status' => 403 ) );
+				}
+				if ( $current['version'] !== $expected_version ) {
+					return new WP_Error( 'emcp_management_policy_changed', __( 'The policy changed. Reload before saving.', 'emcp-tools' ), array( 'status' => 409 ) );
+				}
+				$next  = array(
+					'version' => $current['version'] + 1,
+					'mode'    => $mode,
+					'users'   => $users,
+				);
+				$value = wp_json_encode( $next );
+				$store = self::store();
+				$saved = null === $raw ? $store->insert( self::OPTION, $value ) : $store->swap( self::OPTION, $raw, $value );
+				if ( $store instanceof EMCP_Tools_Lease_Options_Store ) {
+					global $wpdb;
+					if ( $wpdb->last_error ) {
+						throw new RuntimeException( 'storage_error' ); }
+				}
+				if ( ! $saved ) {
+					return new WP_Error( 'emcp_management_policy_changed', __( 'The policy could not be saved. Reload before retrying.', 'emcp-tools' ), array( 'status' => 409 ) );
+				}
+				return $next;
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'emcp_management_policy_unavailable', __( 'The policy could not be saved. Use the documented host recovery command if necessary.', 'emcp-tools' ), array( 'status' => 503 ) );
 		}

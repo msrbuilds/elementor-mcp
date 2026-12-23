@@ -197,7 +197,14 @@ class EMCP_Tools_Block_Tree {
 		if ( null === $node ) {
 			return $blocks;
 		}
-		return self::insert( $blocks, array( $node ), array( 'mode' => 'after', 'path' => $path ) );
+		return self::insert(
+			$blocks,
+			array( $node ),
+			array(
+				'mode' => 'after',
+				'path' => $path,
+			)
+		);
 	}
 
 	/**

@@ -65,8 +65,8 @@ class EMCP_Tools_Pixabay_Client {
 		}
 
 		// Pixabay requires per_page between 3 and 200.
-		$per_page   = min( max( absint( $params['page_size'] ?? 5 ), 3 ), 200 );
-		$query_args = array(
+		$per_page    = min( max( absint( $params['page_size'] ?? 5 ), 3 ), 200 );
+		$query_args  = array(
 			'key'        => self::access_key(),
 			'q'          => mb_substr( sanitize_text_field( $params['q'] ), 0, 100 ),
 			'image_type' => 'photo',

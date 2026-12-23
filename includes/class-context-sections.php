@@ -22,15 +22,51 @@ final class EMCP_Tools_Context_Sections {
 	/** @return array<string, array{label:string, icon:string, default:bool}> */
 	public static function definitions(): array {
 		return array(
-			'builder'            => array( 'label' => __( 'Page builder', 'emcp-tools' ), 'icon' => 'layout-template', 'default' => true ),
-			'theme'              => array( 'label' => __( 'Theme', 'emcp-tools' ), 'icon' => 'palette', 'default' => true ),
-			'global_styles'      => array( 'label' => __( 'Global styles', 'emcp-tools' ), 'icon' => 'sparkles', 'default' => true ),
-			'structure'          => array( 'label' => __( 'Site structure', 'emcp-tools' ), 'icon' => 'layout-grid', 'default' => true ),
-			'plugins'            => array( 'label' => __( 'Active plugins', 'emcp-tools' ), 'icon' => 'plug', 'default' => true ),
-			'woocommerce'        => array( 'label' => __( 'WooCommerce catalog', 'emcp-tools' ), 'icon' => 'store', 'default' => false ),
-			'elementor_mcp_note' => array( 'label' => __( "Elementor's MCP server", 'emcp-tools' ), 'icon' => 'server', 'default' => true ),
-			'skills'             => array( 'label' => __( 'Skills catalog', 'emcp-tools' ), 'icon' => 'brain', 'default' => true ),
-			'memory'             => array( 'label' => __( 'Project memory', 'emcp-tools' ), 'icon' => 'history', 'default' => true ),
+			'builder'            => array(
+				'label'   => __( 'Page builder', 'emcp-tools' ),
+				'icon'    => 'layout-template',
+				'default' => true,
+			),
+			'theme'              => array(
+				'label'   => __( 'Theme', 'emcp-tools' ),
+				'icon'    => 'palette',
+				'default' => true,
+			),
+			'global_styles'      => array(
+				'label'   => __( 'Global styles', 'emcp-tools' ),
+				'icon'    => 'sparkles',
+				'default' => true,
+			),
+			'structure'          => array(
+				'label'   => __( 'Site structure', 'emcp-tools' ),
+				'icon'    => 'layout-grid',
+				'default' => true,
+			),
+			'plugins'            => array(
+				'label'   => __( 'Active plugins', 'emcp-tools' ),
+				'icon'    => 'plug',
+				'default' => true,
+			),
+			'woocommerce'        => array(
+				'label'   => __( 'WooCommerce catalog', 'emcp-tools' ),
+				'icon'    => 'store',
+				'default' => false,
+			),
+			'elementor_mcp_note' => array(
+				'label'   => __( "Elementor's MCP server", 'emcp-tools' ),
+				'icon'    => 'server',
+				'default' => true,
+			),
+			'skills'             => array(
+				'label'   => __( 'Skills catalog', 'emcp-tools' ),
+				'icon'    => 'brain',
+				'default' => true,
+			),
+			'memory'             => array(
+				'label'   => __( 'Project memory', 'emcp-tools' ),
+				'icon'    => 'history',
+				'default' => true,
+			),
 		);
 	}
 
@@ -156,7 +192,12 @@ final class EMCP_Tools_Context_Sections {
 
 	private static function woocommerce_summary(): string {
 		$products = function_exists( 'wp_count_posts' ) ? (int) ( wp_count_posts( 'product' )->publish ?? 0 ) : 0;
-		$cats     = function_exists( 'wp_count_terms' ) ? wp_count_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) ) : 0;
+		$cats     = function_exists( 'wp_count_terms' ) ? wp_count_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => false,
+			)
+		) : 0;
 		$cats     = is_numeric( $cats ) ? (int) $cats : 0;
 		/* translators: 1: products, 2: categories. */
 		return sprintf( __( '%1$d products, %2$d categories', 'emcp-tools' ), $products, $cats );

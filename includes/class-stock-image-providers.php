@@ -33,9 +33,18 @@ class EMCP_Tools_Stock_Image_Providers {
 	 */
 	public static function map(): array {
 		return array(
-			'unsplash' => array( 'label' => 'Unsplash', 'class' => 'EMCP_Tools_Unsplash_Client' ),
-			'pexels'   => array( 'label' => 'Pexels', 'class' => 'EMCP_Tools_Pexels_Client' ),
-			'pixabay'  => array( 'label' => 'Pixabay', 'class' => 'EMCP_Tools_Pixabay_Client' ),
+			'unsplash' => array(
+				'label' => 'Unsplash',
+				'class' => 'EMCP_Tools_Unsplash_Client',
+			),
+			'pexels'   => array(
+				'label' => 'Pexels',
+				'class' => 'EMCP_Tools_Pexels_Client',
+			),
+			'pixabay'  => array(
+				'label' => 'Pixabay',
+				'class' => 'EMCP_Tools_Pixabay_Client',
+			),
 		);
 	}
 

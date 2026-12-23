@@ -28,9 +28,37 @@ class EMCP_Tools_Search_Ranker {
 	 * @var string[]
 	 */
 	private static $stopwords = array(
-		'the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'for',
-		'with', 'is', 'are', 'was', 'were', 'be', 'by', 'as', 'it', 'this', 'that',
-		'from', 'into', 'your', 'you', 'we', 'our', 'us', 'i',
+		'the',
+		'a',
+		'an',
+		'and',
+		'or',
+		'but',
+		'of',
+		'to',
+		'in',
+		'on',
+		'at',
+		'for',
+		'with',
+		'is',
+		'are',
+		'was',
+		'were',
+		'be',
+		'by',
+		'as',
+		'it',
+		'this',
+		'that',
+		'from',
+		'into',
+		'your',
+		'you',
+		'we',
+		'our',
+		'us',
+		'i',
 	);
 
 	/**
@@ -86,8 +114,8 @@ class EMCP_Tools_Search_Ranker {
 			}
 		}
 
-		$n       = count( $docs );
-		$scored  = array();
+		$n      = count( $docs );
+		$scored = array();
 		foreach ( $prepared as $p ) {
 			$score = 0.0;
 			foreach ( $q as $term ) {
@@ -95,8 +123,8 @@ class EMCP_Tools_Search_Ranker {
 				if ( $tf <= 0 ) {
 					continue;
 				}
-				$dfi = max( 1, (int) ( $df[ $term ] ?? 0 ) );
-				$idf = log( 1.0 + ( ( $n - $dfi + 0.5 ) / ( $dfi + 0.5 ) ) );
+				$dfi    = max( 1, (int) ( $df[ $term ] ?? 0 ) );
+				$idf    = log( 1.0 + ( ( $n - $dfi + 0.5 ) / ( $dfi + 0.5 ) ) );
 				$score += ( $tf / ( $tf + 1.0 ) ) * $idf;
 			}
 			if ( $score > 0 ) {
@@ -112,9 +140,12 @@ class EMCP_Tools_Search_Ranker {
 			}
 		}
 
-		usort( $scored, static function ( $a, $b ) {
-			return $b['score'] <=> $a['score'];
-		} );
+		usort(
+			$scored,
+			static function ( $a, $b ) {
+				return $b['score'] <=> $a['score'];
+			}
+		);
 
 		/**
 		 * Rerank the lexically-scored results before they are truncated to the

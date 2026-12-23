@@ -175,8 +175,8 @@ final class EMCP_Tools_MCP_Passthrough {
 		}
 		$out = array();
 		foreach ( self::select( $meta, $taken ) as $name ) {
-			$ability     = $objects[ $name ];
-			$annotations = is_array( $meta[ $name ]['annotations'] ?? null ) ? $meta[ $name ]['annotations'] : array();
+			$ability      = $objects[ $name ];
+			$annotations  = is_array( $meta[ $name ]['annotations'] ?? null ) ? $meta[ $name ]['annotations'] : array();
 			$out[ $name ] = array(
 				'label'       => method_exists( $ability, 'get_label' ) ? (string) $ability->get_label() : $name,
 				'description' => method_exists( $ability, 'get_description' ) ? (string) $ability->get_description() : '',

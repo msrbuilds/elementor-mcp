@@ -162,7 +162,7 @@ final class EMCP_Tools_Request_Scope {
 		if ( ! defined( 'ALTERNATE_WP_CRON' ) || ! ALTERNATE_WP_CRON || ! function_exists( '_get_cron_array' ) ) {
 			return $memo = false;
 		}
-		$crons = _get_cron_array();
+		$crons       = _get_cron_array();
 		return $memo = self::cron_runs_in_page(
 			true,
 			defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,

@@ -113,12 +113,14 @@ class EMCP_Tools_Atomic_Styles {
 
 		// Repoint the element's own local-class references; leave globals alone.
 		if ( isset( $element['settings']['classes']['value'] ) && is_array( $element['settings']['classes']['value'] ) ) {
-			$element['settings']['classes']['value'] = array_values( array_map(
-				static function ( $cid ) use ( $map ) {
-					return $map[ (string) $cid ] ?? $cid;
-				},
-				$element['settings']['classes']['value']
-			) );
+			$element['settings']['classes']['value'] = array_values(
+				array_map(
+					static function ( $cid ) use ( $map ) {
+						return $map[ (string) $cid ] ?? $cid;
+					},
+					$element['settings']['classes']['value']
+				)
+			);
 		}
 	}
 
@@ -381,7 +383,7 @@ class EMCP_Tools_Atomic_Styles {
 			return false;
 		}
 
-		$depth = 0;
+		$depth  = 0;
 		$length = strlen( $value );
 		for ( $i = 0; $i < $length; ++$i ) {
 			if ( '(' === $value[ $i ] ) {

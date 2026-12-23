@@ -190,7 +190,7 @@ final class EMCP_Tools_Adapter_Bootstrap {
 	 */
 	public static function official(): array {
 		if ( null === self::$official ) {
-			$plugins      = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : dirname( EMCP_TOOLS_DIR );
+			$plugins        = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : dirname( EMCP_TOOLS_DIR );
 			self::$official = self::find_standalone( self::active_basenames(), $plugins );
 		}
 		return self::$official;

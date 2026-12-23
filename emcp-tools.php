@@ -265,7 +265,7 @@ if ( ! function_exists( 'emcp_tools_fs' ) ) {
 			}
 
 			// Include Freemius SDK.
-			require_once dirname( __FILE__ ) . '/includes/vendors/fremius/start.php';
+			require_once __DIR__ . '/includes/vendors/fremius/start.php';
 			emcp_tools_fs_guard_main_file( __FILE__ );
 
 			// The premium build ships a `.emcp-pro` marker file at the plugin
@@ -274,26 +274,28 @@ if ( ! function_exists( 'emcp_tools_fs' ) ) {
 			// on is_premium()) instead of the free connect/opt-in screen. With
 			// it hardcoded false, the premium zip behaved like the free version
 			// and never offered license activation.
-			$emcp_tools_is_premium = file_exists( dirname( __FILE__ ) . '/.emcp-pro' );
+			$emcp_tools_is_premium = file_exists( __DIR__ . '/.emcp-pro' );
 
-			$emcp_tools_fs = fs_dynamic_init( array(
-				'id'                  => '30577',
-				'slug'                => 'emcp-tools',
-				'premium_slug'        => 'emcp-pro',
-				'type'                => 'plugin',
-				'public_key'          => 'pk_2b2a026d5c27655581635abcd4556',
-				'is_premium'          => $emcp_tools_is_premium,
-				'premium_suffix'      => 'Pro',
-				'has_premium_version' => true,
-				'has_addons'          => false,
-				'has_paid_plans'      => true,
-				'is_org_compliant'    => false,
-				'has_affiliation'     => 'selected',
-				'menu'                => array(
-					'slug'           => 'emcp-tools',
-					'support'        => false,
-				),
-			) );
+			$emcp_tools_fs = fs_dynamic_init(
+				array(
+					'id'                  => '30577',
+					'slug'                => 'emcp-tools',
+					'premium_slug'        => 'emcp-pro',
+					'type'                => 'plugin',
+					'public_key'          => 'pk_2b2a026d5c27655581635abcd4556',
+					'is_premium'          => $emcp_tools_is_premium,
+					'premium_suffix'      => 'Pro',
+					'has_premium_version' => true,
+					'has_addons'          => false,
+					'has_paid_plans'      => true,
+					'is_org_compliant'    => false,
+					'has_affiliation'     => 'selected',
+					'menu'                => array(
+						'slug'    => 'emcp-tools',
+						'support' => false,
+					),
+				)
+			);
 		}
 
 		return $emcp_tools_fs;

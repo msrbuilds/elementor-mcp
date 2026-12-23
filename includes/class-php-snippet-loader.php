@@ -206,7 +206,7 @@ class EMCP_Tools_PHP_Snippet_Loader {
 			EMCP_Tools_PHP_Snippet_Store::mark_error( $post_id, $e->getMessage() );
 			return '';
 		}
-		$out = (string) ob_get_clean();
+		$out          = (string) ob_get_clean();
 		$this->active = null;
 
 		if ( is_string( $ret ) || is_numeric( $ret ) ) {
@@ -238,7 +238,7 @@ class EMCP_Tools_PHP_Snippet_Loader {
 		if ( null === $this->active ) {
 			return;
 		}
-		$err = error_get_last();
+		$err         = error_get_last();
 		$fatal_types = array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR );
 		if ( is_array( $err ) && in_array( $err['type'], $fatal_types, true ) && class_exists( 'EMCP_Tools_PHP_Snippet_Store' ) ) {
 			EMCP_Tools_PHP_Snippet_Store::mark_error(
@@ -268,5 +268,4 @@ class EMCP_Tools_PHP_Snippet_Loader {
 
 		return 0 === strpos( $real_n, $root_n ) ? $real : '';
 	}
-
 }

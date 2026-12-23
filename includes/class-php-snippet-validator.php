@@ -53,69 +53,69 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 */
 	private static $critical_funcs = array(
 		// Arbitrary code execution.
-		'eval'                    => 'Executes arbitrary code (eval).',
-		'assert'                  => 'Can execute arbitrary code (assert with a string).',
-		'create_function'         => 'Creates and runs code from a string.',
+		'eval'                       => 'Executes arbitrary code (eval).',
+		'assert'                     => 'Can execute arbitrary code (assert with a string).',
+		'create_function'            => 'Creates and runs code from a string.',
 		// Shell / process execution.
-		'exec'                    => 'Runs an operating-system command.',
-		'system'                  => 'Runs an operating-system command.',
-		'shell_exec'              => 'Runs an operating-system command.',
-		'passthru'                => 'Runs an operating-system command.',
-		'proc_open'               => 'Spawns an operating-system process.',
-		'popen'                   => 'Spawns an operating-system process.',
-		'pcntl_exec'              => 'Executes a program in the current process.',
-		'expect_popen'            => 'Spawns an operating-system process.',
+		'exec'                       => 'Runs an operating-system command.',
+		'system'                     => 'Runs an operating-system command.',
+		'shell_exec'                 => 'Runs an operating-system command.',
+		'passthru'                   => 'Runs an operating-system command.',
+		'proc_open'                  => 'Spawns an operating-system process.',
+		'popen'                      => 'Spawns an operating-system process.',
+		'pcntl_exec'                 => 'Executes a program in the current process.',
+		'expect_popen'               => 'Spawns an operating-system process.',
 		// Indirect / dynamic invocation (bypasses this very check).
-		'call_user_func'          => 'Calls a function chosen at runtime (bypasses static checks).',
-		'call_user_func_array'    => 'Calls a function chosen at runtime (bypasses static checks).',
-		'forward_static_call'     => 'Calls a method chosen at runtime (bypasses static checks).',
-		'forward_static_call_array' => 'Calls a method chosen at runtime (bypasses static checks).',
-		'func_get_args'           => 'Unexpected in a snippet; often used to smuggle dynamic calls.',
+		'call_user_func'             => 'Calls a function chosen at runtime (bypasses static checks).',
+		'call_user_func_array'       => 'Calls a function chosen at runtime (bypasses static checks).',
+		'forward_static_call'        => 'Calls a method chosen at runtime (bypasses static checks).',
+		'forward_static_call_array'  => 'Calls a method chosen at runtime (bypasses static checks).',
+		'func_get_args'              => 'Unexpected in a snippet; often used to smuggle dynamic calls.',
 		// File writes / deletes.
-		'file_put_contents'       => 'Writes to the filesystem.',
-		'fwrite'                  => 'Writes to the filesystem.',
-		'fputs'                   => 'Writes to the filesystem.',
-		'fputcsv'                 => 'Writes to the filesystem.',
-		'ftruncate'               => 'Truncates a file.',
-		'unlink'                  => 'Deletes a file.',
-		'rmdir'                   => 'Removes a directory.',
-		'rename'                  => 'Renames/moves a file.',
-		'copy'                    => 'Copies a file.',
-		'mkdir'                   => 'Creates a directory.',
-		'chmod'                   => 'Changes file permissions.',
-		'chown'                   => 'Changes file ownership.',
-		'chgrp'                   => 'Changes file group.',
-		'symlink'                 => 'Creates a symbolic link.',
-		'link'                    => 'Creates a hard link.',
-		'move_uploaded_file'      => 'Moves an uploaded file into the filesystem.',
+		'file_put_contents'          => 'Writes to the filesystem.',
+		'fwrite'                     => 'Writes to the filesystem.',
+		'fputs'                      => 'Writes to the filesystem.',
+		'fputcsv'                    => 'Writes to the filesystem.',
+		'ftruncate'                  => 'Truncates a file.',
+		'unlink'                     => 'Deletes a file.',
+		'rmdir'                      => 'Removes a directory.',
+		'rename'                     => 'Renames/moves a file.',
+		'copy'                       => 'Copies a file.',
+		'mkdir'                      => 'Creates a directory.',
+		'chmod'                      => 'Changes file permissions.',
+		'chown'                      => 'Changes file ownership.',
+		'chgrp'                      => 'Changes file group.',
+		'symlink'                    => 'Creates a symbolic link.',
+		'link'                       => 'Creates a hard link.',
+		'move_uploaded_file'         => 'Moves an uploaded file into the filesystem.',
 		// Network egress.
-		'curl_init'               => 'Makes an outbound network request.',
-		'curl_exec'               => 'Makes an outbound network request.',
-		'curl_setopt'             => 'Configures an outbound network request.',
-		'fsockopen'               => 'Opens a network socket.',
-		'pfsockopen'              => 'Opens a network socket.',
-		'stream_socket_client'    => 'Opens a network socket.',
-		'socket_create'           => 'Opens a network socket.',
-		'socket_connect'          => 'Connects a network socket.',
+		'curl_init'                  => 'Makes an outbound network request.',
+		'curl_exec'                  => 'Makes an outbound network request.',
+		'curl_setopt'                => 'Configures an outbound network request.',
+		'fsockopen'                  => 'Opens a network socket.',
+		'pfsockopen'                 => 'Opens a network socket.',
+		'stream_socket_client'       => 'Opens a network socket.',
+		'socket_create'              => 'Opens a network socket.',
+		'socket_connect'             => 'Connects a network socket.',
 		// Obfuscation decoders (the #1 malware signal; rarely needed in a snippet).
-		'base64_decode'           => 'Decodes hidden data, a common malware obfuscation.',
-		'gzinflate'               => 'Decompresses hidden data, a common malware obfuscation.',
-		'gzuncompress'            => 'Decompresses hidden data, a common malware obfuscation.',
-		'gzdecode'                => 'Decompresses hidden data, a common malware obfuscation.',
-		'str_rot13'               => 'Decodes hidden data, a common malware obfuscation.',
-		'convert_uudecode'        => 'Decodes hidden data, a common malware obfuscation.',
-		'hex2bin'                 => 'Decodes hidden data, a common malware obfuscation.',
+		'base64_decode'              => 'Decodes hidden data, a common malware obfuscation.',
+		'gzinflate'                  => 'Decompresses hidden data, a common malware obfuscation.',
+		'gzuncompress'               => 'Decompresses hidden data, a common malware obfuscation.',
+		'gzdecode'                   => 'Decompresses hidden data, a common malware obfuscation.',
+		'str_rot13'                  => 'Decodes hidden data, a common malware obfuscation.',
+		'convert_uudecode'           => 'Decodes hidden data, a common malware obfuscation.',
+		'hex2bin'                    => 'Decodes hidden data, a common malware obfuscation.',
 		// Runtime / environment manipulation.
-		'dl'                      => 'Loads a PHP extension at runtime.',
-		'putenv'                  => 'Changes environment variables.',
-		'ini_set'                 => 'Changes PHP runtime configuration.',
-		'ini_alter'               => 'Changes PHP runtime configuration.',
-		'apache_setenv'           => 'Changes the web-server environment.',
-		'virtual'                 => 'Performs an Apache sub-request.',
-		'set_error_handler'       => 'Hijacks error handling.',
+		'dl'                         => 'Loads a PHP extension at runtime.',
+		'putenv'                     => 'Changes environment variables.',
+		'ini_set'                    => 'Changes PHP runtime configuration.',
+		'ini_alter'                  => 'Changes PHP runtime configuration.',
+		'apache_setenv'              => 'Changes the web-server environment.',
+		'virtual'                    => 'Performs an Apache sub-request.',
+		'set_error_handler'          => 'Hijacks error handling.',
 		'register_shutdown_function' => 'Schedules deferred code execution.',
-		'register_tick_function'  => 'Schedules repeated code execution.',
-		'extract'                 => 'Creates variables from arbitrary keys (variable injection).',
+		'register_tick_function'     => 'Schedules repeated code execution.',
+		'extract'                    => 'Creates variables from arbitrary keys (variable injection).',
 	);
 
 	/**
@@ -128,32 +128,32 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 */
 	private static $review_funcs = array(
 		// Reads from disk or a remote URL.
-		'fopen'             => 'Opens a file. Check the path is fixed rather than built from request input.',
-		'file_get_contents' => 'Reads a file or a remote URL. Check the path is fixed rather than built from request input.',
-		'readfile'          => 'Reads a file and sends it to the browser. Check what it can be pointed at.',
-		'fread'             => 'Reads from a file handle. Check where the handle came from.',
-		'fgets'             => 'Reads from a file handle. Check where the handle came from.',
-		'scandir'           => 'Lists the contents of a directory. Check which directory.',
-		'glob'              => 'Lists files matching a pattern. Check which directory it searches.',
-		'opendir'           => 'Opens a directory for reading. Check which directory.',
+		'fopen'                 => 'Opens a file. Check the path is fixed rather than built from request input.',
+		'file_get_contents'     => 'Reads a file or a remote URL. Check the path is fixed rather than built from request input.',
+		'readfile'              => 'Reads a file and sends it to the browser. Check what it can be pointed at.',
+		'fread'                 => 'Reads from a file handle. Check where the handle came from.',
+		'fgets'                 => 'Reads from a file handle. Check where the handle came from.',
+		'scandir'               => 'Lists the contents of a directory. Check which directory.',
+		'glob'                  => 'Lists files matching a pattern. Check which directory it searches.',
+		'opendir'               => 'Opens a directory for reading. Check which directory.',
 		// Changes configuration or the request itself.
-		'define'            => 'Defines a constant. Check it is not overriding one that core or wp-config already sets.',
-		'header'            => 'Sends an HTTP header, which can redirect the visitor. Check the destination.',
-		'setcookie'         => 'Sets a cookie in the visitor\'s browser. Check the name, value, and expiry.',
-		'error_reporting'   => 'Changes which PHP errors are reported. Usually belongs in wp-config, not a snippet.',
+		'define'                => 'Defines a constant. Check it is not overriding one that core or wp-config already sets.',
+		'header'                => 'Sends an HTTP header, which can redirect the visitor. Check the destination.',
+		'setcookie'             => 'Sets a cookie in the visitor\'s browser. Check the name, value, and expiry.',
+		'error_reporting'       => 'Changes which PHP errors are reported. Usually belongs in wp-config, not a snippet.',
 		'set_exception_handler' => 'Takes over handling of uncaught exceptions site-wide, not just for this snippet.',
 		// Writes site data.
-		'update_option'     => 'Writes a site option. Check which option, and that the value is validated.',
-		'delete_option'     => 'Deletes a site option. Check which one, and that nothing else depends on it.',
-		'add_option'        => 'Adds a site option. Check the name is prefixed so it cannot collide.',
-		'wp_mail'           => 'Sends email. Check the recipient, and that a visitor cannot trigger it repeatedly.',
-		'wp_delete_post'    => 'Deletes a post. Check what it selects, and whether the trash is bypassed.',
-		'wp_delete_user'    => 'Deletes a user account. Check what it selects.',
-		'wp_insert_user'    => 'Creates a user account. Check the role it assigns.',
-		'wp_update_user'    => 'Updates a user, which includes their role. Check it cannot raise privileges.',
-		'switch_theme'      => 'Switches the active theme for the whole site.',
-		'activate_plugin'   => 'Activates a plugin.',
-		'deactivate_plugins' => 'Deactivates plugins.',
+		'update_option'         => 'Writes a site option. Check which option, and that the value is validated.',
+		'delete_option'         => 'Deletes a site option. Check which one, and that nothing else depends on it.',
+		'add_option'            => 'Adds a site option. Check the name is prefixed so it cannot collide.',
+		'wp_mail'               => 'Sends email. Check the recipient, and that a visitor cannot trigger it repeatedly.',
+		'wp_delete_post'        => 'Deletes a post. Check what it selects, and whether the trash is bypassed.',
+		'wp_delete_user'        => 'Deletes a user account. Check what it selects.',
+		'wp_insert_user'        => 'Creates a user account. Check the role it assigns.',
+		'wp_update_user'        => 'Updates a user, which includes their role. Check it cannot raise privileges.',
+		'switch_theme'          => 'Switches the active theme for the whole site.',
+		'activate_plugin'       => 'Activates a plugin.',
+		'deactivate_plugins'    => 'Deactivates plugins.',
 	);
 
 	/**
@@ -163,21 +163,21 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 * @var array<string,string>
 	 */
 	private static $note_funcs = array(
-		'do_action'         => 'Fires a hook, so other code can run in response. Normal in WordPress.',
+		'do_action'                   => 'Fires a hook, so other code can run in response. Normal in WordPress.',
 		// A callback chosen at runtime could name a dangerous function, but an
 		// inline function is safe by inspection, which is the usual case.
-		'array_map'         => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
-		'array_filter'      => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
-		'array_walk'        => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
-		'array_walk_recursive' => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
-		'array_reduce'      => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
-		'usort'             => 'Sorts using a comparison callback. Fine with an inline function.',
-		'uasort'            => 'Sorts using a comparison callback. Fine with an inline function.',
-		'uksort'            => 'Sorts using a comparison callback. Fine with an inline function.',
-		'ob_start'          => 'Starts output buffering, which is how a snippet captures its own output.',
-		'preg_replace_callback' => 'Runs a callback per regex match. Fine with an inline function.',
+		'array_map'                   => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
+		'array_filter'                => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
+		'array_walk'                  => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
+		'array_walk_recursive'        => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
+		'array_reduce'                => 'Runs a callback over an array. Fine with an inline function; check it is not a name taken from input.',
+		'usort'                       => 'Sorts using a comparison callback. Fine with an inline function.',
+		'uasort'                      => 'Sorts using a comparison callback. Fine with an inline function.',
+		'uksort'                      => 'Sorts using a comparison callback. Fine with an inline function.',
+		'ob_start'                    => 'Starts output buffering, which is how a snippet captures its own output.',
+		'preg_replace_callback'       => 'Runs a callback per regex match. Fine with an inline function.',
 		'preg_replace_callback_array' => 'Runs callbacks per regex match. Fine with an inline function.',
-		'iterator_apply'    => 'Runs a callback over an iterator. Fine with an inline function.',
+		'iterator_apply'              => 'Runs a callback over an iterator. Fine with an inline function.',
 	);
 
 	private static $warn_superglobals = array( '$_GET', '$_POST', '$_REQUEST', '$_FILES', '$_COOKIE', '$_SERVER', '$_ENV', '$GLOBALS' );
@@ -201,7 +201,7 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		$clean = self::strip_tags( $code );
 
 		if ( '' === trim( $clean ) ) {
-			$result['valid'] = false;
+			$result['valid']       = false;
 			$result['parse_error'] = __( 'The snippet is empty.', 'emcp-tools' );
 			return $result;
 		}
@@ -209,7 +209,7 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		// Reject an embedded closing tag: it would let code break out of the
 		// wrapper into raw HTML/inline output we can't reason about.
 		if ( false !== strpos( $clean, '?>' ) ) {
-			$result['safe'] = false;
+			$result['safe']       = false;
 			$result['findings'][] = self::finding( 'critical', 'close_tag', __( 'Remove the closing tag ( ?> ). A snippet is a block of PHP, so it never needs one, and it would let code escape into raw output. To print HTML, use echo or a heredoc.', 'emcp-tools' ), 0 );
 		}
 
@@ -221,11 +221,11 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		try {
 			$tokens = token_get_all( $wrapped, TOKEN_PARSE );
 		} catch ( \ParseError $e ) {
-			$result['valid'] = false;
+			$result['valid']       = false;
 			$result['parse_error'] = $e->getMessage();
 			return $result;
 		} catch ( \Throwable $e ) {
-			$result['valid'] = false;
+			$result['valid']       = false;
 			$result['parse_error'] = $e->getMessage();
 			return $result;
 		}
@@ -257,7 +257,11 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 * @return array{blocked:bool,counts:array<string,int>,headline:string,detail:string}
 	 */
 	public static function summary( array $validation ): array {
-		$counts = array( 'critical' => 0, 'warning' => 0, 'notice' => 0 );
+		$counts = array(
+			'critical' => 0,
+			'warning'  => 0,
+			'notice'   => 0,
+		);
 		foreach ( (array) ( $validation['findings'] ?? array() ) as $finding ) {
 			$severity = (string) ( $finding['severity'] ?? '' );
 			if ( isset( $counts[ $severity ] ) ) {
@@ -363,30 +367,30 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 * @var array<string,int>
 	 */
 	private static $callback_args = array(
-		'array_map'                 => 0,
-		'array_filter'              => 1,
-		'array_walk'                => 1,
-		'array_walk_recursive'      => 1,
-		'array_reduce'              => 1,
-		'usort'                     => 1,
-		'uasort'                    => 1,
-		'uksort'                    => 1,
-		'call_user_func'            => 0,
-		'call_user_func_array'      => 0,
-		'forward_static_call'       => 0,
-		'forward_static_call_array' => 0,
+		'array_map'                  => 0,
+		'array_filter'               => 1,
+		'array_walk'                 => 1,
+		'array_walk_recursive'       => 1,
+		'array_reduce'               => 1,
+		'usort'                      => 1,
+		'uasort'                     => 1,
+		'uksort'                     => 1,
+		'call_user_func'             => 0,
+		'call_user_func_array'       => 0,
+		'forward_static_call'        => 0,
+		'forward_static_call_array'  => 0,
 		'register_shutdown_function' => 0,
-		'register_tick_function'    => 0,
-		'spl_autoload_register'     => 0,
-		'set_error_handler'         => 0,
-		'set_exception_handler'     => 0,
-		'ob_start'                  => 0,
-		'iterator_apply'            => 1,
-		'preg_replace_callback'     => 1,
-		'header_register_callback'  => 0,
-		'add_action'                => 1,
-		'add_filter'                => 1,
-		'add_shortcode'             => 1,
+		'register_tick_function'     => 0,
+		'spl_autoload_register'      => 0,
+		'set_error_handler'          => 0,
+		'set_exception_handler'      => 0,
+		'ob_start'                   => 0,
+		'iterator_apply'             => 1,
+		'preg_replace_callback'      => 1,
+		'header_register_callback'   => 0,
+		'add_action'                 => 1,
+		'add_filter'                 => 1,
+		'add_shortcode'              => 1,
 	);
 
 	/**
@@ -540,7 +544,7 @@ class EMCP_Tools_PHP_Snippet_Validator {
 		if ( $open < 0 ) {
 			return false;
 		}
-		$before = $open > 0 ? $sig[ $open - 1 ] : null;
+		$before   = $open > 0 ? $sig[ $open - 1 ] : null;
 		$keywords = array( T_IF, T_ELSEIF, T_WHILE, T_FOR, T_FOREACH, T_SWITCH, T_CATCH, T_DECLARE, T_USE, T_FUNCTION, T_ISSET, T_EMPTY, T_ARRAY, T_LIST, T_EXIT );
 		if ( defined( 'T_FN' ) ) {
 			$keywords[] = T_FN;
@@ -582,9 +586,17 @@ class EMCP_Tools_PHP_Snippet_Validator {
 				if ( T_WHITESPACE === $tok[0] || T_COMMENT === $tok[0] || T_DOC_COMMENT === $tok[0] ) {
 					continue;
 				}
-				$sig[] = array( 'id' => $tok[0], 'text' => $tok[1], 'line' => (int) $tok[2] );
+				$sig[] = array(
+					'id'   => $tok[0],
+					'text' => $tok[1],
+					'line' => (int) $tok[2],
+				);
 			} else {
-				$sig[] = array( 'id' => null, 'text' => $tok, 'line' => 0 );
+				$sig[] = array(
+					'id'   => null,
+					'text' => $tok,
+					'line' => 0,
+				);
 			}
 		}
 
@@ -647,11 +659,16 @@ class EMCP_Tools_PHP_Snippet_Validator {
 			// Reflection / closure factories that can invoke arbitrary code.
 			if ( T_NEW === $id && $next && T_STRING === $next['id']
 				&& in_array( strtolower( ltrim( $next['text'], '\\' ) ), array( 'reflectionfunction', 'reflectionmethod', 'reflectionclass', 'reflectionobject', 'closure' ), true ) ) {
-				$result['findings'][] = self::finding( 'critical', 'reflection', sprintf(
+				$result['findings'][] = self::finding(
+					'critical',
+					'reflection',
+					sprintf(
 					/* translators: %s: class name */
-					__( 'Uses %s, which can invoke functions/methods chosen at runtime.', 'emcp-tools' ),
-					$next['text']
-				), $line );
+						__( 'Uses %s, which can invoke functions/methods chosen at runtime.', 'emcp-tools' ),
+						$next['text']
+					),
+					$line
+				);
 				continue;
 			}
 
@@ -877,7 +894,10 @@ class EMCP_Tools_PHP_Snippet_Validator {
 	 */
 	private static function guard_name( array $sig, int $i ): string {
 		$at = static function ( int $k ) use ( $sig ) {
-			return $k >= 0 && isset( $sig[ $k ] ) ? $sig[ $k ] : array( 'id' => false, 'text' => '' );
+			return $k >= 0 && isset( $sig[ $k ] ) ? $sig[ $k ] : array(
+				'id'   => false,
+				'text' => '',
+			);
 		};
 		// if ( ! function_exists ( 'name' ) ) {   read backwards from the brace.
 		if ( ')' !== $at( $i - 1 )['text'] || ')' !== $at( $i - 2 )['text'] || T_CONSTANT_ENCAPSED_STRING !== $at( $i - 3 )['id'] || '(' !== $at( $i - 4 )['text'] ) {

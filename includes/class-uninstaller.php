@@ -32,7 +32,12 @@ class EMCP_Tools_Uninstaller {
 	 */
 	public static function run(): void {
 		if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
-			foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+			foreach ( get_sites(
+				array(
+					'fields' => 'ids',
+					'number' => 0,
+				)
+			) as $site_id ) {
 				switch_to_blog( (int) $site_id );
 				try {
 					self::run_site();
@@ -184,7 +189,15 @@ class EMCP_Tools_Uninstaller {
 
 		// Themer PHP templates hold AI-authored PHP source, like PHP snippets, so
 		// they go too. Themer templates themselves are user content and stay.
-		$emcp_php_templates = new WP_Query( array( 'post_type' => 'emcp_theme_php', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) );
+		$emcp_php_templates = new WP_Query(
+			array(
+				'post_type'      => 'emcp_theme_php',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
 		foreach ( (array) $emcp_php_templates->posts as $emcp_post_id ) {
 			wp_delete_post( (int) $emcp_post_id, true );
 		}

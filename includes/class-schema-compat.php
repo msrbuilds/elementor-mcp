@@ -49,7 +49,7 @@ class EMCP_Tools_Schema_Compat {
 	public static function register_ability( string $name, array $args ) {
 		$builder = class_exists( 'EMCP_Tools_Page_Builders' ) ? EMCP_Tools_Page_Builders::$registering : '';
 		if ( '' !== $builder && isset( $args['execute_callback'] ) && is_callable( $args['execute_callback'] ) ) {
-			$callback = $args['execute_callback'];
+			$callback                 = $args['execute_callback'];
 			$args['execute_callback'] = static function ( ...$input ) use ( $builder, $callback ) {
 				if ( ! EMCP_Tools_Page_Builders::enabled( $builder ) ) {
 					return new WP_Error( 'builder_disabled', __( 'This page builder integration is disabled.', 'emcp-tools' ) );
@@ -71,8 +71,8 @@ class EMCP_Tools_Schema_Compat {
 		}
 
 		if ( isset( $args['execute_callback'] ) && is_callable( $args['execute_callback'] ) ) {
-			$readonly = ! empty( $args['meta']['annotations']['readonly'] );
-			$output   = ( isset( $args['output_schema'] ) && is_array( $args['output_schema'] ) ) ? $args['output_schema'] : null;
+			$readonly                 = ! empty( $args['meta']['annotations']['readonly'] );
+			$output                   = ( isset( $args['output_schema'] ) && is_array( $args['output_schema'] ) ) ? $args['output_schema'] : null;
 			$args['execute_callback'] = self::wrap_execute_callback( $args['execute_callback'], $name, $readonly, $output );
 		}
 
@@ -99,13 +99,13 @@ class EMCP_Tools_Schema_Compat {
 		if ( ! empty( $args['meta']['annotations']['readonly'] ) || ! isset( $args['input_schema']['properties']['post_id'] ) || ! isset( $args['execute_callback'] ) || ! is_callable( $args['execute_callback'] ) ) {
 			return $args;
 		}
-		$arg = EMCP_Tools_Elementor_Editor_Sync::OVERRIDE_ARG;
+		$arg                                        = EMCP_Tools_Elementor_Editor_Sync::OVERRIDE_ARG;
 		$args['input_schema']['properties'][ $arg ] = array(
 			'type'        => 'boolean',
 			'description' => __( 'Write even though the page looks open in the Elementor editor with unsaved changes. Use only when the user confirms the editor was closed without saving; a later save from an open editor would discard this write.', 'emcp-tools' ),
 		);
-		$callback                 = $args['execute_callback'];
-		$args['execute_callback'] = static function ( ...$call_args ) use ( $callback, $arg ) {
+		$callback                                   = $args['execute_callback'];
+		$args['execute_callback']                   = static function ( ...$call_args ) use ( $callback, $arg ) {
 			$input = ( isset( $call_args[0] ) && is_array( $call_args[0] ) ) ? $call_args[0] : array();
 			if ( empty( $input[ $arg ] ) ) {
 				return $callback( ...$call_args );

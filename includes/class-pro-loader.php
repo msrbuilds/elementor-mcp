@@ -572,7 +572,8 @@ final class EMCP_Tools_Pro_Loader {
 	}
 
 	public static function wire_runtime_hooks(): void {
-		if ( class_exists( 'EMCP_Tools_Schema_Head' ) ) { EMCP_Tools_Schema_Head::boot(); }
+		if ( class_exists( 'EMCP_Tools_Schema_Head' ) ) {
+			EMCP_Tools_Schema_Head::boot(); }
 		EMCP_Tools_Undo_Handlers::add(
 			'EMCP_Tools_Sitekit_Search_Console_Api',
 			array(
@@ -599,8 +600,10 @@ final class EMCP_Tools_Pro_Loader {
 			)
 		);
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_WPBakery_History' );
-		if ( class_exists( 'EMCP_Tools_Uncode_Wireframes_Import' ) ) { EMCP_Tools_Uncode_Wireframes_Import::wire(); }
-		if ( class_exists( 'EMCP_Tools_Uncode_Receipts' ) && 'uncode' === get_template() ) { EMCP_Tools_Uncode_Receipts::boot(); }
+		if ( class_exists( 'EMCP_Tools_Uncode_Wireframes_Import' ) ) {
+			EMCP_Tools_Uncode_Wireframes_Import::wire(); }
+		if ( class_exists( 'EMCP_Tools_Uncode_Receipts' ) && 'uncode' === get_template() ) {
+			EMCP_Tools_Uncode_Receipts::boot(); }
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Uncode_History' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Ultimate_Member_Writer' );
 		EMCP_Tools_Undo_Handlers::add( 'EMCP_Tools_Bricks_Template_History', array( array( 'emcp_tools_template_image_sizes', 'generate_image_sizes', 10, 1 ) ) );

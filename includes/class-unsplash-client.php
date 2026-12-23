@@ -132,7 +132,7 @@ class EMCP_Tools_Unsplash_Client {
 			array(
 				'timeout'     => self::TIMEOUT,
 				'redirection' => 0,
-				'headers' => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
+				'headers'     => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
 			)
 		);
 	}
@@ -164,7 +164,7 @@ class EMCP_Tools_Unsplash_Client {
 			array(
 				'timeout'     => self::TIMEOUT,
 				'redirection' => 0,
-				'headers' => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
+				'headers'     => array( 'Authorization' => 'Client-ID ' . self::access_key() ),
 			)
 		);
 		if ( is_wp_error( $response ) ) {
@@ -262,8 +262,8 @@ class EMCP_Tools_Unsplash_Client {
 			array(
 				'timeout'     => self::TIMEOUT,
 				'redirection' => 0,
-				'user-agent' => 'Elementor-MCP/' . EMCP_TOOLS_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
-				'headers'    => array(
+				'user-agent'  => 'Elementor-MCP/' . EMCP_TOOLS_VERSION . ' (WordPress/' . get_bloginfo( 'version' ) . ')',
+				'headers'     => array(
 					'Accept-Version' => 'v1',
 					'Authorization'  => 'Client-ID ' . self::access_key(),
 				),

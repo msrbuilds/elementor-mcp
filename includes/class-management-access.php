@@ -5,7 +5,8 @@
  *
  * @package EMCP_Tools
  */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 final class EMCP_Tools_Management_Access {
 
@@ -28,7 +29,8 @@ final class EMCP_Tools_Management_Access {
 
 	/** The default remains administrator access; a configured policy adds a local allowlist. */
 	public static function can_manage(): bool {
-		if ( ! current_user_can( 'manage_options' ) ) { return false; }
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false; }
 		$policy = EMCP_Tools_Management_Policy::read();
 		return ! is_wp_error( $policy ) && EMCP_Tools_Management_Policy::allows( $policy, (int) get_current_user_id() );
 	}
@@ -36,7 +38,8 @@ final class EMCP_Tools_Management_Access {
 	/** True when a configured allowlist (or an unreadable policy) leaves this user out. */
 	public static function excludes( int $user_id ): bool {
 		$policy = EMCP_Tools_Management_Policy::read();
-		if ( is_wp_error( $policy ) ) { return true; }
+		if ( is_wp_error( $policy ) ) {
+			return true; }
 		return 'allowlist' === $policy['mode'] && ! EMCP_Tools_Management_Policy::allows( $policy, $user_id );
 	}
 
@@ -46,7 +49,8 @@ final class EMCP_Tools_Management_Access {
 		if ( ! is_string( $cap ) ) {
 			return $caps;
 		}
-		if ( self::CAPABILITY !== $cap ) { return $caps; }
+		if ( self::CAPABILITY !== $cap ) {
+			return $caps; }
 		$policy = EMCP_Tools_Management_Policy::read();
 		if ( is_wp_error( $policy ) || ! EMCP_Tools_Management_Policy::allows( $policy, $user_id ) ) {
 			return array( 'do_not_allow' ); // Also denies a non-listed Multisite super admin.
@@ -56,12 +60,15 @@ final class EMCP_Tools_Management_Access {
 
 	/** Pure request classification; public OAuth/MCP and signed job execution are separate. */
 	public static function is_management_request( string $page, string $action ): bool {
-		if ( 'emcp-tools' === $page || str_starts_with( $page, 'emcp-tools-' ) || 'elementor-mcp' === $page || str_starts_with( $page, 'elementor-mcp-' ) || 'emcp-themer-php' === $page ) { return true; }
+		if ( 'emcp-tools' === $page || str_starts_with( $page, 'emcp-tools-' ) || 'elementor-mcp' === $page || str_starts_with( $page, 'elementor-mcp-' ) || 'emcp-themer-php' === $page ) {
+			return true; }
 		// This existing action verifies a scoped job token, including for logged-out workers.
-		if ( 'emcp_tools_migrate_restore_chunk_token' === $action ) { return false; }
+		if ( 'emcp_tools_migrate_restore_chunk_token' === $action ) {
+			return false; }
 		// Themer's condition search serves template editors (editors included) and
 		// checks the Themer template capabilities, which follow the list, itself.
-		if ( 'emcp_themer_object_search' === $action ) { return false; }
+		if ( 'emcp_themer_object_search' === $action ) {
+			return false; }
 		return str_starts_with( $action, 'emcp_tools_' ) || str_starts_with( $action, 'emcp_themer_' ) || in_array( $action, array( 'emcp_backup_chunk', 'emcp_restore_chunk' ), true );
 	}
 

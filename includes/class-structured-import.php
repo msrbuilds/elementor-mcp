@@ -64,7 +64,10 @@ class EMCP_Tools_Structured_Import {
 
 	/** Build a stable payload hash without sorting the item sequence. */
 	public static function plan_hash( string $domain, array $items ): string {
-		$payload = array( 'domain' => $domain, 'items' => self::canonicalize( $items ) );
+		$payload = array(
+			'domain' => $domain,
+			'items'  => self::canonicalize( $items ),
+		);
 		return hash( 'sha256', (string) wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 	}
 

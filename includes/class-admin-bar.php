@@ -145,50 +145,62 @@ class EMCP_Tools_Admin_Bar {
 		$settings = admin_url( 'admin.php?page=emcp-tools-connection' );
 		$dot      = '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:' . esc_attr( $this->dot_hex( $s['color'] ) ) . '"></span>';
 
-		$wp_admin_bar->add_node( array(
-			'id'    => 'emcp-tools-mcp',
-			'title' => $dot . esc_html__( 'EMCP', 'emcp-tools' ),
-			'href'  => esc_url( $settings ),
-			'meta'  => array( 'title' => esc_attr__( 'EMCP Tools, MCP status', 'emcp-tools' ) ),
-		) );
+		$wp_admin_bar->add_node(
+			array(
+				'id'    => 'emcp-tools-mcp',
+				'title' => $dot . esc_html__( 'EMCP', 'emcp-tools' ),
+				'href'  => esc_url( $settings ),
+				'meta'  => array( 'title' => esc_attr__( 'EMCP Tools, MCP status', 'emcp-tools' ) ),
+			)
+		);
 
-		$wp_admin_bar->add_node( array(
-			'parent' => 'emcp-tools-mcp',
-			'id'     => 'emcp-tools-mcp-api',
-			'title'  => esc_html__( 'Abilities API:', 'emcp-tools' ) . ' ' . ( $s['api_available'] ? esc_html__( 'Available', 'emcp-tools' ) : esc_html__( 'Unavailable', 'emcp-tools' ) ),
-		) );
+		$wp_admin_bar->add_node(
+			array(
+				'parent' => 'emcp-tools-mcp',
+				'id'     => 'emcp-tools-mcp-api',
+				'title'  => esc_html__( 'Abilities API:', 'emcp-tools' ) . ' ' . ( $s['api_available'] ? esc_html__( 'Available', 'emcp-tools' ) : esc_html__( 'Unavailable', 'emcp-tools' ) ),
+			)
+		);
 
-		$wp_admin_bar->add_node( array(
-			'parent' => 'emcp-tools-mcp',
-			'id'     => 'emcp-tools-mcp-state',
-			'title'  => esc_html__( 'MCP exposure:', 'emcp-tools' ) . ' ' . ( $s['enabled'] ? esc_html__( 'Enabled', 'emcp-tools' ) : esc_html__( 'Disabled', 'emcp-tools' ) ),
-		) );
+		$wp_admin_bar->add_node(
+			array(
+				'parent' => 'emcp-tools-mcp',
+				'id'     => 'emcp-tools-mcp-state',
+				'title'  => esc_html__( 'MCP exposure:', 'emcp-tools' ) . ' ' . ( $s['enabled'] ? esc_html__( 'Enabled', 'emcp-tools' ) : esc_html__( 'Disabled', 'emcp-tools' ) ),
+			)
+		);
 
 		if ( $s['api_available'] && $s['enabled'] && $s['tool_count'] > 0 ) {
-			$wp_admin_bar->add_node( array(
-				'parent' => 'emcp-tools-mcp',
-				'id'     => 'emcp-tools-mcp-count',
-				/* translators: %d: number of active MCP tools */
-				'title'  => sprintf( esc_html__( 'Active tools: %d', 'emcp-tools' ), (int) $s['tool_count'] ),
-			) );
+			$wp_admin_bar->add_node(
+				array(
+					'parent' => 'emcp-tools-mcp',
+					'id'     => 'emcp-tools-mcp-count',
+					/* translators: %d: number of active MCP tools */
+					'title'  => sprintf( esc_html__( 'Active tools: %d', 'emcp-tools' ), (int) $s['tool_count'] ),
+				)
+			);
 		}
 
 		if ( $s['api_available'] ) {
 			$toggle_url = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::TOGGLE_ACTION ), self::TOGGLE_ACTION );
-			$wp_admin_bar->add_node( array(
-				'parent' => 'emcp-tools-mcp',
-				'id'     => 'emcp-tools-mcp-toggle',
-				'title'  => $s['enabled'] ? esc_html__( 'Turn the EMCP server off', 'emcp-tools' ) : esc_html__( 'Turn the EMCP server on', 'emcp-tools' ),
-				'href'   => esc_url( $toggle_url ),
-			) );
+			$wp_admin_bar->add_node(
+				array(
+					'parent' => 'emcp-tools-mcp',
+					'id'     => 'emcp-tools-mcp-toggle',
+					'title'  => $s['enabled'] ? esc_html__( 'Turn the EMCP server off', 'emcp-tools' ) : esc_html__( 'Turn the EMCP server on', 'emcp-tools' ),
+					'href'   => esc_url( $toggle_url ),
+				)
+			);
 		}
 
-		$wp_admin_bar->add_node( array(
-			'parent' => 'emcp-tools-mcp',
-			'id'     => 'emcp-tools-mcp-settings',
-			'title'  => esc_html__( 'Connection settings', 'emcp-tools' ) . ' →',
-			'href'   => esc_url( $settings ),
-		) );
+		$wp_admin_bar->add_node(
+			array(
+				'parent' => 'emcp-tools-mcp',
+				'id'     => 'emcp-tools-mcp-settings',
+				'title'  => esc_html__( 'Connection settings', 'emcp-tools' ) . ' →',
+				'href'   => esc_url( $settings ),
+			)
+		);
 	}
 
 	/**

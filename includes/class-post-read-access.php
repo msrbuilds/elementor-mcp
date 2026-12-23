@@ -261,7 +261,7 @@ final class EMCP_Tools_Post_Read_Access {
 				$public,
 				$stati
 			);
-			$who = array();
+			$who  = array();
 			if ( $plan['own'] && $user_id > 0 ) {
 				$who[] = $wpdb->prepare( "{$wpdb->posts}.post_author = %d", $user_id );
 			}

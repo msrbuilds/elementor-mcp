@@ -37,7 +37,10 @@ class EMCP_Tools_File_Mover {
 	 */
 	public static function move( string $src, string $dest, bool $force_copy = false ) {
 		if ( ! $force_copy && @rename( $src, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
-			return array( 'method' => 'rename', 'left_behind' => array() );
+			return array(
+				'method'      => 'rename',
+				'left_behind' => array(),
+			);
 		}
 		if ( is_link( $src ) ) {
 			return new \WP_Error( 'move_failed', __( 'Could not move the symlink.', 'emcp-tools' ) );
@@ -51,13 +54,19 @@ class EMCP_Tools_File_Mover {
 				@unlink( $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 				return new \WP_Error( 'move_failed', __( 'Could not remove the original after copying it, so nothing was changed.', 'emcp-tools' ) );
 			}
-			return array( 'method' => 'copy', 'left_behind' => array() );
+			return array(
+				'method'      => 'copy',
+				'left_behind' => array(),
+			);
 		}
 		$copied = self::copy_tree( $src, $dest );
 		if ( is_wp_error( $copied ) ) {
 			return $copied;
 		}
-		return array( 'method' => 'copy', 'left_behind' => self::remove_tree( $src ) );
+		return array(
+			'method'      => 'copy',
+			'left_behind' => self::remove_tree( $src ),
+		);
 	}
 
 	/**
@@ -144,7 +153,10 @@ class EMCP_Tools_File_Mover {
 		);
 		foreach ( $iterator as $info ) {
 			$kind    = $info->isLink() ? 'link' : ( $info->isDir() ? 'dir' : 'file' );
-			$items[] = array( 'path' => self::slash( $info->getPathname() ), 'kind' => $kind );
+			$items[] = array(
+				'path' => self::slash( $info->getPathname() ),
+				'kind' => $kind,
+			);
 			if ( $limit > 0 && count( $items ) >= $limit ) {
 				break;
 			}

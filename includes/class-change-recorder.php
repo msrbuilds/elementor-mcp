@@ -39,15 +39,23 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		$rb               = self::attach_before( array( 'type' => 'elementor-data', 'post_id' => $post_id ), array( 'before' => $before_tree ) );
+		$rb               = self::attach_before(
+			array(
+				'type'    => 'elementor-data',
+				'post_id' => $post_id,
+			),
+			array( 'before' => $before_tree )
+		);
 		$rb['after_hash'] = self::hash_elementor( $post_id );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'elementor',
-			'action'   => 'page-edit',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'elementor',
+				'action'   => 'page-edit',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -107,23 +115,35 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		$rb               = self::attach_before( array( 'type' => 'post-fields', 'post_id' => $post_id ), array( 'before' => $before ) );
+		$rb                = self::attach_before(
+			array(
+				'type'    => 'post-fields',
+				'post_id' => $post_id,
+			),
+			array( 'before' => $before )
+		);
 		$rb['after_scope'] = array(
 			'fields' => array_keys( (array) ( $before['fields'] ?? array() ) ),
-			'meta'   => array_values( array_unique( array_merge(
-				array_keys( (array) ( $before['meta'] ?? array() ) ),
-				array_keys( (array) ( $before['meta_rows'] ?? array() ) )
-			) ) ),
+			'meta'   => array_values(
+				array_unique(
+					array_merge(
+						array_keys( (array) ( $before['meta'] ?? array() ) ),
+						array_keys( (array) ( $before['meta_rows'] ?? array() ) )
+					)
+				)
+			),
 			'terms'  => array_keys( (array) ( $before['terms'] ?? array() ) ),
 		);
-		$rb['after_hash'] = self::hash_post_scope( $post_id, $rb['after_scope'] );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => $domain,
-			'action'   => $action,
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		$rb['after_hash']  = self::hash_post_scope( $post_id, $rb['after_scope'] );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => $domain,
+				'action'   => $action,
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -138,13 +158,18 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'content',
-			'action'   => 'create-post',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => array( 'type' => 'post-create', 'post_id' => $post_id ),
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'content',
+				'action'   => 'create-post',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => array(
+					'type'    => 'post-create',
+					'post_id' => $post_id,
+				),
+			)
+		);
 	}
 
 	/** Record a complete page/upload creation, guarded against subsequent edits. */
@@ -152,19 +177,21 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		return EMCP_Tools_Change_Log::record( array(
-			'domain' => $domain,
-			'action' => $action,
-			'target' => get_the_title( $post_id ) . ' (#' . $post_id . ')',
-			'summary' => sprintf( 'Created %s #%d', $domain === 'media' ? 'attachment' : 'Elementor page', $post_id ),
-			'rollback' => array(
-				'type' => 'post-create',
-				'post_id' => $post_id,
-				'creation_guard' => true,
-				'created_files' => 'attachment' === ( get_post( $post_id )->post_type ?? '' ) ? self::attachment_files( $post_id ) : array(),
-				'after_hash' => self::hash_created_resource( $post_id ),
-			),
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => $domain,
+				'action'   => $action,
+				'target'   => get_the_title( $post_id ) . ' (#' . $post_id . ')',
+				'summary'  => sprintf( 'Created %s #%d', $domain === 'media' ? 'attachment' : 'Elementor page', $post_id ),
+				'rollback' => array(
+					'type'           => 'post-create',
+					'post_id'        => $post_id,
+					'creation_guard' => true,
+					'created_files'  => 'attachment' === ( get_post( $post_id )->post_type ?? '' ) ? self::attachment_files( $post_id ) : array(),
+					'after_hash'     => self::hash_created_resource( $post_id ),
+				),
+			)
+		);
 	}
 
 	/** Core-owned attachment files, including scaled originals and editor backups. */
@@ -173,8 +200,8 @@ class EMCP_Tools_Change_Recorder {
 		if ( '' === $main ) {
 			return array();
 		}
-		$paths = array( $main );
-		$dir = dirname( $main );
+		$paths    = array( $main );
+		$dir      = dirname( $main );
 		$metadata = (array) wp_get_attachment_metadata( $post_id );
 		foreach ( array_merge( (array) ( $metadata['sizes'] ?? array() ), (array) get_post_meta( $post_id, '_wp_attachment_backup_sizes', true ) ) as $size ) {
 			if ( ! empty( $size['file'] ) ) {
@@ -261,22 +288,34 @@ class EMCP_Tools_Change_Recorder {
 			return '';
 		}
 		if ( $forced ) {
-			$rb = self::attach_before( array( 'type' => 'post-restore', 'mode' => 'reinsert' ), array( 'snapshot' => $snapshot ) );
+			$rb = self::attach_before(
+				array(
+					'type' => 'post-restore',
+					'mode' => 'reinsert',
+				),
+				array( 'snapshot' => $snapshot )
+			);
 			// wp_delete_post() also accepts attachments, but a generic post
 			// snapshot has no backup of the files WordPress deletes with them.
 			if ( 'attachment' === ( $snapshot['post']['post_type'] ?? '' ) ) {
 				$rb['partial'] = true;
 			}
 		} else {
-			$rb = array( 'type' => 'post-restore', 'mode' => 'untrash', 'post_id' => $post_id );
+			$rb = array(
+				'type'    => 'post-restore',
+				'mode'    => 'untrash',
+				'post_id' => $post_id,
+			);
 		}
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'content',
-			'action'   => 'delete-post',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'content',
+				'action'   => 'delete-post',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -295,16 +334,18 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress || empty( $before_map ) ) {
 			return '';
 		}
-		$rb = self::attach_before( array( 'type' => 'option' ), array( 'values' => $before_map ) );
+		$rb                = self::attach_before( array( 'type' => 'option' ), array( 'values' => $before_map ) );
 		$rb['option_keys'] = array_keys( $before_map );
 		$rb['after_hash']  = self::hash_options( array_keys( $before_map ) );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => $domain,
-			'action'   => $action,
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => $domain,
+				'action'   => $action,
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -322,13 +363,19 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'redirect',
-			'action'   => $action,
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => array( 'type' => 'redirect-row', 'action' => $action, 'before' => $before ),
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'redirect',
+				'action'   => $action,
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => array(
+					'type'   => 'redirect-row',
+					'action' => $action,
+					'before' => $before,
+				),
+			)
+		);
 	}
 
 	/**
@@ -348,16 +395,26 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress || empty( $before_map ) ) {
 			return '';
 		}
-		$keys              = array_keys( $before_map );
-		$rb                = self::attach_before( array( 'type' => 'meta-before-image', 'object' => $object, 'id' => $id, 'meta_keys' => $keys ), array( 'before' => $before_map ) );
-		$rb['after_hash']  = self::hash_meta( $object, $id, $keys );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => $domain,
-			'action'   => $action,
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		$keys             = array_keys( $before_map );
+		$rb               = self::attach_before(
+			array(
+				'type'      => 'meta-before-image',
+				'object'    => $object,
+				'id'        => $id,
+				'meta_keys' => $keys,
+			),
+			array( 'before' => $before_map )
+		);
+		$rb['after_hash'] = self::hash_meta( $object, $id, $keys );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => $domain,
+				'action'   => $action,
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -499,13 +556,18 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress ) {
 			return '';
 		}
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'users',
-			'action'   => 'create-user',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => array( 'type' => 'user-create', 'user_id' => $user_id ),
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'users',
+				'action'   => 'create-user',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => array(
+					'type'    => 'user-create',
+					'user_id' => $user_id,
+				),
+			)
+		);
 	}
 
 	/**
@@ -522,16 +584,24 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress || empty( $before ) ) {
 			return '';
 		}
-		$rb = self::attach_before( array( 'type' => 'user-fields', 'user_id' => $user_id ), array( 'before' => $before ) );
+		$rb               = self::attach_before(
+			array(
+				'type'    => 'user-fields',
+				'user_id' => $user_id,
+			),
+			array( 'before' => $before )
+		);
 		$rb['field_keys'] = array_keys( $before );
 		$rb['after_hash'] = self::hash_user_fields( $user_id, $rb['field_keys'] );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'users',
-			'action'   => 'update-user',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'users',
+				'action'   => 'update-user',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -548,16 +618,24 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress || empty( $before ) ) {
 			return '';
 		}
-		$rb = self::attach_before( array( 'type' => 'acf-fields', 'acf_target' => $acf_target ), array( 'before' => $before ) );
+		$rb               = self::attach_before(
+			array(
+				'type'       => 'acf-fields',
+				'acf_target' => $acf_target,
+			),
+			array( 'before' => $before )
+		);
 		$rb['field_keys'] = array_keys( $before );
 		$rb['after_hash'] = self::hash_acf_fields( $acf_target, $rb['field_keys'] );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'acf',
-			'action'   => 'update-fields',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'acf',
+				'action'   => 'update-fields',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -593,14 +671,22 @@ class EMCP_Tools_Change_Recorder {
 		if ( EMCP_Tools_Change_Log::$suppress || empty( $snapshot ) ) {
 			return '';
 		}
-		$rb = self::attach_before( array( 'type' => 'attachment-delete', 'att_id' => $att_id ), array( 'snapshot' => $snapshot ) );
-		return EMCP_Tools_Change_Log::record( array(
-			'domain'   => 'media',
-			'action'   => 'delete-media',
-			'target'   => $target,
-			'summary'  => $summary,
-			'rollback' => $rb,
-		) );
+		$rb = self::attach_before(
+			array(
+				'type'   => 'attachment-delete',
+				'att_id' => $att_id,
+			),
+			array( 'snapshot' => $snapshot )
+		);
+		return EMCP_Tools_Change_Log::record(
+			array(
+				'domain'   => 'media',
+				'action'   => 'delete-media',
+				'target'   => $target,
+				'summary'  => $summary,
+				'rollback' => $rb,
+			)
+		);
 	}
 
 	/**
@@ -638,7 +724,10 @@ class EMCP_Tools_Change_Recorder {
 			if ( is_file( $orig ) && is_dir( $trash ) ) {
 				$dest = $trash . '/' . basename( $orig );
 				if ( @copy( $orig, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					$out[] = array( 'orig' => $orig, 'trashed' => $dest );
+					$out[] = array(
+						'orig'    => $orig,
+						'trashed' => $dest,
+					);
 				}
 			}
 		}
@@ -738,15 +827,19 @@ class EMCP_Tools_Change_Recorder {
 		if ( ! $p ) {
 			return '';
 		}
-		return sha1( (string) wp_json_encode( array(
-			(string) ( $p->post_title ?? '' ),
-			(string) ( $p->post_content ?? '' ),
-			(string) ( $p->post_status ?? '' ),
-			(string) ( $p->post_excerpt ?? '' ),
-			(string) ( $p->post_name ?? '' ),
-			(int) ( $p->post_parent ?? 0 ),
-			(int) ( $p->menu_order ?? 0 ),
-		) ) );
+		return sha1(
+			(string) wp_json_encode(
+				array(
+					(string) ( $p->post_title ?? '' ),
+					(string) ( $p->post_content ?? '' ),
+					(string) ( $p->post_status ?? '' ),
+					(string) ( $p->post_excerpt ?? '' ),
+					(string) ( $p->post_name ?? '' ),
+					(int) ( $p->post_parent ?? 0 ),
+					(int) ( $p->menu_order ?? 0 ),
+				)
+			)
+		);
 	}
 
 	/**
@@ -763,7 +856,11 @@ class EMCP_Tools_Change_Recorder {
 		if ( ! $post ) {
 			return '';
 		}
-		$state = array( 'fields' => array(), 'meta' => array(), 'terms' => array() );
+		$state = array(
+			'fields' => array(),
+			'meta'   => array(),
+			'terms'  => array(),
+		);
 		foreach ( (array) ( $scope['fields'] ?? array() ) as $key ) {
 			$state['fields'][ $key ] = isset( $post->$key ) ? (string) $post->$key : null;
 		}

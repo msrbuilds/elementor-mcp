@@ -62,8 +62,8 @@ class EMCP_Tools_Pexels_Client {
 			return new \WP_Error( 'no_api_key', __( 'No Pexels API key is configured. Add one on EMCP Tools → Connection.', 'emcp-tools' ) );
 		}
 
-		$per_page   = min( max( absint( $params['page_size'] ?? 5 ), 1 ), 80 );
-		$query_args = array(
+		$per_page    = min( max( absint( $params['page_size'] ?? 5 ), 1 ), 80 );
+		$query_args  = array(
 			'query'    => sanitize_text_field( $params['q'] ),
 			'per_page' => $per_page,
 			'page'     => max( absint( $params['page'] ?? 1 ), 1 ),

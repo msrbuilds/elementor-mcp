@@ -1017,7 +1017,7 @@ class EMCP_Tools_Atomic_Props {
 		// from whatever content we just coerced rather than defaulting to empty,
 		// which would leave the pair disagreeing whenever the text has tags.
 		if ( isset( $shape['children'] ) && ! isset( $out['children'] ) ) {
-			$content = $out['content']['value'] ?? ( is_string( $out['content'] ?? null ) ? $out['content'] : '' );
+			$content         = $out['content']['value'] ?? ( is_string( $out['content'] ?? null ) ? $out['content'] : '' );
 			$out['children'] = is_string( $content ) && '' !== $content
 				? self::parse_html_children( $content )['children']
 				: array();

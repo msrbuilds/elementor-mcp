@@ -227,8 +227,8 @@ class EMCP_Tools_Page_Snapshot {
 				$sections[ $key ] = $seam[ $key ];
 			} else {
 				$sections[ $key ] = array(
-					'available'  => false,
-					'pro_gated'  => true,
+					'available' => false,
+					'pro_gated' => true,
 				);
 			}
 		}
@@ -589,8 +589,8 @@ class EMCP_Tools_Page_Snapshot {
 				case 'e-heading':
 					$atext = self::atomic_scalar( $s['title'] ?? null );
 					if ( '' !== $atext ) {
-						$atag              = self::atomic_scalar( $s['tag'] ?? null );
-						$acc['headings'][] = array(
+						$atag               = self::atomic_scalar( $s['tag'] ?? null );
+						$acc['headings'][]  = array(
 							'tag'        => ( '' !== $atag ) ? $atag : 'h2',
 							'text'       => self::snippet( trim( (string) preg_replace( '/<[^>]*>/', '', $atext ) ), 120 ),
 							'element_id' => isset( $el['id'] ) ? (string) $el['id'] : '',
@@ -640,7 +640,10 @@ class EMCP_Tools_Page_Snapshot {
 			foreach ( $m as $h ) {
 				$text = trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( (string) preg_replace( '/<[^>]*>/', '', $h[2] ), ENT_QUOTES ) ) );
 				if ( '' !== $text ) {
-					$out[] = array( 'tag' => 'h' . $h[1], 'text' => self::snippet( $text, 120 ) );
+					$out[] = array(
+						'tag'  => 'h' . $h[1],
+						'text' => self::snippet( $text, 120 ),
+					);
 				}
 			}
 		}

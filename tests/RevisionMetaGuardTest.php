@@ -58,6 +58,6 @@ final class RevisionMetaGuardTest extends TestCase {
 
 	public function test_save_page_data_and_settings_run_inside_the_guard(): void {
 		$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/class-elementor-data.php' );
-		$this->assertSame( 2, substr_count( $src, 'EMCP_Tools_Revision_Meta_Guard::run( $post_id' ) );
+		$this->assertSame( 2, preg_match_all( '/EMCP_Tools_Revision_Meta_Guard::run\(\s*\$post_id/', $src ) );
 	}
 }

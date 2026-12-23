@@ -48,7 +48,7 @@ final class EMCP_Tools_Folder_Web_Check {
 	 */
 	public static function folders(): array {
 		$folders = array(
-			'content-mirror' => array(
+			'content-mirror'     => array(
 				'label'  => __( 'Content Mirror exports', 'emcp-tools' ),
 				'dir'    => array( 'EMCP_Tools_Content_Mirror', 'web_check_dir' ),
 				'suffix' => '.json',
@@ -146,12 +146,18 @@ final class EMCP_Tools_Folder_Web_Check {
 	public static function probe( string $dir, string $suffix, ?callable $fetch = null ): array {
 		$base = self::url_for( $dir );
 		if ( null === $base || ! is_writable( $dir ) ) {
-			return array( 'state' => 'unknown', 'url' => '' );
+			return array(
+				'state' => 'unknown',
+				'url'   => '',
+			);
 		}
 		$token = bin2hex( random_bytes( 16 ) );
 		$name  = 'emcp-web-check-' . bin2hex( random_bytes( 6 ) ) . $suffix;
 		if ( false === @file_put_contents( $dir . '/' . $name, $token ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
-			return array( 'state' => 'unknown', 'url' => $base . '/' );
+			return array(
+				'state' => 'unknown',
+				'url'   => $base . '/',
+			);
 		}
 		try {
 			$res = null !== $fetch ? $fetch( $base . '/' . $name ) : self::fetch( $base . '/' . $name );
@@ -239,7 +245,14 @@ final class EMCP_Tools_Folder_Web_Check {
 	 * @return array{0: int, 1: string}|null
 	 */
 	private static function fetch( string $url ): ?array {
-		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 3, 'sslverify' => false ) );
+		$res = wp_remote_get(
+			$url,
+			array(
+				'timeout'     => 10,
+				'redirection' => 3,
+				'sslverify'   => false,
+			)
+		);
 		if ( is_wp_error( $res ) ) {
 			return null;
 		}

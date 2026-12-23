@@ -100,12 +100,12 @@ class EMCP_Tools_Frontend_Page_Fetcher {
 				'is_front_page' => $target['is_front_page'],
 			),
 			'response'    => array(
-				'status_code'    => (int) ( $fetched['status_code'] ?? 0 ),
-				'content_type'   => $content_type,
-				'response_ms'    => (int) ( $fetched['response_ms'] ?? 0 ),
-				'source_bytes'   => (int) ( $fetched['source_bytes'] ?? strlen( $body ) ),
+				'status_code'     => (int) ( $fetched['status_code'] ?? 0 ),
+				'content_type'    => $content_type,
+				'response_ms'     => (int) ( $fetched['response_ms'] ?? 0 ),
+				'source_bytes'    => (int) ( $fetched['source_bytes'] ?? strlen( $body ) ),
 				'available_bytes' => strlen( $body ),
-				'sha256'         => $sha256,
+				'sha256'          => $sha256,
 				'fetch_truncated' => ! empty( $fetched['truncated'] ),
 			),
 			'chunk'       => $chunk,
@@ -120,7 +120,7 @@ class EMCP_Tools_Frontend_Page_Fetcher {
 	 * @return array|\WP_Error
 	 */
 	public function resolve_target( array $input ) {
-		$post_id      = null;
+		$post_id       = null;
 		$is_front_page = false;
 
 		if ( ! empty( $input['url'] ) ) {
@@ -311,7 +311,11 @@ class EMCP_Tools_Frontend_Page_Fetcher {
 			return null;
 		}
 		$port = isset( $parts['port'] ) ? (int) $parts['port'] : ( 'https' === $scheme ? 443 : 80 );
-		return array( 'scheme' => $scheme, 'host' => strtolower( trim( (string) $parts['host'], '[]' ) ), 'port' => $port );
+		return array(
+			'scheme' => $scheme,
+			'host'   => strtolower( trim( (string) $parts['host'], '[]' ) ),
+			'port'   => $port,
+		);
 	}
 
 	private function is_blocked_target( string $url ): bool {
@@ -389,11 +393,17 @@ class EMCP_Tools_Frontend_Page_Fetcher {
 
 	private function failed_fetch( float $start, string $error, string $url, int $status = 0 ): array {
 		return array(
-			'ok' => false, 'status_code' => $status,
-			'response_ms' => (int) round( ( microtime( true ) - $start ) * 1000 ),
-			'source_bytes' => 0, 'headers' => array(), 'content_type' => '', 'body' => '',
-			'truncated' => false, 'error' => $error, 'final_url' => $url,
-			'host' => (string) wp_parse_url( $url, PHP_URL_HOST ),
+			'ok'           => false,
+			'status_code'  => $status,
+			'response_ms'  => (int) round( ( microtime( true ) - $start ) * 1000 ),
+			'source_bytes' => 0,
+			'headers'      => array(),
+			'content_type' => '',
+			'body'         => '',
+			'truncated'    => false,
+			'error'        => $error,
+			'final_url'    => $url,
+			'host'         => (string) wp_parse_url( $url, PHP_URL_HOST ),
 		);
 	}
 

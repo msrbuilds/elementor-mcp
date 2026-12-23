@@ -37,8 +37,15 @@ final class EMCP_Tools_Query_Capture {
 		foreach ( (array) ( $scope['tables'] ?? array() ) as $t ) {
 			$named[ $base . $t ] = (string) $t;
 		}
-		$state  = array( 'inserted' => array(), 'updated' => array(), 'deleted' => array(), 'uncertain' => array(), 'statements' => array(), 'pending' => null );
-		$settle = static function () use ( &$state, $wpdb ) {
+		$state    = array(
+			'inserted'   => array(),
+			'updated'    => array(),
+			'deleted'    => array(),
+			'uncertain'  => array(),
+			'statements' => array(),
+			'pending'    => null,
+		);
+		$settle   = static function () use ( &$state, $wpdb ) {
 			$p = $state['pending'];
 			if ( ! $p ) {
 				return;
@@ -88,7 +95,10 @@ final class EMCP_Tools_Query_Capture {
 			list( $table, $keep ) = $c;
 			$verb                 = strtoupper( $m[1] );
 			if ( 'INSERT' === $verb || 'REPLACE' === $verb ) {
-				$state['pending'] = array( 'table' => $table, 'sql' => $sql );
+				$state['pending'] = array(
+					'table' => $table,
+					'sql'   => $sql,
+				);
 			} else {
 				$state[ 'UPDATE' === $verb ? 'updated' : 'deleted' ][] = $table;
 				if ( $keep ) {
@@ -157,22 +167,31 @@ final class EMCP_Tools_Query_Capture {
 			if ( in_array( strtoupper( $f[1] ), self::REF_KEYWORDS, true ) ) {
 				continue;
 			}
-			$alias = ( isset( $f[2] ) && '' !== $f[2] && ! in_array( strtoupper( $f[2] ), self::REF_KEYWORDS, true ) ) ? $f[2] : $f[1];
+			$alias         = ( isset( $f[2] ) && '' !== $f[2] && ! in_array( strtoupper( $f[2] ), self::REF_KEYWORDS, true ) ) ? $f[2] : $f[1];
 			$map[ $alias ] = $f[1];
-			$map[ $f[1] ] = $f[1];
+			$map[ $f[1] ]  = $f[1];
 		}
 		$all = array_values( array_unique( array_values( $map ) ) );
 		if ( null === $aliases ) {
-			return array( 'verb' => $verb, 'tables' => $all );
+			return array(
+				'verb'   => $verb,
+				'tables' => $all,
+			);
 		}
 		$tables = array();
 		foreach ( $aliases as $a ) {
 			if ( ! isset( $map[ $a ] ) ) {
-				return array( 'verb' => $verb, 'tables' => $all );
+				return array(
+					'verb'   => $verb,
+					'tables' => $all,
+				);
 			}
 			$tables[] = $map[ $a ];
 		}
-		return array( 'verb' => $verb, 'tables' => array_values( array_unique( $tables ) ) );
+		return array(
+			'verb'   => $verb,
+			'tables' => array_values( array_unique( $tables ) ),
+		);
 	}
 
 	/**

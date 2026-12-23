@@ -126,7 +126,14 @@ class EMCP_Tools_Search_Index {
 	 */
 	public static function remove( string $object_type, string $object_id ): void {
 		global $wpdb;
-		$wpdb->delete( self::table(), array( 'object_type' => $object_type, 'object_id' => $object_id ), array( '%s', '%s' ) );
+		$wpdb->delete(
+			self::table(),
+			array(
+				'object_type' => $object_type,
+				'object_id'   => $object_id,
+			),
+			array( '%s', '%s' )
+		);
 	}
 
 	/**
@@ -263,13 +270,20 @@ class EMCP_Tools_Search_Index {
 	 * @return int Count.
 	 */
 	private static function index_pages(): int {
-		$q = new WP_Query( array(
-			'post_type'      => array( 'page', 'post' ),
-			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'meta_query'     => array( array( 'key' => '_elementor_edit_mode', 'value' => 'builder' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
-		) );
+		$q = new WP_Query(
+			array(
+				'post_type'      => array( 'page', 'post' ),
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'   => '_elementor_edit_mode',
+						'value' => 'builder',
+					),
+				),
+			)
+		);
 		return self::index_post_ids( (array) $q->posts, 'page' );
 	}
 
@@ -279,12 +293,14 @@ class EMCP_Tools_Search_Index {
 	 * @return int Count.
 	 */
 	private static function index_templates(): int {
-		$q = new WP_Query( array(
-			'post_type'      => 'elementor_library',
-			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-		) );
+		$q = new WP_Query(
+			array(
+				'post_type'      => 'elementor_library',
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
 		return self::index_post_ids( (array) $q->posts, 'template' );
 	}
 
@@ -447,9 +463,17 @@ class EMCP_Tools_Search_Index {
 			}
 		}
 
-		$content = trim( implode( ' ', array_filter( array_map( 'strval', $parts ), static function ( $s ) {
-			return '' !== trim( $s );
-		} ) ) );
+		$content = trim(
+			implode(
+				' ',
+				array_filter(
+					array_map( 'strval', $parts ),
+					static function ( $s ) {
+						return '' !== trim( $s );
+					}
+				)
+			)
+		);
 
 		return array(
 			'title'   => $title,
@@ -487,14 +511,19 @@ class EMCP_Tools_Search_Index {
 		foreach ( EMCP_Tools_Widget_Catalog::get() as $type => $e ) {
 			$keywords = ( isset( $e['keywords'] ) && is_array( $e['keywords'] ) ) ? implode( ' ', $e['keywords'] ) : '';
 			$params   = ( isset( $e['params'] ) && is_array( $e['params'] ) ) ? implode( ' ', array_keys( $e['params'] ) ) : '';
-			$content  = trim( implode( ' ', array(
-				(string) ( $e['title'] ?? $type ),
-				(string) ( $e['use_case'] ?? '' ),
-				$keywords,
-				(string) ( $e['category'] ?? '' ),
-				str_replace( array( '-', '_' ), ' ', (string) $type ),
-				$params,
-			) ) );
+			$content  = trim(
+				implode(
+					' ',
+					array(
+						(string) ( $e['title'] ?? $type ),
+						(string) ( $e['use_case'] ?? '' ),
+						$keywords,
+						(string) ( $e['category'] ?? '' ),
+						str_replace( array( '-', '_' ), ' ', (string) $type ),
+						$params,
+					)
+				)
+			);
 			$docs[]   = array(
 				'object_type' => 'widget',
 				'object_id'   => (string) $type,

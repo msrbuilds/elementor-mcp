@@ -206,10 +206,10 @@ class EMCP_Tools_Package_Guard {
 		if ( ! preg_match( '/^[a-f0-9]{64}$/', $expected_sha256 ) ) {
 			return new \WP_Error( 'invalid_sha256', __( 'expected_sha256 must be a 64-character SHA-256 digest.', 'emcp-tools' ) );
 		}
-		$path = function_exists( 'get_attached_file' ) ? get_attached_file( $attachment_id ) : '';
-		$real = $path ? realpath( $path ) : false;
+		$path    = function_exists( 'get_attached_file' ) ? get_attached_file( $attachment_id ) : '';
+		$real    = $path ? realpath( $path ) : false;
 		$uploads = wp_get_upload_dir();
-		$base = ! empty( $uploads['basedir'] ) ? realpath( $uploads['basedir'] ) : false;
+		$base    = ! empty( $uploads['basedir'] ) ? realpath( $uploads['basedir'] ) : false;
 		if ( ! $real || ! $base || ! is_file( $real ) ) {
 			return new \WP_Error( 'zip_file_missing', __( 'The uploaded ZIP file is missing.', 'emcp-tools' ) );
 		}
@@ -238,51 +238,61 @@ class EMCP_Tools_Package_Guard {
 			return new \WP_Error( 'zip_entry_limit', __( 'The archive is empty or has too many entries.', 'emcp-tools' ) );
 		}
 
-		$root = '';
-		$total_size = 0;
+		$root             = '';
+		$total_size       = 0;
 		$total_compressed = 0;
-		$entries = array();
+		$entries          = array();
 		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 			$stat = $zip->statIndex( $i );
 			$name = str_replace( '\\', '/', (string) ( $stat['name'] ?? '' ) );
 			if ( '' === $name || false !== strpos( $name, "\0" ) || '/' === $name[0] || preg_match( '/^[A-Za-z]:\//', $name ) ) {
-				$zip->close(); return new \WP_Error( 'unsafe_zip_entry', __( 'The archive contains an absolute or malformed path.', 'emcp-tools' ) );
+				$zip->close();
+				return new \WP_Error( 'unsafe_zip_entry', __( 'The archive contains an absolute or malformed path.', 'emcp-tools' ) );
 			}
 			$parts = explode( '/', trim( $name, '/' ) );
 			if ( in_array( '..', $parts, true ) || in_array( '.', $parts, true ) ) {
-				$zip->close(); return new \WP_Error( 'unsafe_zip_entry', __( 'The archive contains a path traversal entry.', 'emcp-tools' ) );
+				$zip->close();
+				return new \WP_Error( 'unsafe_zip_entry', __( 'The archive contains a path traversal entry.', 'emcp-tools' ) );
 			}
-			if ( '__MACOSX' === ( $parts[0] ?? '' ) || '.DS_Store' === basename( $name ) ) { continue; }
+			if ( '__MACOSX' === ( $parts[0] ?? '' ) || '.DS_Store' === basename( $name ) ) {
+				continue; }
 			$attributes = 0;
 			if ( $zip->getExternalAttributesIndex( $i, $opsys, $attributes ) && 0120000 === ( ( $attributes >> 16 ) & 0170000 ) ) {
-				$zip->close(); return new \WP_Error( 'zip_symlink_rejected', __( 'Symbolic links are not allowed in uploaded packages.', 'emcp-tools' ) );
+				$zip->close();
+				return new \WP_Error( 'zip_symlink_rejected', __( 'Symbolic links are not allowed in uploaded packages.', 'emcp-tools' ) );
 			}
 			if ( count( $parts ) < 2 ) {
 				if ( '/' !== substr( $name, -1 ) ) {
-					$zip->close(); return new \WP_Error( 'invalid_zip_layout', __( 'The archive must contain exactly one top-level package directory.', 'emcp-tools' ) );
+					$zip->close();
+					return new \WP_Error( 'invalid_zip_layout', __( 'The archive must contain exactly one top-level package directory.', 'emcp-tools' ) );
 				}
-				if ( '' === $root ) { $root = (string) $parts[0]; }
-				elseif ( $root !== (string) $parts[0] ) {
-					$zip->close(); return new \WP_Error( 'multiple_zip_roots', __( 'The archive contains more than one top-level package directory.', 'emcp-tools' ) );
+				if ( '' === $root ) {
+					$root = (string) $parts[0]; } elseif ( $root !== (string) $parts[0] ) {
+					$zip->close();
+					return new \WP_Error( 'multiple_zip_roots', __( 'The archive contains more than one top-level package directory.', 'emcp-tools' ) );
+					}
+					continue;
+			}
+			if ( '' === $root ) {
+				$root = (string) $parts[0]; } elseif ( $root !== (string) $parts[0] ) {
+				$zip->close();
+				return new \WP_Error( 'multiple_zip_roots', __( 'The archive contains more than one top-level package directory.', 'emcp-tools' ) );
 				}
-				continue;
-			}
-			if ( '' === $root ) { $root = (string) $parts[0]; }
-			elseif ( $root !== (string) $parts[0] ) {
-				$zip->close(); return new \WP_Error( 'multiple_zip_roots', __( 'The archive contains more than one top-level package directory.', 'emcp-tools' ) );
-			}
-			$total_size       += (int) ( $stat['size'] ?? 0 );
-			$total_compressed += (int) ( $stat['comp_size'] ?? 0 );
-			$entries[ $name ] = $i;
-			if ( $total_size > self::ZIP_MAX_EXPANDED_SIZE ) {
-				$zip->close(); return new \WP_Error( 'zip_expanded_size_limit', __( 'The archive expands beyond the allowed size.', 'emcp-tools' ) );
-			}
+				$total_size       += (int) ( $stat['size'] ?? 0 );
+				$total_compressed += (int) ( $stat['comp_size'] ?? 0 );
+				$entries[ $name ]  = $i;
+				if ( $total_size > self::ZIP_MAX_EXPANDED_SIZE ) {
+					$zip->close();
+					return new \WP_Error( 'zip_expanded_size_limit', __( 'The archive expands beyond the allowed size.', 'emcp-tools' ) );
+				}
 		}
 		if ( '' === $root || ( $total_compressed > 0 && ( $total_size / $total_compressed ) > self::ZIP_MAX_RATIO ) ) {
-			$zip->close(); return new \WP_Error( 'zip_compression_ratio', __( 'The archive has an unsafe compression ratio or no valid package root.', 'emcp-tools' ) );
+			$zip->close();
+			return new \WP_Error( 'zip_compression_ratio', __( 'The archive has an unsafe compression ratio or no valid package root.', 'emcp-tools' ) );
 		}
 		if ( sanitize_key( $root ) !== $root ) {
-			$zip->close(); return new \WP_Error( 'invalid_package_slug', __( 'The package directory name must be a lowercase WordPress slug.', 'emcp-tools' ) );
+			$zip->close();
+			return new \WP_Error( 'invalid_package_slug', __( 'The package directory name must be a lowercase WordPress slug.', 'emcp-tools' ) );
 		}
 
 		$main_file = '';
@@ -290,17 +300,26 @@ class EMCP_Tools_Package_Guard {
 		if ( 'theme' === $kind ) {
 			$main_file = $root . '/style.css';
 			if ( ! isset( $entries[ $main_file ] ) ) {
-				$zip->close(); return new \WP_Error( 'theme_header_missing', __( 'The archive root must contain style.css with a Theme Name header.', 'emcp-tools' ) );
+				$zip->close();
+				return new \WP_Error( 'theme_header_missing', __( 'The archive root must contain style.css with a Theme Name header.', 'emcp-tools' ) );
 			}
 			$headers = self::parse_package_headers( (string) $zip->getFromIndex( $entries[ $main_file ], self::PACKAGE_HEADER_BYTES ), 'theme' );
-			if ( '' === $headers['name'] ) { $zip->close(); return new \WP_Error( 'theme_header_missing', __( 'style.css does not contain a valid Theme Name header.', 'emcp-tools' ) ); }
+			if ( '' === $headers['name'] ) {
+				$zip->close();
+				return new \WP_Error( 'theme_header_missing', __( 'style.css does not contain a valid Theme Name header.', 'emcp-tools' ) ); }
 		} else {
 			foreach ( $entries as $name => $index ) {
-				if ( 1 !== substr_count( $name, '/' ) || 'php' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ) { continue; }
+				if ( 1 !== substr_count( $name, '/' ) || 'php' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
+					continue; }
 				$candidate = self::parse_package_headers( (string) $zip->getFromIndex( $index, self::PACKAGE_HEADER_BYTES ), 'plugin' );
-				if ( '' !== $candidate['name'] ) { $main_file = $name; $headers = $candidate; break; }
+				if ( '' !== $candidate['name'] ) {
+					$main_file = $name;
+					$headers   = $candidate;
+					break; }
 			}
-			if ( '' === $main_file ) { $zip->close(); return new \WP_Error( 'plugin_header_missing', __( 'The archive root must contain a PHP file with a Plugin Name header.', 'emcp-tools' ) ); }
+			if ( '' === $main_file ) {
+				$zip->close();
+				return new \WP_Error( 'plugin_header_missing', __( 'The archive root must contain a PHP file with a Plugin Name header.', 'emcp-tools' ) ); }
 		}
 		$zip->close();
 
@@ -329,7 +348,14 @@ class EMCP_Tools_Package_Guard {
 			/* translators: %s: Minimum required WordPress version. */
 			return new \WP_Error( 'incompatible_wordpress', sprintf( __( 'This package requires WordPress %s or newer.', 'emcp-tools' ), $headers['requires_wp'] ) );
 		}
-		return array( 'path' => $real, 'sha256' => $actual_sha256, 'root' => $root, 'main_file' => $main_file, 'headers' => $headers, 'attachment_id' => $attachment_id );
+		return array(
+			'path'          => $real,
+			'sha256'        => $actual_sha256,
+			'root'          => $root,
+			'main_file'     => $main_file,
+			'headers'       => $headers,
+			'attachment_id' => $attachment_id,
+		);
 	}
 
 	/** Parse the small, explicit header subset needed before extraction. */
@@ -339,7 +365,7 @@ class EMCP_Tools_Package_Guard {
 			'requires_wp'  => 'Requires at least',
 			'requires_php' => 'Requires PHP',
 		);
-		$out = array();
+		$out   = array();
 		foreach ( $names as $key => $label ) {
 			$out[ $key ] = preg_match( '/^[ \t\/*#@]*' . preg_quote( $label, '/' ) . '[ \t]*:[ \t]*(.+)$/mi', substr( $contents, 0, self::PACKAGE_HEADER_BYTES ), $match ) ? trim( preg_replace( '/\s*(?:\*\/)?\s*$/', '', $match[1] ) ) : '';
 		}

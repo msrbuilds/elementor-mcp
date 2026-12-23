@@ -18,10 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EMCP_Tools_Database_Guard {
 
-	const MAX_ROWS         = 1000;
+	const MAX_ROWS = 1000;
 	/** Server-side statement timeout for read-only queries, in seconds. */
 	const MAX_QUERY_SECONDS = 10;
-	const BEFORE_IMAGE_CAP = 500;
+	const BEFORE_IMAGE_CAP  = 500;
 
 	/**
 	 * Legacy text normalizer.
@@ -109,8 +109,8 @@ class EMCP_Tools_Database_Guard {
 		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'get_var' ) ) {
 			return $noop;
 		}
-		$seconds = (int) apply_filters( 'emcp_tools_db_query_max_seconds', self::MAX_QUERY_SECONDS );
-		$seconds = max( 1, $seconds );
+		$seconds  = (int) apply_filters( 'emcp_tools_db_query_max_seconds', self::MAX_QUERY_SECONDS );
+		$seconds  = max( 1, $seconds );
 		$suppress = method_exists( $wpdb, 'suppress_errors' ) ? $wpdb->suppress_errors( true ) : null;
 		$restore  = $noop;
 
@@ -383,7 +383,7 @@ class EMCP_Tools_Database_Guard {
 			$cond[] = $name . ' = %s';
 			$vals[] = $val;
 		}
-		$sql  = "SELECT * FROM `" . str_replace( '`', '', $table ) . "` WHERE " . implode( ' AND ', $cond ) . ' LIMIT ' . (int) self::BEFORE_IMAGE_CAP;
+		$sql  = 'SELECT * FROM `' . str_replace( '`', '', $table ) . '` WHERE ' . implode( ' AND ', $cond ) . ' LIMIT ' . (int) self::BEFORE_IMAGE_CAP;
 		$rows = $wpdb->get_results( $vals ? $wpdb->prepare( $sql, $vals ) : $sql, ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}

@@ -1,15 +1,18 @@
 <?php
 /** Explicit host operations for local management access. @package EMCP_Tools */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 final class EMCP_Tools_Management_Access_CLI {
 	/**
 	 * Show the current policy without credentials.
 	 */
 	public function status( $args, $assoc_args ): void {
-		if ( ! EMCP_Tools_Management_Access::can_manage() ) { WP_CLI::error( 'Use --user with an authorized administrator, or the host recovery command.' ); }
+		if ( ! EMCP_Tools_Management_Access::can_manage() ) {
+			WP_CLI::error( 'Use --user with an authorized administrator, or the host recovery command.' ); }
 		$policy = EMCP_Tools_Management_Policy::read();
-		if ( is_wp_error( $policy ) ) { WP_CLI::error( $policy->get_error_message() ); }
+		if ( is_wp_error( $policy ) ) {
+			WP_CLI::error( $policy->get_error_message() ); }
 		WP_CLI::log( wp_json_encode( $policy ) );
 	}
 
@@ -29,10 +32,11 @@ final class EMCP_Tools_Management_Access_CLI {
 	 */
 	public function set( $args, $assoc_args ): void {
 		self::confirm( $assoc_args );
-		$mode = $assoc_args['mode'] ?? '';
+		$mode    = $assoc_args['mode'] ?? '';
 		$version = filter_var( $assoc_args['version'] ?? '', FILTER_VALIDATE_INT );
-		$users = 'all_admins' === $mode ? array() : EMCP_Tools_Management_Policy::parse_users( $assoc_args['users'] ?? '' );
-		if ( false === $version || $version < 0 || is_wp_error( $users ) ) { WP_CLI::error( 'Supply a valid version and comma-separated administrator IDs.' ); }
+		$users   = 'all_admins' === $mode ? array() : EMCP_Tools_Management_Policy::parse_users( $assoc_args['users'] ?? '' );
+		if ( false === $version || $version < 0 || is_wp_error( $users ) ) {
+			WP_CLI::error( 'Supply a valid version and comma-separated administrator IDs.' ); }
 		self::output( EMCP_Tools_Management_Policy::save( $mode, $users, $version, (int) get_current_user_id() ) );
 	}
 
@@ -47,7 +51,7 @@ final class EMCP_Tools_Management_Access_CLI {
 	 */
 	public function recover( $args, $assoc_args ): void {
 		self::confirm( $assoc_args );
-		$policy = EMCP_Tools_Management_Policy::read();
+		$policy  = EMCP_Tools_Management_Policy::read();
 		$version = is_wp_error( $policy ) ? 0 : $policy['version'];
 		self::output( EMCP_Tools_Management_Policy::save( 'all_admins', array(), $version, (int) get_current_user_id(), true ) );
 	}
@@ -61,7 +65,8 @@ final class EMCP_Tools_Management_Access_CLI {
 
 	/** Report only the new policy or a safe error. */
 	private static function output( $result ): void {
-		if ( is_wp_error( $result ) ) { WP_CLI::error( $result->get_error_message() ); }
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() ); }
 		WP_CLI::success( 'Management access saved: ' . wp_json_encode( $result ) );
 	}
 }

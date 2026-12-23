@@ -91,7 +91,7 @@ class EMCP_Tools_Free_Brand_Kits {
 					continue;
 				}
 				if ( is_file( $assets_dir . $slug . '.svg' ) ) {
-					$thumb               = $assets_url . $slug . '.svg';
+					$thumb                = $assets_url . $slug . '.svg';
 					$kit['thumbnail_url'] = $thumb;
 					if ( ! isset( $kit['preview'] ) || ! is_array( $kit['preview'] ) ) {
 						$kit['preview'] = array();

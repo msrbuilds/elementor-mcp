@@ -105,9 +105,9 @@ class EMCP_Tools_MCP_Host_Guard {
 	/**
 	 * rest_pre_dispatch filter — acts only on the MCP server route.
 	 *
-	 * @param mixed  $result  Dispatch result (passed through untouched on match).
-	 * @param mixed  $server  REST server (unused).
-	 * @param mixed  $request WP_REST_Request.
+	 * @param mixed $result  Dispatch result (passed through untouched on match).
+	 * @param mixed $server  REST server (unused).
+	 * @param mixed $request WP_REST_Request.
 	 * @return mixed The original result, or a WP_Error on host mismatch.
 	 */
 	public static function guard( $result, $server, $request ) {

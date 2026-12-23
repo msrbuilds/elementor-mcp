@@ -119,8 +119,8 @@ class EMCP_Tools_Url_Guard {
 	 *
 	 * @since 1.9.1
 	 *
-	 * @param string $url     The URL to download.
-	 * @param int    $timeout Timeout in seconds.
+	 * @param string     $url     The URL to download.
+	 * @param int        $timeout Timeout in seconds.
 	 * @param array|null $headers Filled with the final response's headers (lowercase keys) on success.
 	 * @return string|\WP_Error Temp file path, or WP_Error on unsafe URL / failure.
 	 */
@@ -237,7 +237,8 @@ class EMCP_Tools_Url_Guard {
 		}
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
+	---------------------------------------------------------------------
 	 * Strict validation (added 3.2.0 for the AI Chat `web_fetch` tool).
 	 *
 	 * is_safe_remote_url() above leans on wp_http_validate_url() plus a single
@@ -372,7 +373,12 @@ class EMCP_Tools_Url_Guard {
 
 		// An IP literal is already the address we validated.
 		if ( false !== filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			return array( 'url' => $checked, 'host' => $host, 'ip' => $host, 'port' => $port );
+			return array(
+				'url'  => $checked,
+				'host' => $host,
+				'ip'   => $host,
+				'port' => $port,
+			);
 		}
 
 		$resolver = $resolver ?? array( __CLASS__, 'resolve_host' );
@@ -387,7 +393,12 @@ class EMCP_Tools_Url_Guard {
 				return new \WP_Error( 'blocked_host', __( 'That host resolves to a private, loopback, or link-local address and cannot be fetched.', 'emcp-tools' ) );
 			}
 		}
-		return array( 'url' => $checked, 'host' => $host, 'ip' => (string) reset( $ips ), 'port' => $port );
+		return array(
+			'url'  => $checked,
+			'host' => $host,
+			'ip'   => (string) reset( $ips ),
+			'port' => $port,
+		);
 	}
 
 	/**

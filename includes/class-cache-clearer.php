@@ -62,7 +62,10 @@ final class EMCP_Tools_Cache_Clearer {
 				'detect' => static fn() => defined( 'LSCWP_V' ) || has_action( 'litespeed_purge_all' ),
 				'purge'  => static function () {
 					do_action( 'litespeed_purge_all', 'EMCP Tools' );
-					return array( 'status' => self::QUEUED, 'detail' => 'LiteSpeed purges through a header on this response; pages update on their next request.' );
+					return array(
+						'status' => self::QUEUED,
+						'detail' => 'LiteSpeed purges through a header on this response; pages update on their next request.',
+					);
 				},
 			),
 			'w3-total-cache'   => array(
@@ -153,15 +156,30 @@ final class EMCP_Tools_Cache_Clearer {
 		foreach ( array( 'kinsta_cache_purge', 'cache_purge' ) as $prop ) {
 			if ( is_object( $kmp ) && isset( $kmp->$prop ) && is_callable( array( $kmp->$prop, 'purge_complete_caches' ) ) ) {
 				$kmp->$prop->purge_complete_caches( true );
-				return array( 'status' => self::PURGED, 'detail' => 'Kinsta MU plugin purge (not verified on a live Kinsta site).' );
+				return array(
+					'status' => self::PURGED,
+					'detail' => 'Kinsta MU plugin purge (not verified on a live Kinsta site).',
+				);
 			}
 		}
 		// The MU plugin's purge requests this endpoint on the server itself.
-		$res = wp_remote_get( 'https://localhost/kinsta-clear-cache-all', array( 'sslverify' => false, 'timeout' => 5 ) );
+		$res = wp_remote_get(
+			'https://localhost/kinsta-clear-cache-all',
+			array(
+				'sslverify' => false,
+				'timeout'   => 5,
+			)
+		);
 		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
-			return array( 'status' => self::FAILED, 'detail' => 'The Kinsta cache endpoint did not answer. Use Clear All Caches in the admin bar or MyKinsta.' );
+			return array(
+				'status' => self::FAILED,
+				'detail' => 'The Kinsta cache endpoint did not answer. Use Clear All Caches in the admin bar or MyKinsta.',
+			);
 		}
-		return array( 'status' => self::QUEUED, 'detail' => 'Kinsta accepted the purge request (not verified on a live Kinsta site).' );
+		return array(
+			'status' => self::QUEUED,
+			'detail' => 'Kinsta accepted the purge request (not verified on a live Kinsta site).',
+		);
 	}
 
 	/**
@@ -182,18 +200,33 @@ final class EMCP_Tools_Cache_Clearer {
 			if ( ! empty( $only ) && ! in_array( $id, $only, true ) ) {
 				continue;
 			}
-			$row = array( 'layer' => (string) $id, 'label' => (string) ( $layer['label'] ?? $id ) );
+			$row = array(
+				'layer' => (string) $id,
+				'label' => (string) ( $layer['label'] ?? $id ),
+			);
 			if ( ! $present ) {
 				if ( ! empty( $only ) ) {
-					$results[] = $row + array( 'status' => self::SKIPPED, 'detail' => 'Not active on this site.' );
+					$results[] = $row + array(
+						'status' => self::SKIPPED,
+						'detail' => 'Not active on this site.',
+					);
 				}
 				continue;
 			}
 			$results[] = $row + self::run( $layer['purge'] ?? null );
 		}
 		if ( $object_cache ) {
-			$row       = array( 'layer' => 'object-cache', 'label' => 'Object cache' );
-			$results[] = $row + ( function_exists( 'wp_cache_flush' ) && wp_cache_flush() ? array( 'status' => self::PURGED, 'detail' => '' ) : array( 'status' => self::FAILED, 'detail' => 'wp_cache_flush() failed.' ) );
+			$row       = array(
+				'layer' => 'object-cache',
+				'label' => 'Object cache',
+			);
+			$results[] = $row + ( function_exists( 'wp_cache_flush' ) && wp_cache_flush() ? array(
+				'status' => self::PURGED,
+				'detail' => '',
+			) : array(
+				'status' => self::FAILED,
+				'detail' => 'wp_cache_flush() failed.',
+			) );
 		}
 		return array(
 			'results'  => $results,
@@ -210,17 +243,29 @@ final class EMCP_Tools_Cache_Clearer {
 	 */
 	private static function run( $purge ): array {
 		if ( ! is_callable( $purge ) ) {
-			return array( 'status' => self::FAILED, 'detail' => 'No purge method.' );
+			return array(
+				'status' => self::FAILED,
+				'detail' => 'No purge method.',
+			);
 		}
 		try {
 			$out = call_user_func( $purge );
 		} catch ( \Throwable $e ) {
-			return array( 'status' => self::FAILED, 'detail' => substr( $e->getMessage(), 0, 300 ) );
+			return array(
+				'status' => self::FAILED,
+				'detail' => substr( $e->getMessage(), 0, 300 ),
+			);
 		}
 		if ( is_array( $out ) ) {
-			return array( 'status' => (string) ( $out['status'] ?? self::FAILED ), 'detail' => (string) ( $out['detail'] ?? '' ) );
+			return array(
+				'status' => (string) ( $out['status'] ?? self::FAILED ),
+				'detail' => (string) ( $out['detail'] ?? '' ),
+			);
 		}
-		return array( 'status' => in_array( $out, array( self::PURGED, self::QUEUED, self::FAILED ), true ) ? $out : self::PURGED, 'detail' => '' );
+		return array(
+			'status' => in_array( $out, array( self::PURGED, self::QUEUED, self::FAILED ), true ) ? $out : self::PURGED,
+			'detail' => '',
+		);
 	}
 
 	/**

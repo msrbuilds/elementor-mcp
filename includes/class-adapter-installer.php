@@ -129,12 +129,22 @@ final class EMCP_Tools_Adapter_Installer {
 		)[ $state ] ?? '';
 		if ( ! $loaded ) {
 			$message = __( 'EMCP Tools needs the free MCP Adapter plugin from WordPress.org for its MCP server. Until it is active, AI clients cannot connect to this site.', 'emcp-tools' );
-			return array( 'type' => 'error', 'message' => $message, 'button' => $button, 'dismissible' => false );
+			return array(
+				'type'        => 'error',
+				'message'     => $message,
+				'button'      => $button,
+				'dismissible' => false,
+			);
 		}
 		if ( 'old' === $state ) {
 			/* translators: 1: installed version, 2: minimum version. */
 			$message = sprintf( __( 'The MCP Adapter plugin is version %1$s; EMCP Tools uses it from version %2$s. Until it is updated, EMCP Tools keeps using its own copy, and your AI connections keep working.', 'emcp-tools' ), (string) $status['version'], EMCP_Tools_Adapter_Bootstrap::MIN_VERSION );
-			return array( 'type' => 'warning', 'message' => $message, 'button' => $button, 'dismissible' => true );
+			return array(
+				'type'        => 'warning',
+				'message'     => $message,
+				'button'      => $button,
+				'dismissible' => true,
+			);
 		}
 		if ( '' === (string) ( $status['plugin'] ?? '' ) ) {
 			// EMCP's own copy serves, a permanent fallback: nothing to ask of the admin.
@@ -142,7 +152,12 @@ final class EMCP_Tools_Adapter_Installer {
 		}
 		/* translators: %s: plugin folder of the copy in use. */
 		$message = sprintf( __( 'Your AI connections work, using the copy of MCP Adapter that %s bundles. You can install the official MCP Adapter plugin from WordPress.org instead.', 'emcp-tools' ), (string) $status['plugin'] );
-		return array( 'type' => 'info', 'message' => $message, 'button' => $button, 'dismissible' => true );
+		return array(
+			'type'        => 'info',
+			'message'     => $message,
+			'button'      => $button,
+			'dismissible' => true,
+		);
 	}
 
 	/**
@@ -164,7 +179,10 @@ final class EMCP_Tools_Adapter_Installer {
 		if ( '' === $label ) {
 			return null;
 		}
-		return array( 'label' => $label, 'optional' => null === self::banner( $status, $loaded ) );
+		return array(
+			'label'    => $label,
+			'optional' => null === self::banner( $status, $loaded ),
+		);
 	}
 
 	/**
@@ -198,7 +216,13 @@ final class EMCP_Tools_Adapter_Installer {
 			if ( self::on_frame() ) {
 				self::frame_notice( 'success', $done, '', '', '', '' );
 			} else {
-				wp_admin_notice( esc_html( $done ), array( 'type' => 'success', 'dismissible' => true ) );
+				wp_admin_notice(
+					esc_html( $done ),
+					array(
+						'type'        => 'success',
+						'dismissible' => true,
+					)
+				);
 			}
 			return;
 		}
@@ -253,8 +277,16 @@ final class EMCP_Tools_Adapter_Installer {
 	 * @param string $dismiss "Not now" URL, '' for none.
 	 */
 	private static function frame_notice( string $type, string $message, string $error, string $button, string $url, string $dismiss ): void {
-		$tone = array( 'error' => 'danger', 'warning' => 'warning', 'success' => 'success' )[ $type ] ?? 'info';
-		$icon = array( 'danger' => 'circle-alert', 'warning' => 'triangle-alert', 'success' => 'circle-check' )[ $tone ] ?? 'plug';
+		$tone = array(
+			'error'   => 'danger',
+			'warning' => 'warning',
+			'success' => 'success',
+		)[ $type ] ?? 'info';
+		$icon = array(
+			'danger'  => 'circle-alert',
+			'warning' => 'triangle-alert',
+			'success' => 'circle-check',
+		)[ $tone ] ?? 'plug';
 		echo '<div class="notice emcp-frame-notice eui-notice eui-notice--' . esc_attr( $tone ) . ' emcp-mcp-adapter-notice" role="status">';
 		echo '<span class="eui-notice__icon">' . EMCP_Tools_Admin_Icons::svg( $icon, 16 ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static, trusted SVG.
 		echo '<div class="eui-notice__body"><strong class="eui-notice__title">' . esc_html__( 'MCP Adapter', 'emcp-tools' ) . '</strong> ' . esc_html( $message );
@@ -326,7 +358,13 @@ final class EMCP_Tools_Adapter_Installer {
 			$skin     = EMCP_Tools_Package_Guard::make_skin();
 			$upgrader = new \Plugin_Upgrader( $skin );
 			if ( 'missing' === $state ) {
-				$api = plugins_api( 'plugin_information', array( 'slug' => EMCP_Tools_Adapter_Bootstrap::SLUG, 'fields' => array( 'sections' => false ) ) );
+				$api = plugins_api(
+					'plugin_information',
+					array(
+						'slug'   => EMCP_Tools_Adapter_Bootstrap::SLUG,
+						'fields' => array( 'sections' => false ),
+					)
+				);
 				if ( is_wp_error( $api ) ) {
 					return $api;
 				}

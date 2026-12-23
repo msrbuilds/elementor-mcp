@@ -380,9 +380,9 @@ class EMCP_Tools_GitHub_Updater {
 		}
 		$data = get_plugin_data( EMCP_TOOLS_DIR . basename( EMCP_TOOLS_BASENAME ), false, false );
 		$map  = array(
-			'Tested up to'     => 'Tested up to',
+			'Tested up to'      => 'Tested up to',
 			'Requires at least' => 'RequiresWP',
-			'Requires PHP'     => 'RequiresPHP',
+			'Requires PHP'      => 'RequiresPHP',
 		);
 		$key  = $map[ $field ] ?? $field;
 		$val  = isset( $data[ $key ] ) ? trim( (string) $data[ $key ] ) : '';
@@ -483,5 +483,4 @@ class EMCP_Tools_GitHub_Updater {
 
 		return 'objects.githubusercontent.com' === $host || 'release-assets.githubusercontent.com' === $host;
 	}
-
 }

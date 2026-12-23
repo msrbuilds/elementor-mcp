@@ -38,7 +38,7 @@ class EMCP_Tools_Filesystem_Guard {
 			return new \WP_Error( 'invalid_path', __( 'Invalid file path.', 'emcp-tools' ) );
 		}
 
-		$is_abs = ( '/' === $path[0] ) || ( '\\' === $path[0] ) || 1 === preg_match( '#^[A-Za-z]:[\\\\/]#', $path );
+		$is_abs    = ( '/' === $path[0] ) || ( '\\' === $path[0] ) || 1 === preg_match( '#^[A-Za-z]:[\\\\/]#', $path );
 		$candidate = $is_abs ? $path : rtrim( $root, '/\\' ) . DIRECTORY_SEPARATOR . ltrim( $path, '/\\' );
 
 		$real = realpath( $candidate );
@@ -133,7 +133,7 @@ class EMCP_Tools_Filesystem_Guard {
 	 * served from the web, so a PHP file there is a web shell wherever the server
 	 * runs PHP in that folder.
 	 *
-	 * @param string                    $abs     Canonical absolute path (from resolve_path()).
+	 * @param string               $abs     Canonical absolute path (from resolve_path()).
 	 * @param string|string[]|null $uploads Uploads folder(s); defaults to the site's. Tests pass them.
 	 * @return \WP_Error|null
 	 */
@@ -147,7 +147,7 @@ class EMCP_Tools_Filesystem_Guard {
 			);
 		}
 
-		$norm = static function ( string $p ): string {
+		$norm   = static function ( string $p ): string {
 			$real = realpath( $p );
 			$p    = rtrim( str_replace( '\\', '/', false === $real ? $p : $real ), '/' );
 			return '\\' === DIRECTORY_SEPARATOR ? strtolower( $p ) : $p;
@@ -307,7 +307,7 @@ class EMCP_Tools_Filesystem_Guard {
 	 * @return string
 	 */
 	public static function to_relative( string $abs ): string {
-		$root = rtrim( (string) realpath( ABSPATH ), '/\\' );
+		$root  = rtrim( (string) realpath( ABSPATH ), '/\\' );
 		$abs_n = $abs;
 		if ( '' !== $root && 0 === strpos( $abs_n, $root ) ) {
 			$abs_n = ltrim( substr( $abs_n, strlen( $root ) ), '/\\' );

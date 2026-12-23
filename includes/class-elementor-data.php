@@ -308,11 +308,17 @@ class EMCP_Tools_Data {
 	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function save_page_data( int $post_id, array $data ) {
-		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $data ) {
-			return EMCP_Tools_Elementor_Cache::keep_stylesheet( $post_id, function () use ( $post_id, $data ) {
-				return $this->save_page_data_unguarded( $post_id, $data );
-			} );
-		} );
+		return EMCP_Tools_Revision_Meta_Guard::run(
+			$post_id,
+			function () use ( $post_id, $data ) {
+				return EMCP_Tools_Elementor_Cache::keep_stylesheet(
+					$post_id,
+					function () use ( $post_id, $data ) {
+						return $this->save_page_data_unguarded( $post_id, $data );
+					}
+				);
+			}
+		);
 	}
 
 	/**
@@ -505,16 +511,27 @@ class EMCP_Tools_Data {
 						trim( $emcp_title . ' (#' . $post_id . ')' )
 					);
 				} else {
-					EMCP_Tools_Change_Log::record( array(
-						'domain'   => 'elementor',
-						'action'   => 'page-edit',
-						'target'   => trim( $emcp_title . ' (#' . $post_id . ')' ),
-						'summary'  => sprintf( 'Edited Elementor page #%d', $post_id ),
-						'rollback' => array( 'type' => 'elementor-data', 'post_id' => $post_id, 'before' => $emcp_before ),
-					) );
+					EMCP_Tools_Change_Log::record(
+						array(
+							'domain'   => 'elementor',
+							'action'   => 'page-edit',
+							'target'   => trim( $emcp_title . ' (#' . $post_id . ')' ),
+							'summary'  => sprintf( 'Edited Elementor page #%d', $post_id ),
+							'rollback' => array(
+								'type'    => 'elementor-data',
+								'post_id' => $post_id,
+								'before'  => $emcp_before,
+							),
+						)
+					);
 				}
 			} catch ( \Throwable $e ) {
-				EMCP_Tools_Change_Log::mark_unrecorded( array( 'target' => trim( $emcp_title . ' (#' . $post_id . ')' ), 'action' => 'page-edit' ) );
+				EMCP_Tools_Change_Log::mark_unrecorded(
+					array(
+						'target' => trim( $emcp_title . ' (#' . $post_id . ')' ),
+						'action' => 'page-edit',
+					)
+				);
 			}
 		}
 
@@ -537,11 +554,17 @@ class EMCP_Tools_Data {
 	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function save_page_settings( int $post_id, array $settings ) {
-		return EMCP_Tools_Revision_Meta_Guard::run( $post_id, function () use ( $post_id, $settings ) {
-			return EMCP_Tools_Elementor_Cache::keep_stylesheet( $post_id, function () use ( $post_id, $settings ) {
-				return $this->save_page_settings_unguarded( $post_id, $settings );
-			} );
-		} );
+		return EMCP_Tools_Revision_Meta_Guard::run(
+			$post_id,
+			function () use ( $post_id, $settings ) {
+				return EMCP_Tools_Elementor_Cache::keep_stylesheet(
+					$post_id,
+					function () use ( $post_id, $settings ) {
+						return $this->save_page_settings_unguarded( $post_id, $settings );
+					}
+				);
+			}
+		);
 	}
 
 	/**
@@ -614,7 +637,12 @@ class EMCP_Tools_Data {
 				);
 			} catch ( \Throwable $e ) {
 				// Saved, but History threw: answer with the honest error below (#212).
-				EMCP_Tools_Change_Log::mark_unrecorded( array( 'target' => 'Elementor page #' . $post_id, 'action' => 'page-settings' ) );
+				EMCP_Tools_Change_Log::mark_unrecorded(
+					array(
+						'target' => 'Elementor page #' . $post_id,
+						'action' => 'page-settings',
+					)
+				);
 				$history_id = '';
 			}
 			if ( '' === $history_id && ! EMCP_Tools_Change_Log::$suppress ) {
@@ -764,7 +792,7 @@ class EMCP_Tools_Data {
 
 	/** Determine which native serialization contract an element uses. */
 	public static function is_atomic_element( array $element ): bool {
-		$type = (string) ( $element['elType'] ?? '' );
+		$type   = (string) ( $element['elType'] ?? '' );
 		$widget = (string) ( $element['widgetType'] ?? '' );
 		if ( in_array( $type, array( 'e-flexbox', 'e-div-block' ), true ) || in_array( $widget, array( 'e-flexbox', 'e-div-block' ), true ) ) {
 			return true;
@@ -775,8 +803,8 @@ class EMCP_Tools_Data {
 		if ( ! class_exists( '\Elementor\Plugin' ) ) {
 			return false;
 		}
-		$manager = 'widget' === $type ? ( \Elementor\Plugin::$instance->widgets_manager ?? null ) : ( \Elementor\Plugin::$instance->elements_manager ?? null );
-		$method = 'widget' === $type ? 'get_widget_types' : 'get_element_types';
+		$manager    = 'widget' === $type ? ( \Elementor\Plugin::$instance->widgets_manager ?? null ) : ( \Elementor\Plugin::$instance->elements_manager ?? null );
+		$method     = 'widget' === $type ? 'get_widget_types' : 'get_element_types';
 		$registered = $manager && method_exists( $manager, $method ) ? $manager->$method( 'widget' === $type ? $widget : $type ) : null;
 		return is_object( $registered ) && method_exists( $registered, 'get_props_schema' );
 	}
@@ -819,7 +847,7 @@ class EMCP_Tools_Data {
 					unset( $settings[ $root_key ] );
 
 					if ( is_array( $incoming ) ) {
-						$existing = isset( $item[ $root_key ] ) && is_array( $item[ $root_key ] ) ? $item[ $root_key ] : array();
+						$existing          = isset( $item[ $root_key ] ) && is_array( $item[ $root_key ] ) ? $item[ $root_key ] : array();
 						$item[ $root_key ] = 'styles' === $root_key
 							? self::merge_styles( $existing, $incoming )
 							: self::deep_merge( $existing, $incoming );
@@ -963,7 +991,7 @@ class EMCP_Tools_Data {
 						return null !== $value;
 					}
 				);
-				$existing[] = $variant;
+				$existing[]       = $variant;
 				continue;
 			}
 			$stored       = $existing[ $match ];
@@ -976,8 +1004,8 @@ class EMCP_Tools_Data {
 				}
 			}
 			unset( $variant['props'], $variant['meta'] );
-			$stored          = array_merge( $stored, $variant );
-			$stored['props'] = $stored_props;
+			$stored             = array_merge( $stored, $variant );
+			$stored['props']    = $stored_props;
 			$existing[ $match ] = $stored;
 		}
 

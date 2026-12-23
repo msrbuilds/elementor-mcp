@@ -748,9 +748,9 @@ class EMCP_Tools_Element_Factory {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param array  $settings    Container settings ($$type-wrapped props).
-	 * @param array  $children    Child elements.
-	 * @param array  $style_props Flat layout params to convert into a local style class.
+	 * @param array $settings    Container settings ($$type-wrapped props).
+	 * @param array $children    Child elements.
+	 * @param array $style_props Flat layout params to convert into a local style class.
 	 * @return array The flexbox element structure.
 	 */
 	public function create_flexbox( array $settings = array(), array $children = array(), array $style_props = array() ): array {
@@ -776,9 +776,9 @@ class EMCP_Tools_Element_Factory {
 		);
 
 		// Build and apply flex layout styles if provided.
-		$flex_css = EMCP_Tools_Atomic_Styles::build_flex_props( $style_props );
+		$flex_css   = EMCP_Tools_Atomic_Styles::build_flex_props( $style_props );
 		$common_css = EMCP_Tools_Atomic_Styles::build_common_props( $style_props );
-		$all_css = array_merge( $flex_css, $common_css );
+		$all_css    = array_merge( $flex_css, $common_css );
 
 		if ( ! empty( $all_css ) ) {
 			$style = EMCP_Tools_Atomic_Styles::create_local_class( $id, $all_css );

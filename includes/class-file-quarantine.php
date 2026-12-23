@@ -187,8 +187,14 @@ class EMCP_Tools_File_Quarantine {
 	public static function candidate_bases( string $root, string $content_dir ): array {
 		$parent = rtrim( self::slash( dirname( rtrim( self::slash( $root ), '/' ) ) ), '/' );
 		return array(
-			array( 'dir' => $parent . '/' . self::DIR_NAME, 'location' => self::LOCATION_OUTSIDE ),
-			array( 'dir' => rtrim( self::slash( $content_dir ), '/' ) . '/' . self::DIR_NAME, 'location' => self::LOCATION_CONTENT ),
+			array(
+				'dir'      => $parent . '/' . self::DIR_NAME,
+				'location' => self::LOCATION_OUTSIDE,
+			),
+			array(
+				'dir'      => rtrim( self::slash( $content_dir ), '/' ) . '/' . self::DIR_NAME,
+				'location' => self::LOCATION_CONTENT,
+			),
 		);
 	}
 
@@ -317,8 +323,8 @@ class EMCP_Tools_File_Quarantine {
 	 * @return array
 	 */
 	public static function context( array $ctx = array() ): array {
-		$root = rtrim( self::slash( (string) realpath( $ctx['root'] ?? ABSPATH ) ), '/' );
-		$out  = array_merge(
+		$root               = rtrim( self::slash( (string) realpath( $ctx['root'] ?? ABSPATH ) ), '/' );
+		$out                = array_merge(
 			array(
 				'content_dir' => defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : $root . '/wp-content',
 				'plugin_dir'  => defined( 'EMCP_TOOLS_DIR' ) ? EMCP_TOOLS_DIR : '',
@@ -573,7 +579,10 @@ class EMCP_Tools_File_Quarantine {
 				return new \WP_Error( 'protected_quarantine', __( 'The quarantine folder itself cannot be quarantined.', 'emcp-tools' ) );
 			}
 		}
-		return array( 'rel' => $canonical, 'abs' => $abs );
+		return array(
+			'rel' => $canonical,
+			'abs' => $abs,
+		);
 	}
 
 	/**
@@ -752,7 +761,10 @@ class EMCP_Tools_File_Quarantine {
 			if ( self::STATUS_HELD !== ( $manifest['status'] ?? '' ) ) {
 				return new \WP_Error( 'already_restored', __( 'This entry has already been restored.', 'emcp-tools' ) );
 			}
-			return array( 'base' => $base['dir'], 'manifest' => $manifest );
+			return array(
+				'base'     => $base['dir'],
+				'manifest' => $manifest,
+			);
 		}
 		return new \WP_Error( 'not_found', __( 'Quarantine entry not found.', 'emcp-tools' ) );
 	}

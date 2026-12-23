@@ -209,7 +209,7 @@ class EMCP_Tools_Widget_Loader {
 		if ( null === $this->loading ) {
 			return;
 		}
-		$err = error_get_last();
+		$err         = error_get_last();
 		$fatal_types = array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR );
 		if ( is_array( $err ) && in_array( $err['type'], $fatal_types, true ) ) {
 			if ( class_exists( 'EMCP_Tools_Widget_Store' ) ) {

@@ -44,7 +44,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 
 	/** Set once compiled files from before 3.23.4 got the guard line. */
 	const GUARD_OPTION = 'emcp_tools_sandbox_guarded';
-	const META_ERROR      = '_emcp_snippet_error';
+	const META_ERROR   = '_emcp_snippet_error';
 
 	/** Allowed run contexts. */
 	const CONTEXTS = array( 'shortcode', 'hook', 'both' );
@@ -269,7 +269,12 @@ class EMCP_Tools_PHP_Snippet_Store {
 		}
 
 		if ( isset( $args['title'] ) && '' !== trim( (string) $args['title'] ) ) {
-			wp_update_post( array( 'ID' => $post_id, 'post_title' => sanitize_text_field( (string) $args['title'] ) ) );
+			wp_update_post(
+				array(
+					'ID'         => $post_id,
+					'post_title' => sanitize_text_field( (string) $args['title'] ),
+				)
+			);
 		}
 
 		$args['code'] = $code;
@@ -283,7 +288,12 @@ class EMCP_Tools_PHP_Snippet_Store {
 		if ( 'publish' === get_post_status( $post_id ) ) {
 			$written = self::write_executable( $post_id, $code );
 			if ( is_wp_error( $written ) ) {
-				wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+				wp_update_post(
+					array(
+						'ID'          => $post_id,
+						'post_status' => 'draft',
+					)
+				);
 				EMCP_Tools_Own_Meta::write( $post_id, self::META_ERROR, sanitize_text_field( $written->get_error_message() ) );
 			}
 			self::rebuild_manifest();
@@ -457,11 +467,21 @@ class EMCP_Tools_PHP_Snippet_Store {
 				return $written;
 			}
 			EMCP_Tools_Own_Meta::delete( $post_id, self::META_ERROR );
-			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ) );
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'publish',
+				)
+			);
 		} else {
 			self::delete_file( self::php_path( $post_id ) );
 			EMCP_Tools_Own_Meta::delete( $post_id, self::META_HASH );
-			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
+				)
+			);
 		}
 
 		self::flush_cache( $post_id );
@@ -488,7 +508,10 @@ class EMCP_Tools_PHP_Snippet_Store {
 		self::delete_file( self::php_path( $post_id ) );
 		wp_delete_post( $post_id, true );
 		self::rebuild_manifest();
-		return array( 'success' => true, 'snippet_id' => $post_id );
+		return array(
+			'success'    => true,
+			'snippet_id' => $post_id,
+		);
 	}
 
 	/**
@@ -504,7 +527,12 @@ class EMCP_Tools_PHP_Snippet_Store {
 		EMCP_Tools_Own_Meta::write( $post_id, self::META_ERROR, sanitize_text_field( $error ) );
 		self::delete_file( self::php_path( $post_id ) );
 		EMCP_Tools_Own_Meta::delete( $post_id, self::META_HASH );
-		wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
 		self::flush_cache( $post_id );
 		self::rebuild_manifest();
 	}
@@ -583,10 +611,20 @@ class EMCP_Tools_PHP_Snippet_Store {
 	private static function validation_from( array $meta ): array {
 		$raw = $meta[ self::META_VALIDATION ] ?? '';
 		if ( empty( $raw ) ) {
-			return array( 'valid' => true, 'safe' => true, 'parse_error' => '', 'findings' => array() );
+			return array(
+				'valid'       => true,
+				'safe'        => true,
+				'parse_error' => '',
+				'findings'    => array(),
+			);
 		}
 		$data = json_decode( (string) $raw, true );
-		return is_array( $data ) ? $data : array( 'valid' => true, 'safe' => true, 'parse_error' => '', 'findings' => array() );
+		return is_array( $data ) ? $data : array(
+			'valid'       => true,
+			'safe'        => true,
+			'parse_error' => '',
+			'findings'    => array(),
+		);
 	}
 
 	/**
@@ -614,9 +652,9 @@ class EMCP_Tools_PHP_Snippet_Store {
 				'no_found_rows'  => true,
 			)
 		);
-		$ids  = array_map( 'intval', wp_list_pluck( $query->posts, 'ID' ) );
-		$meta = self::stored_meta( $ids );
-		$out  = array();
+		$ids   = array_map( 'intval', wp_list_pluck( $query->posts, 'ID' ) );
+		$meta  = self::stored_meta( $ids );
+		$out   = array();
 		foreach ( $ids as $post_id ) {
 			$summary = self::summary( $post_id, $meta[ $post_id ] ?? array() );
 			if ( ! is_wp_error( $summary ) ) {
@@ -672,7 +710,7 @@ class EMCP_Tools_PHP_Snippet_Store {
 	 * @since 2.1.0
 	 */
 	public static function rebuild_manifest(): void {
-		$query = new WP_Query(
+		$query   = new WP_Query(
 			array(
 				'post_type'      => self::POST_TYPE,
 				'post_status'    => 'publish',
@@ -687,13 +725,13 @@ class EMCP_Tools_PHP_Snippet_Store {
 			$meta      = $all[ $post_id ] ?? array();
 			$context   = self::meta( $meta, self::META_CONTEXT );
 			$entries[] = array(
-				'post_id'   => $post_id,
-				'func'      => self::func_name( $post_id ),
-				'php_path'  => self::relative_php_path( $post_id ),
-				'hash'      => self::meta( $meta, self::META_HASH ),
-				'context'   => '' !== $context ? $context : 'shortcode',
-				'hook'      => self::meta( $meta, self::META_HOOK ),
-				'priority'  => (int) self::meta( $meta, self::META_PRIORITY ),
+				'post_id'  => $post_id,
+				'func'     => self::func_name( $post_id ),
+				'php_path' => self::relative_php_path( $post_id ),
+				'hash'     => self::meta( $meta, self::META_HASH ),
+				'context'  => '' !== $context ? $context : 'shortcode',
+				'hook'     => self::meta( $meta, self::META_HOOK ),
+				'priority' => (int) self::meta( $meta, self::META_PRIORITY ),
 			);
 		}
 		self::ensure_sandbox();

@@ -262,8 +262,8 @@ class EMCP_Tools_System_Kit_Writer {
 			return $kit;
 		}
 
-		$settings  = $kit->get_settings();
-		$existing  = isset( $settings['custom_colors'] ) && is_array( $settings['custom_colors'] ) ? $settings['custom_colors'] : array();
+		$settings = $kit->get_settings();
+		$existing = isset( $settings['custom_colors'] ) && is_array( $settings['custom_colors'] ) ? $settings['custom_colors'] : array();
 
 		// Drop prior brand-kit-owned entries; keep everything the user added.
 		$kept = array();
@@ -292,7 +292,7 @@ class EMCP_Tools_System_Kit_Writer {
 				'title' => '' !== $title ? $title : __( 'Brand Color', 'emcp-tools' ),
 				'color' => $hex,
 			);
-			$added++;
+			++$added;
 		}
 
 		if ( ! self::persist( $kit, array( 'custom_colors' => array_values( $kept ) ) ) ) {

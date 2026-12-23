@@ -531,7 +531,12 @@ class EMCP_Tools_Widget_Store {
 	private static function safeguard_active( int $post_id ): void {
 		$rt = self::runtime_validate( $post_id, 'EMCP_Widget_' . $post_id );
 		if ( is_wp_error( $rt ) ) {
-			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
+				)
+			);
 			update_post_meta( $post_id, self::META_LAST_ERROR, sanitize_text_field( $rt->get_error_message() ) );
 		}
 	}
@@ -825,7 +830,7 @@ class EMCP_Tools_Widget_Store {
 
 		$entries = array();
 		foreach ( $query->posts as $post ) {
-			$post_id = (int) $post->ID;
+			$post_id   = (int) $post->ID;
 			$entries[] = array(
 				'post_id'     => $post_id,
 				'class_name'  => (string) get_post_meta( $post_id, self::META_CLASS_NAME, true ),
@@ -854,7 +859,7 @@ class EMCP_Tools_Widget_Store {
 			return array();
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$raw = (string) file_get_contents( $path );
+		$raw  = (string) file_get_contents( $path );
 		$data = json_decode( $raw, true );
 		return is_array( $data ) ? $data : array();
 	}

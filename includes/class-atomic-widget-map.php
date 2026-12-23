@@ -97,7 +97,7 @@ class EMCP_Tools_Atomic_Widget_Map {
 	 */
 	private static function finish( array $settings, array $params, bool $link_target_blank = false ): array {
 		if ( ! empty( $params['link'] ) ) {
-			$target = $link_target_blank && ! empty( $params['target_blank'] );
+			$target           = $link_target_blank && ! empty( $params['target_blank'] );
 			$settings['link'] = EMCP_Tools_Atomic_Props::link( esc_url_raw( $params['link'] ), $target );
 		}
 		if ( ! empty( $params['css_id'] ) ) {
@@ -143,7 +143,13 @@ class EMCP_Tools_Atomic_Widget_Map {
 		$allowed = array();
 		foreach ( $tags as $tag ) {
 			$allowed[ $tag ] = 'a' === $tag
-				? array( 'href' => true, 'target' => true, 'rel' => true, 'title' => true, 'class' => true )
+				? array(
+					'href'   => true,
+					'target' => true,
+					'rel'    => true,
+					'title'  => true,
+					'class'  => true,
+				)
 				: array( 'class' => true );
 		}
 		$text = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $value );
