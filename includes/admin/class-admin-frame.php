@@ -76,7 +76,7 @@ final class EMCP_Tools_Admin_Frame {
 	 * @return array[]
 	 */
 	public static function announcements( bool $show_upgrade ): array {
-		$list = array();
+		$list   = array();
 		$list[] = array(
 			'key'   => 'cloud',
 			'badge' => __( 'New', 'emcp-tools' ),
@@ -225,10 +225,10 @@ final class EMCP_Tools_Admin_Frame {
 	private static function nav_link( array $item, bool $active ): string {
 		$external = ! empty( $item['external'] );
 		// The title names the link on hover when the sidebar is an icon rail.
-		$attrs    = ' href="' . esc_url( $item['url'] ) . '" class="eui-frame-nav__item' . ( $active ? ' is-active' : '' ) . '" data-emcp-nav title="' . esc_attr( $item['label'] ) . '"';
-		$attrs   .= $active ? ' aria-current="page"' : '';
-		$attrs   .= $external ? ' target="_blank" rel="noopener noreferrer"' : '';
-		$tail     = '';
+		$attrs  = ' href="' . esc_url( $item['url'] ) . '" class="eui-frame-nav__item' . ( $active ? ' is-active' : '' ) . '" data-emcp-nav title="' . esc_attr( $item['label'] ) . '"';
+		$attrs .= $active ? ' aria-current="page"' : '';
+		$attrs .= $external ? ' target="_blank" rel="noopener noreferrer"' : '';
+		$tail   = '';
 		if ( isset( $item['count'] ) && null !== $item['count'] ) {
 			$tail = '<span class="eui-frame-nav__count eui-mono">' . (int) $item['count'] . '</span>';
 		} elseif ( ! empty( $item['badge'] ) ) {
@@ -272,7 +272,7 @@ final class EMCP_Tools_Admin_Frame {
 			. '<span class="eui-frame-collapse__close">' . EMCP_Tools_Admin_Icons::svg( 'panel-left-close', 18 ) . '</span>'
 			. '<span class="eui-frame-collapse__open">' . EMCP_Tools_Admin_Icons::svg( 'panel-left-open', 18 ) . '</span></button>';
 		$html  .= '<nav aria-label="' . esc_attr__( 'Breadcrumb', 'emcp-tools' ) . '"><ol class="eui-frame-crumbs">';
-		$last = count( $crumbs ) - 1;
+		$last   = count( $crumbs ) - 1;
 		foreach ( array_values( $crumbs ) as $i => $label ) {
 			$html .= $i === $last ? '<li aria-current="page">' . esc_html( $label ) . '</li>' : '<li>' . esc_html( $label ) . '</li>';
 		}
@@ -309,15 +309,15 @@ final class EMCP_Tools_Admin_Frame {
 			$html .= '<a class="eui-frame-iconlink" href="' . esc_url( $links['affiliate']['url'] ) . '" aria-label="' . esc_attr__( 'Affiliate', 'emcp-tools' ) . '" title="' . esc_attr__( 'Affiliate', 'emcp-tools' ) . '">' . EMCP_Tools_Admin_Icons::svg( 'dollar-sign', 18 ) . '</a>';
 		}
 		// The sidebar's static New badge moved here as a dot.
-		$changelog = __( 'Changelog: new release', 'emcp-tools' );
-		$html     .= '<a class="eui-frame-iconlink" href="' . esc_url( EMCP_Tools_Admin_Nav::url( 'changelog' ) ) . '" aria-label="' . esc_attr( $changelog ) . '" title="' . esc_attr__( 'Changelog', 'emcp-tools' ) . '">' . EMCP_Tools_Admin_Icons::svg( 'newspaper', 18 ) . '<span class="eui-frame-iconlink__dot" aria-hidden="true"></span></a>';
+		$changelog  = __( 'Changelog: new release', 'emcp-tools' );
+		$html      .= '<a class="eui-frame-iconlink" href="' . esc_url( EMCP_Tools_Admin_Nav::url( 'changelog' ) ) . '" aria-label="' . esc_attr( $changelog ) . '" title="' . esc_attr__( 'Changelog', 'emcp-tools' ) . '">' . EMCP_Tools_Admin_Icons::svg( 'newspaper', 18 ) . '<span class="eui-frame-iconlink__dot" aria-hidden="true"></span></a>';
 		$bell_label = $unread > 0
 			/* translators: %d: number of unread notifications. */
 			? sprintf( _n( 'Notifications (%d unread)', 'Notifications (%d unread)', $unread, 'emcp-tools' ), $unread )
 			: __( 'Notifications', 'emcp-tools' );
-		$html      .= '<button type="button" class="eui-frame-iconlink eui-frame-bell" data-emcp-notifications-open aria-label="' . esc_attr( $bell_label ) . '" title="' . esc_attr( $bell_label ) . '">' . EMCP_Tools_Admin_Icons::svg( 'bell', 18 )
+		$html  .= '<button type="button" class="eui-frame-iconlink eui-frame-bell" data-emcp-notifications-open aria-label="' . esc_attr( $bell_label ) . '" title="' . esc_attr( $bell_label ) . '">' . EMCP_Tools_Admin_Icons::svg( 'bell', 18 )
 			. '<span class="eui-frame-bell__dot" data-emcp-unread' . ( $unread > 0 ? '' : ' hidden' ) . '></span></button>';
-		$avatar     = '' !== ( $user['avatar'] ?? '' )
+		$avatar = '' !== ( $user['avatar'] ?? '' )
 			? '<img class="eui-frame-avatar" src="' . esc_url( $user['avatar'] ) . '" alt="" width="32" height="32" />'
 			: '<span class="eui-frame-avatar" aria-hidden="true">' . esc_html( $user['initials'] ?? '' ) . '</span>';
 		if ( isset( $links['account'] ) ) {

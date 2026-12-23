@@ -156,14 +156,14 @@ class EMCP_Tools_Static_Site_Module extends EMCP_Tools_Module {
 		$env = $env ?? ( function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production' );
 		$out = $d;
 
-		$out['delivery']  = in_array( $in['delivery'] ?? '', array( 'zip', 'local' ), true ) ? $in['delivery'] : $d['delivery'];
-		$folder           = strtolower( trim( (string) preg_replace( '/[^a-z0-9]+/i', '-', (string) ( $in['local_folder'] ?? '' ) ), '-' ) );
-		$out['local_folder'] = ( '' !== $folder && strlen( $folder ) <= 40 && ! str_contains( (string) ( $in['local_folder'] ?? '' ), '.' ) ) ? $folder : $d['local_folder'];
-		$out['url_style'] = in_array( $in['url_style'] ?? '', array( 'relative', 'offline', 'absolute' ), true ) ? $in['url_style'] : $d['url_style'];
-		$base             = (string) ( $in['base_url'] ?? '' );
-		$out['base_url']  = preg_match( '#^https?://[^\s/]+#i', $base ) ? rtrim( esc_url_raw( $base ), '/' ) : '';
-		$include          = array_values( array_intersect( (array) ( $in['include'] ?? $d['include'] ), self::INCLUDE_TYPES ) );
-		$out['include']   = $include;
+		$out['delivery']           = in_array( $in['delivery'] ?? '', array( 'zip', 'local' ), true ) ? $in['delivery'] : $d['delivery'];
+		$folder                    = strtolower( trim( (string) preg_replace( '/[^a-z0-9]+/i', '-', (string) ( $in['local_folder'] ?? '' ) ), '-' ) );
+		$out['local_folder']       = ( '' !== $folder && strlen( $folder ) <= 40 && ! str_contains( (string) ( $in['local_folder'] ?? '' ), '.' ) ) ? $folder : $d['local_folder'];
+		$out['url_style']          = in_array( $in['url_style'] ?? '', array( 'relative', 'offline', 'absolute' ), true ) ? $in['url_style'] : $d['url_style'];
+		$base                      = (string) ( $in['base_url'] ?? '' );
+		$out['base_url']           = preg_match( '#^https?://[^\s/]+#i', $base ) ? rtrim( esc_url_raw( $base ), '/' ) : '';
+		$include                   = array_values( array_intersect( (array) ( $in['include'] ?? $d['include'] ), self::INCLUDE_TYPES ) );
+		$out['include']            = $include;
 		$out['additional_urls']    = self::lines( $in['additional_urls'] ?? '' );
 		$out['exclude_urls']       = self::lines( $in['exclude_urls'] ?? '' );
 		$out['serve_exclude_urls'] = self::lines( $in['serve_exclude_urls'] ?? '' );
@@ -194,7 +194,11 @@ class EMCP_Tools_Static_Site_Module extends EMCP_Tools_Module {
 	public static function asset_roots(): array {
 		$uploads = wp_upload_dir( null, false );
 		$out     = array();
-		foreach ( array( 'theme_assets' => get_theme_root_uri(), 'plugin_assets' => plugins_url(), 'uploads' => (string) ( $uploads['baseurl'] ?? '' ) ) as $type => $url ) {
+		foreach ( array(
+			'theme_assets'  => get_theme_root_uri(),
+			'plugin_assets' => plugins_url(),
+			'uploads'       => (string) ( $uploads['baseurl'] ?? '' ),
+		) as $type => $url ) {
 			$path = (string) wp_parse_url( (string) $url, PHP_URL_PATH );
 			if ( '' !== $path ) {
 				$out[ $type ] = rtrim( $path, '/' ) . '/';
@@ -218,7 +222,14 @@ class EMCP_Tools_Static_Site_Module extends EMCP_Tools_Module {
 
 	public static function save_deny( array $result ): void {
 		$software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? (string) $_SERVER['SERVER_SOFTWARE'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared, never output.
-		update_option( self::OPTION_DENY, $result + array( 'server' => $software, 'at' => time() ), true );
+		update_option(
+			self::OPTION_DENY,
+			$result + array(
+				'server' => $software,
+				'at'     => time(),
+			),
+			true
+		);
 	}
 
 	public static function settings(): array {
@@ -227,7 +238,7 @@ class EMCP_Tools_Static_Site_Module extends EMCP_Tools_Module {
 	}
 
 	public static function deny_verified(): bool {
-		$v = get_option( self::OPTION_DENY, array() );
+		$v        = get_option( self::OPTION_DENY, array() );
 		$software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? (string) $_SERVER['SERVER_SOFTWARE'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared, never output.
 		return is_array( $v ) && ! empty( $v['passed'] ) && ( $v['server'] ?? '' ) === $software;
 	}

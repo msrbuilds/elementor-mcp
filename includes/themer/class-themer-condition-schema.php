@@ -51,7 +51,11 @@ class EMCP_Tools_Themer_Condition_Schema {
 				'value' => 'general',
 				'label' => __( 'Entire site', 'emcp-tools' ),
 				'subs'  => array(
-					array( 'value' => 'entire-site', 'label' => __( 'Entire site', 'emcp-tools' ), 'selector' => 'entire-site' ),
+					array(
+						'value'    => 'entire-site',
+						'label'    => __( 'Entire site', 'emcp-tools' ),
+						'selector' => 'entire-site',
+					),
 				),
 			);
 		}
@@ -74,7 +78,10 @@ class EMCP_Tools_Themer_Condition_Schema {
 
 		$schema = array(
 			'relations' => array(
-				array( 'value' => 'include', 'label' => __( 'Include', 'emcp-tools' ) ),
+				array(
+					'value' => 'include',
+					'label' => __( 'Include', 'emcp-tools' ),
+				),
 			),
 			'groups'    => $groups,
 		);
@@ -98,10 +105,20 @@ class EMCP_Tools_Themer_Condition_Schema {
 	 */
 	private static function archive_subs(): array {
 		$subs = array(
-			array( 'value' => 'all-archives', 'label' => __( 'All archives', 'emcp-tools' ), 'selector' => 'all-archives' ),
+			array(
+				'value'    => 'all-archives',
+				'label'    => __( 'All archives', 'emcp-tools' ),
+				'selector' => 'all-archives',
+			),
 		);
 
-		foreach ( get_post_types( array( 'public' => true, 'has_archive' => true ), 'objects' ) as $pt ) {
+		foreach ( get_post_types(
+			array(
+				'public'      => true,
+				'has_archive' => true,
+			),
+			'objects'
+		) as $pt ) {
 			$subs[] = array(
 				'value'    => 'post-type-archive:' . $pt->name,
 				/* translators: %s: post type label */
@@ -131,8 +148,16 @@ class EMCP_Tools_Themer_Condition_Schema {
 	 */
 	private static function singular_subs(): array {
 		$subs = array(
-			array( 'value' => 'all-singular', 'label' => __( 'All singular', 'emcp-tools' ), 'selector' => 'all-singular' ),
-			array( 'value' => 'front-page', 'label' => __( 'Front page', 'emcp-tools' ), 'selector' => 'front-page' ),
+			array(
+				'value'    => 'all-singular',
+				'label'    => __( 'All singular', 'emcp-tools' ),
+				'selector' => 'all-singular',
+			),
+			array(
+				'value'    => 'front-page',
+				'label'    => __( 'Front page', 'emcp-tools' ),
+				'selector' => 'front-page',
+			),
 		);
 
 		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {

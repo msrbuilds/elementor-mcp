@@ -111,7 +111,11 @@ final class EMCP_Tools_Admin_Context_Data {
 			$clean['enabled'] = rest_sanitize_boolean( $draft['enabled'] );
 		}
 		$text = EMCP_Tools_Site_Context::server_instructions( $clean );
-		return array( 'text' => $text, 'tokens' => self::tokens( $text ), 'budget' => self::BUDGET );
+		return array(
+			'text'   => $text,
+			'tokens' => self::tokens( $text ),
+			'budget' => self::BUDGET,
+		);
 	}
 
 	/** @param mixed $text */

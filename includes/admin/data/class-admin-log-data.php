@@ -53,7 +53,13 @@ final class EMCP_Tools_Admin_Log_Data {
 		$rows   = EMCP_Tools_MCP_Request_Log::all();
 		$status = in_array( $args['status'] ?? '', array( 'success', 'error' ), true ) ? (string) $args['status'] : 'all';
 		$search = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
-		$hits   = EMCP_Tools_MCP_Request_Log::filter( $rows, array( 'status' => $status, 'search' => $search ) );
+		$hits   = EMCP_Tools_MCP_Request_Log::filter(
+			$rows,
+			array(
+				'status' => $status,
+				'search' => $search,
+			)
+		);
 		$total  = count( $hits );
 		$pages  = max( 1, (int) ceil( $total / self::PER_PAGE ) );
 		$page   = (int) ( $args['page'] ?? 1 );
@@ -61,26 +67,26 @@ final class EMCP_Tools_Admin_Log_Data {
 		$debug  = EMCP_Tools_MCP_Request_Log::debug_enabled();
 		$stats  = EMCP_Tools_MCP_Request_Log::stats( $rows );
 		return array(
-			'rows'      => array_map(
+			'rows'       => array_map(
 				static function ( $r ) use ( $debug ) {
 					return self::row( $r, $debug );
 				},
 				array_slice( $hits, ( $page - 1 ) * self::PER_PAGE, self::PER_PAGE )
 			),
-			'total'     => $total,
-			'page'      => $page,
-			'pages'     => $pages,
-			'status'    => $status,
-			'search'    => $search,
-			'stats'     => array(
+			'total'      => $total,
+			'page'       => $page,
+			'pages'      => $pages,
+			'status'     => $status,
+			'search'     => $search,
+			'stats'      => array(
 				'requests' => $stats['count'],
 				'errors'   => $stats['errors'],
 				'medianMs' => $stats['median_ms'],
 				'slowest'  => $stats['slowest'],
 				'since'    => $stats['since'],
 			),
-			'debug'     => $debug,
-			'timezone'  => function_exists( 'wp_timezone_string' ) ? wp_timezone_string() : 'UTC',
+			'debug'      => $debug,
+			'timezone'   => function_exists( 'wp_timezone_string' ) ? wp_timezone_string() : 'UTC',
 			// Fetched with the X-WP-Nonce header: the wp_rest nonce in a URL would land in access logs.
 			'exportPath' => '/emcp-tools/v1/admin/log/export.csv',
 		);

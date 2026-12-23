@@ -35,23 +35,23 @@ class EMCP_Tools_Spectra_Catalog {
 	 * @var array<string,array{inner?:array,dynamic?:bool}>
 	 */
 	const STRUCTURE = array(
-		'uagb/buttons'          => array( 'inner' => array( array( 'name' => 'uagb/buttons-child' ) ) ),
-		'uagb/icon-list'        => array( 'inner' => array( array( 'name' => 'uagb/icon-list-child' ) ) ),
-		'uagb/tabs'             => array( 'inner' => array( array( 'name' => 'uagb/tabs-child' ) ) ),
-		'uagb/slider'           => array( 'inner' => array( array( 'name' => 'uagb/slider-child' ) ) ),
-		'uagb/social-share'     => array( 'inner' => array( array( 'name' => 'uagb/social-share-child' ) ) ),
-		'uagb/restaurant-menu'  => array( 'inner' => array( array( 'name' => 'uagb/restaurant-menu-child' ) ) ),
-		'uagb/faq'              => array( 'inner' => array( array( 'name' => 'uagb/faq-child' ) ) ),
-		'uagb/content-timeline' => array( 'inner' => array( array( 'name' => 'uagb/content-timeline-child' ) ) ),
+		'uagb/buttons'           => array( 'inner' => array( array( 'name' => 'uagb/buttons-child' ) ) ),
+		'uagb/icon-list'         => array( 'inner' => array( array( 'name' => 'uagb/icon-list-child' ) ) ),
+		'uagb/tabs'              => array( 'inner' => array( array( 'name' => 'uagb/tabs-child' ) ) ),
+		'uagb/slider'            => array( 'inner' => array( array( 'name' => 'uagb/slider-child' ) ) ),
+		'uagb/social-share'      => array( 'inner' => array( array( 'name' => 'uagb/social-share-child' ) ) ),
+		'uagb/restaurant-menu'   => array( 'inner' => array( array( 'name' => 'uagb/restaurant-menu-child' ) ) ),
+		'uagb/faq'               => array( 'inner' => array( array( 'name' => 'uagb/faq-child' ) ) ),
+		'uagb/content-timeline'  => array( 'inner' => array( array( 'name' => 'uagb/content-timeline-child' ) ) ),
 		// Dynamic (server-rendered) blocks — add-block emits self-closing markup.
-		'uagb/post-grid'        => array( 'dynamic' => true ),
-		'uagb/post-carousel'    => array( 'dynamic' => true ),
-		'uagb/post-masonry'     => array( 'dynamic' => true ),
-		'uagb/post-timeline'    => array( 'dynamic' => true ),
-		'uagb/google-map'       => array( 'dynamic' => true ),
+		'uagb/post-grid'         => array( 'dynamic' => true ),
+		'uagb/post-carousel'     => array( 'dynamic' => true ),
+		'uagb/post-masonry'      => array( 'dynamic' => true ),
+		'uagb/post-timeline'     => array( 'dynamic' => true ),
+		'uagb/google-map'        => array( 'dynamic' => true ),
 		'uagb/table-of-contents' => array( 'dynamic' => true ),
-		'uagb/taxonomy-list'    => array( 'dynamic' => true ),
-		'uagb/forms'            => array( 'dynamic' => true ),
+		'uagb/taxonomy-list'     => array( 'dynamic' => true ),
+		'uagb/forms'             => array( 'dynamic' => true ),
 	);
 
 	/** Attributes returned by default (a curated key subset when set); [] = return all (capped). */

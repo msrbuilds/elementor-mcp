@@ -75,11 +75,29 @@ class EMCP_Tools_Themer_Loop_REST {
 				'callback'            => array( __CLASS__, 'handle' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'config' => array( 'type' => 'string', 'required' => true ),
-					'sig'    => array( 'type' => 'string', 'required' => true ),
-					'page'   => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => EMCP_Tools_Themer_Element_Loop_Base::MAX_PAGE ),
-					'mode'   => array( 'type' => 'string', 'default' => 'append', 'enum' => self::MODES ),
-					'tax'    => array( 'type' => 'string', 'default' => '' ),
+					'config' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'sig'    => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'page'   => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+						'maximum' => EMCP_Tools_Themer_Element_Loop_Base::MAX_PAGE,
+					),
+					'mode'   => array(
+						'type'    => 'string',
+						'default' => 'append',
+						'enum'    => self::MODES,
+					),
+					'tax'    => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 				),
 			)
 		);
@@ -106,12 +124,24 @@ class EMCP_Tools_Themer_Loop_REST {
 		// determination, both of which run before REST authentication
 		// demotes this request, so core's own demotion can come too late.
 		if ( true === ( $GLOBALS['wp_rest_auth_cookie'] ?? null ) && 0 === get_current_user_id() ) {
-			return self::respond( array( 'code' => 'rest_cookie_invalid_nonce', 'message' => __( 'Cookie check failed.', 'emcp-tools' ) ), 403 );
+			return self::respond(
+				array(
+					'code'    => 'rest_cookie_invalid_nonce',
+					'message' => __( 'Cookie check failed.', 'emcp-tools' ),
+				),
+				403
+			);
 		}
 
 		$config = EMCP_Tools_Themer_Loop_Config::decode( (string) $request->get_param( 'config' ), (string) $request->get_param( 'sig' ) );
 		if ( null === $config ) {
-			return self::respond( array( 'code' => 'bad_config', 'message' => __( 'The loop configuration is missing or not signed by this site.', 'emcp-tools' ) ), 400 );
+			return self::respond(
+				array(
+					'code'    => 'bad_config',
+					'message' => __( 'The loop configuration is missing or not signed by this site.', 'emcp-tools' ),
+				),
+				400
+			);
 		}
 		$page = max( 1, (int) $request->get_param( 'page' ) );
 		$mode = in_array( (string) $request->get_param( 'mode' ), self::MODES, true ) ? (string) $request->get_param( 'mode' ) : 'append';
@@ -119,7 +149,7 @@ class EMCP_Tools_Themer_Loop_REST {
 		if ( class_exists( 'EMCP_Tools_Themer_Loop_Assets' ) ) {
 			EMCP_Tools_Themer_Loop_Assets::register();
 		}
-		$collected = self::collect_assets(
+		$collected      = self::collect_assets(
 			static function () use ( $config, $page, $mode ) {
 				return EMCP_Tools_Themer_Loop_REST::render_page( $config, $page, $mode );
 			}
@@ -163,14 +193,24 @@ class EMCP_Tools_Themer_Loop_REST {
 		$page = min( $page, EMCP_Tools_Themer_Element_Loop_Base::MAX_PAGE );
 
 		if ( ! EMCP_Tools_Themer_CPT::is_published_loop_template( $template_id ) ) {
-			return array( 'html' => '', 'page' => $page, 'max_pages' => 0, 'count' => 0 );
+			return array(
+				'html'      => '',
+				'page'      => $page,
+				'max_pages' => 0,
+				'count'     => 0,
+			);
 		}
 
 		// The author-set ceiling. A page beyond it is never queried at all:
 		// the ceiling exists so the site owner can cap how deep pagination
 		// goes, and running the query anyway would defeat the point of it.
 		if ( $page_limit > 0 && $page > $page_limit ) {
-			return array( 'html' => '', 'page' => $page, 'max_pages' => $page_limit, 'count' => 0 );
+			return array(
+				'html'      => '',
+				'page'      => $page,
+				'max_pages' => $page_limit,
+				'count'     => 0,
+			);
 		}
 
 		$result    = EMCP_Tools_Themer_Loop_Query::run( $query, $ctx, $page );
@@ -185,13 +225,18 @@ class EMCP_Tools_Themer_Loop_REST {
 		// holds every earlier page, and re-serving the last one would
 		// duplicate its cards on screen.
 		if ( $available > 0 && $page > $available ) {
-			return array( 'html' => '', 'page' => $page, 'max_pages' => $available, 'count' => 0 );
+			return array(
+				'html'      => '',
+				'page'      => $page,
+				'max_pages' => $available,
+				'count'     => 0,
+			);
 		}
 
-		$tag_raw      = (string) ( $layout['tag'] ?? 'div' );
-		$tag          = in_array( $tag_raw, EMCP_Tools_Themer_Loop_Renderer::TAGS, true ) ? $tag_raw : 'div';
-		$item_classes = 'carousel' === (string) ( $layout['kind'] ?? 'grid' ) ? array( 'swiper-slide' ) : array();
-		$was          = self::$rendering;
+		$tag_raw         = (string) ( $layout['tag'] ?? 'div' );
+		$tag             = in_array( $tag_raw, EMCP_Tools_Themer_Loop_Renderer::TAGS, true ) ? $tag_raw : 'div';
+		$item_classes    = 'carousel' === (string) ( $layout['kind'] ?? 'grid' ) ? array( 'swiper-slide' ) : array();
+		$was             = self::$rendering;
 		self::$rendering = true;
 		try {
 			$items = EMCP_Tools_Themer_Loop_Renderer::render_items(
@@ -221,10 +266,10 @@ class EMCP_Tools_Themer_Loop_REST {
 		// Let WordPress produce tags and apply its loader filters. Cloning keeps
 		// REST collection from consuming the page's queue or inline chunks.
 		$printer = clone $dependencies;
-		$item = clone $printer->registered[ $handle ];
+		$item    = clone $printer->registered[ $handle ];
 		unset( $item->extra['data'], $item->extra['before'], $item->extra['after'] );
 		$printer->registered[ $handle ] = $item;
-		$printer->do_concat = false;
+		$printer->do_concat             = false;
 		ob_start();
 		try {
 			$printer->do_item( $handle, $script ? 1 : false );
@@ -303,11 +348,20 @@ class EMCP_Tools_Themer_Loop_REST {
 				if ( ! empty( $item->src ) ) {
 					$external = self::print_asset( $scripts, (string) $handle, true );
 				}
-				$assets[] = array( 'handle' => (string) $handle, 'type' => 'script', 'external' => $external, 'config' => $config, 'init' => $init );
+				$assets[] = array(
+					'handle'   => (string) $handle,
+					'type'     => 'script',
+					'external' => $external,
+					'config'   => $config,
+					'init'     => $init,
+				);
 			}
 		}
 
-		return array( 'output' => $output, 'assets' => $assets );
+		return array(
+			'output' => $output,
+			'assets' => $assets,
+		);
 	}
 
 	/**

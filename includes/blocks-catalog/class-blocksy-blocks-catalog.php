@@ -29,18 +29,66 @@ class EMCP_Tools_Blocksy_Blocks_Catalog {
 	 * @var array<string,array{title:string,desc:string,category:string}>
 	 */
 	const BLOCKS = array(
-		'content-block'   => array( 'title' => 'Content Block', 'desc' => 'Embed an existing accessible Companion Pro Content Block using content_block (post ID).', 'category' => 'dynamic' ),
-		'query'           => array( 'title' => 'Query Loop', 'desc' => 'A dynamic loop of posts/CPT with design, order, pagination, slideshow. Container — add-block scaffolds a post-template child.', 'category' => 'dynamic' ),
-		'tax-query'       => array( 'title' => 'Taxonomy Query', 'desc' => 'A dynamic loop of taxonomy terms. Container — scaffolds a tax-template child.', 'category' => 'dynamic' ),
-		'dynamic-data'    => array( 'title' => 'Dynamic Data', 'desc' => 'Renders a dynamic field (post/term/author/site data) — title, excerpt, meta, custom field, etc.', 'category' => 'dynamic' ),
-		'about-me'        => array( 'title' => 'About Me', 'desc' => 'The author/about box (avatar, name, description) from theme settings.', 'category' => 'content' ),
-		'socials'         => array( 'title' => 'Socials', 'desc' => 'Social network icons from the theme social settings.', 'category' => 'content' ),
-		'contact-info'    => array( 'title' => 'Contact Info', 'desc' => 'Contact details (address, phone, email, hours) from theme settings.', 'category' => 'content' ),
-		'share-box'       => array( 'title' => 'Share Box', 'desc' => 'Social share buttons for the current post.', 'category' => 'content' ),
-		'breadcrumbs'     => array( 'title' => 'Breadcrumbs', 'desc' => 'The breadcrumb trail for the current page.', 'category' => 'content' ),
-		'search'          => array( 'title' => 'Search', 'desc' => 'A Blocksy search field/box.', 'category' => 'content' ),
-		'quote'           => array( 'title' => 'Quote', 'desc' => 'A styled pull-quote.', 'category' => 'content' ),
-		'widgets-wrapper' => array( 'title' => 'Widgets Area', 'desc' => 'Renders a widget area (sidebar) inline.', 'category' => 'content' ),
+		'content-block'   => array(
+			'title'    => 'Content Block',
+			'desc'     => 'Embed an existing accessible Companion Pro Content Block using content_block (post ID).',
+			'category' => 'dynamic',
+		),
+		'query'           => array(
+			'title'    => 'Query Loop',
+			'desc'     => 'A dynamic loop of posts/CPT with design, order, pagination, slideshow. Container — add-block scaffolds a post-template child.',
+			'category' => 'dynamic',
+		),
+		'tax-query'       => array(
+			'title'    => 'Taxonomy Query',
+			'desc'     => 'A dynamic loop of taxonomy terms. Container — scaffolds a tax-template child.',
+			'category' => 'dynamic',
+		),
+		'dynamic-data'    => array(
+			'title'    => 'Dynamic Data',
+			'desc'     => 'Renders a dynamic field (post/term/author/site data) — title, excerpt, meta, custom field, etc.',
+			'category' => 'dynamic',
+		),
+		'about-me'        => array(
+			'title'    => 'About Me',
+			'desc'     => 'The author/about box (avatar, name, description) from theme settings.',
+			'category' => 'content',
+		),
+		'socials'         => array(
+			'title'    => 'Socials',
+			'desc'     => 'Social network icons from the theme social settings.',
+			'category' => 'content',
+		),
+		'contact-info'    => array(
+			'title'    => 'Contact Info',
+			'desc'     => 'Contact details (address, phone, email, hours) from theme settings.',
+			'category' => 'content',
+		),
+		'share-box'       => array(
+			'title'    => 'Share Box',
+			'desc'     => 'Social share buttons for the current post.',
+			'category' => 'content',
+		),
+		'breadcrumbs'     => array(
+			'title'    => 'Breadcrumbs',
+			'desc'     => 'The breadcrumb trail for the current page.',
+			'category' => 'content',
+		),
+		'search'          => array(
+			'title'    => 'Search',
+			'desc'     => 'A Blocksy search field/box.',
+			'category' => 'content',
+		),
+		'quote'           => array(
+			'title'    => 'Quote',
+			'desc'     => 'A styled pull-quote.',
+			'category' => 'content',
+		),
+		'widgets-wrapper' => array(
+			'title'    => 'Widgets Area',
+			'desc'     => 'Renders a widget area (sidebar) inline.',
+			'category' => 'content',
+		),
 	);
 
 	/** Blocks that carry a uniqueId (add-block generates one). */

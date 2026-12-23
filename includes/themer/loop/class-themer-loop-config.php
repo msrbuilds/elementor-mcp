@@ -52,7 +52,7 @@ class EMCP_Tools_Themer_Loop_Config {
 	 */
 	public static function encode( array $config ): string {
 		$config['v'] = self::VERSION;
-		$config = self::sort_recursive( $config );
+		$config      = self::sort_recursive( $config );
 		return base64_encode( (string) wp_json_encode( $config ) );
 	}
 
@@ -95,6 +95,9 @@ class EMCP_Tools_Themer_Loop_Config {
 	 */
 	public static function attributes( array $config ): array {
 		$enc = self::encode( $config );
-		return array( 'config' => $enc, 'sig' => self::sign( $enc ) );
+		return array(
+			'config' => $enc,
+			'sig'    => self::sign( $enc ),
+		);
 	}
 }

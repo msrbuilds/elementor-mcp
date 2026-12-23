@@ -18,15 +18,42 @@ final class EMCP_Tools_Admin_REST_Prompts extends EMCP_Tools_Admin_REST_Controll
 				'methods'  => 'GET',
 				'callback' => array( $this, 'get' ),
 				'args'     => array(
-					'search'   => array( 'type' => 'string', 'default' => '' ),
-					'category' => array( 'type' => 'string', 'default' => '' ),
-					'page'     => array( 'type' => 'integer', 'default' => 1 ),
+					'search'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'category' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+					),
 				),
 			)
 		);
-		$this->route( 'prompts/sync', array( 'methods' => 'POST', 'callback' => array( $this, 'sync' ) ) );
-		$this->route( 'prompts/notice/dismiss', array( 'methods' => 'POST', 'callback' => array( $this, 'dismiss_notice' ) ) );
-		$this->route( 'prompts/(?P<category>[a-z0-9-]+)/(?P<slug>[a-z0-9-]+)/copied', array( 'methods' => 'POST', 'callback' => array( $this, 'copied' ) ) );
+		$this->route(
+			'prompts/sync',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'sync' ),
+			)
+		);
+		$this->route(
+			'prompts/notice/dismiss',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'dismiss_notice' ),
+			)
+		);
+		$this->route(
+			'prompts/(?P<category>[a-z0-9-]+)/(?P<slug>[a-z0-9-]+)/copied',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'copied' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {

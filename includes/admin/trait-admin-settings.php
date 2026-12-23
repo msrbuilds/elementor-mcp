@@ -143,7 +143,7 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		// exist as individual tools.)
 		if ( $applied < 14 ) {
 			$strip = array_merge( $strip, self::legacy_acf_operation_slugs() );
-			$add[]    = 'emcp-tools/acf-write';
+			$add[] = 'emcp-tools/acf-write';
 		}
 
 		// v15 — set-social-image (Pro SEO) ships disabled-by-default, consistent
@@ -325,29 +325,57 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			}
 		}
 		if ( $applied < 42 ) {
-			foreach ( array( 'create-page', 'set-page-content', 'add-element', 'replace-element', 'move-element', 'remove-element' ) as $slug ) { $add[] = 'emcp-tools/thrive-' . $slug; }
+			foreach ( array( 'create-page', 'set-page-content', 'add-element', 'replace-element', 'move-element', 'remove-element' ) as $slug ) {
+				$add[] = 'emcp-tools/thrive-' . $slug; }
 		}
 		if ( $applied < 43 ) {
 			foreach ( EMCP_Tools_Page_Builders::block_packs() as $id => $pack ) {
-				if (!empty($pack['native_tools'])) { continue; }
-				foreach ( (new EMCP_Tools_Block_Pack_Integration($id))->definitions() as $slug => $definition ) {
-					if ($definition[1]) { $add[] = 'emcp-tools/'.$id.'-'.$slug; }
+				if ( ! empty( $pack['native_tools'] ) ) {
+					continue; }
+				foreach ( ( new EMCP_Tools_Block_Pack_Integration( $id ) )->definitions() as $slug => $definition ) {
+					if ( $definition[1] ) {
+						$add[] = 'emcp-tools/' . $id . '-' . $slug; }
 				}
 			}
 		}
-		if ($applied < 50) {
-			foreach (array('add-block','update-block','move-block','remove-block') as $slug) { $add[]='emcp-tools/blocksy-blocks-'.$slug; }
-			$add[]='emcp-tools/blocksy-theme-write';
-			$add[]='emcp-tools/blocksy-content-write';
+		if ( $applied < 50 ) {
+			foreach ( array( 'add-block', 'update-block', 'move-block', 'remove-block' ) as $slug ) {
+				$add[] = 'emcp-tools/blocksy-blocks-' . $slug; }
+			$add[] = 'emcp-tools/blocksy-theme-write';
+			$add[] = 'emcp-tools/blocksy-content-write';
 		}
-		if ($applied < 49) { foreach (array('create-page','set-page-layout','add-node','update-node','move-node','remove-node','set-page-styles','save-template','apply-template','restore-revision','publish-page') as $slug) { $add[]='emcp-tools/beaver-'.$slug; } }
-		if ($applied < 48) { foreach (array('create-page','set-page-content','replace-fragment','set-page-styles','apply-template','restore-revision','publish-page') as $slug) { $add[]='emcp-tools/wpbakery-'.$slug; } }
-		if ($applied < 47) { foreach (array('create-page','set-page-content','add-element','update-element','set-page-styles','publish-page','restore-version','set-page-canvas') as $slug) { $add[]='emcp-tools/kirki-'.$slug; } }
-		if ($applied < 46) { foreach (array('restore-revision','define-component-property','save-design-state','restore-design-revision','manage-document','set-native-document','configure-design-library','import-design-library') as $slug) { $add[]='emcp-tools/oxygen-'.$slug; } }
-		if ($applied < 45) { foreach (array('create-template','update-template-settings','copy-library-item','insert-component') as $slug) { $add[]='emcp-tools/oxygen-'.$slug; } }
-		if ($applied < 44) { foreach (array('create-page','set-page-tree','add-element','update-element','move-element','remove-element','save-class') as $slug) { $add[]='emcp-tools/oxygen-'.$slug; } }
-		if ($applied < 51) { foreach (array('create-page','stage-document','apply-template','restore-revision','discard-draft','publish-page') as $slug) { $add[]='emcp-tools/visual-composer-'.$slug; } }
-		if ($applied < 52) { foreach (array('create-page','set-page-blocks','publish-page','add-block','update-block','move-block','remove-block','insert-pattern','rebuild-page-styles','update-settings') as $slug) { $add[]='emcp-tools/otter-'.$slug; } }
+		if ( $applied < 49 ) {
+			foreach ( array( 'create-page', 'set-page-layout', 'add-node', 'update-node', 'move-node', 'remove-node', 'set-page-styles', 'save-template', 'apply-template', 'restore-revision', 'publish-page' ) as $slug ) {
+				$add[] = 'emcp-tools/beaver-' . $slug; }
+		}
+		if ( $applied < 48 ) {
+			foreach ( array( 'create-page', 'set-page-content', 'replace-fragment', 'set-page-styles', 'apply-template', 'restore-revision', 'publish-page' ) as $slug ) {
+				$add[] = 'emcp-tools/wpbakery-' . $slug; }
+		}
+		if ( $applied < 47 ) {
+			foreach ( array( 'create-page', 'set-page-content', 'add-element', 'update-element', 'set-page-styles', 'publish-page', 'restore-version', 'set-page-canvas' ) as $slug ) {
+				$add[] = 'emcp-tools/kirki-' . $slug; }
+		}
+		if ( $applied < 46 ) {
+			foreach ( array( 'restore-revision', 'define-component-property', 'save-design-state', 'restore-design-revision', 'manage-document', 'set-native-document', 'configure-design-library', 'import-design-library' ) as $slug ) {
+				$add[] = 'emcp-tools/oxygen-' . $slug; }
+		}
+		if ( $applied < 45 ) {
+			foreach ( array( 'create-template', 'update-template-settings', 'copy-library-item', 'insert-component' ) as $slug ) {
+				$add[] = 'emcp-tools/oxygen-' . $slug; }
+		}
+		if ( $applied < 44 ) {
+			foreach ( array( 'create-page', 'set-page-tree', 'add-element', 'update-element', 'move-element', 'remove-element', 'save-class' ) as $slug ) {
+				$add[] = 'emcp-tools/oxygen-' . $slug; }
+		}
+		if ( $applied < 51 ) {
+			foreach ( array( 'create-page', 'stage-document', 'apply-template', 'restore-revision', 'discard-draft', 'publish-page' ) as $slug ) {
+				$add[] = 'emcp-tools/visual-composer-' . $slug; }
+		}
+		if ( $applied < 52 ) {
+			foreach ( array( 'create-page', 'set-page-blocks', 'publish-page', 'add-block', 'update-block', 'move-block', 'remove-block', 'insert-pattern', 'rebuild-page-styles', 'update-settings' ) as $slug ) {
+				$add[] = 'emcp-tools/otter-' . $slug; }
+		}
 		// v53: Visibility write dispatcher disabled-by-default, like every SEO write (#141).
 		if ( $applied < 53 ) {
 			$add[] = 'emcp-tools/visibility-write';
@@ -460,7 +488,8 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$add[] = 'emcp-tools/uncode-write';
 		}
 		if ( $applied < 74 ) {
-			foreach (array('create-page','set-page-tree','patch-page','update-page-settings','publish-page','create-pattern','insert-pattern','theme-write') as $operation) { $add[] = 'emcp-tools/flatsome-' . $operation; }
+			foreach ( array( 'create-page', 'set-page-tree', 'patch-page', 'update-page-settings', 'publish-page', 'create-pattern', 'insert-pattern', 'theme-write' ) as $operation ) {
+				$add[] = 'emcp-tools/flatsome-' . $operation; }
 		}
 		if ( $applied < 73 ) {
 			$add[] = 'emcp-tools/ultimate-member-write';
@@ -503,13 +532,22 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @since 1.0.0
 	 */
 	public function register_settings(): void {
-		register_setting( EMCP_Tools_Page_Builders::SETTINGS_GROUP, EMCP_Tools_Page_Builders::BLOCK_PACK_OPTION, array(
-			'type'=>'array', 'sanitize_callback'=>array('EMCP_Tools_Page_Builders','sanitize_block_packs')
-		) );
-		register_setting( EMCP_Tools_Page_Builders::SETTINGS_GROUP, EMCP_Tools_Page_Builders::OPTION, array(
-			'type' => 'string',
-			'sanitize_callback' => array( 'EMCP_Tools_Page_Builders', 'sanitize' ),
-		) );
+		register_setting(
+			EMCP_Tools_Page_Builders::SETTINGS_GROUP,
+			EMCP_Tools_Page_Builders::BLOCK_PACK_OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'EMCP_Tools_Page_Builders', 'sanitize_block_packs' ),
+			)
+		);
+		register_setting(
+			EMCP_Tools_Page_Builders::SETTINGS_GROUP,
+			EMCP_Tools_Page_Builders::OPTION,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => array( 'EMCP_Tools_Page_Builders', 'sanitize' ),
+			)
+		);
 		register_setting(
 			self::SETTINGS_GROUP,
 			self::OPTION_DISABLED_TOOLS,
@@ -782,14 +820,18 @@ trait EMCP_Tools_Admin_Settings_Trait {
 				$enabled = array_map( 'sanitize_text_field', wp_unslash( $_POST[ self::OPTION_DISABLED_TOOLS ] ) );
 			}
 			// Hidden builder tools keep their settings when another builder is selected.
-			$visible = $this->get_available_tool_slugs();
-			$hidden = array_diff( $all_tools, $visible );
+			$visible  = $this->get_available_tool_slugs();
+			$hidden   = array_diff( $all_tools, $visible );
 			$previous = (array) get_option( self::OPTION_DISABLED_TOOLS, array() );
-			return array_values( array_unique( array_merge(
-				array_diff( $visible, $enabled ),
-				array_intersect( $hidden, $previous ),
-				self::foreign_disabled( $previous )
-			) ) );
+			return array_values(
+				array_unique(
+					array_merge(
+						array_diff( $visible, $enabled ),
+						array_intersect( $hidden, $previous ),
+						self::foreign_disabled( $previous )
+					)
+				)
+			);
 		}
 
 		// Any other context: $input is already the final disabled list (e.g. the

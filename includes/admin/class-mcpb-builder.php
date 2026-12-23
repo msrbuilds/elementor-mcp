@@ -152,7 +152,7 @@ class EMCP_Tools_Mcpb_Builder {
 		$source = preg_replace( '/^#![^\n]*\n/', '', $esm_source );
 
 		// 2. Replace the four ESM import lines with CJS require() equivalents.
-		//    The proxy only imports from Node built-ins so this is exhaustive.
+		// The proxy only imports from Node built-ins so this is exhaustive.
 		$esm_to_cjs = array(
 			"/import\s*\{\s*createInterface\s*\}\s*from\s*'node:readline'\s*;/"
 				=> "const { createInterface } = require('readline');",
@@ -171,15 +171,15 @@ class EMCP_Tools_Mcpb_Builder {
 		}
 
 		// 2b. Strip ESM `export` keywords. The proxy marks some functions/consts
-		//     `export` so its pure logic can be unit-tested (node --test imports
-		//     the .mjs); in the bundled CJS copy those are plain declarations. A
-		//     bare `export` is a syntax error in CommonJS and crashes the server
-		//     on startup, so this must run for every `export function|const|…`.
+		// `export` so its pure logic can be unit-tested (node --test imports
+		// the .mjs); in the bundled CJS copy those are plain declarations. A
+		// bare `export` is a syntax error in CommonJS and crashes the server
+		// on startup, so this must run for every `export function|const|…`.
 		$source = (string) preg_replace( '/^\s*export\s+(?=(?:default\s+)?(?:function|const|let|var|class|async)\b)/m', '', $source );
 
 		// 3. Build the credential preamble: overrides process.env BEFORE any
-		//    code reads from it, so the file works whether or not the host
-		//    injects the mcp_config.env values.
+		// code reads from it, so the file works whether or not the host
+		// injects the mcp_config.env values.
 		$lines = array(
 			"'use strict';",
 			'// EMCP Tools, self-contained MCP proxy (credentials embedded).',
@@ -188,7 +188,7 @@ class EMCP_Tools_Mcpb_Builder {
 		);
 		foreach ( $env as $key => $value ) {
 			$lines[] = sprintf(
-				"process.env[%s] = process.env[%s] || %s;",
+				'process.env[%s] = process.env[%s] || %s;',
 				wp_json_encode( (string) $key ),
 				wp_json_encode( (string) $key ),
 				wp_json_encode( (string) $value )

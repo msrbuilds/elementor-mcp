@@ -112,7 +112,11 @@ class EMCP_Tools_Themer_Metabox {
 		if ( class_exists( 'EMCP_Tools_Themer_PHP' ) && EMCP_Tools_Themer_PHP::enabled() && EMCP_Tools_Themer_PHP_Store::can_edit() ) {
 			$templates = array();
 			foreach ( EMCP_Tools_Themer_PHP_Store::list_templates() as $tpl ) {
-				$templates[] = array( 'id' => (int) $tpl['template_id'], 'title' => (string) $tpl['title'], 'type' => (string) $tpl['type'] );
+				$templates[] = array(
+					'id'    => (int) $tpl['template_id'],
+					'title' => (string) $tpl['title'],
+					'type'  => (string) $tpl['type'],
+				);
 			}
 			wp_localize_script(
 				'emcp-themer-conditions',
@@ -181,7 +185,11 @@ JS;
 			$type = in_array( $req, EMCP_Tools_Themer_CPT::TYPES, true ) ? $req : '';
 		}
 		$cond = get_post_meta( $post->ID, '_emcp_themer_conditions', true );
-		$cond = is_array( $cond ) ? $cond : array( 'include' => array(), 'exclude' => array(), 'priority' => 0 );
+		$cond = is_array( $cond ) ? $cond : array(
+			'include'  => array(),
+			'exclude'  => array(),
+			'priority' => 0,
+		);
 
 		$type_labels = EMCP_Tools_Themer_CPT::type_labels();
 
@@ -206,8 +214,8 @@ JS;
 		// always rendered; php_picker_script() (re)builds the options client-side to
 		// match the chosen type — a new template starts with no saved type.
 		if ( $php_enabled ) {
-			$attached  = (int) get_post_meta( $post->ID, '_emcp_themer_php_template', true );
-			$has_type  = ( '' !== $type );
+			$attached = (int) get_post_meta( $post->ID, '_emcp_themer_php_template', true );
+			$has_type = ( '' !== $type );
 			echo '<div class="emcp-themer-field" style="flex:1 1 260px;min-width:240px;">';
 			echo '<p style="margin-top:0;"><label for="emcp-themer-php"><strong>' . esc_html__( 'Render with PHP template', 'emcp-tools' ) . '</strong></label><br>';
 			printf(
@@ -406,7 +414,11 @@ JS;
 		$exclude  = $pro ? $clean_rules( $cond['exclude'] ?? array() ) : array();
 		$priority = ( $pro && isset( $cond['priority'] ) ) ? (int) $cond['priority'] : 0;
 
-		return array( 'include' => $include, 'exclude' => $exclude, 'priority' => $priority );
+		return array(
+			'include'  => $include,
+			'exclude'  => $exclude,
+			'priority' => $priority,
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -448,7 +460,7 @@ JS;
 		if ( empty( $mine ) ) {
 			return array();
 		}
-		$q = new WP_Query(
+		$q   = new WP_Query(
 			array(
 				'post_type'      => EMCP_Tools_Themer_CPT::POST_TYPE,
 				'post_status'    => array( 'publish', 'draft' ),

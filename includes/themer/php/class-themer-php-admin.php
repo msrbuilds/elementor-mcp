@@ -86,7 +86,11 @@ class EMCP_Tools_Themer_PHP_Admin {
 		check_admin_referer( 'emcp_themer_php_save_' . $id );
 
 		$back = add_query_arg(
-			array( 'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE, 'page' => self::PAGE, 'view' => $id ),
+			array(
+				'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE,
+				'page'      => self::PAGE,
+				'view'      => $id,
+			),
 			admin_url( 'edit.php' )
 		);
 
@@ -128,7 +132,15 @@ class EMCP_Tools_Themer_PHP_Admin {
 		if ( current_user_can( EMCP_Tools_Management_Access::CAPABILITY ) && current_user_can( 'unfiltered_html' ) ) {
 			EMCP_Tools_Themer_PHP_Store::delete( $id );
 		}
-		wp_safe_redirect( add_query_arg( array( 'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE, 'page' => self::PAGE ), admin_url( 'edit.php' ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE,
+					'page'      => self::PAGE,
+				),
+				admin_url( 'edit.php' )
+			)
+		);
 		exit;
 	}
 
@@ -136,7 +148,10 @@ class EMCP_Tools_Themer_PHP_Admin {
 	private function notice( string $type, string $message ): void {
 		set_transient(
 			'emcp_themer_php_notice_' . get_current_user_id(),
-			array( 'type' => $type, 'message' => $message ),
+			array(
+				'type'    => $type,
+				'message' => $message,
+			),
 			60
 		);
 	}

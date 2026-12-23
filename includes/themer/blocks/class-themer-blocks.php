@@ -78,8 +78,16 @@ class EMCP_Tools_Themer_Blocks {
 		$tags          = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' );
 		$text_supports = array(
 			'align'                => array( 'wide', 'full' ),
-			'color'                => array( 'text' => true, 'background' => true, 'link' => true, 'gradients' => true ),
-			'spacing'              => array( 'margin' => true, 'padding' => true ),
+			'color'                => array(
+				'text'       => true,
+				'background' => true,
+				'link'       => true,
+				'gradients'  => true,
+			),
+			'spacing'              => array(
+				'margin'  => true,
+				'padding' => true,
+			),
 			'typography'           => array(
 				'fontSize'                     => true,
 				'lineHeight'                   => true,
@@ -90,60 +98,171 @@ class EMCP_Tools_Themer_Blocks {
 				'__experimentalLetterSpacing'  => true,
 				'__experimentalTextDecoration' => true,
 			),
-			'__experimentalBorder' => array( 'color' => true, 'radius' => true, 'style' => true, 'width' => true ),
+			'__experimentalBorder' => array(
+				'color'  => true,
+				'radius' => true,
+				'style'  => true,
+				'width'  => true,
+			),
 		);
-		$box_supports = array(
+		$box_supports  = array(
 			'align'                => array( 'wide', 'full' ),
-			'color'                => array( 'text' => true, 'background' => true, 'link' => true, 'gradients' => true ),
-			'spacing'              => array( 'margin' => true, 'padding' => true, 'blockGap' => true ),
-			'typography'           => array( 'fontSize' => true, 'lineHeight' => true ),
-			'__experimentalBorder' => array( 'color' => true, 'radius' => true, 'style' => true, 'width' => true ),
+			'color'                => array(
+				'text'       => true,
+				'background' => true,
+				'link'       => true,
+				'gradients'  => true,
+			),
+			'spacing'              => array(
+				'margin'   => true,
+				'padding'  => true,
+				'blockGap' => true,
+			),
+			'typography'           => array(
+				'fontSize'   => true,
+				'lineHeight' => true,
+			),
+			'__experimentalBorder' => array(
+				'color'  => true,
+				'radius' => true,
+				'style'  => true,
+				'width'  => true,
+			),
 		);
 
-		$tag_ctrl = array( 'key' => 'tag', 'type' => 'select', 'label' => __( 'HTML tag', 'emcp-tools' ), 'options' => $tags );
+		$tag_ctrl = array(
+			'key'     => 'tag',
+			'type'    => 'select',
+			'label'   => __( 'HTML tag', 'emcp-tools' ),
+			'options' => $tags,
+		);
 
 		return array(
-			'post-title'    => array(
+			'post-title'     => array(
 				'title'      => __( 'Post/Page Title', 'emcp-tools' ),
 				'icon'       => 'heading',
 				'supports'   => $text_supports,
-				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'h1' ), 'link' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'link', 'type' => 'toggle', 'label' => __( 'Link to post', 'emcp-tools' ) ) ),
+				'attributes' => array(
+					'tag'  => array(
+						'type'    => 'string',
+						'default' => 'h1',
+					),
+					'link' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+				'controls'   => array(
+					$tag_ctrl,
+					array(
+						'key'   => 'link',
+						'type'  => 'toggle',
+						'label' => __( 'Link to post', 'emcp-tools' ),
+					),
+				),
 			),
-			'archive-title' => array(
+			'archive-title'  => array(
 				'title'      => __( 'Archive Title', 'emcp-tools' ),
 				'icon'       => 'archive',
 				'supports'   => $text_supports,
-				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'h1' ), 'showPrefix' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'showPrefix', 'type' => 'toggle', 'label' => __( 'Show "Category:" prefix', 'emcp-tools' ) ) ),
+				'attributes' => array(
+					'tag'        => array(
+						'type'    => 'string',
+						'default' => 'h1',
+					),
+					'showPrefix' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+				'controls'   => array(
+					$tag_ctrl,
+					array(
+						'key'   => 'showPrefix',
+						'type'  => 'toggle',
+						'label' => __( 'Show "Category:" prefix', 'emcp-tools' ),
+					),
+				),
 			),
-			'breadcrumbs'   => array(
+			'breadcrumbs'    => array(
 				'title'      => __( 'Breadcrumbs', 'emcp-tools' ),
 				'icon'       => 'admin-links',
 				'supports'   => $text_supports,
-				'attributes' => array( 'separator' => array( 'type' => 'string', 'default' => '/' ), 'homeLabel' => array( 'type' => 'string', 'default' => '' ) ),
+				'attributes' => array(
+					'separator' => array(
+						'type'    => 'string',
+						'default' => '/',
+					),
+					'homeLabel' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
 				'controls'   => array(
-					array( 'key' => 'separator', 'type' => 'text', 'label' => __( 'Separator', 'emcp-tools' ) ),
-					array( 'key' => 'homeLabel', 'type' => 'text', 'label' => __( 'Home label', 'emcp-tools' ) ),
+					array(
+						'key'   => 'separator',
+						'type'  => 'text',
+						'label' => __( 'Separator', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'homeLabel',
+						'type'  => 'text',
+						'label' => __( 'Home label', 'emcp-tools' ),
+					),
 				),
 			),
-			'post-meta'     => array(
+			'post-meta'      => array(
 				'title'      => __( 'Post Meta', 'emcp-tools' ),
 				'icon'       => 'list-view',
 				'supports'   => $text_supports,
 				'attributes' => array(
-					'showDate'       => array( 'type' => 'boolean', 'default' => true ),
-					'showAuthor'     => array( 'type' => 'boolean', 'default' => true ),
-					'showCategories' => array( 'type' => 'boolean', 'default' => true ),
-					'showTags'       => array( 'type' => 'boolean', 'default' => false ),
-					'showComments'   => array( 'type' => 'boolean', 'default' => false ),
+					'showDate'       => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showAuthor'     => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showCategories' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showTags'       => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'showComments'   => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'showDate', 'type' => 'toggle', 'label' => __( 'Date', 'emcp-tools' ) ),
-					array( 'key' => 'showAuthor', 'type' => 'toggle', 'label' => __( 'Author', 'emcp-tools' ) ),
-					array( 'key' => 'showCategories', 'type' => 'toggle', 'label' => __( 'Categories', 'emcp-tools' ) ),
-					array( 'key' => 'showTags', 'type' => 'toggle', 'label' => __( 'Tags', 'emcp-tools' ) ),
-					array( 'key' => 'showComments', 'type' => 'toggle', 'label' => __( 'Comments', 'emcp-tools' ) ),
+					array(
+						'key'   => 'showDate',
+						'type'  => 'toggle',
+						'label' => __( 'Date', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showAuthor',
+						'type'  => 'toggle',
+						'label' => __( 'Author', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showCategories',
+						'type'  => 'toggle',
+						'label' => __( 'Categories', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showTags',
+						'type'  => 'toggle',
+						'label' => __( 'Tags', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showComments',
+						'type'  => 'toggle',
+						'label' => __( 'Comments', 'emcp-tools' ),
+					),
 				),
 			),
 			'featured-image' => array(
@@ -151,130 +270,329 @@ class EMCP_Tools_Themer_Blocks {
 				'icon'       => 'format-image',
 				'supports'   => $box_supports,
 				'attributes' => array(
-					'size' => array( 'type' => 'string', 'default' => 'large' ),
-					'link' => array( 'type' => 'boolean', 'default' => false ),
+					'size' => array(
+						'type'    => 'string',
+						'default' => 'large',
+					),
+					'link' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'size', 'type' => 'text', 'label' => __( 'Image size', 'emcp-tools' ) ),
-					array( 'key' => 'link', 'type' => 'toggle', 'label' => __( 'Link to post', 'emcp-tools' ) ),
+					array(
+						'key'   => 'size',
+						'type'  => 'text',
+						'label' => __( 'Image size', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'link',
+						'type'  => 'toggle',
+						'label' => __( 'Link to post', 'emcp-tools' ),
+					),
 				),
 			),
-			'post-excerpt'  => array(
+			'post-excerpt'   => array(
 				'title'      => __( 'Post Excerpt', 'emcp-tools' ),
 				'icon'       => 'excerpt-view',
 				'supports'   => $text_supports,
 				'attributes' => array(
-					'words' => array( 'type' => 'number', 'default' => 0 ),
+					'words' => array(
+						'type'    => 'number',
+						'default' => 0,
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'words', 'type' => 'number', 'label' => __( 'Word limit (0 = theme default)', 'emcp-tools' ) ),
+					array(
+						'key'   => 'words',
+						'type'  => 'number',
+						'label' => __( 'Word limit (0 = theme default)', 'emcp-tools' ),
+					),
 				),
 			),
-			'author-box'    => array(
+			'author-box'     => array(
 				'title'      => __( 'Author Box', 'emcp-tools' ),
 				'icon'       => 'admin-users',
 				'supports'   => $box_supports,
 				'attributes' => array(
-					'showAvatar'    => array( 'type' => 'boolean', 'default' => true ),
-					'showName'      => array( 'type' => 'boolean', 'default' => true ),
-					'showBio'       => array( 'type' => 'boolean', 'default' => true ),
-					'showWebsite'   => array( 'type' => 'boolean', 'default' => true ),
-					'showPostsLink' => array( 'type' => 'boolean', 'default' => true ),
-					'layout'        => array( 'type' => 'string', 'default' => 'side' ),
+					'showAvatar'    => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showName'      => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showBio'       => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showWebsite'   => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showPostsLink' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'layout'        => array(
+						'type'    => 'string',
+						'default' => 'side',
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'showAvatar', 'type' => 'toggle', 'label' => __( 'Avatar', 'emcp-tools' ) ),
-					array( 'key' => 'showName', 'type' => 'toggle', 'label' => __( 'Name', 'emcp-tools' ) ),
-					array( 'key' => 'showBio', 'type' => 'toggle', 'label' => __( 'Biography', 'emcp-tools' ) ),
-					array( 'key' => 'showWebsite', 'type' => 'toggle', 'label' => __( 'Website link', 'emcp-tools' ) ),
-					array( 'key' => 'showPostsLink', 'type' => 'toggle', 'label' => __( 'Archive link', 'emcp-tools' ) ),
+					array(
+						'key'   => 'showAvatar',
+						'type'  => 'toggle',
+						'label' => __( 'Avatar', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showName',
+						'type'  => 'toggle',
+						'label' => __( 'Name', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showBio',
+						'type'  => 'toggle',
+						'label' => __( 'Biography', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showWebsite',
+						'type'  => 'toggle',
+						'label' => __( 'Website link', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showPostsLink',
+						'type'  => 'toggle',
+						'label' => __( 'Archive link', 'emcp-tools' ),
+					),
 				),
 			),
-			'sitemap'       => array(
+			'sitemap'        => array(
 				'title'      => __( 'Sitemap', 'emcp-tools' ),
 				'icon'       => 'list-view',
 				'supports'   => $box_supports,
 				'attributes' => array(
-					'hideEmpty' => array( 'type' => 'boolean', 'default' => true ),
-					'nofollow'  => array( 'type' => 'boolean', 'default' => false ),
-					'limit'     => array( 'type' => 'number', 'default' => 50 ),
+					'hideEmpty' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'nofollow'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'limit'     => array(
+						'type'    => 'number',
+						'default' => 50,
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'hideEmpty', 'type' => 'toggle', 'label' => __( 'Hide empty terms', 'emcp-tools' ) ),
-					array( 'key' => 'nofollow', 'type' => 'toggle', 'label' => __( 'Add nofollow', 'emcp-tools' ) ),
-					array( 'key' => 'limit', 'type' => 'number', 'label' => __( 'Items per list (max 100)', 'emcp-tools' ) ),
+					array(
+						'key'   => 'hideEmpty',
+						'type'  => 'toggle',
+						'label' => __( 'Hide empty terms', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'nofollow',
+						'type'  => 'toggle',
+						'label' => __( 'Add nofollow', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'limit',
+						'type'  => 'number',
+						'label' => __( 'Items per list (max 100)', 'emcp-tools' ),
+					),
 				),
 			),
-			'site-logo'     => array(
+			'site-logo'      => array(
 				'title'      => __( 'Site Logo', 'emcp-tools' ),
 				'icon'       => 'format-image',
-				'supports'   => array( 'align' => array( 'left', 'center', 'right' ), 'spacing' => array( 'margin' => true, 'padding' => true ) ),
-				'attributes' => array( 'maxWidth' => array( 'type' => 'number', 'default' => 160 ) ),
-				'controls'   => array( array( 'key' => 'maxWidth', 'type' => 'number', 'label' => __( 'Max width (px)', 'emcp-tools' ) ) ),
+				'supports'   => array(
+					'align'   => array( 'left', 'center', 'right' ),
+					'spacing' => array(
+						'margin'  => true,
+						'padding' => true,
+					),
+				),
+				'attributes' => array(
+					'maxWidth' => array(
+						'type'    => 'number',
+						'default' => 160,
+					),
+				),
+				'controls'   => array(
+					array(
+						'key'   => 'maxWidth',
+						'type'  => 'number',
+						'label' => __( 'Max width (px)', 'emcp-tools' ),
+					),
+				),
 			),
-			'site-title'    => array(
+			'site-title'     => array(
 				'title'      => __( 'Site Title', 'emcp-tools' ),
 				'icon'       => 'admin-home',
 				'supports'   => $text_supports,
-				'attributes' => array( 'tag' => array( 'type' => 'string', 'default' => 'span' ), 'showTagline' => array( 'type' => 'boolean', 'default' => false ) ),
-				'controls'   => array( $tag_ctrl, array( 'key' => 'showTagline', 'type' => 'toggle', 'label' => __( 'Show tagline', 'emcp-tools' ) ) ),
+				'attributes' => array(
+					'tag'         => array(
+						'type'    => 'string',
+						'default' => 'span',
+					),
+					'showTagline' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+				'controls'   => array(
+					$tag_ctrl,
+					array(
+						'key'   => 'showTagline',
+						'type'  => 'toggle',
+						'label' => __( 'Show tagline', 'emcp-tools' ),
+					),
+				),
 			),
-			'nav-menu'      => array(
+			'nav-menu'       => array(
 				'title'      => __( 'Menu', 'emcp-tools' ),
 				'icon'       => 'menu',
 				'supports'   => $box_supports,
-				'attributes' => array( 'menuId' => array( 'type' => 'number', 'default' => 0 ) ),
-				'controls'   => array( array( 'key' => 'menuId', 'type' => 'menu', 'label' => __( 'Menu', 'emcp-tools' ) ) ),
+				'attributes' => array(
+					'menuId' => array(
+						'type'    => 'number',
+						'default' => 0,
+					),
+				),
+				'controls'   => array(
+					array(
+						'key'   => 'menuId',
+						'type'  => 'menu',
+						'label' => __( 'Menu', 'emcp-tools' ),
+					),
+				),
 			),
-			'description'   => array(
+			'description'    => array(
 				'title'      => __( 'Description', 'emcp-tools' ),
 				'icon'       => 'text',
 				'supports'   => $text_supports,
-				'attributes' => array( 'length' => array( 'type' => 'number', 'default' => 0 ) ),
-				'controls'   => array( array( 'key' => 'length', 'type' => 'number', 'label' => __( 'Max words (0 = full)', 'emcp-tools' ) ) ),
+				'attributes' => array(
+					'length' => array(
+						'type'    => 'number',
+						'default' => 0,
+					),
+				),
+				'controls'   => array(
+					array(
+						'key'   => 'length',
+						'type'  => 'number',
+						'label' => __( 'Max words (0 = full)', 'emcp-tools' ),
+					),
+				),
 			),
-			'post-content'  => array(
+			'post-content'   => array(
 				'title'      => __( 'Post Content', 'emcp-tools' ),
 				'icon'       => 'media-document',
 				'supports'   => $box_supports,
 				'attributes' => array(),
 				'controls'   => array(),
 			),
-			'archive-loop'  => array(
+			'archive-loop'   => array(
 				'title'      => __( 'Archive Posts', 'emcp-tools' ),
 				'icon'       => 'grid-view',
 				'supports'   => $box_supports,
 				'attributes' => array(
-					'layout'      => array( 'type' => 'string', 'default' => 'grid' ),
-					'columns'     => array( 'type' => 'number', 'default' => 3 ),
-					'showImage'   => array( 'type' => 'boolean', 'default' => true ),
-					'showTitle'   => array( 'type' => 'boolean', 'default' => true ),
-					'showExcerpt' => array( 'type' => 'boolean', 'default' => true ),
-					'showMeta'    => array( 'type' => 'boolean', 'default' => true ),
-					'showMore'    => array( 'type' => 'boolean', 'default' => true ),
-					'moreText'    => array( 'type' => 'string', 'default' => '' ),
-					'pagination'  => array( 'type' => 'boolean', 'default' => true ),
+					'layout'      => array(
+						'type'    => 'string',
+						'default' => 'grid',
+					),
+					'columns'     => array(
+						'type'    => 'number',
+						'default' => 3,
+					),
+					'showImage'   => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showTitle'   => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showExcerpt' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showMeta'    => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'showMore'    => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'moreText'    => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'pagination'  => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
 				),
 				'controls'   => array(
-					array( 'key' => 'layout', 'type' => 'select', 'label' => __( 'Layout', 'emcp-tools' ), 'options' => array( 'grid', 'list' ) ),
-					array( 'key' => 'columns', 'type' => 'number', 'label' => __( 'Columns (grid)', 'emcp-tools' ) ),
-					array( 'key' => 'showImage', 'type' => 'toggle', 'label' => __( 'Featured image', 'emcp-tools' ) ),
-					array( 'key' => 'showTitle', 'type' => 'toggle', 'label' => __( 'Title', 'emcp-tools' ) ),
-					array( 'key' => 'showExcerpt', 'type' => 'toggle', 'label' => __( 'Excerpt', 'emcp-tools' ) ),
-					array( 'key' => 'showMeta', 'type' => 'toggle', 'label' => __( 'Meta (date)', 'emcp-tools' ) ),
-					array( 'key' => 'showMore', 'type' => 'toggle', 'label' => __( 'Read-more link', 'emcp-tools' ) ),
-					array( 'key' => 'moreText', 'type' => 'text', 'label' => __( 'Read-more text', 'emcp-tools' ) ),
-					array( 'key' => 'pagination', 'type' => 'toggle', 'label' => __( 'Pagination', 'emcp-tools' ) ),
+					array(
+						'key'     => 'layout',
+						'type'    => 'select',
+						'label'   => __( 'Layout', 'emcp-tools' ),
+						'options' => array( 'grid', 'list' ),
+					),
+					array(
+						'key'   => 'columns',
+						'type'  => 'number',
+						'label' => __( 'Columns (grid)', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showImage',
+						'type'  => 'toggle',
+						'label' => __( 'Featured image', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showTitle',
+						'type'  => 'toggle',
+						'label' => __( 'Title', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showExcerpt',
+						'type'  => 'toggle',
+						'label' => __( 'Excerpt', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showMeta',
+						'type'  => 'toggle',
+						'label' => __( 'Meta (date)', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'showMore',
+						'type'  => 'toggle',
+						'label' => __( 'Read-more link', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'moreText',
+						'type'  => 'text',
+						'label' => __( 'Read-more text', 'emcp-tools' ),
+					),
+					array(
+						'key'   => 'pagination',
+						'type'  => 'toggle',
+						'label' => __( 'Pagination', 'emcp-tools' ),
+					),
 				),
 			),
-			'loop-grid'     => array(
+			'loop-grid'      => array(
 				'title'      => __( 'Loop Grid', 'emcp-tools' ),
 				'icon'       => 'grid-view',
 				'supports'   => $box_supports,
 				'attributes' => EMCP_Tools_Themer_Loop_Block_Map::attributes( 'loop-grid' ),
 				'controls'   => EMCP_Tools_Themer_Loop_Block_Map::controls( 'loop-grid' ),
 			),
-			'loop-carousel' => array(
+			'loop-carousel'  => array(
 				'title'      => __( 'Loop Carousel', 'emcp-tools' ),
 				'icon'       => 'slides',
 				'supports'   => $box_supports,
@@ -420,14 +738,17 @@ class EMCP_Tools_Themer_Blocks {
 		$pairs = static function ( array $map ): array {
 			$out = array();
 			foreach ( $map as $value => $label ) {
-				$out[] = array( 'value' => (string) $value, 'label' => (string) $label );
+				$out[] = array(
+					'value' => (string) $value,
+					'label' => (string) $label,
+				);
 			}
 			return $out;
 		};
 		$merge = static function ( array $options, string $group, callable $label ) use ( $saved ): array {
 			return EMCP_Tools_Themer_Loop_Widget_Map::merge_saved( $options, (array) ( $saved[ $group ] ?? array() ), $label );
 		};
-		$woo = EMCP_Tools_Themer_Loop_Query::woocommerce_active();
+		$woo   = EMCP_Tools_Themer_Loop_Query::woocommerce_active();
 
 		$sources = array(
 			'posts'   => __( 'Posts', 'emcp-tools' ),
@@ -453,18 +774,87 @@ class EMCP_Tools_Themer_Blocks {
 			'terms'          => $pairs( $merge( EMCP_Tools_Themer_Loop_Options::flat_terms(), 'terms', array( $opts, 'term_label' ) ) ),
 			'authors'        => $pairs( $merge( EMCP_Tools_Themer_Loop_Options::authors(), 'authors', array( $opts, 'author_label' ) ) ),
 			'orderby'        => $pairs( EMCP_Tools_Themer_Loop_Options::orderby( $woo ) ),
-			'order'          => $pairs( array( 'desc' => __( 'Descending', 'emcp-tools' ), 'asc' => __( 'Ascending', 'emcp-tools' ) ) ),
+			'order'          => $pairs(
+				array(
+					'desc' => __( 'Descending', 'emcp-tools' ),
+					'asc'  => __( 'Ascending', 'emcp-tools' ),
+				)
+			),
 			'dates'          => $pairs( EMCP_Tools_Themer_Loop_Options::date_ranges() ),
-			'hover'          => $pairs( array( 'none' => __( 'None', 'emcp-tools' ), 'lift' => __( 'Lift', 'emcp-tools' ), 'zoom' => __( 'Zoom', 'emcp-tools' ), 'shadow' => __( 'Shadow', 'emcp-tools' ) ) ),
-			'animations'     => $pairs( array( 'none' => __( 'None', 'emcp-tools' ), 'fade-up' => __( 'Fade up', 'emcp-tools' ), 'fade-in' => __( 'Fade in', 'emcp-tools' ), 'zoom-in' => __( 'Zoom in', 'emcp-tools' ) ) ),
-			'pagination'     => $pairs( array( 'none' => __( 'None', 'emcp-tools' ), 'numbers' => __( 'Numbers', 'emcp-tools' ), 'prev_next' => __( 'Previous and next', 'emcp-tools' ), 'numbers_prev_next' => __( 'Numbers with previous and next', 'emcp-tools' ), 'load_more' => __( 'Load more button', 'emcp-tools' ), 'infinite' => __( 'Infinite scroll', 'emcp-tools' ) ) ),
-			'heights'        => $pairs( array( 'auto' => __( 'Auto', 'emcp-tools' ), 'equal' => __( 'Equal', 'emcp-tools' ) ) ),
-			'offsets'        => $pairs( array( 'none' => __( 'None', 'emcp-tools' ), 'both' => __( 'Both sides', 'emcp-tools' ), 'left' => __( 'Left', 'emcp-tools' ), 'right' => __( 'Right', 'emcp-tools' ) ) ),
-			'effects'        => $pairs( array( 'slide' => __( 'Slide', 'emcp-tools' ), 'fade' => __( 'Fade', 'emcp-tools' ), 'coverflow' => __( 'Coverflow', 'emcp-tools' ) ) ),
-			'directions'     => $pairs( array( 'ltr' => __( 'Left to right', 'emcp-tools' ), 'rtl' => __( 'Right to left', 'emcp-tools' ) ) ),
-			'arrowPositions' => $pairs( array( 'inside' => __( 'Inside', 'emcp-tools' ), 'outside' => __( 'Outside', 'emcp-tools' ), 'bottom' => __( 'Bottom', 'emcp-tools' ) ) ),
-			'dots'           => $pairs( array( 'none' => __( 'None', 'emcp-tools' ), 'bullets' => __( 'Bullets', 'emcp-tools' ), 'fraction' => __( 'Fraction', 'emcp-tools' ), 'progress' => __( 'Progress bar', 'emcp-tools' ) ) ),
-			'dotPositions'   => $pairs( array( 'inside' => __( 'Inside', 'emcp-tools' ), 'outside' => __( 'Outside', 'emcp-tools' ) ) ),
+			'hover'          => $pairs(
+				array(
+					'none'   => __( 'None', 'emcp-tools' ),
+					'lift'   => __( 'Lift', 'emcp-tools' ),
+					'zoom'   => __( 'Zoom', 'emcp-tools' ),
+					'shadow' => __( 'Shadow', 'emcp-tools' ),
+				)
+			),
+			'animations'     => $pairs(
+				array(
+					'none'    => __( 'None', 'emcp-tools' ),
+					'fade-up' => __( 'Fade up', 'emcp-tools' ),
+					'fade-in' => __( 'Fade in', 'emcp-tools' ),
+					'zoom-in' => __( 'Zoom in', 'emcp-tools' ),
+				)
+			),
+			'pagination'     => $pairs(
+				array(
+					'none'              => __( 'None', 'emcp-tools' ),
+					'numbers'           => __( 'Numbers', 'emcp-tools' ),
+					'prev_next'         => __( 'Previous and next', 'emcp-tools' ),
+					'numbers_prev_next' => __( 'Numbers with previous and next', 'emcp-tools' ),
+					'load_more'         => __( 'Load more button', 'emcp-tools' ),
+					'infinite'          => __( 'Infinite scroll', 'emcp-tools' ),
+				)
+			),
+			'heights'        => $pairs(
+				array(
+					'auto'  => __( 'Auto', 'emcp-tools' ),
+					'equal' => __( 'Equal', 'emcp-tools' ),
+				)
+			),
+			'offsets'        => $pairs(
+				array(
+					'none'  => __( 'None', 'emcp-tools' ),
+					'both'  => __( 'Both sides', 'emcp-tools' ),
+					'left'  => __( 'Left', 'emcp-tools' ),
+					'right' => __( 'Right', 'emcp-tools' ),
+				)
+			),
+			'effects'        => $pairs(
+				array(
+					'slide'     => __( 'Slide', 'emcp-tools' ),
+					'fade'      => __( 'Fade', 'emcp-tools' ),
+					'coverflow' => __( 'Coverflow', 'emcp-tools' ),
+				)
+			),
+			'directions'     => $pairs(
+				array(
+					'ltr' => __( 'Left to right', 'emcp-tools' ),
+					'rtl' => __( 'Right to left', 'emcp-tools' ),
+				)
+			),
+			'arrowPositions' => $pairs(
+				array(
+					'inside'  => __( 'Inside', 'emcp-tools' ),
+					'outside' => __( 'Outside', 'emcp-tools' ),
+					'bottom'  => __( 'Bottom', 'emcp-tools' ),
+				)
+			),
+			'dots'           => $pairs(
+				array(
+					'none'     => __( 'None', 'emcp-tools' ),
+					'bullets'  => __( 'Bullets', 'emcp-tools' ),
+					'fraction' => __( 'Fraction', 'emcp-tools' ),
+					'progress' => __( 'Progress bar', 'emcp-tools' ),
+				)
+			),
+			'dotPositions'   => $pairs(
+				array(
+					'inside'  => __( 'Inside', 'emcp-tools' ),
+					'outside' => __( 'Outside', 'emcp-tools' ),
+				)
+			),
 		);
 	}
 
@@ -497,10 +887,18 @@ class EMCP_Tools_Themer_Blocks {
 	 * @return array<int,array{value:int,label:string}>
 	 */
 	private static function menu_choices(): array {
-		$out   = array( array( 'value' => 0, 'label' => __( 'Auto (first menu)', 'emcp-tools' ) ) );
+		$out   = array(
+			array(
+				'value' => 0,
+				'label' => __( 'Auto (first menu)', 'emcp-tools' ),
+			),
+		);
 		$menus = function_exists( 'wp_get_nav_menus' ) ? wp_get_nav_menus() : array();
 		foreach ( $menus as $menu ) {
-			$out[] = array( 'value' => (int) $menu->term_id, 'label' => $menu->name );
+			$out[] = array(
+				'value' => (int) $menu->term_id,
+				'label' => $menu->name,
+			);
 		}
 		return $out;
 	}

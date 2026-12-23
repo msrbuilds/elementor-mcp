@@ -90,7 +90,7 @@ final class EMCP_Tools_Admin_Tools_Data {
 			}
 			return 'modules' === $id ? 30 : 25;
 		};
-		$ids = array_values( $tab_ids );
+		$ids      = array_values( $tab_ids );
 		usort(
 			$ids,
 			static function ( $a, $b ) use ( $rank, $ids ) {
@@ -121,8 +121,8 @@ final class EMCP_Tools_Admin_Tools_Data {
 			$elementor_category = EMCP_Tools_Admin::is_elementor_category( $category );
 			$tools              = array();
 			foreach ( (array) ( $category['tools'] ?? array() ) as $slug => $tool ) {
-				$available = ! ( $elementor_category && ! $elementor ) && false !== ( $tool['available'] ?? true ) && ! $pro_locked;
-				$tools[]   = array(
+				$available                 = ! ( $elementor_category && ! $elementor ) && false !== ( $tool['available'] ?? true ) && ! $pro_locked;
+				$tools[]                   = array(
 					'slug'            => (string) $slug,
 					'name'            => (string) ( $tool['label'] ?? $slug ),
 					'description'     => (string) ( $tool['description'] ?? '' ),
@@ -137,9 +137,9 @@ final class EMCP_Tools_Admin_Tools_Data {
 			if ( ! $tools ) {
 				continue;
 			}
-			$group             = (string) ( $category['group'] ?? '' );
-			$present[]         = $platform;
-			$categories[]      = array(
+			$group        = (string) ( $category['group'] ?? '' );
+			$present[]    = $platform;
+			$categories[] = array(
 				'id'         => (string) $id,
 				'label'      => (string) ( $category['label'] ?? $id ),
 				'platform'   => $platform,
@@ -218,8 +218,8 @@ final class EMCP_Tools_Admin_Tools_Data {
 		$tools   = array();
 		$enabled = array();
 		foreach ( $candidates as $slug => $info ) {
-			$badges    = $info['destructive'] ? array( 'destructive' ) : ( $info['readonly'] ? array( 'read-only' ) : array() );
-			$tools[]   = array(
+			$badges                    = $info['destructive'] ? array( 'destructive' ) : ( $info['readonly'] ? array( 'read-only' ) : array() );
+			$tools[]                   = array(
 				'slug'            => (string) $slug,
 				'name'            => '' !== $info['label'] ? $info['label'] : (string) $slug,
 				'description'     => $info['description'],

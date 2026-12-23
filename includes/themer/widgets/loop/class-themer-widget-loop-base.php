@@ -463,7 +463,7 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Loop_Base' ) && class_exists( '\E
 					'type'        => \Elementor\Controls_Manager::TEXT,
 					'placeholder' => '2026-01-01',
 					'condition'   => array(
-						'emcp_date'     => 'custom',
+						'emcp_date'    => 'custom',
 						'emcp_source!' => array( 'current', 'manual' ),
 					),
 				)
@@ -475,7 +475,7 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Loop_Base' ) && class_exists( '\E
 					'type'        => \Elementor\Controls_Manager::TEXT,
 					'placeholder' => '2026-12-31',
 					'condition'   => array(
-						'emcp_date'     => 'custom',
+						'emcp_date'    => 'custom',
 						'emcp_source!' => array( 'current', 'manual' ),
 					),
 				)

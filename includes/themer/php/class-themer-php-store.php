@@ -223,7 +223,12 @@ class EMCP_Tools_Themer_PHP_Store {
 		}
 
 		if ( isset( $args['title'] ) && '' !== trim( (string) $args['title'] ) ) {
-			wp_update_post( array( 'ID' => $id, 'post_title' => sanitize_text_field( (string) $args['title'] ) ) );
+			wp_update_post(
+				array(
+					'ID'         => $id,
+					'post_title' => sanitize_text_field( (string) $args['title'] ),
+				)
+			);
 		}
 		$values = array();
 		if ( array_key_exists( 'code', $args ) ) {
@@ -307,10 +312,20 @@ class EMCP_Tools_Themer_PHP_Store {
 	private static function validation_from( array $meta ): array {
 		$raw = $meta[ self::META_VALIDATION ] ?? '';
 		if ( empty( $raw ) ) {
-			return array( 'valid' => true, 'safe' => true, 'parse_error' => '', 'findings' => array() );
+			return array(
+				'valid'       => true,
+				'safe'        => true,
+				'parse_error' => '',
+				'findings'    => array(),
+			);
 		}
 		$data = json_decode( (string) $raw, true );
-		return is_array( $data ) ? $data : array( 'valid' => true, 'safe' => true, 'parse_error' => '', 'findings' => array() );
+		return is_array( $data ) ? $data : array(
+			'valid'       => true,
+			'safe'        => true,
+			'parse_error' => '',
+			'findings'    => array(),
+		);
 	}
 
 	/**
@@ -330,8 +345,8 @@ class EMCP_Tools_Themer_PHP_Store {
 				'no_found_rows'  => true,
 			)
 		);
-		$all = EMCP_Tools_Own_Meta::read( wp_list_pluck( $query->posts, 'ID' ), self::META_KEYS );
-		$out = array();
+		$all   = EMCP_Tools_Own_Meta::read( wp_list_pluck( $query->posts, 'ID' ), self::META_KEYS );
+		$out   = array();
 		foreach ( $query->posts as $post ) {
 			$summary = self::summary( (int) $post->ID, $all[ (int) $post->ID ] ?? array() );
 			if ( is_wp_error( $summary ) ) {
@@ -361,7 +376,10 @@ class EMCP_Tools_Themer_PHP_Store {
 		}
 		self::decompile( $id );
 		wp_delete_post( $id, true );
-		return array( 'success' => true, 'template_id' => $id );
+		return array(
+			'success'     => true,
+			'template_id' => $id,
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -508,7 +526,7 @@ class EMCP_Tools_Themer_PHP_Store {
 	 * Rebuild the manifest: one entry per compiled (hash-present) template.
 	 */
 	public static function rebuild_manifest(): void {
-		$query = new WP_Query(
+		$query   = new WP_Query(
 			array(
 				'post_type'      => self::POST_TYPE,
 				'post_status'    => 'draft',

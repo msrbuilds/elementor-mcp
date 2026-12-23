@@ -49,7 +49,7 @@ class EMCP_Tools_Themer_Loop_Renderer {
 				continue;
 			}
 			$out[] = self::render_item( $template_id, $post, $i, $opts );
-			$i++;
+			++$i;
 		}
 		return $out;
 	}
@@ -121,9 +121,9 @@ class EMCP_Tools_Themer_Loop_Renderer {
 		 * @param int      $post_id The card's post.
 		 * @param array    $config  The loop config.
 		 */
-		$classes  = (array) apply_filters( 'emcp_themer_loop_item_classes', $classes, $abs, $post_id, $config );
-		$tag_opt  = (string) ( $opts['tag'] ?? 'div' );
-		$tag      = in_array( $tag_opt, self::TAGS, true ) ? $tag_opt : 'div';
+		$classes = (array) apply_filters( 'emcp_themer_loop_item_classes', $classes, $abs, $post_id, $config );
+		$tag_opt = (string) ( $opts['tag'] ?? 'div' );
+		$tag     = in_array( $tag_opt, self::TAGS, true ) ? $tag_opt : 'div';
 
 		// snapshot() only reads globals, so it cannot throw and is safe to run
 		// before the try. push() runs first inside the try, before apply():

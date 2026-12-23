@@ -201,7 +201,14 @@ final class EMCP_Tools_Admin_Connection_Data {
 	public function status(): array {
 		return array(
 			'adapter'       => class_exists( 'EMCP_Tools_Adapter_Bootstrap' ) ? EMCP_Tools_Adapter_Bootstrap::source() : 'none',
-			'adapterCopy'   => class_exists( 'EMCP_Tools_Adapter_Bootstrap' ) && method_exists( 'EMCP_Tools_Adapter_Bootstrap', 'core_source' ) ? array_intersect_key( EMCP_Tools_Adapter_Bootstrap::core_source(), array( 'plugin' => 1, 'version' => 1, 'ours' => 1 ) ) : null,
+			'adapterCopy'   => class_exists( 'EMCP_Tools_Adapter_Bootstrap' ) && method_exists( 'EMCP_Tools_Adapter_Bootstrap', 'core_source' ) ? array_intersect_key(
+				EMCP_Tools_Adapter_Bootstrap::core_source(),
+				array(
+					'plugin'  => 1,
+					'version' => 1,
+					'ours'    => 1,
+				)
+			) : null,
 			'adapterAction' => self::adapter_action(),
 			'abilitiesApi'  => function_exists( 'wp_register_ability' ),
 			'serverEnabled' => '1' === (string) get_option( 'emcp_tools_server_enabled', '1' ),
@@ -295,14 +302,29 @@ final class EMCP_Tools_Admin_Connection_Data {
 			);
 		}
 		$users = array();
-		foreach ( get_users( array( 'role' => 'administrator', 'orderby' => 'display_name', 'order' => 'ASC' ) ) as $u ) {
+		foreach ( get_users(
+			array(
+				'role'    => 'administrator',
+				'orderby' => 'display_name',
+				'order'   => 'ASC',
+			)
+		) as $u ) {
 			if ( current_user_can( 'edit_user', $u->ID ) ) {
-				$users[] = array( 'id' => (int) $u->ID, 'login' => (string) $u->user_login, 'name' => (string) $u->display_name );
+				$users[] = array(
+					'id'    => (int) $u->ID,
+					'login' => (string) $u->user_login,
+					'name'  => (string) $u->display_name,
+				);
 			}
 		}
-		$me = get_current_user_id();
+		$me    = get_current_user_id();
 		$actor = wp_get_current_user();
-		usort( $users, static function ( $a, $b ) use ( $me ) { return ( $b['id'] === $me ) <=> ( $a['id'] === $me ); } );
+		usort(
+			$users,
+			static function ( $a, $b ) use ( $me ) {
+				return ( $b['id'] === $me ) <=> ( $a['id'] === $me );
+			}
+		);
 
 		return array(
 			'endpoint'        => EMCP_Tools_Site_Context::mcp_endpoint(),
@@ -317,7 +339,11 @@ final class EMCP_Tools_Admin_Connection_Data {
 			),
 			'users'           => $users,
 			'currentUserId'   => $me,
-			'management'      => array( 'id' => (int) $me, 'login' => (string) $actor->user_login, 'url' => admin_url( 'admin.php?page=emcp-tools-management' ) ),
+			'management'      => array(
+				'id'    => (int) $me,
+				'login' => (string) $actor->user_login,
+				'url'   => admin_url( 'admin.php?page=emcp-tools-management' ),
+			),
 			'status'          => $this->status(),
 			'oauth'           => $this->oauth(),
 			'apps'            => $this->apps(),
@@ -350,19 +376,19 @@ final class EMCP_Tools_Admin_Connection_Data {
 		return array_merge(
 			self::cloud_account( EMCP_Tools_Cloud::get_connection(), (string) $status['base_url'] ),
 			array(
-				'connected'     => (bool) $status['connected'],
-				'healthy'       => (bool) $status['healthy'],
-				'baseUrl'       => (string) $status['base_url'],
-				'gateway'       => class_exists( 'EMCP_Tools_Gateway_Credential' ) && (bool) get_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG, 0 ),
-				'connectAction' => EMCP_Tools_Cloud_Connect::ACTION_CONNECT,
-				'connectNonce'  => wp_create_nonce( EMCP_Tools_Cloud_Connect::ACTION_CONNECT ),
+				'connected'        => (bool) $status['connected'],
+				'healthy'          => (bool) $status['healthy'],
+				'baseUrl'          => (string) $status['base_url'],
+				'gateway'          => class_exists( 'EMCP_Tools_Gateway_Credential' ) && (bool) get_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG, 0 ),
+				'connectAction'    => EMCP_Tools_Cloud_Connect::ACTION_CONNECT,
+				'connectNonce'     => wp_create_nonce( EMCP_Tools_Cloud_Connect::ACTION_CONNECT ),
 				'identityConflict' => EMCP_Tools_Cloud::identity_conflict(),
-				'separateAction' => EMCP_Tools_Cloud_Connect::ACTION_SEPARATE,
-				'separateNonce' => wp_create_nonce( EMCP_Tools_Cloud_Connect::ACTION_SEPARATE ),
-				'disconnectUrl' => EMCP_Tools_Cloud_Connect::disconnect_url(),
-				'reissueUrl'    => EMCP_Tools_Cloud_Connect::reissue_url(),
-				'gatewayOffUrl' => EMCP_Tools_Cloud_Connect::disable_gateway_url(),
-				'sync'          => $sync,
+				'separateAction'   => EMCP_Tools_Cloud_Connect::ACTION_SEPARATE,
+				'separateNonce'    => wp_create_nonce( EMCP_Tools_Cloud_Connect::ACTION_SEPARATE ),
+				'disconnectUrl'    => EMCP_Tools_Cloud_Connect::disconnect_url(),
+				'reissueUrl'       => EMCP_Tools_Cloud_Connect::reissue_url(),
+				'gatewayOffUrl'    => EMCP_Tools_Cloud_Connect::disable_gateway_url(),
+				'sync'             => $sync,
 			)
 		);
 	}

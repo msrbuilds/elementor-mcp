@@ -35,12 +35,30 @@ class EMCP_Tools_Themer_Theme_Adapters {
 		return apply_filters(
 			'emcp_themer_theme_adapters',
 			array(
-				'astra'           => array( 'header' => 'astra_header', 'footer' => 'astra_footer' ),
-				'generatepress'   => array( 'header' => 'generate_header', 'footer' => 'generate_footer' ),
-				'kadence'         => array( 'header' => 'kadence_header', 'footer' => 'kadence_footer' ),
-				'oceanwp'         => array( 'header' => 'ocean_header', 'footer' => 'ocean_footer' ),
-				'blocksy'         => array( 'header' => 'blocksy:header', 'footer' => 'blocksy:footer' ),
-				'neve'            => array( 'header' => 'neve_after_header_wrapper_hook', 'footer' => 'neve_before_footer_hook' ),
+				'astra'           => array(
+					'header' => 'astra_header',
+					'footer' => 'astra_footer',
+				),
+				'generatepress'   => array(
+					'header' => 'generate_header',
+					'footer' => 'generate_footer',
+				),
+				'kadence'         => array(
+					'header' => 'kadence_header',
+					'footer' => 'kadence_footer',
+				),
+				'oceanwp'         => array(
+					'header' => 'ocean_header',
+					'footer' => 'ocean_footer',
+				),
+				'blocksy'         => array(
+					'header' => 'blocksy:header',
+					'footer' => 'blocksy:footer',
+				),
+				'neve'            => array(
+					'header' => 'neve_after_header_wrapper_hook',
+					'footer' => 'neve_before_footer_hook',
+				),
 				// Hello has no header/footer action hooks. Its templates consult this
 				// filter at the exact point where each native part would be printed.
 				'hello-elementor' => array( 'strategy' => 'hello-location-filter' ),

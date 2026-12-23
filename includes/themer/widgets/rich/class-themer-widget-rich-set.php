@@ -54,7 +54,14 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Author_Box' ) ) {
 					'label'     => __( 'Name tag', 'emcp-tools' ),
 					'type'      => \Elementor\Controls_Manager::SELECT,
 					'default'   => 'h4',
-					'options'   => array( 'h2' => 'H2', 'h3' => 'H3', 'h4' => 'H4', 'h5' => 'H5', 'div' => 'div', 'span' => 'span' ),
+					'options'   => array(
+						'h2'   => 'H2',
+						'h3'   => 'H3',
+						'h4'   => 'H4',
+						'h5'   => 'H5',
+						'div'  => 'div',
+						'span' => 'span',
+					),
 					'condition' => array( 'show_name' => 'yes' ),
 				)
 			);
@@ -79,9 +86,18 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Author_Box' ) ) {
 					'label'   => __( 'Alignment', 'emcp-tools' ),
 					'type'    => \Elementor\Controls_Manager::CHOOSE,
 					'options' => array(
-						'left'   => array( 'title' => __( 'Left', 'emcp-tools' ), 'icon' => 'eicon-text-align-left' ),
-						'center' => array( 'title' => __( 'Center', 'emcp-tools' ), 'icon' => 'eicon-text-align-center' ),
-						'right'  => array( 'title' => __( 'Right', 'emcp-tools' ), 'icon' => 'eicon-text-align-right' ),
+						'left'   => array(
+							'title' => __( 'Left', 'emcp-tools' ),
+							'icon'  => 'eicon-text-align-left',
+						),
+						'center' => array(
+							'title' => __( 'Center', 'emcp-tools' ),
+							'icon'  => 'eicon-text-align-center',
+						),
+						'right'  => array(
+							'title' => __( 'Right', 'emcp-tools' ),
+							'icon'  => 'eicon-text-align-right',
+						),
 					),
 				)
 			);
@@ -113,10 +129,10 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Post_Navigation' ) ) {
 			$this->add_control(
 				'prev_label',
 				array(
-					'label'       => __( 'Previous label', 'emcp-tools' ),
-					'type'        => \Elementor\Controls_Manager::TEXT,
-					'default'     => __( 'Previous', 'emcp-tools' ),
-					'condition'   => array( 'show_label' => 'yes' ),
+					'label'     => __( 'Previous label', 'emcp-tools' ),
+					'type'      => \Elementor\Controls_Manager::TEXT,
+					'default'   => __( 'Previous', 'emcp-tools' ),
+					'condition' => array( 'show_label' => 'yes' ),
 				)
 			);
 			$this->add_control(
@@ -206,7 +222,10 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Search_Form' ) ) {
 					'label'   => __( 'Button', 'emcp-tools' ),
 					'type'    => \Elementor\Controls_Manager::SELECT,
 					'default' => 'icon',
-					'options' => array( 'icon' => __( 'Icon', 'emcp-tools' ), 'text' => __( 'Text', 'emcp-tools' ) ),
+					'options' => array(
+						'icon' => __( 'Icon', 'emcp-tools' ),
+						'text' => __( 'Text', 'emcp-tools' ),
+					),
 				)
 			);
 			$this->add_control(
@@ -368,7 +387,10 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Post_Info' ) ) {
 					'label'   => __( 'Layout', 'emcp-tools' ),
 					'type'    => \Elementor\Controls_Manager::SELECT,
 					'default' => 'inline',
-					'options' => array( 'inline' => __( 'Inline', 'emcp-tools' ), 'stacked' => __( 'Stacked', 'emcp-tools' ) ),
+					'options' => array(
+						'inline'  => __( 'Inline', 'emcp-tools' ),
+						'stacked' => __( 'Stacked', 'emcp-tools' ),
+					),
 				)
 			);
 			$this->emcp_toggle( 'link_author', __( 'Link the author', 'emcp-tools' ), '' );
@@ -401,7 +423,10 @@ if ( ! class_exists( 'EMCP_Tools_Themer_Widget_Archive_Posts' ) ) {
 					'label'   => __( 'Layout', 'emcp-tools' ),
 					'type'    => \Elementor\Controls_Manager::SELECT,
 					'default' => 'grid',
-					'options' => array( 'grid' => __( 'Grid', 'emcp-tools' ), 'list' => __( 'List', 'emcp-tools' ) ),
+					'options' => array(
+						'grid' => __( 'Grid', 'emcp-tools' ),
+						'list' => __( 'List', 'emcp-tools' ),
+					),
 				)
 			);
 			$this->add_responsive_control(

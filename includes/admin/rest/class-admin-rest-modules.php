@@ -23,8 +23,16 @@ final class EMCP_Tools_Admin_REST_Modules extends EMCP_Tools_Admin_REST_Controll
 					'methods'  => 'POST',
 					'callback' => array( $this, 'save' ),
 					'args'     => array(
-						'activate'   => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
-						'deactivate' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
+						'activate'   => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
+						'deactivate' => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
 					),
 				),
 			)
@@ -39,7 +47,12 @@ final class EMCP_Tools_Admin_REST_Modules extends EMCP_Tools_Admin_REST_Controll
 				array(
 					'methods'  => 'POST',
 					'callback' => array( $this, 'save_settings' ),
-					'args'     => array( 'values' => array( 'type' => 'object', 'default' => array() ) ),
+					'args'     => array(
+						'values' => array(
+							'type'    => 'object',
+							'default' => array(),
+						),
+					),
 				),
 			)
 		);
@@ -48,7 +61,12 @@ final class EMCP_Tools_Admin_REST_Modules extends EMCP_Tools_Admin_REST_Controll
 			array(
 				'methods'  => 'POST',
 				'callback' => array( $this, 'bulk' ),
-				'args'     => array( 'batch' => array( 'type' => 'integer', 'default' => 10 ) ),
+				'args'     => array(
+					'batch' => array(
+						'type'    => 'integer',
+						'default' => 10,
+					),
+				),
 			)
 		);
 		$this->route(
@@ -88,8 +106,23 @@ final class EMCP_Tools_Admin_REST_Modules extends EMCP_Tools_Admin_REST_Controll
 			return array_values( array_map( 'sanitize_key', array_map( 'strval', array_filter( (array) $list, 'is_scalar' ) ) ) );
 		};
 		$modules   = EMCP_Tools_Modules_Registry::instance()->all();
-		$known     = array_map( static function ( $m ) { return $m->id(); }, $modules );
-		$available = array_map( static function ( $m ) { return $m->id(); }, array_filter( $modules, static function ( $m ) { return $m->is_available(); } ) );
+		$known     = array_map(
+			static function ( $m ) {
+				return $m->id();
+			},
+			$modules
+		);
+		$available = array_map(
+			static function ( $m ) {
+				return $m->id();
+			},
+			array_filter(
+				$modules,
+				static function ( $m ) {
+					return $m->is_available();
+				}
+			)
+		);
 		$result    = EMCP_Tools_Admin_Modules_Data::apply(
 			(array) get_option( EMCP_Tools_Module::OPTION_ACTIVE, array() ),
 			$ids( $request->get_param( 'activate' ) ),

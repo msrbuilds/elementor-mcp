@@ -94,7 +94,11 @@ class EMCP_Tools_Themer_Index {
 			}
 			$raw       = get_post_meta( $id, self::META_CONDITIONS, true );
 			$cond      = is_array( $raw ) ? $raw : ( is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : array() );
-			$records[] = array( 'id' => $id, 'type' => $type, 'conditions' => is_array( $cond ) ? $cond : array() );
+			$records[] = array(
+				'id'         => $id,
+				'type'       => $type,
+				'conditions' => is_array( $cond ) ? $cond : array(),
+			);
 		}
 
 		$index = self::build( $records );

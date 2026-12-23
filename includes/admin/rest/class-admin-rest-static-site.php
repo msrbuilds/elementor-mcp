@@ -12,17 +12,83 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Admin_REST_Static_Site extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {
-		$this->route( 'static-site/settings', array( 'methods' => 'POST', 'callback' => array( $this, 'save_settings' ) ) );
-		$this->route( 'static-site/pages', array( 'methods' => 'GET', 'callback' => array( $this, 'pages' ) ) );
-		$this->route( 'static-site/build/step', array( 'methods' => 'POST', 'callback' => array( $this, 'step' ) ) );
-		$this->route( 'static-site/build/continue', array( 'methods' => 'POST', 'callback' => array( $this, 'takeover' ) ) );
-		$this->route( 'static-site/build/resolve', array( 'methods' => 'POST', 'callback' => array( $this, 'resolve' ) ) );
-		$this->route( 'static-site/build/cancel', array( 'methods' => 'POST', 'callback' => array( $this, 'cancel' ) ) );
-		$this->route( 'static-site/build', array( 'methods' => 'POST', 'callback' => array( $this, 'build' ) ) );
-		$this->route( 'static-site/serve/check', array( 'methods' => 'POST', 'callback' => array( $this, 'serve_check' ) ) );
-		$this->route( 'static-site/serve/purge', array( 'methods' => 'POST', 'callback' => array( $this, 'purge' ) ) );
-		$this->route( 'static-site/download/(?P<generation>[a-f0-9-]{36})', array( 'methods' => 'GET', 'callback' => array( $this, 'download' ) ) );
-		$this->route( 'static-site', array( 'methods' => 'GET', 'callback' => array( $this, 'get' ) ) );
+		$this->route(
+			'static-site/settings',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'save_settings' ),
+			)
+		);
+		$this->route(
+			'static-site/pages',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'pages' ),
+			)
+		);
+		$this->route(
+			'static-site/build/step',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'step' ),
+			)
+		);
+		$this->route(
+			'static-site/build/continue',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'takeover' ),
+			)
+		);
+		$this->route(
+			'static-site/build/resolve',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'resolve' ),
+			)
+		);
+		$this->route(
+			'static-site/build/cancel',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'cancel' ),
+			)
+		);
+		$this->route(
+			'static-site/build',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'build' ),
+			)
+		);
+		$this->route(
+			'static-site/serve/check',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'serve_check' ),
+			)
+		);
+		$this->route(
+			'static-site/serve/purge',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'purge' ),
+			)
+		);
+		$this->route(
+			'static-site/download/(?P<generation>[a-f0-9-]{36})',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'download' ),
+			)
+		);
+		$this->route(
+			'static-site',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'get' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {
@@ -65,11 +131,26 @@ final class EMCP_Tools_Admin_REST_Static_Site extends EMCP_Tools_Admin_REST_Cont
 			return rest_ensure_response( array( 'results' => array() ) );
 		}
 		$types = get_post_types( array( 'public' => true ), 'objects' );
-		$query = new WP_Query( array( 's' => $q, 'post_type' => array_keys( $types ), 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => 20, 'fields' => 'ids', 'no_found_rows' => true ) );
+		$query = new WP_Query(
+			array(
+				's'              => $q,
+				'post_type'      => array_keys( $types ),
+				'post_status'    => 'publish',
+				'has_password'   => false,
+				'posts_per_page' => 20,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
 		$out   = array();
 		foreach ( $query->posts as $id ) {
 			$post  = get_post( $id );
-			$out[] = array( 'id' => (int) $id, 'title' => EMCP_Tools_Static_Site_Module::plain_title( get_the_title( $id ) ), 'url' => (string) get_permalink( $id ), 'type' => isset( $types[ $post->post_type ] ) ? $types[ $post->post_type ]->labels->singular_name : $post->post_type );
+			$out[] = array(
+				'id'    => (int) $id,
+				'title' => EMCP_Tools_Static_Site_Module::plain_title( get_the_title( $id ) ),
+				'url'   => (string) get_permalink( $id ),
+				'type'  => isset( $types[ $post->post_type ] ) ? $types[ $post->post_type ]->labels->singular_name : $post->post_type,
+			);
 		}
 		return rest_ensure_response( array( 'results' => $out ) );
 	}

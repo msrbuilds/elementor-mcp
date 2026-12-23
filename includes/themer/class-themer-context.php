@@ -44,7 +44,7 @@ class EMCP_Tools_Themer_Context {
 			'queried_term_id'      => 0,
 			'term_ids'             => array(),
 		);
-		$ctx = array_merge( $defaults, array_intersect_key( $parts, $defaults ) );
+		$ctx      = array_merge( $defaults, array_intersect_key( $parts, $defaults ) );
 
 		// Cast scalars.
 		foreach ( array( 'post_id', 'author_id', 'queried_term_id' ) as $int_key ) {

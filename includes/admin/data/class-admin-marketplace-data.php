@@ -19,7 +19,7 @@ final class EMCP_Tools_Admin_Marketplace_Data {
 	const ERROR_TTL = 60;
 	/** Set for ERROR_TTL after any Cloud failure, whatever the query, so typing through an outage makes no requests. */
 	const DOWN_KEY = 'emcp_tools_mk_down';
-	const TYPES     = array( 'block', 'widget', 'snippet', 'template' );
+	const TYPES    = array( 'block', 'widget', 'snippet', 'template' );
 
 	private static function connected(): bool {
 		return class_exists( 'EMCP_Tools_Cloud' ) && EMCP_Tools_Cloud::is_connected();
@@ -62,13 +62,21 @@ final class EMCP_Tools_Admin_Marketplace_Data {
 		}
 		$down = get_transient( self::DOWN_KEY );
 		if ( is_string( $down ) && '' !== $down ) {
-			return array( 'rows' => array(), 'categories' => array(), 'error' => $down );
+			return array(
+				'rows'       => array(),
+				'categories' => array(),
+				'error'      => $down,
+			);
 		}
 		$res = EMCP_Tools_Cloud_Sync::marketplace_list( $remote );
 		if ( is_wp_error( $res ) ) {
 			$message = $res->get_error_message();
 			set_transient( self::DOWN_KEY, '' !== $message ? $message : __( 'EMCP Cloud did not answer.', 'emcp-tools' ), self::ERROR_TTL );
-			return array( 'rows' => array(), 'categories' => array(), 'error' => $message );
+			return array(
+				'rows'       => array(),
+				'categories' => array(),
+				'error'      => $message,
+			);
 		}
 		delete_transient( self::DOWN_KEY );
 		$out = array(

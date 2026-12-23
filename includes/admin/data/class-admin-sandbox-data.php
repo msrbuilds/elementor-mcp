@@ -16,8 +16,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class EMCP_Tools_Admin_Sandbox_Data {
 
-	const TYPES      = array( 'widgets' => 'widget', 'blocks' => 'block', 'snippets' => 'snippet' );
-	const POST_TYPES = array( 'widget' => 'emcp_widget', 'block' => 'emcp_block', 'snippet' => 'emcp_php_snippet' );
+	const TYPES      = array(
+		'widgets'  => 'widget',
+		'blocks'   => 'block',
+		'snippets' => 'snippet',
+	);
+	const POST_TYPES = array(
+		'widget'  => 'emcp_widget',
+		'block'   => 'emcp_block',
+		'snippet' => 'emcp_php_snippet',
+	);
 	const MAX_ROWS   = 500;
 	const REVIEW_MAX = 20;
 	const PAGE       = 'emcp-tools-widgets';
@@ -210,25 +218,43 @@ final class EMCP_Tools_Admin_Sandbox_Data {
 	 */
 	private static function review( string $kind, int $id, array $s ): array {
 		if ( '' !== (string) ( $s['last_error'] ?? '' ) ) {
-			return array( 'level' => 'error', 'text' => __( 'Switched off after an error', 'emcp-tools' ) );
+			return array(
+				'level' => 'error',
+				'text'  => __( 'Switched off after an error', 'emcp-tools' ),
+			);
 		}
 		if ( 'snippet' !== $kind ) {
-			return array( 'level' => 'none', 'text' => __( 'Nothing flagged', 'emcp-tools' ) );
+			return array(
+				'level' => 'none',
+				'text'  => __( 'Nothing flagged', 'emcp-tools' ),
+			);
 		}
 		$sum = EMCP_Tools_PHP_Snippet_Validator::summary( EMCP_Tools_PHP_Snippet_Store::get_validation( $id ) );
 		$c   = $sum['counts'];
 		if ( $sum['blocked'] ) {
-			return array( 'level' => 'critical', 'text' => (string) $sum['headline'] );
+			return array(
+				'level' => 'critical',
+				'text'  => (string) $sum['headline'],
+			);
 		}
 		if ( $c['warning'] > 0 ) {
-			/* translators: %d: number of findings worth reading. */
-			return array( 'level' => 'warning', 'text' => sprintf( _n( '%d thing worth reading', '%d things worth reading', $c['warning'], 'emcp-tools' ), $c['warning'] ) );
+			return array(
+				'level' => 'warning',
+				/* translators: %d: number of findings worth reading. */
+				'text'  => sprintf( _n( '%d thing worth reading', '%d things worth reading', $c['warning'], 'emcp-tools' ), $c['warning'] ),
+			);
 		}
 		if ( $c['notice'] > 0 ) {
-			/* translators: %d: number of ordinary notes. */
-			return array( 'level' => 'notice', 'text' => sprintf( _n( '%d ordinary note', '%d ordinary notes', $c['notice'], 'emcp-tools' ), $c['notice'] ) );
+			return array(
+				'level' => 'notice',
+				/* translators: %d: number of ordinary notes. */
+				'text'  => sprintf( _n( '%d ordinary note', '%d ordinary notes', $c['notice'], 'emcp-tools' ), $c['notice'] ),
+			);
 		}
-		return array( 'level' => 'none', 'text' => __( 'Nothing flagged', 'emcp-tools' ) );
+		return array(
+			'level' => 'none',
+			'text'  => __( 'Nothing flagged', 'emcp-tools' ),
+		);
 	}
 
 	/**

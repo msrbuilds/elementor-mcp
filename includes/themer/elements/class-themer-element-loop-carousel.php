@@ -251,7 +251,13 @@ class EMCP_Tools_Themer_Element_Loop_Carousel extends EMCP_Tools_Themer_Element_
 			$o['fadeEffect'] = array( 'crossFade' => true );
 		}
 		if ( 'coverflow' === $effect ) {
-			$o['coverflowEffect'] = array( 'rotate' => 30, 'stretch' => 0, 'depth' => 100, 'modifier' => 1, 'slideShadows' => false );
+			$o['coverflowEffect'] = array(
+				'rotate'       => 30,
+				'stretch'      => 0,
+				'depth'        => 100,
+				'modifier'     => 1,
+				'slideShadows' => false,
+			);
 		}
 		if ( self::truthy( $args['keyboard'] ) ) {
 			$o['keyboard'] = array( 'enabled' => true );
@@ -261,7 +267,10 @@ class EMCP_Tools_Themer_Element_Loop_Carousel extends EMCP_Tools_Themer_Element_
 		}
 		$dots = (string) $args['dots'];
 		if ( in_array( $dots, self::DOTS, true ) && 'none' !== $dots ) {
-			$o['pagination'] = array( 'type' => 'progress' === $dots ? 'progressbar' : $dots, 'clickable' => true );
+			$o['pagination'] = array(
+				'type'      => 'progress' === $dots ? 'progressbar' : $dots,
+				'clickable' => true,
+			);
 		}
 		if ( self::truthy( $args['arrows'] ) ) {
 			$o['navigation'] = true; // the script wires the element's own buttons.
@@ -308,14 +317,52 @@ class EMCP_Tools_Themer_Element_Loop_Carousel extends EMCP_Tools_Themer_Element_
 			return $default;
 		}
 		$allowed = array(
-			'svg'      => array( 'viewbox' => true, 'width' => true, 'height' => true, 'xmlns' => true, 'fill' => true, 'stroke' => true, 'aria-hidden' => true, 'focusable' => true, 'class' => true ),
-			'path'     => array( 'd' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true ),
-			'polyline' => array( 'points' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true ),
-			'line'     => array( 'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'stroke' => true, 'stroke-width' => true ),
-			'circle'   => array( 'cx' => true, 'cy' => true, 'r' => true, 'fill' => true, 'stroke' => true ),
-			'g'        => array( 'fill' => true, 'stroke' => true ),
+			'svg'      => array(
+				'viewbox'     => true,
+				'width'       => true,
+				'height'      => true,
+				'xmlns'       => true,
+				'fill'        => true,
+				'stroke'      => true,
+				'aria-hidden' => true,
+				'focusable'   => true,
+				'class'       => true,
+			),
+			'path'     => array(
+				'd'               => true,
+				'fill'            => true,
+				'stroke'          => true,
+				'stroke-width'    => true,
+				'stroke-linecap'  => true,
+				'stroke-linejoin' => true,
+			),
+			'polyline' => array(
+				'points'       => true,
+				'fill'         => true,
+				'stroke'       => true,
+				'stroke-width' => true,
+			),
+			'line'     => array(
+				'x1'           => true,
+				'y1'           => true,
+				'x2'           => true,
+				'y2'           => true,
+				'stroke'       => true,
+				'stroke-width' => true,
+			),
+			'circle'   => array(
+				'cx'     => true,
+				'cy'     => true,
+				'r'      => true,
+				'fill'   => true,
+				'stroke' => true,
+			),
+			'g'        => array(
+				'fill'   => true,
+				'stroke' => true,
+			),
 		);
-		$clean = wp_kses( $svg, $allowed );
+		$clean   = wp_kses( $svg, $allowed );
 		return '' !== trim( $clean ) ? $clean : $default;
 	}
 }

@@ -354,10 +354,13 @@ final class EMCP_Tools_Adapter_Attention extends EMCP_Tools_Attention_Base {
 	}
 
 	public function item(): array {
-		$b   = (array) $this->banner();
-		$url = EMCP_Tools_Adapter_Installer::can( (string) $this->status()['state'] ) ? EMCP_Tools_Adapter_Installer::action_url() : self_admin_url( 'plugin-install.php?s=mcp-adapter&tab=search&type=term' );
+		$b        = (array) $this->banner();
+		$url      = EMCP_Tools_Adapter_Installer::can( (string) $this->status()['state'] ) ? EMCP_Tools_Adapter_Installer::action_url() : self_admin_url( 'plugin-install.php?s=mcp-adapter&tab=search&type=term' );
 		$type     = (string) ( $b['type'] ?? 'info' );
-		$severity = array( 'error' => 'danger', 'warning' => 'warning' )[ $type ] ?? 'info';
+		$severity = array(
+			'error'   => 'danger',
+			'warning' => 'warning',
+		)[ $type ] ?? 'info';
 		$title    = 'error' === $type ? __( 'MCP Adapter is needed', 'emcp-tools' ) : __( 'Install the official MCP Adapter', 'emcp-tools' );
 		return $this->make( $severity, 'plug', $title, (string) ( $b['message'] ?? '' ), (string) ( $b['button'] ?? '' ), $url );
 	}

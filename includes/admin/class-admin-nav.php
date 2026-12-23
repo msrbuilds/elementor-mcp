@@ -119,26 +119,106 @@ final class EMCP_Tools_Admin_Nav {
 	 */
 	public static function definitions(): array {
 		return array(
-			'dashboard'     => array( 'label' => __( 'Dashboard', 'emcp-tools' ), 'group' => 'overview', 'icon' => 'layout-dashboard' ),
-			'connection'    => array( 'label' => __( 'Connection', 'emcp-tools' ), 'group' => 'setup', 'icon' => 'plug' ),
-			'tools'         => array( 'label' => __( 'Tools', 'emcp-tools' ), 'group' => 'setup', 'icon' => 'wrench' ),
-			'modules'       => array( 'label' => __( 'Modules', 'emcp-tools' ), 'group' => 'setup', 'icon' => 'blocks' ),
-			'page-builders' => array( 'label' => __( 'Page Builders', 'emcp-tools' ), 'group' => 'setup', 'icon' => 'layout-template' ),
-			'management'    => array( 'label' => __( 'Management access', 'emcp-tools' ), 'group' => 'setup', 'icon' => 'lock' ),
-			'ai-chat'       => array( 'label' => __( 'AI Chat', 'emcp-tools' ), 'group' => 'build', 'icon' => 'message-square' ),
-			'context'       => array( 'label' => __( 'Context', 'emcp-tools' ), 'group' => 'build', 'icon' => 'info' ),
-			'prompts'       => array( 'label' => __( 'Prompts', 'emcp-tools' ), 'group' => 'build', 'icon' => 'lightbulb' ),
-			'skills'        => array( 'label' => __( 'Skills', 'emcp-tools' ), 'group' => 'build', 'icon' => 'sparkles' ),
-			'memory'        => array( 'label' => __( 'Memory', 'emcp-tools' ), 'group' => 'build', 'icon' => 'brain' ),
-			'widgets'       => array( 'label' => __( 'Sandbox', 'emcp-tools' ), 'group' => 'build', 'icon' => 'code' ),
-			'static-site'   => array( 'label' => __( 'Static Site', 'emcp-tools' ), 'group' => 'build', 'icon' => 'archive' ),
-			'templates'     => array( 'label' => __( 'Templates', 'emcp-tools' ), 'group' => 'library', 'icon' => 'layout-grid' ),
-			'brand-kits'    => array( 'label' => __( 'Brand Kits', 'emcp-tools' ), 'group' => 'library', 'icon' => 'palette' ),
-			'marketplace'   => array( 'label' => __( 'Marketplace', 'emcp-tools' ), 'group' => 'library', 'icon' => 'store' ),
-			'history'       => array( 'label' => __( 'History', 'emcp-tools' ), 'group' => 'safety', 'icon' => 'history' ),
-			'migrate'       => array( 'label' => __( 'Backup & Migrate', 'emcp-tools' ), 'group' => 'safety', 'icon' => 'database-backup' ),
-			'redirects'     => array( 'label' => __( 'Redirects', 'emcp-tools' ), 'group' => 'safety', 'icon' => 'shuffle' ),
-			'mcp-log'       => array( 'label' => __( 'MCP Log', 'emcp-tools' ), 'group' => 'safety', 'icon' => 'scroll-text' ),
+			'dashboard'     => array(
+				'label' => __( 'Dashboard', 'emcp-tools' ),
+				'group' => 'overview',
+				'icon'  => 'layout-dashboard',
+			),
+			'connection'    => array(
+				'label' => __( 'Connection', 'emcp-tools' ),
+				'group' => 'setup',
+				'icon'  => 'plug',
+			),
+			'tools'         => array(
+				'label' => __( 'Tools', 'emcp-tools' ),
+				'group' => 'setup',
+				'icon'  => 'wrench',
+			),
+			'modules'       => array(
+				'label' => __( 'Modules', 'emcp-tools' ),
+				'group' => 'setup',
+				'icon'  => 'blocks',
+			),
+			'page-builders' => array(
+				'label' => __( 'Page Builders', 'emcp-tools' ),
+				'group' => 'setup',
+				'icon'  => 'layout-template',
+			),
+			'management'    => array(
+				'label' => __( 'Management access', 'emcp-tools' ),
+				'group' => 'setup',
+				'icon'  => 'lock',
+			),
+			'ai-chat'       => array(
+				'label' => __( 'AI Chat', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'message-square',
+			),
+			'context'       => array(
+				'label' => __( 'Context', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'info',
+			),
+			'prompts'       => array(
+				'label' => __( 'Prompts', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'lightbulb',
+			),
+			'skills'        => array(
+				'label' => __( 'Skills', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'sparkles',
+			),
+			'memory'        => array(
+				'label' => __( 'Memory', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'brain',
+			),
+			'widgets'       => array(
+				'label' => __( 'Sandbox', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'code',
+			),
+			'static-site'   => array(
+				'label' => __( 'Static Site', 'emcp-tools' ),
+				'group' => 'build',
+				'icon'  => 'archive',
+			),
+			'templates'     => array(
+				'label' => __( 'Templates', 'emcp-tools' ),
+				'group' => 'library',
+				'icon'  => 'layout-grid',
+			),
+			'brand-kits'    => array(
+				'label' => __( 'Brand Kits', 'emcp-tools' ),
+				'group' => 'library',
+				'icon'  => 'palette',
+			),
+			'marketplace'   => array(
+				'label' => __( 'Marketplace', 'emcp-tools' ),
+				'group' => 'library',
+				'icon'  => 'store',
+			),
+			'history'       => array(
+				'label' => __( 'History', 'emcp-tools' ),
+				'group' => 'safety',
+				'icon'  => 'history',
+			),
+			'migrate'       => array(
+				'label' => __( 'Backup & Migrate', 'emcp-tools' ),
+				'group' => 'safety',
+				'icon'  => 'database-backup',
+			),
+			'redirects'     => array(
+				'label' => __( 'Redirects', 'emcp-tools' ),
+				'group' => 'safety',
+				'icon'  => 'shuffle',
+			),
+			'mcp-log'       => array(
+				'label' => __( 'MCP Log', 'emcp-tools' ),
+				'group' => 'safety',
+				'icon'  => 'scroll-text',
+			),
 		);
 	}
 

@@ -44,7 +44,12 @@ final class EMCP_Tools_Admin_Sandbox_List {
 				return array( $b['updatedTs'], $b['id'] ) <=> array( $a['updatedTs'], $a['id'] );
 			}
 		);
-		$counts = array( 'all' => count( $rows ), 'active' => 0, 'inactive' => 0, 'review' => 0 );
+		$counts = array(
+			'all'      => count( $rows ),
+			'active'   => 0,
+			'inactive' => 0,
+			'review'   => 0,
+		);
 		foreach ( $rows as $r ) {
 			++$counts[ $r['active'] ? 'active' : 'inactive' ];
 			if ( self::needs_reading( $r ) ) {
@@ -75,7 +80,11 @@ final class EMCP_Tools_Admin_Sandbox_List {
 			'page'    => $page,
 			'pages'   => $pages,
 			'perPage' => self::PER_PAGE,
-			'query'   => array( 'status' => $status, 'search' => $search, 'page' => $page ),
+			'query'   => array(
+				'status' => $status,
+				'search' => $search,
+				'page'   => $page,
+			),
 		);
 	}
 

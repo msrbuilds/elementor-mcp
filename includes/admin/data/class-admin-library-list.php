@@ -13,10 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Admin_Library_List {
 
 	/**
-	 * @param array[]  $categories [ { slug, label, $items_key: [ item ] } ].
-	 * @param string   $items_key  'prompts', 'kits' or 'templates'.
-	 * @param callable $haystack   item => searchable text.
-	 * @param array    $query      { search?, category?, page? }.
+	 * @param array[]       $categories [ { slug, label, $items_key: [ item ] } ].
+	 * @param string        $items_key  'prompts', 'kits' or 'templates'.
+	 * @param callable      $haystack   item => searchable text.
+	 * @param array         $query      { search?, category?, page? }.
 	 * @param int           $per_page Page size.
 	 * @param callable|null $compare  ( a, b ): int, sorts matches before paging.
 	 */
@@ -32,7 +32,11 @@ final class EMCP_Tools_Admin_Library_List {
 			if ( '' === $slug || ! $items ) {
 				continue;
 			}
-			$counts[] = array( 'slug' => $slug, 'label' => $label, 'count' => count( $items ) );
+			$counts[] = array(
+				'slug'  => $slug,
+				'label' => $label,
+				'count' => count( $items ),
+			);
 			if ( '' !== $category && $category !== $slug ) {
 				continue;
 			}
@@ -43,7 +47,13 @@ final class EMCP_Tools_Admin_Library_List {
 				if ( '' !== $search && false === strpos( strtolower( (string) $haystack( $item ) ), $search ) ) {
 					continue;
 				}
-				$matched[] = array_merge( $item, array( 'category' => $slug, 'categoryLabel' => $label ) );
+				$matched[] = array_merge(
+					$item,
+					array(
+						'category'      => $slug,
+						'categoryLabel' => $label,
+					)
+				);
 			}
 		}
 		if ( null !== $compare ) {

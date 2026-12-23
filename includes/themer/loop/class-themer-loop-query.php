@@ -71,11 +71,41 @@ class EMCP_Tools_Themer_Loop_Query {
 	 * is the heuristic that catches the common cases.
 	 */
 	const SNAPSHOT_KEYS = array(
-		'post_type', 'posts_per_page', 'orderby', 'order', 'meta_key', 'meta_value', 'meta_value_num',
-		'meta_query', 'tax_query', 'date_query', 'cat', 'category_name', 'category__in', 'category__not_in',
-		'tag', 'tag_id', 'tag__in', 'tag__not_in', 'taxonomy', 'term', 'author', 'author_name', 'author__in',
-		'author__not_in', 'year', 'monthnum', 'day', 'w', 'm', 's', 'post__in', 'post__not_in', 'post_parent',
-		'ignore_sticky_posts', 'offset',
+		'post_type',
+		'posts_per_page',
+		'orderby',
+		'order',
+		'meta_key',
+		'meta_value',
+		'meta_value_num',
+		'meta_query',
+		'tax_query',
+		'date_query',
+		'cat',
+		'category_name',
+		'category__in',
+		'category__not_in',
+		'tag',
+		'tag_id',
+		'tag__in',
+		'tag__not_in',
+		'taxonomy',
+		'term',
+		'author',
+		'author_name',
+		'author__in',
+		'author__not_in',
+		'year',
+		'monthnum',
+		'day',
+		'w',
+		'm',
+		's',
+		'post__in',
+		'post__not_in',
+		'post_parent',
+		'ignore_sticky_posts',
+		'offset',
 	);
 
 	/** @return bool */
@@ -240,10 +270,20 @@ class EMCP_Tools_Themer_Loop_Query {
 
 		$tax_query = array();
 		foreach ( self::group_terms( $q['terms'] ) as $taxonomy => $ids ) {
-			$tax_query[] = array( 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $ids, 'operator' => 'IN' );
+			$tax_query[] = array(
+				'taxonomy' => $taxonomy,
+				'field'    => 'term_id',
+				'terms'    => $ids,
+				'operator' => 'IN',
+			);
 		}
 		foreach ( self::group_terms( $q['exclude_terms'] ) as $taxonomy => $ids ) {
-			$tax_query[] = array( 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $ids, 'operator' => 'NOT IN' );
+			$tax_query[] = array(
+				'taxonomy' => $taxonomy,
+				'field'    => 'term_id',
+				'terms'    => $ids,
+				'operator' => 'NOT IN',
+			);
 		}
 
 		$not_in = $q['exclude_ids'];
@@ -258,7 +298,12 @@ class EMCP_Tools_Themer_Loop_Query {
 				$args['post__in'] = array( 0 );
 				return $args;
 			}
-			$tax_query[] = array( 'taxonomy' => $q['related_taxonomy'], 'field' => 'term_id', 'terms' => $terms, 'operator' => 'IN' );
+			$tax_query[] = array(
+				'taxonomy' => $q['related_taxonomy'],
+				'field'    => 'term_id',
+				'terms'    => $terms,
+				'operator' => 'IN',
+			);
 		}
 		// Related defaults to excluding the current post (sanitize()), and
 		// now honours an explicit choice to keep it, like every other source.
@@ -271,15 +316,29 @@ class EMCP_Tools_Themer_Loop_Query {
 			if ( $q['hide_out_of_stock'] ) {
 				$hidden[] = 'outofstock';
 			}
-			$tax_query[] = array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => $hidden, 'operator' => 'NOT IN' );
+			$tax_query[] = array(
+				'taxonomy' => 'product_visibility',
+				'field'    => 'name',
+				'terms'    => $hidden,
+				'operator' => 'NOT IN',
+			);
 			if ( $q['featured_only'] ) {
-				$tax_query[] = array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => array( 'featured' ), 'operator' => 'IN' );
+				$tax_query[] = array(
+					'taxonomy' => 'product_visibility',
+					'field'    => 'name',
+					'terms'    => array( 'featured' ),
+					'operator' => 'IN',
+				);
 			}
 			if ( $q['on_sale_only'] && function_exists( 'wc_get_product_ids_on_sale' ) ) {
 				$sale             = array_map( 'intval', (array) wc_get_product_ids_on_sale() );
 				$args['post__in'] = $sale ? $sale : array( 0 );
 			}
-			$product_meta = array( 'price' => '_price', 'popularity' => 'total_sales', 'rating' => '_wc_average_rating' );
+			$product_meta = array(
+				'price'      => '_price',
+				'popularity' => 'total_sales',
+				'rating'     => '_wc_average_rating',
+			);
 			if ( isset( $product_meta[ $q['orderby'] ] ) ) {
 				$args['meta_key'] = $product_meta[ $q['orderby'] ];
 				$args['orderby']  = 'meta_value_num';
@@ -445,7 +504,10 @@ class EMCP_Tools_Themer_Loop_Query {
 			'past_year'    => '1 year ago',
 		);
 		if ( isset( $relative[ $q['date'] ] ) ) {
-			return array( 'after' => $relative[ $q['date'] ], 'inclusive' => true );
+			return array(
+				'after'     => $relative[ $q['date'] ],
+				'inclusive' => true,
+			);
 		}
 		if ( 'custom' === $q['date'] ) {
 			$clause = array();

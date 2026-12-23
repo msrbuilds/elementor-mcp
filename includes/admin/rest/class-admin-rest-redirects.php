@@ -21,9 +21,27 @@ final class EMCP_Tools_Admin_REST_Redirects extends EMCP_Tools_Admin_REST_Contro
 	 * Register the routes (literal routes first: the first match wins).
 	 */
 	public function register_routes(): void {
-		$this->route( 'redirects/targets', array( 'methods' => 'GET', 'callback' => array( $this, 'targets' ) ) );
-		$this->route( 'redirects/suggestions/(?P<key>[a-f0-9]{12})/dismiss', array( 'methods' => 'POST', 'callback' => array( $this, 'dismiss' ) ) );
-		$this->route( 'redirects/suggestions/(?P<key>[a-f0-9]{12})/accept', array( 'methods' => 'POST', 'callback' => array( $this, 'accept' ) ) );
+		$this->route(
+			'redirects/targets',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'targets' ),
+			)
+		);
+		$this->route(
+			'redirects/suggestions/(?P<key>[a-f0-9]{12})/dismiss',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'dismiss' ),
+			)
+		);
+		$this->route(
+			'redirects/suggestions/(?P<key>[a-f0-9]{12})/accept',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'accept' ),
+			)
+		);
 		$this->route(
 			'redirects',
 			array(

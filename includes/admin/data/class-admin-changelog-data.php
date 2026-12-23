@@ -105,7 +105,7 @@ final class EMCP_Tools_Admin_Changelog_Data {
 		$lower = static function ( string $s ): string {
 			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $s ) : strtolower( $s );
 		};
-		$hay = $item['title'] . ' ' . html_entity_decode( wp_strip_all_tags( $item['html'] ), ENT_QUOTES, 'UTF-8' );
+		$hay   = $item['title'] . ' ' . html_entity_decode( wp_strip_all_tags( $item['html'] ), ENT_QUOTES, 'UTF-8' );
 		return false !== strpos( $lower( $hay ), $lower( trim( $needle ) ) );
 	}
 

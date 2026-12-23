@@ -38,9 +38,9 @@ class EMCP_Tools_Widget_Catalog {
 	 */
 	public static function get(): array {
 		if ( null === self::$catalog ) {
-			$free = (array) require __DIR__ . '/catalog-free.php';
-			$pro  = (array) require __DIR__ . '/catalog-pro.php';
-			$woo  = (array) require __DIR__ . '/catalog-woo.php';
+			$free          = (array) require __DIR__ . '/catalog-free.php';
+			$pro           = (array) require __DIR__ . '/catalog-pro.php';
+			$woo           = (array) require __DIR__ . '/catalog-woo.php';
 			self::$catalog = array_merge( $free, $pro, $woo );
 		}
 		return self::$catalog;

@@ -51,16 +51,16 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 	/** key => [title, eicon]. */
 	private static function meta(): array {
 		return array(
-			'post-title'    => array( __( 'Post/Page Title', 'emcp-tools' ), 'eicon-post-title' ),
-			'archive-title' => array( __( 'Archive Title', 'emcp-tools' ), 'eicon-archive-title' ),
-			'breadcrumbs'   => array( __( 'Breadcrumbs', 'emcp-tools' ), 'eicon-navigation-horizontal' ),
-			'post-meta'     => array( __( 'Post Meta', 'emcp-tools' ), 'eicon-post-info' ),
-			'site-logo'     => array( __( 'Site Logo', 'emcp-tools' ), 'eicon-site-logo' ),
-			'site-title'    => array( __( 'Site Title', 'emcp-tools' ), 'eicon-site-title' ),
-			'nav-menu'      => array( __( 'Menu', 'emcp-tools' ), 'eicon-nav-menu' ),
-			'description'   => array( __( 'Description', 'emcp-tools' ), 'eicon-text' ),
-			'post-content'  => array( __( 'Post Content', 'emcp-tools' ), 'eicon-post-content' ),
-			'archive-loop'  => array( __( 'Archive Posts (classic)', 'emcp-tools' ), 'eicon-posts-grid' ),
+			'post-title'     => array( __( 'Post/Page Title', 'emcp-tools' ), 'eicon-post-title' ),
+			'archive-title'  => array( __( 'Archive Title', 'emcp-tools' ), 'eicon-archive-title' ),
+			'breadcrumbs'    => array( __( 'Breadcrumbs', 'emcp-tools' ), 'eicon-navigation-horizontal' ),
+			'post-meta'      => array( __( 'Post Meta', 'emcp-tools' ), 'eicon-post-info' ),
+			'site-logo'      => array( __( 'Site Logo', 'emcp-tools' ), 'eicon-site-logo' ),
+			'site-title'     => array( __( 'Site Title', 'emcp-tools' ), 'eicon-site-title' ),
+			'nav-menu'       => array( __( 'Menu', 'emcp-tools' ), 'eicon-nav-menu' ),
+			'description'    => array( __( 'Description', 'emcp-tools' ), 'eicon-text' ),
+			'post-content'   => array( __( 'Post Content', 'emcp-tools' ), 'eicon-post-content' ),
+			'archive-loop'   => array( __( 'Archive Posts (classic)', 'emcp-tools' ), 'eicon-posts-grid' ),
 			'featured-image' => array( __( 'Featured Image', 'emcp-tools' ), 'eicon-featured-image' ),
 			'post-excerpt'   => array( __( 'Post Excerpt', 'emcp-tools' ), 'eicon-post-excerpt' ),
 		);
@@ -92,11 +92,17 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 	protected function register_controls(): void {
 		$key    = $this->emcp_key();
 		$blocks = class_exists( 'EMCP_Tools_Themer_Blocks' ) ? EMCP_Tools_Themer_Blocks::blocks() : array();
-		$def    = $blocks[ $key ] ?? array( 'controls' => array(), 'attributes' => array() );
+		$def    = $blocks[ $key ] ?? array(
+			'controls'   => array(),
+			'attributes' => array(),
+		);
 
 		$this->start_controls_section(
 			'emcp_content',
-			array( 'label' => __( 'Content', 'emcp-tools' ), 'tab' => \Elementor\Controls_Manager::TAB_CONTENT )
+			array(
+				'label' => __( 'Content', 'emcp-tools' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
+			)
 		);
 
 		foreach ( (array) $def['controls'] as $ctrl ) {
@@ -187,7 +193,10 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 	private function register_style_controls(): void {
 		$this->start_controls_section(
 			'emcp_style',
-			array( 'label' => __( 'Style', 'emcp-tools' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE )
+			array(
+				'label' => __( 'Style', 'emcp-tools' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
 		);
 
 		$this->add_responsive_control(
@@ -196,9 +205,18 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 				'label'     => __( 'Alignment', 'emcp-tools' ),
 				'type'      => \Elementor\Controls_Manager::CHOOSE,
 				'options'   => array(
-					'left'   => array( 'title' => __( 'Left', 'emcp-tools' ), 'icon' => 'eicon-text-align-left' ),
-					'center' => array( 'title' => __( 'Center', 'emcp-tools' ), 'icon' => 'eicon-text-align-center' ),
-					'right'  => array( 'title' => __( 'Right', 'emcp-tools' ), 'icon' => 'eicon-text-align-right' ),
+					'left'   => array(
+						'title' => __( 'Left', 'emcp-tools' ),
+						'icon'  => 'eicon-text-align-left',
+					),
+					'center' => array(
+						'title' => __( 'Center', 'emcp-tools' ),
+						'icon'  => 'eicon-text-align-center',
+					),
+					'right'  => array(
+						'title' => __( 'Right', 'emcp-tools' ),
+						'icon'  => 'eicon-text-align-right',
+					),
 				),
 				'selectors' => array( '{{WRAPPER}}' => 'text-align: {{VALUE}};' ),
 			)
@@ -241,7 +259,10 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 	private function register_archive_loop_style(): void {
 		$this->start_controls_section(
 			'emcp_cards',
-			array( 'label' => __( 'Cards', 'emcp-tools' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE )
+			array(
+				'label' => __( 'Cards', 'emcp-tools' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
 		);
 
 		$this->add_responsive_control(
@@ -250,7 +271,12 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 				'label'      => __( 'Gap between cards', 'emcp-tools' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'size_units' => array( 'px' ),
-				'range'      => array( 'px' => array( 'min' => 0, 'max' => 80 ) ),
+				'range'      => array(
+					'px' => array(
+						'min' => 0,
+						'max' => 80,
+					),
+				),
 				'selectors'  => array( '{{WRAPPER}} .emcp-dyn-archive-loop' => '--emcp-card-gap: {{SIZE}}{{UNIT}};' ),
 			)
 		);
@@ -260,7 +286,16 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 				'label'       => __( 'Image width (list)', 'emcp-tools' ),
 				'type'        => \Elementor\Controls_Manager::SLIDER,
 				'size_units'  => array( '%', 'px' ),
-				'range'       => array( '%' => array( 'min' => 15, 'max' => 60 ), 'px' => array( 'min' => 120, 'max' => 480 ) ),
+				'range'       => array(
+					'%'  => array(
+						'min' => 15,
+						'max' => 60,
+					),
+					'px' => array(
+						'min' => 120,
+						'max' => 480,
+					),
+				),
 				'selectors'   => array( '{{WRAPPER}} .emcp-dyn-archive-loop--list .emcp-dyn-card-media' => 'flex-basis: {{SIZE}}{{UNIT}}; max-width: {{SIZE}}{{UNIT}};' ),
 				'description' => __( 'Only affects the List layout.', 'emcp-tools' ),
 			)
@@ -358,39 +393,51 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 
 /** One thin subclass per element — the base does all the work. */
 class EMCP_Tools_Themer_Widget_Post_Title extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'post-title'; }
+	protected function emcp_key(): string {
+		return 'post-title'; }
 }
 class EMCP_Tools_Themer_Widget_Archive_Title extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'archive-title'; }
+	protected function emcp_key(): string {
+		return 'archive-title'; }
 }
 class EMCP_Tools_Themer_Widget_Breadcrumbs extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'breadcrumbs'; }
+	protected function emcp_key(): string {
+		return 'breadcrumbs'; }
 }
 class EMCP_Tools_Themer_Widget_Post_Meta extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'post-meta'; }
+	protected function emcp_key(): string {
+		return 'post-meta'; }
 }
 class EMCP_Tools_Themer_Widget_Site_Logo extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'site-logo'; }
+	protected function emcp_key(): string {
+		return 'site-logo'; }
 }
 class EMCP_Tools_Themer_Widget_Site_Title extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'site-title'; }
+	protected function emcp_key(): string {
+		return 'site-title'; }
 }
 class EMCP_Tools_Themer_Widget_Nav_Menu extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'nav-menu'; }
+	protected function emcp_key(): string {
+		return 'nav-menu'; }
 }
 class EMCP_Tools_Themer_Widget_Description extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'description'; }
+	protected function emcp_key(): string {
+		return 'description'; }
 }
 class EMCP_Tools_Themer_Widget_Post_Content extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'post-content'; }
+	protected function emcp_key(): string {
+		return 'post-content'; }
 }
 class EMCP_Tools_Themer_Widget_Archive_Loop extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'archive-loop'; }
+	protected function emcp_key(): string {
+		return 'archive-loop'; }
 }
 
 class EMCP_Tools_Themer_Widget_Featured_Image extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'featured-image'; }
+	protected function emcp_key(): string {
+		return 'featured-image'; }
 }
 class EMCP_Tools_Themer_Widget_Post_Excerpt extends EMCP_Tools_Themer_Widget_Base {
-	protected function emcp_key(): string { return 'post-excerpt'; }
+	protected function emcp_key(): string {
+		return 'post-excerpt'; }
 }

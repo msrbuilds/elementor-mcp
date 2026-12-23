@@ -33,9 +33,18 @@ final class EMCP_Tools_Admin_Modules_Data {
 		return array(
 			'modules'  => $modules,
 			'groups'   => array(
-				array( 'id' => 'content', 'label' => __( 'Content & design', 'emcp-tools' ) ),
-				array( 'id' => 'ai', 'label' => __( 'AI & agents', 'emcp-tools' ) ),
-				array( 'id' => 'site', 'label' => __( 'Site & safety', 'emcp-tools' ) ),
+				array(
+					'id'    => 'content',
+					'label' => __( 'Content & design', 'emcp-tools' ),
+				),
+				array(
+					'id'    => 'ai',
+					'label' => __( 'AI & agents', 'emcp-tools' ),
+				),
+				array(
+					'id'    => 'site',
+					'label' => __( 'Site & safety', 'emcp-tools' ),
+				),
 			),
 			'licensed' => function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code(),
 		);

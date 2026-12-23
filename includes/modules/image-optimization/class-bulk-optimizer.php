@@ -76,7 +76,7 @@ class EMCP_Tools_Bulk_Optimizer {
 	 * @return array{total:int,processed:int,remaining:int,percent:int,done:bool}
 	 */
 	public function run_batch( int $size ): array {
-		$ids = get_posts(
+		$ids   = get_posts(
 			array(
 				'post_type'      => 'attachment',
 				'post_mime_type' => array( 'image/jpeg', 'image/png' ),

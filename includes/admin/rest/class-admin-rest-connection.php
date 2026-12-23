@@ -14,7 +14,13 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	const CLIENT_ID = '(?P<id>[A-Za-z0-9_.-]+)';
 
 	public function register_routes(): void {
-		$this->route( 'connection', array( 'methods' => 'GET', 'callback' => array( $this, 'get' ) ) );
+		$this->route(
+			'connection',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'get' ),
+			)
+		);
 		$this->route(
 			'connection/advanced',
 			array(
@@ -28,16 +34,46 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 				),
 			)
 		);
-		$this->route( 'connection/services', array( 'methods' => 'POST', 'callback' => array( $this, 'save_services' ), 'args' => array( 'values' => array( 'type' => 'object', 'default' => array() ) ) ) );
-		$this->route( 'connection/app-passwords', array( 'methods' => 'GET', 'callback' => array( $this, 'app_passwords' ), 'args' => array( 'user_id' => array( 'type' => 'integer', 'default' => 0 ) ) ) );
+		$this->route(
+			'connection/services',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'save_services' ),
+				'args'     => array(
+					'values' => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+				),
+			)
+		);
+		$this->route(
+			'connection/app-passwords',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'app_passwords' ),
+				'args'     => array(
+					'user_id' => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
+				),
+			)
+		);
 		$this->route(
 			'connection/app-password',
 			array(
 				'methods'  => 'POST',
 				'callback' => array( $this, 'create_app_password' ),
 				'args'     => array(
-					'user_id' => array( 'type' => 'integer', 'required' => true ),
-					'setup'   => array( 'type' => 'string', 'default' => '' ),
+					'user_id' => array(
+						'type'     => 'integer',
+						'required' => true,
+					),
+					'setup'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 				),
 			)
 		);
@@ -47,29 +83,90 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 				'methods'  => 'POST',
 				'callback' => array( $this, 'test' ),
 				'args'     => array(
-					'username' => array( 'type' => 'string', 'required' => true ),
-					'password' => array( 'type' => 'string', 'required' => true ),
+					'username' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'password' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
 				),
 			)
 		);
-		$this->route( 'connection/oauth-discovery', array( 'methods' => 'POST', 'callback' => array( $this, 'oauth_discovery' ) ) );
-		$this->route( 'connection/discovery-files', array( 'methods' => 'POST', 'callback' => array( $this, 'discovery_files' ), 'args' => array( 'action' => array( 'type' => 'string', 'enum' => array( 'write', 'remove' ), 'required' => true ) ) ) );
+		$this->route(
+			'connection/oauth-discovery',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'oauth_discovery' ),
+			)
+		);
+		$this->route(
+			'connection/discovery-files',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'discovery_files' ),
+				'args'     => array(
+					'action' => array(
+						'type'     => 'string',
+						'enum'     => array( 'write', 'remove' ),
+						'required' => true,
+					),
+				),
+			)
+		);
 		$this->route(
 			'connection/setup',
 			array(
 				'methods'  => 'POST',
 				'callback' => array( $this, 'open_setup' ),
 				'args'     => array(
-					'client'  => array( 'type' => 'string', 'required' => true ),
-					'method'  => array( 'type' => 'string', 'required' => true ),
-					'expect'  => array( 'type' => 'string', 'default' => '' ),
-					'user_id' => array( 'type' => 'integer', 'default' => 0 ),
+					'client'  => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'method'  => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					'expect'  => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'user_id' => array(
+						'type'    => 'integer',
+						'default' => 0,
+					),
 				),
 			)
 		);
-		$this->route( 'connection/first-call', array( 'methods' => 'GET', 'callback' => array( $this, 'first_call' ), 'args' => array( 'setup' => array( 'type' => 'string', 'required' => true ) ) ) );
-		$this->route( 'connection/oauth-clients/' . self::CLIENT_ID . '/revoke', array( 'methods' => 'POST', 'callback' => array( $this, 'revoke_app' ) ) );
-		$this->route( 'connection/oauth-clients/' . self::CLIENT_ID, array( 'methods' => 'DELETE', 'callback' => array( $this, 'delete_app' ) ) );
+		$this->route(
+			'connection/first-call',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'first_call' ),
+				'args'     => array(
+					'setup' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
+			)
+		);
+		$this->route(
+			'connection/oauth-clients/' . self::CLIENT_ID . '/revoke',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'revoke_app' ),
+			)
+		);
+		$this->route(
+			'connection/oauth-clients/' . self::CLIENT_ID,
+			array(
+				'methods'  => 'DELETE',
+				'callback' => array( $this, 'delete_app' ),
+			)
+		);
 	}
 
 	public static function register_screen( EMCP_Tools_Admin $admin ): void {
@@ -98,8 +195,8 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	}
 
 	public function save_advanced( $request ) {
-		$data   = $this->data();
-		$in     = array();
+		$data = $this->data();
+		$in   = array();
 		foreach ( array( 'server_enabled', 'oauth_enabled', 'strict_schemas', 'public_base_url' ) as $key ) {
 			$in[ $key ] = $request->get_param( $key );
 		}
@@ -123,7 +220,12 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	public function save_services( $request ) {
 		$data   = $this->data();
 		$result = $data->apply_services( (array) $request->get_param( 'values' ) );
-		return new WP_REST_Response( array( 'services' => $data->services(), 'ignored' => $result['ignored'] ) );
+		return new WP_REST_Response(
+			array(
+				'services' => $data->services(),
+				'ignored'  => $result['ignored'],
+			)
+		);
 	}
 
 	public function app_passwords( $request ) {
@@ -151,7 +253,13 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	public function test( $request ) {
 		$result = $this->admin()->run_mcp_handshake( sanitize_text_field( (string) $request->get_param( 'username' ) ), trim( (string) $request->get_param( 'password' ) ) );
 		if ( is_wp_error( $result ) ) {
-			return new WP_REST_Response( array( 'ok' => false, 'message' => $result->get_error_message(), 'stage' => $result->get_error_code() ) );
+			return new WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => $result->get_error_message(),
+					'stage'   => $result->get_error_code(),
+				)
+			);
 		}
 		return new WP_REST_Response( array_merge( array( 'ok' => true ), $result ) );
 	}
@@ -213,7 +321,7 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	}
 
 	public function revoke_app( $request ) {
-		$id = (string) $request->get_param( 'id' );
+		$id         = (string) $request->get_param( 'id' );
 		$is_gateway = class_exists( 'EMCP_Tools_Gateway_Credential' ) && EMCP_Tools_Gateway_Credential::is_gateway_client( $id );
 		$ok         = $is_gateway
 			? EMCP_Tools_Gateway_Credential::revoke_registered_client( $id, false )
@@ -225,7 +333,7 @@ final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Contr
 	}
 
 	public function delete_app( $request ) {
-		$id = (string) $request->get_param( 'id' );
+		$id         = (string) $request->get_param( 'id' );
 		$is_gateway = class_exists( 'EMCP_Tools_Gateway_Credential' ) && EMCP_Tools_Gateway_Credential::is_gateway_client( $id );
 		$ok         = $is_gateway
 			? EMCP_Tools_Gateway_Credential::revoke_registered_client( $id, true )

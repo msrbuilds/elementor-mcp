@@ -36,10 +36,20 @@ final class EMCP_Tools_Admin_Prompts_Data {
 			}
 			$cat = sanitize_title( $meta[1] );
 			if ( ! isset( $categories[ $cat ] ) ) {
-				$categories[ $cat ] = array( 'slug' => $cat, 'label' => $meta[1], 'prompts' => array() );
+				$categories[ $cat ] = array(
+					'slug'    => $cat,
+					'label'   => $meta[1],
+					'prompts' => array(),
+				);
 			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a bundled plugin file.
-			$categories[ $cat ]['prompts'][] = array( 'slug' => sanitize_title( $file ), 'title' => $meta[0], 'description' => $meta[2], 'content' => (string) file_get_contents( $path ), 'tier' => 'free' );
+			$categories[ $cat ]['prompts'][] = array(
+				'slug'        => sanitize_title( $file ),
+				'title'       => $meta[0],
+				'description' => $meta[2],
+				'content'     => (string) file_get_contents( $path ),
+				'tier'        => 'free',
+			);
 		}
 		return array( 'categories' => array_values( $categories ) );
 	}
@@ -70,7 +80,7 @@ final class EMCP_Tools_Admin_Prompts_Data {
 		}
 		$categories = array();
 		if ( self::pro_class() ) {
-			$bundle = EMCP_Tools_Pro_Prompts::cached_bundle();
+			$bundle     = EMCP_Tools_Pro_Prompts::cached_bundle();
 			$categories = is_array( $bundle ) ? (array) ( $bundle['categories'] ?? array() ) : array();
 		}
 		if ( ! $categories ) {
@@ -106,11 +116,23 @@ final class EMCP_Tools_Admin_Prompts_Data {
 					unset( $prompt );
 				}
 				unset( $cat );
-				return array( 'bundle' => $bundle, 'source' => 'pro', 'error' => '' );
+				return array(
+					'bundle' => $bundle,
+					'source' => 'pro',
+					'error'  => '',
+				);
 			}
-			return array( 'bundle' => self::free_bundle(), 'source' => 'free', 'error' => $bundle->get_error_message() );
+			return array(
+				'bundle' => self::free_bundle(),
+				'source' => 'free',
+				'error'  => $bundle->get_error_message(),
+			);
 		}
-		return array( 'bundle' => self::free_bundle(), 'source' => 'free', 'error' => '' );
+		return array(
+			'bundle' => self::free_bundle(),
+			'source' => 'free',
+			'error'  => '',
+		);
 	}
 
 	public function find( string $category, string $slug ): ?array {
@@ -157,7 +179,7 @@ final class EMCP_Tools_Admin_Prompts_Data {
 			},
 			$list['items']
 		);
-		$pro = 'pro' === $lib['source'];
+		$pro   = 'pro' === $lib['source'];
 		return array_merge(
 			$list,
 			array(

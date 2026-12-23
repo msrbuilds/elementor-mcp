@@ -37,12 +37,38 @@ class EMCP_Tools_Kadence_Blocks_Catalog {
 	 * @var string[]
 	 */
 	const TOP_LEVEL = array(
-		'rowlayout', 'column', 'spacer',
-		'advancedheading', 'advancedbtn', 'infobox', 'iconlist', 'icon', 'image',
-		'advancedgallery', 'testimonials', 'accordion', 'tabs', 'table', 'countup',
-		'countdown', 'progress-bar', 'lottie', 'videopopup', 'vector', 'googlemaps',
-		'tableofcontents', 'show-more', 'posts', 'form', 'advanced-form',
-		'header', 'navigation', 'navigation-link', 'off-canvas-trigger', 'identity', 'search',
+		'rowlayout',
+		'column',
+		'spacer',
+		'advancedheading',
+		'advancedbtn',
+		'infobox',
+		'iconlist',
+		'icon',
+		'image',
+		'advancedgallery',
+		'testimonials',
+		'accordion',
+		'tabs',
+		'table',
+		'countup',
+		'countdown',
+		'progress-bar',
+		'lottie',
+		'videopopup',
+		'vector',
+		'googlemaps',
+		'tableofcontents',
+		'show-more',
+		'posts',
+		'form',
+		'advanced-form',
+		'header',
+		'navigation',
+		'navigation-link',
+		'off-canvas-trigger',
+		'identity',
+		'search',
 	);
 
 	/**
@@ -52,16 +78,38 @@ class EMCP_Tools_Kadence_Blocks_Catalog {
 	 * @var array<string,string>
 	 */
 	const CATEGORY = array(
-		'rowlayout' => 'layout', 'column' => 'layout', 'spacer' => 'layout',
-		'advancedheading' => 'content', 'advancedbtn' => 'content', 'infobox' => 'content',
-		'iconlist' => 'content', 'icon' => 'content', 'image' => 'media',
-		'advancedgallery' => 'media', 'testimonials' => 'content', 'accordion' => 'content',
-		'tabs' => 'content', 'table' => 'content', 'countup' => 'content', 'countdown' => 'content',
-		'progress-bar' => 'content', 'lottie' => 'media', 'videopopup' => 'media', 'vector' => 'media',
-		'googlemaps' => 'embed', 'tableofcontents' => 'content', 'show-more' => 'layout',
-		'posts' => 'dynamic', 'form' => 'form', 'advanced-form' => 'form',
-		'header' => 'header', 'navigation' => 'header', 'navigation-link' => 'header',
-		'off-canvas-trigger' => 'header', 'identity' => 'header', 'search' => 'header',
+		'rowlayout'          => 'layout',
+		'column'             => 'layout',
+		'spacer'             => 'layout',
+		'advancedheading'    => 'content',
+		'advancedbtn'        => 'content',
+		'infobox'            => 'content',
+		'iconlist'           => 'content',
+		'icon'               => 'content',
+		'image'              => 'media',
+		'advancedgallery'    => 'media',
+		'testimonials'       => 'content',
+		'accordion'          => 'content',
+		'tabs'               => 'content',
+		'table'              => 'content',
+		'countup'            => 'content',
+		'countdown'          => 'content',
+		'progress-bar'       => 'content',
+		'lottie'             => 'media',
+		'videopopup'         => 'media',
+		'vector'             => 'media',
+		'googlemaps'         => 'embed',
+		'tableofcontents'    => 'content',
+		'show-more'          => 'layout',
+		'posts'              => 'dynamic',
+		'form'               => 'form',
+		'advanced-form'      => 'form',
+		'header'             => 'header',
+		'navigation'         => 'header',
+		'navigation-link'    => 'header',
+		'off-canvas-trigger' => 'header',
+		'identity'           => 'header',
+		'search'             => 'header',
 	);
 
 	/**
@@ -70,38 +118,134 @@ class EMCP_Tools_Kadence_Blocks_Catalog {
 	 * @var array<string,array{title:string,desc:string}>
 	 */
 	const TITLES = array(
-		'rowlayout'        => array( 'title' => 'Row Layout (Section)', 'desc' => 'A responsive section/row of columns — the primary layout container. Holds kadence/column children.' ),
-		'column'           => array( 'title' => 'Section (Column)', 'desc' => 'A single column inside a Row Layout; accepts any inner blocks. Background, padding, border, flex direction.' ),
-		'spacer'           => array( 'title' => 'Spacer / Divider', 'desc' => 'Vertical spacing and/or a horizontal divider line.' ),
-		'advancedheading'  => array( 'title' => 'Advanced Text / Heading', 'desc' => 'A heading or rich text block. The text is the block content; tag via htmlTag, styling via attributes.' ),
-		'advancedbtn'      => array( 'title' => 'Buttons', 'desc' => 'One or more buttons. Each button is a kadence/singlebtn child.' ),
-		'infobox'          => array( 'title' => 'Info Box', 'desc' => 'An icon/image + title + text + optional learn-more link card.' ),
-		'iconlist'         => array( 'title' => 'Icon List', 'desc' => 'A list of icon + text items. Each item is a kadence/listitem child.' ),
-		'icon'             => array( 'title' => 'Icon', 'desc' => 'One or more icons. Each icon is a kadence/single-icon child.' ),
-		'image'            => array( 'title' => 'Advanced Image', 'desc' => 'An image with ratio, border, shadow, mask, overlay, caption and link options.' ),
-		'advancedgallery'  => array( 'title' => 'Advanced Gallery', 'desc' => 'A grid / masonry / carousel / slider image gallery.' ),
-		'testimonials'     => array( 'title' => 'Testimonials', 'desc' => 'A testimonial grid or carousel. Each testimonial is a kadence/testimonial child.' ),
-		'accordion'        => array( 'title' => 'Accordion', 'desc' => 'Collapsible panes (FAQ-friendly). Panes are added in the editor; optional FAQ schema.' ),
-		'tabs'             => array( 'title' => 'Tabs', 'desc' => 'Tabbed content. Tab titles via the titles attribute; panes are added in the editor.' ),
-		'table'            => array( 'title' => 'Table (Advanced)', 'desc' => 'A styled table. Rows/cells are kadence/table-row -> kadence/table-data children.' ),
-		'countup'          => array( 'title' => 'Count Up', 'desc' => 'An animated number counter with a title, prefix/suffix.' ),
-		'countdown'        => array( 'title' => 'Countdown', 'desc' => 'A countdown timer to a date or evergreen offset.' ),
-		'progress-bar'     => array( 'title' => 'Progress Bar', 'desc' => 'An animated progress/percentage bar.' ),
-		'lottie'           => array( 'title' => 'Lottie Animation', 'desc' => 'A Lottie/JSON animation with playback controls.' ),
-		'videopopup'       => array( 'title' => 'Video Popup', 'desc' => 'A poster image that opens a video in a lightbox.' ),
-		'vector'           => array( 'title' => 'Vector / SVG', 'desc' => 'An inline SVG shape.' ),
-		'googlemaps'       => array( 'title' => 'Google Maps', 'desc' => 'An embedded Google map by location/coords.' ),
-		'tableofcontents'  => array( 'title' => 'Table of Contents', 'desc' => 'An auto-generated table of contents from page headings.' ),
-		'show-more'        => array( 'title' => 'Show More', 'desc' => 'A collapsible height container with a show more/less toggle.' ),
-		'posts'            => array( 'title' => 'Posts', 'desc' => 'A dynamic grid/list of posts (server-rendered).' ),
-		'form'             => array( 'title' => 'Form (classic)', 'desc' => 'The classic Kadence form; fields live in the fields attribute array.' ),
-		'advanced-form'    => array( 'title' => 'Advanced Form', 'desc' => 'The newer form container; fields are advanced-form-* child blocks bound to a form CPT.' ),
-		'header'           => array( 'title' => 'Header (Advanced)', 'desc' => 'A Kadence header-builder container (theme building).' ),
-		'navigation'       => array( 'title' => 'Navigation (Advanced)', 'desc' => 'A Kadence advanced navigation container.' ),
-		'navigation-link'  => array( 'title' => 'Navigation Link', 'desc' => 'A link inside an advanced navigation.' ),
-		'off-canvas-trigger' => array( 'title' => 'Off Canvas Trigger', 'desc' => 'A hamburger/toggle that opens an off-canvas panel.' ),
-		'identity'         => array( 'title' => 'Site Identity', 'desc' => 'Site title/logo + tagline block (header building).' ),
-		'search'           => array( 'title' => 'Search (Advanced)', 'desc' => 'A Kadence advanced search field/modal.' ),
+		'rowlayout'          => array(
+			'title' => 'Row Layout (Section)',
+			'desc'  => 'A responsive section/row of columns — the primary layout container. Holds kadence/column children.',
+		),
+		'column'             => array(
+			'title' => 'Section (Column)',
+			'desc'  => 'A single column inside a Row Layout; accepts any inner blocks. Background, padding, border, flex direction.',
+		),
+		'spacer'             => array(
+			'title' => 'Spacer / Divider',
+			'desc'  => 'Vertical spacing and/or a horizontal divider line.',
+		),
+		'advancedheading'    => array(
+			'title' => 'Advanced Text / Heading',
+			'desc'  => 'A heading or rich text block. The text is the block content; tag via htmlTag, styling via attributes.',
+		),
+		'advancedbtn'        => array(
+			'title' => 'Buttons',
+			'desc'  => 'One or more buttons. Each button is a kadence/singlebtn child.',
+		),
+		'infobox'            => array(
+			'title' => 'Info Box',
+			'desc'  => 'An icon/image + title + text + optional learn-more link card.',
+		),
+		'iconlist'           => array(
+			'title' => 'Icon List',
+			'desc'  => 'A list of icon + text items. Each item is a kadence/listitem child.',
+		),
+		'icon'               => array(
+			'title' => 'Icon',
+			'desc'  => 'One or more icons. Each icon is a kadence/single-icon child.',
+		),
+		'image'              => array(
+			'title' => 'Advanced Image',
+			'desc'  => 'An image with ratio, border, shadow, mask, overlay, caption and link options.',
+		),
+		'advancedgallery'    => array(
+			'title' => 'Advanced Gallery',
+			'desc'  => 'A grid / masonry / carousel / slider image gallery.',
+		),
+		'testimonials'       => array(
+			'title' => 'Testimonials',
+			'desc'  => 'A testimonial grid or carousel. Each testimonial is a kadence/testimonial child.',
+		),
+		'accordion'          => array(
+			'title' => 'Accordion',
+			'desc'  => 'Collapsible panes (FAQ-friendly). Panes are added in the editor; optional FAQ schema.',
+		),
+		'tabs'               => array(
+			'title' => 'Tabs',
+			'desc'  => 'Tabbed content. Tab titles via the titles attribute; panes are added in the editor.',
+		),
+		'table'              => array(
+			'title' => 'Table (Advanced)',
+			'desc'  => 'A styled table. Rows/cells are kadence/table-row -> kadence/table-data children.',
+		),
+		'countup'            => array(
+			'title' => 'Count Up',
+			'desc'  => 'An animated number counter with a title, prefix/suffix.',
+		),
+		'countdown'          => array(
+			'title' => 'Countdown',
+			'desc'  => 'A countdown timer to a date or evergreen offset.',
+		),
+		'progress-bar'       => array(
+			'title' => 'Progress Bar',
+			'desc'  => 'An animated progress/percentage bar.',
+		),
+		'lottie'             => array(
+			'title' => 'Lottie Animation',
+			'desc'  => 'A Lottie/JSON animation with playback controls.',
+		),
+		'videopopup'         => array(
+			'title' => 'Video Popup',
+			'desc'  => 'A poster image that opens a video in a lightbox.',
+		),
+		'vector'             => array(
+			'title' => 'Vector / SVG',
+			'desc'  => 'An inline SVG shape.',
+		),
+		'googlemaps'         => array(
+			'title' => 'Google Maps',
+			'desc'  => 'An embedded Google map by location/coords.',
+		),
+		'tableofcontents'    => array(
+			'title' => 'Table of Contents',
+			'desc'  => 'An auto-generated table of contents from page headings.',
+		),
+		'show-more'          => array(
+			'title' => 'Show More',
+			'desc'  => 'A collapsible height container with a show more/less toggle.',
+		),
+		'posts'              => array(
+			'title' => 'Posts',
+			'desc'  => 'A dynamic grid/list of posts (server-rendered).',
+		),
+		'form'               => array(
+			'title' => 'Form (classic)',
+			'desc'  => 'The classic Kadence form; fields live in the fields attribute array.',
+		),
+		'advanced-form'      => array(
+			'title' => 'Advanced Form',
+			'desc'  => 'The newer form container; fields are advanced-form-* child blocks bound to a form CPT.',
+		),
+		'header'             => array(
+			'title' => 'Header (Advanced)',
+			'desc'  => 'A Kadence header-builder container (theme building).',
+		),
+		'navigation'         => array(
+			'title' => 'Navigation (Advanced)',
+			'desc'  => 'A Kadence advanced navigation container.',
+		),
+		'navigation-link'    => array(
+			'title' => 'Navigation Link',
+			'desc'  => 'A link inside an advanced navigation.',
+		),
+		'off-canvas-trigger' => array(
+			'title' => 'Off Canvas Trigger',
+			'desc'  => 'A hamburger/toggle that opens an off-canvas panel.',
+		),
+		'identity'           => array(
+			'title' => 'Site Identity',
+			'desc'  => 'Site title/logo + tagline block (header building).',
+		),
+		'search'             => array(
+			'title' => 'Search (Advanced)',
+			'desc'  => 'A Kadence advanced search field/modal.',
+		),
 	);
 
 	/**
@@ -112,38 +256,38 @@ class EMCP_Tools_Kadence_Blocks_Catalog {
 	 * @var array<string,string[]>
 	 */
 	const HIGHLIGHT = array(
-		'kadence/rowlayout'       => array( 'columns', 'colLayout', 'bgColor', 'bgImg', 'padding', 'maxWidth', 'minHeight', 'verticalAlignment', 'align', 'columnGutter', 'topSep', 'bottomSep', 'htmlTag' ),
-		'kadence/column'          => array( 'background', 'backgroundType', 'textAlign', 'textColor', 'padding', 'borderRadius', 'direction', 'justifyContent', 'verticalAlignment', 'gutter', 'htmlTag' ),
-		'kadence/spacer'          => array( 'spacerHeight', 'hAlign', 'dividerEnable', 'dividerStyle', 'dividerColor', 'dividerWidth', 'dividerHeight' ),
-		'kadence/advancedheading' => array( 'content', 'htmlTag', 'align', 'color', 'size', 'typography', 'fontWeight', 'link', 'markColor', 'markBG' ),
-		'kadence/advancedbtn'     => array( 'hAlign', 'btnCount', 'orientation', 'widthType', 'typography', 'gap' ),
-		'kadence/infobox'         => array( 'title', 'contentText', 'mediaType', 'mediaIcon', 'mediaImage', 'hAlign', 'titleColor', 'textColor', 'containerBackground', 'link', 'learnMore', 'displayLearnMore' ),
-		'kadence/iconlist'        => array( 'columns', 'iconAlign', 'color', 'listGap', 'listStyles', 'blockAlignment', 'linkColor' ),
-		'kadence/icon'            => array( 'iconCount', 'textAlignment', 'blockAlignment', 'gap', 'verticalAlignment' ),
-		'kadence/image'           => array( 'url', 'alt', 'id', 'align', 'width', 'height', 'ratio', 'useRatio', 'borderRadius', 'link', 'caption', 'showCaption' ),
-		'kadence/advancedgallery' => array( 'type', 'columns', 'images', 'imageRatio', 'gutter', 'linkTo', 'lightbox', 'captionStyle' ),
-		'kadence/testimonials'    => array( 'style', 'layout', 'columns', 'displayTitle', 'displayContent', 'displayName', 'displayOccupation', 'displayIcon', 'hAlign' ),
-		'kadence/accordion'       => array( 'paneCount', 'titleAlignment', 'textColor', 'linkColor', 'contentBgColor', 'showIcon', 'iconStyle', 'faqSchema', 'columnLayout' ),
-		'kadence/tabs'            => array( 'tabCount', 'layout', 'titles', 'tabAlignment', 'titleColor', 'titleColorActive', 'contentBgColor', 'blockAlignment' ),
-		'kadence/table'           => array( 'columns', 'dataTypography', 'headerTypography', 'backgroundColorEven', 'backgroundColorOdd', 'textAlign', 'isFirstRowHeader', 'enableCaption' ),
-		'kadence/countup'         => array( 'title', 'start', 'end', 'prefix', 'suffix', 'duration', 'numberColor', 'titleColor', 'numberAlign', 'titleAlign' ),
-		'kadence/countdown'       => array( 'countdownType', 'date', 'units', 'timerLayout', 'numberColor', 'labelColor', 'counterAlign' ),
-		'kadence/progress-bar'    => array( 'label', 'progressAmount', 'progressMax', 'progressColor', 'barBackground', 'displayPercent', 'barType', 'hAlign' ),
-		'kadence/lottie'          => array( 'fileSrc', 'fileUrl', 'localFile', 'autoplay', 'loop', 'width', 'align' ),
-		'kadence/videopopup'      => array( 'type', 'url', 'media', 'ratio', 'playBtn', 'maxWidth', 'align' ),
-		'kadence/vector'          => array( 'id', 'maxWidth', 'align', 'margin', 'padding' ),
-		'kadence/googlemaps'      => array( 'location', 'zoom', 'heightDesktop', 'mapType', 'apiType', 'showMarker' ),
-		'kadence/tableofcontents' => array( 'title', 'allowedHeaders', 'listStyle', 'enableTitle', 'enableToggle', 'containerBackground' ),
-		'kadence/show-more'       => array( 'showHideMore', 'heightDesktop', 'enableFadeOut', 'fadeOutSize' ),
-		'kadence/posts'           => array( 'postType', 'columns', 'postsToShow', 'orderBy', 'order', 'image', 'imageRatio', 'excerpt', 'readmore', 'meta' ),
-		'kadence/form'            => array( 'hAlign', 'submitLabel', 'email', 'redirect', 'style' ),
-		'kadence/advanced-form'   => array( 'id' ),
-		'kadence/header'          => array( 'id' ),
-		'kadence/navigation'      => array( 'id', 'makePost', 'ariaLabel' ),
-		'kadence/navigation-link' => array( 'label', 'url', 'type', 'target' ),
+		'kadence/rowlayout'          => array( 'columns', 'colLayout', 'bgColor', 'bgImg', 'padding', 'maxWidth', 'minHeight', 'verticalAlignment', 'align', 'columnGutter', 'topSep', 'bottomSep', 'htmlTag' ),
+		'kadence/column'             => array( 'background', 'backgroundType', 'textAlign', 'textColor', 'padding', 'borderRadius', 'direction', 'justifyContent', 'verticalAlignment', 'gutter', 'htmlTag' ),
+		'kadence/spacer'             => array( 'spacerHeight', 'hAlign', 'dividerEnable', 'dividerStyle', 'dividerColor', 'dividerWidth', 'dividerHeight' ),
+		'kadence/advancedheading'    => array( 'content', 'htmlTag', 'align', 'color', 'size', 'typography', 'fontWeight', 'link', 'markColor', 'markBG' ),
+		'kadence/advancedbtn'        => array( 'hAlign', 'btnCount', 'orientation', 'widthType', 'typography', 'gap' ),
+		'kadence/infobox'            => array( 'title', 'contentText', 'mediaType', 'mediaIcon', 'mediaImage', 'hAlign', 'titleColor', 'textColor', 'containerBackground', 'link', 'learnMore', 'displayLearnMore' ),
+		'kadence/iconlist'           => array( 'columns', 'iconAlign', 'color', 'listGap', 'listStyles', 'blockAlignment', 'linkColor' ),
+		'kadence/icon'               => array( 'iconCount', 'textAlignment', 'blockAlignment', 'gap', 'verticalAlignment' ),
+		'kadence/image'              => array( 'url', 'alt', 'id', 'align', 'width', 'height', 'ratio', 'useRatio', 'borderRadius', 'link', 'caption', 'showCaption' ),
+		'kadence/advancedgallery'    => array( 'type', 'columns', 'images', 'imageRatio', 'gutter', 'linkTo', 'lightbox', 'captionStyle' ),
+		'kadence/testimonials'       => array( 'style', 'layout', 'columns', 'displayTitle', 'displayContent', 'displayName', 'displayOccupation', 'displayIcon', 'hAlign' ),
+		'kadence/accordion'          => array( 'paneCount', 'titleAlignment', 'textColor', 'linkColor', 'contentBgColor', 'showIcon', 'iconStyle', 'faqSchema', 'columnLayout' ),
+		'kadence/tabs'               => array( 'tabCount', 'layout', 'titles', 'tabAlignment', 'titleColor', 'titleColorActive', 'contentBgColor', 'blockAlignment' ),
+		'kadence/table'              => array( 'columns', 'dataTypography', 'headerTypography', 'backgroundColorEven', 'backgroundColorOdd', 'textAlign', 'isFirstRowHeader', 'enableCaption' ),
+		'kadence/countup'            => array( 'title', 'start', 'end', 'prefix', 'suffix', 'duration', 'numberColor', 'titleColor', 'numberAlign', 'titleAlign' ),
+		'kadence/countdown'          => array( 'countdownType', 'date', 'units', 'timerLayout', 'numberColor', 'labelColor', 'counterAlign' ),
+		'kadence/progress-bar'       => array( 'label', 'progressAmount', 'progressMax', 'progressColor', 'barBackground', 'displayPercent', 'barType', 'hAlign' ),
+		'kadence/lottie'             => array( 'fileSrc', 'fileUrl', 'localFile', 'autoplay', 'loop', 'width', 'align' ),
+		'kadence/videopopup'         => array( 'type', 'url', 'media', 'ratio', 'playBtn', 'maxWidth', 'align' ),
+		'kadence/vector'             => array( 'id', 'maxWidth', 'align', 'margin', 'padding' ),
+		'kadence/googlemaps'         => array( 'location', 'zoom', 'heightDesktop', 'mapType', 'apiType', 'showMarker' ),
+		'kadence/tableofcontents'    => array( 'title', 'allowedHeaders', 'listStyle', 'enableTitle', 'enableToggle', 'containerBackground' ),
+		'kadence/show-more'          => array( 'showHideMore', 'heightDesktop', 'enableFadeOut', 'fadeOutSize' ),
+		'kadence/posts'              => array( 'postType', 'columns', 'postsToShow', 'orderBy', 'order', 'image', 'imageRatio', 'excerpt', 'readmore', 'meta' ),
+		'kadence/form'               => array( 'hAlign', 'submitLabel', 'email', 'redirect', 'style' ),
+		'kadence/advanced-form'      => array( 'id' ),
+		'kadence/header'             => array( 'id' ),
+		'kadence/navigation'         => array( 'id', 'makePost', 'ariaLabel' ),
+		'kadence/navigation-link'    => array( 'label', 'url', 'type', 'target' ),
 		'kadence/off-canvas-trigger' => array( 'icon', 'iconSize', 'iconColor', 'label' ),
-		'kadence/identity'        => array( 'showSiteTitle', 'showSiteTagline', 'align', 'linkToHomepage' ),
-		'kadence/search'          => array( 'displayStyle', 'showButton', 'inputPlaceholder', 'inputColor' ),
+		'kadence/identity'           => array( 'showSiteTitle', 'showSiteTagline', 'align', 'linkToHomepage' ),
+		'kadence/search'             => array( 'displayStyle', 'showButton', 'inputPlaceholder', 'inputColor' ),
 	);
 
 	/**
@@ -161,21 +305,52 @@ class EMCP_Tools_Kadence_Blocks_Catalog {
 		// Layout" picker instead of the columns (the frontend renders regardless).
 		// "equal" = equal-width columns for any count; verified against the block's
 		// own `!colLayout` gate in blocks-rowlayout.js.
-		'kadence/rowlayout'    => array(
-			'inner'           => array( 'child' => 'kadence/column', 'count_attr' => 'columns', 'default_count' => 2 ),
+		'kadence/rowlayout'       => array(
+			'inner'           => array(
+				'child'         => 'kadence/column',
+				'count_attr'    => 'columns',
+				'default_count' => 2,
+			),
 			'container_attrs' => array( 'colLayout' => 'equal' ),
 		),
-		'kadence/advancedbtn'  => array( 'inner' => array( 'child' => 'kadence/singlebtn', 'default_count' => 1 ) ),
-		'kadence/icon'         => array( 'inner' => array( 'child' => 'kadence/single-icon', 'default_count' => 1 ) ),
-		'kadence/iconlist'     => array( 'inner' => array( 'child' => 'kadence/listitem', 'default_count' => 3 ) ),
-		'kadence/testimonials' => array( 'inner' => array( 'child' => 'kadence/testimonial', 'default_count' => 2 ) ),
-		'kadence/advancedheading' => array( 'text' => array( 'attr' => 'content', 'tag_attr' => 'htmlTag', 'tag' => 'h2', 'class' => 'kt-adv-heading-wrap' ) ),
-		'kadence/tabs'         => array( 'note' => 'Tab panes are inner blocks added in the editor; set tab titles via the titles attribute. add-block inserts the container only.' ),
-		'kadence/accordion'    => array( 'note' => 'Accordion panes are inner blocks added in the editor. add-block inserts the container only.' ),
-		'kadence/table'        => array( 'note' => 'Rows/cells are kadence/table-row -> kadence/table-data children, added in the editor. add-block inserts the container only.' ),
-		'kadence/form'         => array( 'note' => 'Form fields live in the "fields" attribute array (not inner blocks); see the block docs for field shapes.' ),
-		'kadence/advanced-form' => array( 'note' => 'The Advanced Form binds to a form CPT (id attribute) whose fields are advanced-form-* child blocks; author it in the editor.' ),
-		'kadence/column'       => array( 'container' => true ),
+		'kadence/advancedbtn'     => array(
+			'inner' => array(
+				'child'         => 'kadence/singlebtn',
+				'default_count' => 1,
+			),
+		),
+		'kadence/icon'            => array(
+			'inner' => array(
+				'child'         => 'kadence/single-icon',
+				'default_count' => 1,
+			),
+		),
+		'kadence/iconlist'        => array(
+			'inner' => array(
+				'child'         => 'kadence/listitem',
+				'default_count' => 3,
+			),
+		),
+		'kadence/testimonials'    => array(
+			'inner' => array(
+				'child'         => 'kadence/testimonial',
+				'default_count' => 2,
+			),
+		),
+		'kadence/advancedheading' => array(
+			'text' => array(
+				'attr'     => 'content',
+				'tag_attr' => 'htmlTag',
+				'tag'      => 'h2',
+				'class'    => 'kt-adv-heading-wrap',
+			),
+		),
+		'kadence/tabs'            => array( 'note' => 'Tab panes are inner blocks added in the editor; set tab titles via the titles attribute. add-block inserts the container only.' ),
+		'kadence/accordion'       => array( 'note' => 'Accordion panes are inner blocks added in the editor. add-block inserts the container only.' ),
+		'kadence/table'           => array( 'note' => 'Rows/cells are kadence/table-row -> kadence/table-data children, added in the editor. add-block inserts the container only.' ),
+		'kadence/form'            => array( 'note' => 'Form fields live in the "fields" attribute array (not inner blocks); see the block docs for field shapes.' ),
+		'kadence/advanced-form'   => array( 'note' => 'The Advanced Form binds to a form CPT (id attribute) whose fields are advanced-form-* child blocks; author it in the editor.' ),
+		'kadence/column'          => array( 'container' => true ),
 	);
 
 	/**

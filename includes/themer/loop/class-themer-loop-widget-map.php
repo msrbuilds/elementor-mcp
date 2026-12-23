@@ -415,10 +415,10 @@ class EMCP_Tools_Themer_Loop_Widget_Map {
 	 * value and mobile inherits the resolved tablet value. Only when nothing
 	 * at or above a device is set does that device take the element default.
 	 *
-	 * @param array $s          Settings.
+	 * @param array  $s          Settings.
 	 * @param string $key       Desktop key; `{$key}_tablet` / `{$key}_mobile` follow.
-	 * @param array $defaults   Element defaults: [desktop, tablet, mobile].
-	 * @param bool  $allow_auto Whether 'auto' is a value (slides per view).
+	 * @param array  $defaults   Element defaults: [desktop, tablet, mobile].
+	 * @param bool   $allow_auto Whether 'auto' is a value (slides per view).
 	 * @return array{0:int|string,1:int|string,2:int|string}
 	 */
 	private static function responsive( array $s, string $key, array $defaults, bool $allow_auto = false ): array {

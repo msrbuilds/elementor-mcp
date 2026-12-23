@@ -151,7 +151,7 @@ abstract class EMCP_Tools_Themer_Element_Loop_Base extends EMCP_Tools_Themer_Ele
 		}
 		$uid = self::instance_uid( (string) ( $args['anchor'] ?? '' ) !== '' ? (string) $args['anchor'] : (string) ( $args['local_id'] ?? '' ), $args );
 
-		$q = EMCP_Tools_Themer_Loop_Query::sanitize( is_array( $args['query'] ?? null ) ? $args['query'] : array() );
+		$q     = EMCP_Tools_Themer_Loop_Query::sanitize( is_array( $args['query'] ?? null ) ? $args['query'] : array() );
 		$notes = array();
 		$ajax  = ! empty( $args['ajax'] ) && self::truthy( $args['ajax'] );
 		// The carousel does not declare 'pagination' among its own args (it has no
@@ -214,12 +214,17 @@ abstract class EMCP_Tools_Themer_Element_Loop_Base extends EMCP_Tools_Themer_Ele
 		// main query's own totals (see max_pages()'s base-offset subtraction),
 		// so route it through the same code path as every other page rather
 		// than let page one and page two disagree on the total.
-		$has_offset         = 'current' === $q['source'] && (int) ( $q['current_snapshot']['offset'] ?? 0 ) > 0;
-		$use_main_shortcut  = ( 'current' === $q['source'] && 1 === $page && ! $has_offset && is_object( $main ) && ! self::in_loop_render() );
+		$has_offset        = 'current' === $q['source'] && (int) ( $q['current_snapshot']['offset'] ?? 0 ) > 0;
+		$use_main_shortcut = ( 'current' === $q['source'] && 1 === $page && ! $has_offset && is_object( $main ) && ! self::in_loop_render() );
 
 		if ( $no_archive ) {
 			$page   = 1;
-			$result = array( 'posts' => array(), 'found' => 0, 'max_pages' => 0, 'page' => 1 );
+			$result = array(
+				'posts'     => array(),
+				'found'     => 0,
+				'max_pages' => 0,
+				'page'      => 1,
+			);
 		} elseif ( $use_main_shortcut ) {
 			$result = self::main_query_result( $q );
 		} elseif ( null !== $reused ) {
@@ -248,8 +253,8 @@ abstract class EMCP_Tools_Themer_Element_Loop_Base extends EMCP_Tools_Themer_Ele
 			: $q['per_page'];
 		// Same reasoning as $pagination_raw above: the carousel does not declare
 		// 'tag' among its own args, so this must not re-read $args['tag'] raw.
-		$tag_raw  = (string) ( $args['tag'] ?? 'div' );
-		$tag      = in_array( $tag_raw, EMCP_Tools_Themer_Loop_Renderer::TAGS, true ) ? $tag_raw : 'div';
+		$tag_raw = (string) ( $args['tag'] ?? 'div' );
+		$tag     = in_array( $tag_raw, EMCP_Tools_Themer_Loop_Renderer::TAGS, true ) ? $tag_raw : 'div';
 
 		$config = array(
 			'uid'         => $uid,

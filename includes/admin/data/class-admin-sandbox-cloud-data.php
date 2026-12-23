@@ -16,11 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class EMCP_Tools_Admin_Sandbox_Cloud_Data {
 
-	const LIB_TTL       = 300;
-	const LIB_ERROR_TTL = 60;
+	const LIB_TTL        = 300;
+	const LIB_ERROR_TTL  = 60;
 	const REFRESH_MAX    = 50;
 	const REFRESH_BUDGET = 15;
-	const LIB_KEY       = 'emcp_tools_sb_library_';
+	const LIB_KEY        = 'emcp_tools_sb_library_';
 
 	private static function connected(): bool {
 		return class_exists( 'EMCP_Tools_Cloud' ) && EMCP_Tools_Cloud::is_connected() && EMCP_Tools_Sandbox_Cloud_State::ensure() && class_exists( 'EMCP_Tools_Cloud_Sync' );
@@ -151,9 +151,9 @@ final class EMCP_Tools_Admin_Sandbox_Cloud_Data {
 		if ( is_wp_error( $ok ) ) {
 			return $ok;
 		}
-		$kind = EMCP_Tools_Admin_Sandbox_Data::kind( $type );
-		$done = 0;
-		$ids  = get_posts(
+		$kind  = EMCP_Tools_Admin_Sandbox_Data::kind( $type );
+		$done  = 0;
+		$ids   = get_posts(
 			array(
 				'post_type'      => EMCP_Tools_Admin_Sandbox_Data::POST_TYPES[ $kind ],
 				'post_status'    => 'any',

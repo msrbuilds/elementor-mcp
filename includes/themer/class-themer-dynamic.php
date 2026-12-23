@@ -343,12 +343,12 @@ class EMCP_Tools_Themer_Dynamic {
 	 */
 	public static function nav_menu( array $args = array() ): string {
 		$menu_args = array(
-			'container'      => 'nav',
+			'container'       => 'nav',
 			'container_class' => 'emcp-dyn emcp-dyn-nav-menu',
-			'menu_class'     => 'emcp-dyn-menu',
-			'echo'           => false,
-			'fallback_cb'    => false,
-			'depth'          => 0,
+			'menu_class'      => 'emcp-dyn-menu',
+			'echo'            => false,
+			'fallback_cb'     => false,
+			'depth'           => 0,
 		);
 		if ( ! empty( $args['location'] ) ) {
 			$menu_args['theme_location'] = (string) $args['location'];
@@ -434,14 +434,17 @@ class EMCP_Tools_Themer_Dynamic {
 		// Render it natively when a Themer body contains the Post Content block.
 		if ( 'bricks' === get_template() && 'bricks' === get_post_meta( $id, '_bricks_editor_mode', true )
 			&& class_exists( '\\Bricks\\Frontend' ) && class_exists( '\\Bricks\\Database' ) && class_exists( '\\Bricks\\Helpers' ) ) {
-			if ( ! \Bricks\Helpers::render_with_bricks( $id ) ) { return ''; }
+			if ( ! \Bricks\Helpers::render_with_bricks( $id ) ) {
+				return ''; }
 			static $rendering_bricks = false;
-			if ( $rendering_bricks ) { return ''; }
+			if ( $rendering_bricks ) {
+				return ''; }
 			$rendering_bricks = true;
 			try {
 				$content = \Bricks\Frontend::render_data( \Bricks\Database::get_data( $id, 'content' ), 'content' );
 				return '<div class="emcp-dyn emcp-dyn-post-content entry-content">' . $content . '</div>';
-			} finally { $rendering_bricks = false; }
+			} finally {
+				$rendering_bricks = false; }
 		}
 		$content = get_post_field( 'post_content', $id );
 		$content = apply_filters( 'the_content', (string) $content );
@@ -479,9 +482,9 @@ class EMCP_Tools_Themer_Dynamic {
 	public static function archive_loop( array $args = array() ): string {
 		global $wp_query;
 
-		$layout   = 'list' === ( $args['layout'] ?? 'grid' ) ? 'list' : 'grid';
-		$columns  = max( 1, min( 6, (int) ( $args['columns'] ?? 3 ) ) );
-		$defaults = array(
+		$layout    = 'list' === ( $args['layout'] ?? 'grid' ) ? 'list' : 'grid';
+		$columns   = max( 1, min( 6, (int) ( $args['columns'] ?? 3 ) ) );
+		$defaults  = array(
 			'show_image'   => true,
 			'show_title'   => true,
 			'show_excerpt' => true,
@@ -680,7 +683,10 @@ class EMCP_Tools_Themer_Dynamic {
 	public static function value( string $key, array $args = array() ): array {
 		$def = EMCP_Tools_Themer_Dynamic_Catalog::get( $key );
 		if ( null === $def ) {
-			return array( 'type' => 'text', 'value' => '' );
+			return array(
+				'type'  => 'text',
+				'value' => '',
+			);
 		}
 		$type = $def['type'];
 
@@ -742,7 +748,10 @@ class EMCP_Tools_Themer_Dynamic {
 		if ( 'image' === $type && ! is_array( $out ) ) {
 			$out = self::image_value( 0 );
 		}
-		return array( 'type' => $type, 'value' => $out );
+		return array(
+			'type'  => $type,
+			'value' => $out,
+		);
 	}
 
 	/**
@@ -767,7 +776,11 @@ class EMCP_Tools_Themer_Dynamic {
 	 */
 	private static function image_value( int $id, string $size = 'full' ): array {
 		if ( $id <= 0 ) {
-			return array( 'id' => 0, 'url' => '', 'alt' => '' );
+			return array(
+				'id'  => 0,
+				'url' => '',
+				'alt' => '',
+			);
 		}
 		$src = wp_get_attachment_image_src( $id, '' !== $size ? $size : 'full' );
 		return array(
@@ -799,7 +812,10 @@ class EMCP_Tools_Themer_Dynamic {
 		$out = array();
 		foreach ( EMCP_Tools_Themer_Dynamic_Catalog::all() as $key => $def ) {
 			// Existing callers (blocks, widgets) read only label and icon.
-			$out[ $key ] = array( 'label' => $def['label'], 'icon' => $def['icon'] );
+			$out[ $key ] = array(
+				'label' => $def['label'],
+				'icon'  => $def['icon'],
+			);
 		}
 		return $out;
 	}
@@ -817,23 +833,40 @@ class EMCP_Tools_Themer_Dynamic {
 	public static function args_from( string $key, array $a ): array {
 		switch ( $key ) {
 			case 'post-title':
-				return array( 'tag' => (string) ( $a['tag'] ?? 'h1' ), 'link' => ! empty( $a['link'] ) );
+				return array(
+					'tag'  => (string) ( $a['tag'] ?? 'h1' ),
+					'link' => ! empty( $a['link'] ),
+				);
 			case 'archive-title':
-				return array( 'tag' => (string) ( $a['tag'] ?? 'h1' ), 'show_prefix' => ! empty( $a['showPrefix'] ) );
+				return array(
+					'tag'         => (string) ( $a['tag'] ?? 'h1' ),
+					'show_prefix' => ! empty( $a['showPrefix'] ),
+				);
 			case 'breadcrumbs':
-				return array( 'separator' => (string) ( $a['separator'] ?? '/' ), 'home_label' => (string) ( $a['homeLabel'] ?? '' ) );
+				return array(
+					'separator'  => (string) ( $a['separator'] ?? '/' ),
+					'home_label' => (string) ( $a['homeLabel'] ?? '' ),
+				);
 			case 'post-meta':
 				$items = array();
-				if ( ! empty( $a['showDate'] ) ) { $items[] = 'date'; }
-				if ( ! empty( $a['showAuthor'] ) ) { $items[] = 'author'; }
-				if ( ! empty( $a['showCategories'] ) ) { $items[] = 'categories'; }
-				if ( ! empty( $a['showTags'] ) ) { $items[] = 'tags'; }
-				if ( ! empty( $a['showComments'] ) ) { $items[] = 'comments'; }
+				if ( ! empty( $a['showDate'] ) ) {
+					$items[] = 'date'; }
+				if ( ! empty( $a['showAuthor'] ) ) {
+					$items[] = 'author'; }
+				if ( ! empty( $a['showCategories'] ) ) {
+					$items[] = 'categories'; }
+				if ( ! empty( $a['showTags'] ) ) {
+					$items[] = 'tags'; }
+				if ( ! empty( $a['showComments'] ) ) {
+					$items[] = 'comments'; }
 				return array( 'items' => $items );
 			case 'site-logo':
 				return array( 'max_width' => (int) ( $a['maxWidth'] ?? 0 ) );
 			case 'site-title':
-				return array( 'tag' => (string) ( $a['tag'] ?? 'span' ), 'show_tagline' => ! empty( $a['showTagline'] ) );
+				return array(
+					'tag'          => (string) ( $a['tag'] ?? 'span' ),
+					'show_tagline' => ! empty( $a['showTagline'] ),
+				);
 			case 'nav-menu':
 				return array( 'menu' => (int) ( $a['menuId'] ?? 0 ) );
 			case 'description':

@@ -70,12 +70,12 @@ final class EMCP_Tools_Admin_REST_Sandbox extends EMCP_Tools_Admin_REST_Controll
 			)
 		);
 		$post = array(
-			'sandbox/' . self::TYPE . '/(?P<id>\d+)/status'           => 'status',
-			'sandbox/import'                                          => 'import',
-			'sandbox/' . self::TYPE . '/(?P<id>\d+)/cloud'            => 'cloud_save',
-			'sandbox/' . self::TYPE . '/cloud/bulk'                   => 'cloud_bulk',
-			'sandbox/' . self::TYPE . '/cloud/refresh'                => 'cloud_refresh',
-			'sandbox/cloud/library/(?P<uuid>[A-Za-z0-9-]+)/import'    => 'library_import',
+			'sandbox/' . self::TYPE . '/(?P<id>\d+)/status' => 'status',
+			'sandbox/import'                               => 'import',
+			'sandbox/' . self::TYPE . '/(?P<id>\d+)/cloud' => 'cloud_save',
+			'sandbox/' . self::TYPE . '/cloud/bulk'        => 'cloud_bulk',
+			'sandbox/' . self::TYPE . '/cloud/refresh'     => 'cloud_refresh',
+			'sandbox/cloud/library/(?P<uuid>[A-Za-z0-9-]+)/import' => 'library_import',
 		);
 		foreach ( $post as $path => $callback ) {
 			$this->route(
@@ -88,8 +88,8 @@ final class EMCP_Tools_Admin_REST_Sandbox extends EMCP_Tools_Admin_REST_Controll
 		}
 		$get = array(
 			'sandbox/' . self::TYPE . '/(?P<id>\d+)/export' => 'export',
-			'sandbox/blocks/(?P<id>\d+)/preview'            => 'preview',
-			'sandbox/cloud/library'                         => 'library',
+			'sandbox/blocks/(?P<id>\d+)/preview' => 'preview',
+			'sandbox/cloud/library'              => 'library',
 		);
 		foreach ( $get as $path => $callback ) {
 			$this->route(

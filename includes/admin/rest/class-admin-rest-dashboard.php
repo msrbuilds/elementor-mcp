@@ -19,8 +19,20 @@ final class EMCP_Tools_Admin_REST_Dashboard extends EMCP_Tools_Admin_REST_Contro
 	 * Register the routes.
 	 */
 	public function register_routes(): void {
-		$this->route( 'dashboard', array( 'methods' => 'GET', 'callback' => array( $this, 'get' ) ) );
-		$this->route( 'dashboard/attention/(?P<id>[a-z0-9-]{1,40})/dismiss', array( 'methods' => 'POST', 'callback' => array( $this, 'dismiss' ) ) );
+		$this->route(
+			'dashboard',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'get' ),
+			)
+		);
+		$this->route(
+			'dashboard/attention/(?P<id>[a-z0-9-]{1,40})/dismiss',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'dismiss' ),
+			)
+		);
 	}
 
 	/**

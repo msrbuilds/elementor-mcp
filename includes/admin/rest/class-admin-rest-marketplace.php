@@ -19,20 +19,59 @@ final class EMCP_Tools_Admin_REST_Marketplace extends EMCP_Tools_Admin_REST_Cont
 				'methods'  => 'GET',
 				'callback' => array( $this, 'get' ),
 				'args'     => array(
-					'search'   => array( 'type' => 'string', 'default' => '' ),
-					'type'     => array( 'type' => 'string', 'default' => '' ),
-					'category' => array( 'type' => 'string', 'default' => '' ),
-					'access'   => array( 'type' => 'string', 'default' => '' ),
-					'sort'     => array( 'type' => 'string', 'default' => 'newest' ),
-					'verified' => array( 'type' => 'boolean', 'default' => false ),
-					'page'     => array( 'type' => 'integer', 'default' => 1 ),
+					'search'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'type'     => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'category' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'access'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'sort'     => array(
+						'type'    => 'string',
+						'default' => 'newest',
+					),
+					'verified' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+					),
 				),
 			)
 		);
-		$this->route( 'marketplace/installs', array( 'methods' => 'GET', 'callback' => array( $this, 'installs' ) ) );
-		$this->route( 'marketplace/(?P<slug>[a-z0-9-]+)/install', array( 'methods' => 'POST', 'callback' => array( $this, 'install' ) ) );
+		$this->route(
+			'marketplace/installs',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'installs' ),
+			)
+		);
+		$this->route(
+			'marketplace/(?P<slug>[a-z0-9-]+)/install',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'install' ),
+			)
+		);
 		// Publish an update to a Sandbox item's listing (was ajax push_update, spec 8.18).
-		$this->route( 'marketplace/(?P<kind>widget|block|snippet)/(?P<id>\d+)/update', array( 'methods' => 'POST', 'callback' => array( $this, 'push_update' ) ) );
+		$this->route(
+			'marketplace/(?P<kind>widget|block|snippet)/(?P<id>\d+)/update',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'push_update' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {

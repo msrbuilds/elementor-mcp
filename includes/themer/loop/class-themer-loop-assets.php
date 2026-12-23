@@ -83,8 +83,8 @@ class EMCP_Tools_Themer_Loop_Assets {
 		}
 		self::$registered = true;
 
-		$dir = defined( 'EMCP_TOOLS_DIR' ) ? EMCP_TOOLS_DIR : '';
-		$url = defined( 'EMCP_TOOLS_URL' ) ? EMCP_TOOLS_URL : '';
+		$dir          = defined( 'EMCP_TOOLS_DIR' ) ? EMCP_TOOLS_DIR : '';
+		$url          = defined( 'EMCP_TOOLS_URL' ) ? EMCP_TOOLS_URL : '';
 		$fallback_ver = defined( 'EMCP_TOOLS_VERSION' ) ? EMCP_TOOLS_VERSION : '0';
 		$script_ver   = $fallback_ver;
 		$style_ver    = $fallback_ver;
@@ -125,9 +125,9 @@ class EMCP_Tools_Themer_Loop_Assets {
 			return;
 		}
 		self::$style_registered = true;
-		$dir = defined( 'EMCP_TOOLS_DIR' ) ? EMCP_TOOLS_DIR : '';
-		$url = defined( 'EMCP_TOOLS_URL' ) ? EMCP_TOOLS_URL : '';
-		$ver = defined( 'EMCP_TOOLS_VERSION' ) ? EMCP_TOOLS_VERSION : '0';
+		$dir                    = defined( 'EMCP_TOOLS_DIR' ) ? EMCP_TOOLS_DIR : '';
+		$url                    = defined( 'EMCP_TOOLS_URL' ) ? EMCP_TOOLS_URL : '';
+		$ver                    = defined( 'EMCP_TOOLS_VERSION' ) ? EMCP_TOOLS_VERSION : '0';
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && '' !== $dir && file_exists( $dir . 'assets/css/themer-loop.css' ) ) {
 			$ver = (string) filemtime( $dir . 'assets/css/themer-loop.css' );
 		}

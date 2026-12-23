@@ -24,8 +24,16 @@ final class EMCP_Tools_Admin_REST_Builders extends EMCP_Tools_Admin_REST_Control
 					'callback' => array( $this, 'save' ),
 					'args'     => array(
 						'builder'       => array( 'type' => 'string' ),
-						'packs_enable'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
-						'packs_disable' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
+						'packs_enable'  => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
+						'packs_disable' => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
 					),
 				),
 			)

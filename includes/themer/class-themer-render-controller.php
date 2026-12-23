@@ -54,7 +54,7 @@ class EMCP_Tools_Themer_Render_Controller {
 		 *
 		 * @param callable $ranker fn(array $row): int.
 		 */
-		$ranker = apply_filters(
+		$ranker      = apply_filters(
 			'emcp_themer_rank',
 			static function ( array $row ): int {
 				return 0;
@@ -222,7 +222,7 @@ class EMCP_Tools_Themer_Render_Controller {
 	 * @param array $slots Resolved slots.
 	 */
 	private function wire_hello_adapter( array $slots ): void {
-		self::$hello_slots = array(
+		self::$hello_slots    = array(
 			'header' => ! empty( $slots['header'] ) ? (int) $slots['header'] : null,
 			'footer' => ! empty( $slots['footer'] ) ? (int) $slots['footer'] : null,
 		);
@@ -300,7 +300,7 @@ class EMCP_Tools_Themer_Render_Controller {
 
 	/** Configure Hello slots without resolving a WordPress query (tests). */
 	public static function set_hello_slots_for_tests( array $slots ): void {
-		self::$hello_slots = array(
+		self::$hello_slots    = array(
 			'header' => ! empty( $slots['header'] ) ? (int) $slots['header'] : null,
 			'footer' => ! empty( $slots['footer'] ) ? (int) $slots['footer'] : null,
 		);

@@ -51,8 +51,8 @@ final class EMCP_Tools_Admin_Screens {
 	public static function register( string $id, array $args ): void {
 		self::$screens[ $id ] = array_merge(
 			array(
-				'script' => '',
-				'root'   => 'free',
+				'script'  => '',
+				'root'    => 'free',
 				'boot'    => '__return_empty_array',
 				'tabs'    => array(),
 				'when'    => null,
@@ -98,7 +98,7 @@ final class EMCP_Tools_Admin_Screens {
 		$exists = $pro_view_exists ?? static function ( string $rel ): bool {
 			return class_exists( 'EMCP_Tools_Pro_Loader' ) && '' !== EMCP_Tools_Pro_Loader::path( $rel );
 		};
-		$key = self::route_key( $tab, $view );
+		$key    = self::route_key( $tab, $view );
 		if ( $key !== $tab ) {
 			$screen = self::resolve( $key, $exists );
 			if ( false !== $screen ) {

@@ -13,7 +13,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EMCP_Tools_Admin_REST_Palette extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {
-		$this->route( 'palette/library', array( 'methods' => 'GET', 'callback' => array( $this, 'library' ) ) );
+		$this->route(
+			'palette/library',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'library' ),
+			)
+		);
 	}
 
 	public function library( $request ) {

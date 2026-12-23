@@ -245,7 +245,14 @@ class EMCP_Tools_Kadence_Pattern_Library {
 			$ctrl = new $cls();
 			$req  = new WP_REST_Request( 'POST', '/kb-design-library/v1/process_pattern' );
 			$req->set_header( 'content-type', 'application/json' );
-			$req->set_body( wp_json_encode( array( 'content' => $content, 'image_library' => array() ) ) );
+			$req->set_body(
+				wp_json_encode(
+					array(
+						'content'       => $content,
+						'image_library' => array(),
+					)
+				)
+			);
 			$resp = $ctrl->process_pattern( $req );
 			$data = ( $resp instanceof WP_REST_Response ) ? $resp->get_data() : $resp;
 			if ( is_string( $data ) && '' !== $data && 'failed' !== $data ) {

@@ -21,7 +21,13 @@ final class EMCP_Tools_Admin_REST_Log extends EMCP_Tools_Admin_REST_Controller {
 	 * Register the routes and the raw CSV printer.
 	 */
 	public function register_routes(): void {
-		$this->route( 'log/export\.csv', array( 'methods' => 'GET', 'callback' => array( $this, 'export' ) ) );
+		$this->route(
+			'log/export\.csv',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'export' ),
+			)
+		);
 		$this->route(
 			'log',
 			array(

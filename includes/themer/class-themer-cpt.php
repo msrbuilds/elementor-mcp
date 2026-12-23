@@ -46,6 +46,7 @@ class EMCP_Tools_Themer_CPT {
 	/**
 	 * Own capability names, mapped back to the page capabilities by
 	 * map_template_caps(), so the management access list can close Themer.
+	 *
 	 * @since 3.19.0
 	 */
 	const CAPABILITY_TYPE = array( 'emcp_theme_template', 'emcp_theme_templates' );
@@ -195,7 +196,7 @@ class EMCP_Tools_Themer_CPT {
 		if ( $parent ) {
 			$post_id = (int) $parent;
 		}
-		$post    = $post_id ? get_post( $post_id ) : null;
+		$post = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post || self::POST_TYPE !== $post->post_type || ! get_post_meta( $post_id, '_emcp_themer_php_template', true ) ) {
 			return $caps;
 		}
@@ -367,8 +368,8 @@ class EMCP_Tools_Themer_CPT {
 			$type   = (string) get_post_meta( $id, EMCP_Tools_Themer_Index::META_TYPE, true );
 			$reason = self::type_mismatch_reason( $id, $type );
 			if ( null !== $reason ) {
-				$title             = get_the_title( $id );
-				$flagged[ $id ]    = array(
+				$title          = get_the_title( $id );
+				$flagged[ $id ] = array(
 					'title'  => '' !== $title ? $title : ( '#' . $id ),
 					'reason' => $reason,
 				);

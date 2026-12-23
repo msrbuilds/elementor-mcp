@@ -76,7 +76,12 @@ class EMCP_Tools_SVG_Support_Module extends EMCP_Tools_Module {
 	/** Labelled drawer fields (spec 8.4). */
 	public function settings_schema(): array {
 		return array(
-			array( 'key' => self::PREFIX . 'admin_only', 'type' => 'toggle', 'label' => __( 'Administrators only', 'emcp-tools' ), 'help' => __( 'Only administrators may upload SVG files.', 'emcp-tools' ) ),
+			array(
+				'key'   => self::PREFIX . 'admin_only',
+				'type'  => 'toggle',
+				'label' => __( 'Administrators only', 'emcp-tools' ),
+				'help'  => __( 'Only administrators may upload SVG files.', 'emcp-tools' ),
+			),
 		);
 	}
 

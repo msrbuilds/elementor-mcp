@@ -162,8 +162,8 @@ class EMCP_Tools_Themer_Element_Loop_Grid extends EMCP_Tools_Themer_Element_Loop
 	 * @return string
 	 */
 	public static function pagination_html( array $p ): string {
-		$args  = $p['args'];
-		$type  = $p['pagination'];
+		$args = $p['args'];
+		$type = $p['pagination'];
 		// prepare() has already clamped max_pages to page_limit; this is the
 		// single source of truth so the attribute and this markup agree.
 		$pages = (int) $p['result']['max_pages'];
@@ -205,9 +205,14 @@ class EMCP_Tools_Themer_Element_Loop_Grid extends EMCP_Tools_Themer_Element_Loop
 			return '';
 		}
 		if ( 'prev_next' === $type ) {
-			$links = array_values( array_filter( $links, static function ( $l ) {
-				return false !== strpos( (string) $l, 'prev page-numbers' ) || false !== strpos( (string) $l, 'next page-numbers' );
-			} ) );
+			$links = array_values(
+				array_filter(
+					$links,
+					static function ( $l ) {
+						return false !== strpos( (string) $l, 'prev page-numbers' ) || false !== strpos( (string) $l, 'next page-numbers' );
+					}
+				)
+			);
 			if ( ! $links ) {
 				return '';
 			}
@@ -248,9 +253,9 @@ class EMCP_Tools_Themer_Element_Loop_Grid extends EMCP_Tools_Themer_Element_Loop
 		$page_var = self::page_var( (string) ( $p['uid'] ?? '' ) );
 		// A request URI starting with // would make the base a
 		// protocol-relative URL to another host; collapse it to one slash.
-		$clean    = (string) preg_replace( '#^/{2,}#', '/', (string) remove_query_arg( $page_var ) );
-		$sep      = ( false === strpos( $clean, '?' ) ) ? '?' : '&';
-		$base     = $clean . '%_%' . '#emcp-loop-' . ( $p['uid'] ?? '' );
+		$clean = (string) preg_replace( '#^/{2,}#', '/', (string) remove_query_arg( $page_var ) );
+		$sep   = ( false === strpos( $clean, '?' ) ) ? '?' : '&';
+		$base  = $clean . '%_%' . '#emcp-loop-' . ( $p['uid'] ?? '' );
 		return array(
 			'base'   => $base,
 			'format' => $sep . $page_var . '=%#%',
@@ -279,11 +284,11 @@ class EMCP_Tools_Themer_Element_Loop_Grid extends EMCP_Tools_Themer_Element_Loop
 		// on an alias host or behind a TLS-terminating proxy, and the script
 		// only follows same-origin URLs. The query-var source already builds
 		// from the request itself.
-		$first = self::root_relative( (string) get_pagenum_link( 1, false ) );
-		$two   = self::root_relative( (string) get_pagenum_link( 2, false ) );
+		$first               = self::root_relative( (string) get_pagenum_link( 1, false ) );
+		$two                 = self::root_relative( (string) get_pagenum_link( 2, false ) );
 		list( $path1, $qs1 ) = array_pad( explode( '?', $first, 2 ), 2, '' );
 		list( $path2, $qs2 ) = array_pad( explode( '?', $two, 2 ), 2, '' );
-		$query = '' !== $qs1 ? '?' . $qs1 : '';
+		$query               = '' !== $qs1 ? '?' . $qs1 : '';
 
 		if ( $path2 !== $path1 && 0 === strpos( $path2, $path1 ) ) {
 			// Pretty permalinks: the page is a path segment after page one's path.

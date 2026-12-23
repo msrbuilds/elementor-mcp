@@ -185,27 +185,27 @@ class EMCP_Tools_Admin {
 	private function get_submenus(): array {
 		if ( null === $this->submenus ) {
 			$this->submenus = array(
-				self::PAGE_SLUG                 => __( 'Dashboard', 'emcp-tools' ),
-				self::PAGE_SLUG . '-modules'    => __( 'Modules', 'emcp-tools' ),
+				self::PAGE_SLUG                    => __( 'Dashboard', 'emcp-tools' ),
+				self::PAGE_SLUG . '-modules'       => __( 'Modules', 'emcp-tools' ),
 				self::PAGE_SLUG . '-page-builders' => __( 'Page Builders', 'emcp-tools' ),
-				self::PAGE_SLUG . '-tools'      => __( 'Tools', 'emcp-tools' ),
-				self::PAGE_SLUG . '-connection' => __( 'Connection', 'emcp-tools' ),
-				self::PAGE_SLUG . '-management' => __( 'Management access', 'emcp-tools' ),
-				self::PAGE_SLUG . '-ai-chat'    => __( 'AI Chat', 'emcp-tools' ),
-				self::PAGE_SLUG . '-context'    => __( 'Context', 'emcp-tools' ),
-				self::PAGE_SLUG . '-redirects'  => __( 'Redirects', 'emcp-tools' ),
-				self::PAGE_SLUG . '-static-site' => __( 'Static Site', 'emcp-tools' ),
-				self::PAGE_SLUG . '-migrate'    => __( 'Backup & Migrate', 'emcp-tools' ),
-				self::PAGE_SLUG . '-memory'     => __( 'Memory', 'emcp-tools' ),
-				self::PAGE_SLUG . '-prompts'    => __( 'Prompts', 'emcp-tools' ),
-				self::PAGE_SLUG . '-templates'  => __( 'Templates', 'emcp-tools' ),
-				self::PAGE_SLUG . '-brand-kits' => __( 'Brand Kits', 'emcp-tools' ),
-				self::PAGE_SLUG . '-skills'     => __( 'Skills', 'emcp-tools' ),
-				self::PAGE_SLUG . '-widgets'    => __( 'Sandbox', 'emcp-tools' ),
-				self::PAGE_SLUG . '-marketplace' => __( 'Marketplace', 'emcp-tools' ),
-				self::PAGE_SLUG . '-mcp-log'    => __( 'MCP Log', 'emcp-tools' ),
-				self::PAGE_SLUG . '-history'    => __( 'History', 'emcp-tools' ),
-				self::PAGE_SLUG . '-changelog'  => __( 'Changelog', 'emcp-tools' ),
+				self::PAGE_SLUG . '-tools'         => __( 'Tools', 'emcp-tools' ),
+				self::PAGE_SLUG . '-connection'    => __( 'Connection', 'emcp-tools' ),
+				self::PAGE_SLUG . '-management'    => __( 'Management access', 'emcp-tools' ),
+				self::PAGE_SLUG . '-ai-chat'       => __( 'AI Chat', 'emcp-tools' ),
+				self::PAGE_SLUG . '-context'       => __( 'Context', 'emcp-tools' ),
+				self::PAGE_SLUG . '-redirects'     => __( 'Redirects', 'emcp-tools' ),
+				self::PAGE_SLUG . '-static-site'   => __( 'Static Site', 'emcp-tools' ),
+				self::PAGE_SLUG . '-migrate'       => __( 'Backup & Migrate', 'emcp-tools' ),
+				self::PAGE_SLUG . '-memory'        => __( 'Memory', 'emcp-tools' ),
+				self::PAGE_SLUG . '-prompts'       => __( 'Prompts', 'emcp-tools' ),
+				self::PAGE_SLUG . '-templates'     => __( 'Templates', 'emcp-tools' ),
+				self::PAGE_SLUG . '-brand-kits'    => __( 'Brand Kits', 'emcp-tools' ),
+				self::PAGE_SLUG . '-skills'        => __( 'Skills', 'emcp-tools' ),
+				self::PAGE_SLUG . '-widgets'       => __( 'Sandbox', 'emcp-tools' ),
+				self::PAGE_SLUG . '-marketplace'   => __( 'Marketplace', 'emcp-tools' ),
+				self::PAGE_SLUG . '-mcp-log'       => __( 'MCP Log', 'emcp-tools' ),
+				self::PAGE_SLUG . '-history'       => __( 'History', 'emcp-tools' ),
+				self::PAGE_SLUG . '-changelog'     => __( 'Changelog', 'emcp-tools' ),
 			);
 			if ( ! $this->ai_chat_tab_visible() ) {
 				unset( $this->submenus[ self::PAGE_SLUG . '-ai-chat' ] );
@@ -454,7 +454,8 @@ class EMCP_Tools_Admin {
 	 * @since 1.0.0
 	 */
 	public function add_settings_page(): void {
-		if ( ! current_user_can( EMCP_Tools_Management_Access::CAPABILITY ) ) { return; }
+		if ( ! current_user_can( EMCP_Tools_Management_Access::CAPABILITY ) ) {
+			return; }
 		$this->hook_suffixes[] = add_menu_page(
 			__( 'MCP Tools for WordPress & Page Builders', 'emcp-tools' ),
 			__( 'EMCP Tools', 'emcp-tools' ),
@@ -509,7 +510,9 @@ class EMCP_Tools_Admin {
 	public function print_menu_icon_style(): void {
 		wp_register_style( 'emcp-admin-menu', false, array(), EMCP_TOOLS_VERSION );
 		wp_enqueue_style( 'emcp-admin-menu' );
-		wp_add_inline_style( 'emcp-admin-menu', ''
+		wp_add_inline_style(
+			'emcp-admin-menu',
+			''
 			. '#toplevel_page_' . esc_attr( self::PAGE_SLUG ) . ' .wp-menu-image img{'
 			. 'width:20px;height:20px;padding:7px 0 0;object-fit:contain;opacity:.95;'
 			. '}'
@@ -754,7 +757,10 @@ class EMCP_Tools_Admin {
 	 */
 	private function enqueue_frame_bundles(): void {
 		$build = EMCP_TOOLS_DIR . 'assets/admin/build/';
-		foreach ( array( 'ui' => 'emcp-admin-ui', 'shell' => 'emcp-admin-shell' ) as $file => $handle ) {
+		foreach ( array(
+			'ui'    => 'emcp-admin-ui',
+			'shell' => 'emcp-admin-shell',
+		) as $file => $handle ) {
 			$asset_file = $build . $file . '.asset.php';
 			if ( ! is_readable( $asset_file ) ) {
 				continue;
@@ -844,10 +850,26 @@ class EMCP_Tools_Admin {
 			}
 		}
 		$stats = array(
-			array( 'key' => 'tools', 'value' => count( $catalog_tools ), 'label' => __( 'Catalog Tools', 'emcp-tools' ) ),
-			array( 'key' => 'site', 'value' => $this->get_total_tool_count(), 'label' => __( 'Shown in Tools', 'emcp-tools' ) ),
-			array( 'key' => 'active', 'value' => $this->get_enabled_tool_count(), 'label' => __( 'Enabled Tools', 'emcp-tools' ) ),
-			array( 'key' => 'pro', 'value' => count( $pro_tools ), 'label' => __( 'EMCP Pro Tools', 'emcp-tools' ) ),
+			array(
+				'key'   => 'tools',
+				'value' => count( $catalog_tools ),
+				'label' => __( 'Catalog Tools', 'emcp-tools' ),
+			),
+			array(
+				'key'   => 'site',
+				'value' => $this->get_total_tool_count(),
+				'label' => __( 'Shown in Tools', 'emcp-tools' ),
+			),
+			array(
+				'key'   => 'active',
+				'value' => $this->get_enabled_tool_count(),
+				'label' => __( 'Enabled Tools', 'emcp-tools' ),
+			),
+			array(
+				'key'   => 'pro',
+				'value' => count( $pro_tools ),
+				'label' => __( 'EMCP Pro Tools', 'emcp-tools' ),
+			),
 		);
 
 		if ( class_exists( 'EMCP_Tools_Modules_Registry' ) ) {
@@ -857,7 +879,11 @@ class EMCP_Tools_Admin {
 					++$active_modules;
 				}
 			}
-			$stats[] = array( 'key' => 'modules', 'value' => $active_modules, 'label' => __( 'Active Modules', 'emcp-tools' ) );
+			$stats[] = array(
+				'key'   => 'modules',
+				'value' => $active_modules,
+				'label' => __( 'Active Modules', 'emcp-tools' ),
+			);
 		}
 
 		// Count prompts. For Pro sites with a synced bundle, use the actual
@@ -873,7 +899,11 @@ class EMCP_Tools_Admin {
 				$prompt_files = is_dir( $prompts_dir ) ? glob( $prompts_dir . '*.md' ) : array();
 				$prompt_count = count( $prompt_files );
 			}
-			$stats[] = array( 'key' => 'prompts', 'value' => (int) $prompt_count, 'label' => __( 'Prompts', 'emcp-tools' ) );
+			$stats[] = array(
+				'key'   => 'prompts',
+				'value' => (int) $prompt_count,
+				'label' => __( 'Prompts', 'emcp-tools' ),
+			);
 		}
 
 		// Brand kits: Pro shows the cached remote library count; everyone else
@@ -889,7 +919,11 @@ class EMCP_Tools_Admin {
 				$show_brand_kits = $brand_kit_count > 0;
 			}
 			if ( $show_brand_kits ) {
-				$stats[] = array( 'key' => 'brand-kits', 'value' => (int) $brand_kit_count, 'label' => __( 'Brand Kits', 'emcp-tools' ) );
+				$stats[] = array(
+					'key'   => 'brand-kits',
+					'value' => (int) $brand_kit_count,
+					'label' => __( 'Brand Kits', 'emcp-tools' ),
+				);
 			}
 		}
 
@@ -904,7 +938,11 @@ class EMCP_Tools_Admin {
 				}
 			}
 			if ( $template_count > 0 ) {
-				$stats[] = array( 'key' => 'templates', 'value' => $template_count, 'label' => __( 'Templates', 'emcp-tools' ) );
+				$stats[] = array(
+					'key'   => 'templates',
+					'value' => $template_count,
+					'label' => __( 'Templates', 'emcp-tools' ),
+				);
 			}
 		}
 
@@ -1068,7 +1106,7 @@ class EMCP_Tools_Admin {
 	 */
 	public function get_available_tool_slugs(): array {
 		$categories = EMCP_Tools_Page_Builders::visible_categories( $this->get_all_tools() );
-		$slugs = array();
+		$slugs      = array();
 		foreach ( $categories as $category ) {
 			foreach ( $category['tools'] as $slug => $tool ) {
 				$slugs[] = $slug;

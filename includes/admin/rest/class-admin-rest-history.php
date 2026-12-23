@@ -20,13 +20,55 @@ final class EMCP_Tools_Admin_REST_History extends EMCP_Tools_Admin_REST_Controll
 
 	public function register_routes(): void {
 		// Literal routes first: the first matching route wins.
-		$this->route( 'history/sessions/undo', array( 'methods' => 'POST', 'callback' => array( $this, 'undo_session' ) ) );
-		$this->route( 'history/sessions/rows', array( 'methods' => 'GET', 'callback' => array( $this, 'session_rows' ) ) );
-		$this->route( 'history/retention', array( 'methods' => 'POST', 'callback' => array( $this, 'retention' ) ) );
-		$this->route( 'history/banners/(?P<banner>unrecorded|stray)/dismiss', array( 'methods' => 'POST', 'callback' => array( $this, 'dismiss_banner' ) ) );
-		$this->route( 'history/fs-backups', array( 'methods' => 'GET', 'callback' => array( $this, 'fs_backups' ) ) );
-		$this->route( 'history/fs-backups/delete', array( 'methods' => 'POST', 'callback' => array( $this, 'fs_backups_delete' ) ) );
-		$this->route( 'history/fs-backups/retention', array( 'methods' => 'POST', 'callback' => array( $this, 'fs_backups_retention' ) ) );
+		$this->route(
+			'history/sessions/undo',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'undo_session' ),
+			)
+		);
+		$this->route(
+			'history/sessions/rows',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'session_rows' ),
+			)
+		);
+		$this->route(
+			'history/retention',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'retention' ),
+			)
+		);
+		$this->route(
+			'history/banners/(?P<banner>unrecorded|stray)/dismiss',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'dismiss_banner' ),
+			)
+		);
+		$this->route(
+			'history/fs-backups',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'fs_backups' ),
+			)
+		);
+		$this->route(
+			'history/fs-backups/delete',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'fs_backups_delete' ),
+			)
+		);
+		$this->route(
+			'history/fs-backups/retention',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'fs_backups_retention' ),
+			)
+		);
 		$this->route(
 			'history',
 			array(
@@ -40,9 +82,27 @@ final class EMCP_Tools_Admin_REST_History extends EMCP_Tools_Admin_REST_Controll
 				),
 			)
 		);
-		$this->route( 'history/' . self::ID . '/undo', array( 'methods' => 'POST', 'callback' => array( $this, 'undo' ) ) );
-		$this->route( 'history/' . self::ID . '/diff', array( 'methods' => 'GET', 'callback' => array( $this, 'diff' ) ) );
-		$this->route( 'history/' . self::ID, array( 'methods' => 'DELETE', 'callback' => array( $this, 'delete' ) ) );
+		$this->route(
+			'history/' . self::ID . '/undo',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'undo' ),
+			)
+		);
+		$this->route(
+			'history/' . self::ID . '/diff',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'diff' ),
+			)
+		);
+		$this->route(
+			'history/' . self::ID,
+			array(
+				'methods'  => 'DELETE',
+				'callback' => array( $this, 'delete' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {

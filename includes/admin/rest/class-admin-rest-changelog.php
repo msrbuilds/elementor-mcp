@@ -16,8 +16,20 @@ final class EMCP_Tools_Admin_REST_Changelog extends EMCP_Tools_Admin_REST_Contro
 	 * Register the routes.
 	 */
 	public function register_routes(): void {
-		$this->route( 'changelog', array( 'methods' => 'GET', 'callback' => array( $this, 'search' ) ) );
-		$this->route( 'changelog/(?P<version>[0-9A-Za-z.\-]{1,20})', array( 'methods' => 'GET', 'callback' => array( $this, 'release' ) ) );
+		$this->route(
+			'changelog',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'search' ),
+			)
+		);
+		$this->route(
+			'changelog/(?P<version>[0-9A-Za-z.\-]{1,20})',
+			array(
+				'methods'  => 'GET',
+				'callback' => array( $this, 'release' ),
+			)
+		);
 	}
 
 	/**

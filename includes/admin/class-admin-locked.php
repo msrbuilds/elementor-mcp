@@ -38,7 +38,7 @@ final class EMCP_Tools_Admin_Locked {
 	 */
 	public static function feature( string $tab ): array {
 		$cards = array(
-			'ai-chat' => array(
+			'ai-chat'         => array(
 				'title'       => __( 'AI Chat', 'emcp-tools' ),
 				'description' => __( 'Chat with any AI model inside WordPress and the page editors to build and edit pages.', 'emcp-tools' ),
 				'bullets'     => array(
@@ -47,7 +47,7 @@ final class EMCP_Tools_Admin_Locked {
 					__( 'Bring your own API key from Anthropic, OpenAI, OpenRouter or Gemini', 'emcp-tools' ),
 				),
 			),
-			'skills'  => array(
+			'skills'          => array(
 				'title'       => __( 'Skills', 'emcp-tools' ),
 				'description' => __( 'Curated playbooks that teach connected agents how to work on your site.', 'emcp-tools' ),
 				'bullets'     => array(
@@ -56,7 +56,7 @@ final class EMCP_Tools_Admin_Locked {
 					__( 'Playbooks for every supported builder and theme', 'emcp-tools' ),
 				),
 			),
-			'memory'  => array(
+			'memory'          => array(
 				'title'       => __( 'Project Memory', 'emcp-tools' ),
 				'description' => __( 'Remember your site across agent sessions so agents stop guessing.', 'emcp-tools' ),
 				'bullets'     => array(
@@ -65,7 +65,7 @@ final class EMCP_Tools_Admin_Locked {
 					__( 'Session summaries you can review', 'emcp-tools' ),
 				),
 			),
-			'templates' => array(
+			'templates'       => array(
 				'title'       => __( 'Templates', 'emcp-tools' ),
 				'description' => __( 'Ready-made page designs you apply in one click, then edit visually.', 'emcp-tools' ),
 				'bullets'     => array(
@@ -101,7 +101,7 @@ final class EMCP_Tools_Admin_Locked {
 					__( 'API keys stay out of the ZIP unless you choose otherwise', 'emcp-tools' ),
 				),
 			),
-			'migrate' => array(
+			'migrate'         => array(
 				'title'       => __( 'Backup & Migrate', 'emcp-tools' ),
 				'description' => __( 'Back up the whole site, restore it, and move it to another server.', 'emcp-tools' ),
 				'bullets'     => array(
@@ -112,7 +112,7 @@ final class EMCP_Tools_Admin_Locked {
 			),
 		);
 		// A child view (tab:view) without its own card shows its tab's.
-		$card  = $cards[ $tab ] ?? $cards[ strtok( $tab, ':' ) ] ?? array(
+		$card = $cards[ $tab ] ?? $cards[ strtok( $tab, ':' ) ] ?? array(
 			'title'       => __( 'EMCP Pro', 'emcp-tools' ),
 			'description' => __( 'This feature is part of EMCP Pro.', 'emcp-tools' ),
 			'bullets'     => array(

@@ -23,12 +23,20 @@ final class EMCP_Tools_Admin_REST_Tools extends EMCP_Tools_Admin_REST_Controller
 					'methods'  => 'POST',
 					'callback' => array( $this, 'save' ),
 					'args'     => array(
-						'enable'          => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
-						'disable'         => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
-						'dispatcher_mode' => array( 'type' => 'boolean' ),
-						'themer_php'      => array( 'type' => 'boolean' ),
+						'enable'                => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
+						'disable'               => array(
+							'type'    => 'array',
+							'items'   => array( 'type' => 'string' ),
+							'default' => array(),
+						),
+						'dispatcher_mode'       => array( 'type' => 'boolean' ),
+						'themer_php'            => array( 'type' => 'boolean' ),
 						'auto_enable_new_tools' => array( 'type' => 'boolean' ),
-						'mcp_passthrough' => array( 'type' => 'boolean' ),
+						'mcp_passthrough'       => array( 'type' => 'boolean' ),
 					),
 				),
 			)
@@ -88,7 +96,7 @@ final class EMCP_Tools_Admin_REST_Tools extends EMCP_Tools_Admin_REST_Controller
 		if ( null !== $request->get_param( 'mcp_passthrough' ) ) {
 			update_option( 'emcp_tools_mcp_passthrough', rest_sanitize_boolean( $request->get_param( 'mcp_passthrough' ) ) ? '1' : '0' );
 		}
-		if ( null !== $request->get_param( 'themer_php' ) &&class_exists( 'EMCP_Tools_Themer_Module' ) && EMCP_Tools_Themer_Module::is_enabled() ) {
+		if ( null !== $request->get_param( 'themer_php' ) && class_exists( 'EMCP_Tools_Themer_Module' ) && EMCP_Tools_Themer_Module::is_enabled() ) {
 			update_option( 'emcp_tools_themer_php_enabled', rest_sanitize_boolean( $request->get_param( 'themer_php' ) ) ? '1' : '0' );
 		}
 		delete_transient( 'emcp_tools_nav_counts' );

@@ -80,7 +80,7 @@ class EMCP_Tools_Image_Optimization_Module extends EMCP_Tools_Module {
 		$bool = static function ( $v ) {
 			return '1' === (string) $v ? '1' : '0';
 		};
-		$int = static function ( $v ) {
+		$int  = static function ( $v ) {
 			return (string) max( 0, (int) $v );
 		};
 		return array(
@@ -127,13 +127,54 @@ class EMCP_Tools_Image_Optimization_Module extends EMCP_Tools_Module {
 	/** Labelled drawer fields (spec 8.4). */
 	public function settings_schema(): array {
 		return array(
-			array( 'key' => self::PREFIX . 'compress', 'type' => 'toggle', 'label' => __( 'Compress uploads', 'emcp-tools' ), 'help' => __( 'Re-encode generated image sizes at the quality below.', 'emcp-tools' ) ),
-			array( 'key' => self::PREFIX . 'webp', 'type' => 'toggle', 'label' => __( 'Create WebP copies', 'emcp-tools' ) ),
-			array( 'key' => self::PREFIX . 'webp_serve', 'type' => 'toggle', 'label' => __( 'Serve WebP on the site', 'emcp-tools' ), 'parent' => self::PREFIX . 'webp', 'help' => __( 'Every visitor gets WebP where a WebP copy exists, so cached pages look the same for everyone. MCP and REST always get WebP.', 'emcp-tools' ) ),
-			array( 'key' => self::PREFIX . 'quality', 'type' => 'range', 'label' => __( 'Quality', 'emcp-tools' ), 'min' => 1, 'max' => 100 ),
-			array( 'key' => self::PREFIX . 'webp_quality', 'type' => 'number', 'label' => __( 'WebP quality', 'emcp-tools' ), 'parent' => self::PREFIX . 'webp', 'min' => 0, 'max' => 100, 'help' => __( '0 is automatic: 15 below Quality, where WebP looks the same as the JPEG and is smaller.', 'emcp-tools' ) ),
-			array( 'key' => self::PREFIX . 'max_dimension', 'type' => 'number', 'label' => __( 'Largest side', 'emcp-tools' ), 'min' => 0, 'unit' => 'px', 'help' => __( '0 keeps the original size.', 'emcp-tools' ) ),
-			array( 'key' => self::PREFIX . 'keep_originals', 'type' => 'toggle', 'label' => __( 'Keep originals', 'emcp-tools' ), 'help' => __( 'Back up files before changing them, so they can be restored.', 'emcp-tools' ) ),
+			array(
+				'key'   => self::PREFIX . 'compress',
+				'type'  => 'toggle',
+				'label' => __( 'Compress uploads', 'emcp-tools' ),
+				'help'  => __( 'Re-encode generated image sizes at the quality below.', 'emcp-tools' ),
+			),
+			array(
+				'key'   => self::PREFIX . 'webp',
+				'type'  => 'toggle',
+				'label' => __( 'Create WebP copies', 'emcp-tools' ),
+			),
+			array(
+				'key'    => self::PREFIX . 'webp_serve',
+				'type'   => 'toggle',
+				'label'  => __( 'Serve WebP on the site', 'emcp-tools' ),
+				'parent' => self::PREFIX . 'webp',
+				'help'   => __( 'Every visitor gets WebP where a WebP copy exists, so cached pages look the same for everyone. MCP and REST always get WebP.', 'emcp-tools' ),
+			),
+			array(
+				'key'   => self::PREFIX . 'quality',
+				'type'  => 'range',
+				'label' => __( 'Quality', 'emcp-tools' ),
+				'min'   => 1,
+				'max'   => 100,
+			),
+			array(
+				'key'    => self::PREFIX . 'webp_quality',
+				'type'   => 'number',
+				'label'  => __( 'WebP quality', 'emcp-tools' ),
+				'parent' => self::PREFIX . 'webp',
+				'min'    => 0,
+				'max'    => 100,
+				'help'   => __( '0 is automatic: 15 below Quality, where WebP looks the same as the JPEG and is smaller.', 'emcp-tools' ),
+			),
+			array(
+				'key'   => self::PREFIX . 'max_dimension',
+				'type'  => 'number',
+				'label' => __( 'Largest side', 'emcp-tools' ),
+				'min'   => 0,
+				'unit'  => 'px',
+				'help'  => __( '0 keeps the original size.', 'emcp-tools' ),
+			),
+			array(
+				'key'   => self::PREFIX . 'keep_originals',
+				'type'  => 'toggle',
+				'label' => __( 'Keep originals', 'emcp-tools' ),
+				'help'  => __( 'Back up files before changing them, so they can be restored.', 'emcp-tools' ),
+			),
 		);
 	}
 

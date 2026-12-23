@@ -117,7 +117,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<p class="submit" style="margin-top:8px;">
 				<button type="submit" class="button button-primary"><?php esc_html_e( 'Save changes', 'emcp-tools' ); ?></button>
-				<a class="button" href="<?php echo esc_url( add_query_arg( array( 'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE, 'page' => 'emcp-themer-php' ), admin_url( 'edit.php' ) ) ); ?>">&laquo; <?php esc_html_e( 'Back to list', 'emcp-tools' ); ?></a>
+				<a class="button" href="
+				<?php
+				echo esc_url(
+					add_query_arg(
+						array(
+							'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE,
+							'page'      => 'emcp-themer-php',
+						),
+						admin_url( 'edit.php' )
+					)
+				);
+				?>
+										">&laquo; <?php esc_html_e( 'Back to list', 'emcp-tools' ); ?></a>
 			</p>
 		</form>
 	<?php else : ?>
@@ -135,12 +147,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php else : ?>
 				<?php foreach ( $templates as $t ) : ?>
 					<tr>
-						<td><a href="<?php echo esc_url( add_query_arg( array( 'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE, 'page' => 'emcp-themer-php', 'view' => (int) $t['template_id'] ), admin_url( 'edit.php' ) ) ); ?>"><?php echo esc_html( $t['title'] ); ?></a></td>
+						<td><a href="
+						<?php
+						echo esc_url(
+							add_query_arg(
+								array(
+									'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE,
+									'page'      => 'emcp-themer-php',
+									'view'      => (int) $t['template_id'],
+								),
+								admin_url( 'edit.php' )
+							)
+						);
+						?>
+										"><?php echo esc_html( $t['title'] ); ?></a></td>
 						<td><code><?php echo esc_html( $t['type'] ); ?></code></td>
 						<td><?php echo $t['compiled'] ? '&#10003;' : '&mdash;'; ?></td>
 						<td><?php echo esc_html( $t['last_error'] ); ?></td>
 						<td>
-							<a class="button button-small" href="<?php echo esc_url( add_query_arg( array( 'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE, 'page' => 'emcp-themer-php', 'view' => (int) $t['template_id'] ), admin_url( 'edit.php' ) ) ); ?>"><?php esc_html_e( 'Edit', 'emcp-tools' ); ?></a>
+							<a class="button button-small" href="
+							<?php
+							echo esc_url(
+								add_query_arg(
+									array(
+										'post_type' => EMCP_Tools_Themer_CPT::POST_TYPE,
+										'page'      => 'emcp-themer-php',
+										'view'      => (int) $t['template_id'],
+									),
+									admin_url( 'edit.php' )
+								)
+							);
+							?>
+																	"><?php esc_html_e( 'Edit', 'emcp-tools' ); ?></a>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this PHP template?', 'emcp-tools' ) ); ?>');">
 								<input type="hidden" name="action" value="emcp_themer_php_delete">
 								<input type="hidden" name="template_id" value="<?php echo (int) $t['template_id']; ?>">

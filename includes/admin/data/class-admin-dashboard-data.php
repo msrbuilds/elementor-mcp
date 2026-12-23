@@ -213,14 +213,14 @@ final class EMCP_Tools_Admin_Dashboard_Data {
 	 * @param int|null $now Timestamp (tests).
 	 */
 	public function health( ?int $now = null ): array {
-		$now      = $now ?? time();
+		$now       = $now ?? time();
 		$abilities = function_exists( 'wp_register_ability' );
-		$online   = (bool) get_option( 'emcp_tools_server_enabled', true ) && $abilities;
-		$clients  = self::clients_from_log( class_exists( 'EMCP_Tools_MCP_Request_Log' ) ? EMCP_Tools_MCP_Request_Log::all() : array(), $now );
-		$enabled  = $this->admin ? $this->admin->get_enabled_tool_count() : 0;
-		$total    = $this->admin ? $this->admin->get_total_tool_count() : 0;
-		$disabled = max( 0, $total - $enabled );
-		$ver      = class_exists( 'EMCP_Tools_GitHub_Updater' )
+		$online    = (bool) get_option( 'emcp_tools_server_enabled', true ) && $abilities;
+		$clients   = self::clients_from_log( class_exists( 'EMCP_Tools_MCP_Request_Log' ) ? EMCP_Tools_MCP_Request_Log::all() : array(), $now );
+		$enabled   = $this->admin ? $this->admin->get_enabled_tool_count() : 0;
+		$total     = $this->admin ? $this->admin->get_total_tool_count() : 0;
+		$disabled  = max( 0, $total - $enabled );
+		$ver       = class_exists( 'EMCP_Tools_GitHub_Updater' )
 			? EMCP_Tools_GitHub_Updater::current_update_status()
 			: array(
 				'current'          => EMCP_TOOLS_VERSION,
@@ -228,7 +228,7 @@ final class EMCP_Tools_Admin_Dashboard_Data {
 				'update_available' => false,
 				'update_url'       => admin_url( 'plugins.php' ),
 			);
-		$client   = '' !== $clients['method'] ? $clients['latest'] . ' · ' . $clients['method'] : $clients['latest'];
+		$client    = '' !== $clients['method'] ? $clients['latest'] . ' · ' . $clients['method'] : $clients['latest'];
 		return array(
 			'server'  => array(
 				'online' => $online,
@@ -295,7 +295,7 @@ final class EMCP_Tools_Admin_Dashboard_Data {
 			array( 'sparkles', __( 'Skills', 'emcp-tools' ), __( 'Claude Code skills', 'emcp-tools' ), $page . '-skills', true, $admin ? $admin->skills_tab_visible() : false ),
 			array( 'code', __( 'PHP Sandbox', 'emcp-tools' ), __( 'Approve AI snippets', 'emcp-tools' ), $page . '-widgets', false, true ),
 		);
-		$out = array();
+		$out     = array();
 		foreach ( $list as $f ) {
 			if ( ! $f[5] ) {
 				continue;

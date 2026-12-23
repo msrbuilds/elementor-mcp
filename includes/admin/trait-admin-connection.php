@@ -260,7 +260,10 @@ trait EMCP_Tools_Admin_Connection_Trait {
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		if ( $notification && in_array( $status, array( 200, 202 ), true ) ) {
-			return array( 'response' => $response, 'json' => array() );
+			return array(
+				'response' => $response,
+				'json'     => array(),
+			);
 		}
 		if ( 200 !== $status ) {
 			return new WP_Error(
@@ -285,7 +288,10 @@ trait EMCP_Tools_Admin_Connection_Trait {
 			return new WP_Error( $stage, sprintf( __( '%1$s returned an MCP error: %2$s', 'emcp-tools' ), $this->diagnostic_stage_label( $stage ), $error_message ) );
 		}
 
-		return array( 'response' => $response, 'json' => $decoded );
+		return array(
+			'response' => $response,
+			'json'     => $decoded,
+		);
 	}
 
 	/** Human-readable label for a stable diagnostic stage. */
@@ -311,35 +317,66 @@ trait EMCP_Tools_Admin_Connection_Trait {
 
 		$base   = class_exists( 'EMCP_Tools_Site_Context' ) ? EMCP_Tools_Site_Context::public_base_url() : rtrim( (string) home_url(), '/' );
 		$checks = array(
-			'well_known_protected_resource' => $this->probe_oauth_document( $base . EMCP_Tools_OAuth_Metadata::PATH_PROTECTED_RESOURCE, 'resource', EMCP_Tools_OAuth_Metadata::resource() ),
+			'well_known_protected_resource'   => $this->probe_oauth_document( $base . EMCP_Tools_OAuth_Metadata::PATH_PROTECTED_RESOURCE, 'resource', EMCP_Tools_OAuth_Metadata::resource() ),
 			// The URL clients derive from the issuer, path-inserted since 3.21.4.
 			'well_known_authorization_server' => $this->probe_oauth_document( EMCP_Tools_OAuth_Metadata::issuer_metadata_url(), 'issuer', EMCP_Tools_OAuth_Metadata::issuer() ),
-			'rest_protected_resource'       => $this->probe_oauth_document( EMCP_Tools_OAuth_Metadata::protected_resource_url(), 'resource', EMCP_Tools_OAuth_Metadata::resource() ),
-			'rest_authorization_server'     => $this->probe_oauth_document( EMCP_Tools_OAuth_Metadata::authorization_server_url(), 'issuer', EMCP_Tools_OAuth_Metadata::issuer() ),
+			'rest_protected_resource'         => $this->probe_oauth_document( EMCP_Tools_OAuth_Metadata::protected_resource_url(), 'resource', EMCP_Tools_OAuth_Metadata::resource() ),
+			'rest_authorization_server'       => $this->probe_oauth_document( EMCP_Tools_OAuth_Metadata::authorization_server_url(), 'issuer', EMCP_Tools_OAuth_Metadata::issuer() ),
 		);
 
 		$root_ok = $checks['well_known_protected_resource']['ok'] && $checks['well_known_authorization_server']['ok'];
 		$rest_ok = $checks['rest_protected_resource']['ok'] && $checks['rest_authorization_server']['ok'];
-		$files = class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) ? array( 'written' => EMCP_Tools_OAuth_Static_Discovery::written(), 'paths' => EMCP_Tools_OAuth_Static_Discovery::describe() ) : null;
+		$files   = class_exists( 'EMCP_Tools_OAuth_Static_Discovery' ) ? array(
+			'written' => EMCP_Tools_OAuth_Static_Discovery::written(),
+			'paths'   => EMCP_Tools_OAuth_Static_Discovery::describe(),
+		) : null;
 		if ( $root_ok && $rest_ok ) {
-			return array( 'ok' => true, 'message' => __( 'OAuth discovery is publicly reachable through both standard well-known URLs and REST aliases.', 'emcp-tools' ), 'checks' => $checks, 'discovery_files' => $files && $files['written'] ? $files : null );
+			return array(
+				'ok'              => true,
+				'message'         => __( 'OAuth discovery is publicly reachable through both standard well-known URLs and REST aliases.', 'emcp-tools' ),
+				'checks'          => $checks,
+				'discovery_files' => $files && $files['written'] ? $files : null,
+			);
 		}
 		$blocked = in_array( $checks['rest_authorization_server']['status'], array( 401, 403 ), true ) || in_array( $checks['rest_protected_resource']['status'], array( 401, 403 ), true );
 		if ( ! $rest_ok && $blocked ) {
-			return array( 'ok' => false, 'message' => __( 'The REST API refuses visitors who are not logged in, so an AI app cannot register or sign in. A security plugin or host rule restricting the REST API to logged-in users usually causes this. EMCP exempts its own public sign-in routes from such plugins; if a rule still blocks them, allow these routes for signed-out visitors: /wp-json/emcp-tools/oauth/v1/register, /token, /revoke, /authorization-server, /protected-resource and /.well-known/*.', 'emcp-tools' ), 'checks' => $checks );
+			return array(
+				'ok'      => false,
+				'message' => __( 'The REST API refuses visitors who are not logged in, so an AI app cannot register or sign in. A security plugin or host rule restricting the REST API to logged-in users usually causes this. EMCP exempts its own public sign-in routes from such plugins; if a rule still blocks them, allow these routes for signed-out visitors: /wp-json/emcp-tools/oauth/v1/register, /token, /revoke, /authorization-server, /protected-resource and /.well-known/*.', 'emcp-tools' ),
+				'checks'  => $checks,
+			);
 		}
 		if ( ! $root_ok && $rest_ok ) {
-			return array( 'ok' => false, 'message' => __( 'EMCP OAuth routes work, but the public .well-known URLs do not return EMCP metadata. A CDN/host may be intercepting them, or another plugin may own the shared paths. If the host answers those URLs itself (SiteGround does), create discovery files: EMCP writes the two documents as plain files at those paths, keeps them up to date and removes them on uninstall.', 'emcp-tools' ), 'checks' => $checks, 'discovery_files' => $files ? $files : null );
+			return array(
+				'ok'              => false,
+				'message'         => __( 'EMCP OAuth routes work, but the public .well-known URLs do not return EMCP metadata. A CDN/host may be intercepting them, or another plugin may own the shared paths. If the host answers those URLs itself (SiteGround does), create discovery files: EMCP writes the two documents as plain files at those paths, keeps them up to date and removes them on uninstall.', 'emcp-tools' ),
+				'checks'          => $checks,
+				'discovery_files' => $files ? $files : null,
+			);
 		}
 
-		return array( 'ok' => false, 'message' => __( 'OAuth discovery is not reachable. Review the failed checks and confirm the REST API, HTTPS, permalink routing, and CDN/WAF rules.', 'emcp-tools' ), 'checks' => $checks );
+		return array(
+			'ok'      => false,
+			'message' => __( 'OAuth discovery is not reachable. Review the failed checks and confirm the REST API, HTTPS, permalink routing, and CDN/WAF rules.', 'emcp-tools' ),
+			'checks'  => $checks,
+		);
 	}
 
 	/** Probe one public OAuth metadata document without following redirects. */
 	private function probe_oauth_document( string $url, string $required_key, string $expected_value ): array {
-		$response = wp_safe_remote_get( $url, array( 'timeout' => 12, 'redirection' => 0 ) );
+		$response = wp_safe_remote_get(
+			$url,
+			array(
+				'timeout'     => 12,
+				'redirection' => 0,
+			)
+		);
 		if ( is_wp_error( $response ) ) {
-			return array( 'ok' => false, 'status' => 0, 'message' => $response->get_error_message() );
+			return array(
+				'ok'      => false,
+				'status'  => 0,
+				'message' => $response->get_error_message(),
+			);
 		}
 		$status  = (int) wp_remote_retrieve_response_code( $response );
 		$decoded = json_decode( (string) wp_remote_retrieve_body( $response ), true );
@@ -402,7 +439,7 @@ trait EMCP_Tools_Admin_Connection_Trait {
 		// not-yet-live domain, home_url() would ship a bundle that can't connect.
 		$emcp_base = class_exists( 'EMCP_Tools_Site_Context' ) ? EMCP_Tools_Site_Context::public_base_url() : home_url();
 		$manifest  = EMCP_Tools_Mcpb_Builder::build_manifest( $emcp_base, $user->user_login, $app_password );
-		$tmp      = EMCP_Tools_Mcpb_Builder::build_zip( $manifest );
+		$tmp       = EMCP_Tools_Mcpb_Builder::build_zip( $manifest );
 		if ( is_wp_error( $tmp ) ) {
 			wp_die( esc_html( $tmp->get_error_message() ), '', array( 'response' => 500 ) );
 		}
@@ -459,7 +496,7 @@ trait EMCP_Tools_Admin_Connection_Trait {
 		// OAuth-mode setup per client — the browser sign-in supplies auth, so no
 		// password. Shapes: 'cmd' (terminal command), 'connector' (custom-connector
 		// UI), 'config' (a config-file snippet). %NAME%/%ENDPOINT% are filled in JS.
-		$oauth_claude_code = array(
+		$oauth_claude_code    = array(
 			'type' => 'cmd',
 			'cmd'  => 'claude mcp add %NAME% --transport http %ENDPOINT%',
 		);
@@ -467,18 +504,24 @@ trait EMCP_Tools_Admin_Connection_Trait {
 			'type' => 'connector',
 			'app'  => __( 'Claude Desktop', 'emcp-tools' ),
 		);
-		$oauth_claude_ai = array(
+		$oauth_claude_ai      = array(
 			'type'     => 'connector',
 			'app'      => 'claude.ai',
 			'deeplink' => 'claude-ai',
 			'note'     => __( 'Works in the browser and in Claude Desktop.', 'emcp-tools' ),
 		);
-		$oauth_cursor = array(
+		$oauth_cursor         = array(
 			'type'     => 'config',
 			'lang'     => 'json',
 			'paths'    => array(
-				array( 'path' => '~/.cursor/mcp.json', 'label' => __( 'Global', 'emcp-tools' ) ),
-				array( 'path' => '.cursor/mcp.json', 'label' => __( 'Project', 'emcp-tools' ) ),
+				array(
+					'path'  => '~/.cursor/mcp.json',
+					'label' => __( 'Global', 'emcp-tools' ),
+				),
+				array(
+					'path'  => '.cursor/mcp.json',
+					'label' => __( 'Project', 'emcp-tools' ),
+				),
 			),
 			'template' => "{\n    \"mcpServers\": {\n        \"%NAME%\": {\n            \"url\": \"%ENDPOINT%\"\n        }\n    }\n}",
 			'deeplink' => 'cursor',
@@ -486,7 +529,7 @@ trait EMCP_Tools_Admin_Connection_Trait {
 		// The ChatGPT App adds EMCP as a custom MCP plugin (Plugins → Add → Add
 		// custom MCP server → OAuth → Create as a plugin → Continue → Approve →
 		// Open ChatGPT). The OAuth round trip runs through chatgpt.com.
-		$oauth_codex = array(
+		$oauth_codex       = array(
 			'type'  => 'steps',
 			'steps' => array(
 				array(
@@ -497,8 +540,14 @@ trait EMCP_Tools_Admin_Connection_Trait {
 					'title' => __( 'b. Fill in the form', 'emcp-tools' ),
 					'desc'  => __( 'Enter this name and server URL, keep Authentication on “OAuth”, tick “I understand and want to continue” and click “Create as a plugin”:', 'emcp-tools' ),
 				),
-				array( 'title' => __( 'Name', 'emcp-tools' ), 'copy' => '%NAME%' ),
-				array( 'title' => __( 'URL', 'emcp-tools' ), 'copy' => '%ENDPOINT%' ),
+				array(
+					'title' => __( 'Name', 'emcp-tools' ),
+					'copy'  => '%NAME%',
+				),
+				array(
+					'title' => __( 'URL', 'emcp-tools' ),
+					'copy'  => '%ENDPOINT%',
+				),
 				array(
 					'title' => __( 'c. Continue, then Approve', 'emcp-tools' ),
 					'desc'  => __( 'Click “Continue”, then “Approve” on the consent screen that opens on this site, and “Open ChatGPT” when your browser asks. Your site is now connected and you can start chatting.', 'emcp-tools' ),
@@ -509,23 +558,34 @@ trait EMCP_Tools_Admin_Connection_Trait {
 			'type'     => 'config',
 			'lang'     => 'json',
 			'paths'    => array(
-				array( 'path' => '~/.gemini/antigravity/mcp_config.json', 'label' => __( 'macOS / Linux', 'emcp-tools' ) ),
-				array( 'path' => '%USERPROFILE%\\.gemini\\antigravity\\mcp_config.json', 'label' => __( 'Windows', 'emcp-tools' ) ),
+				array(
+					'path'  => '~/.gemini/antigravity/mcp_config.json',
+					'label' => __( 'macOS / Linux', 'emcp-tools' ),
+				),
+				array(
+					'path'  => '%USERPROFILE%\\.gemini\\antigravity\\mcp_config.json',
+					'label' => __( 'Windows', 'emcp-tools' ),
+				),
 			),
 			'template' => "{\n    \"mcpServers\": {\n        \"%NAME%\": {\n            \"command\": \"npx\",\n            \"args\": [\n                \"-y\",\n                \"mcp-remote\",\n                \"%ENDPOINT%\"\n            ]\n        }\n    }\n}",
 		);
-		$oauth_mcp_remote = array(
+		$oauth_mcp_remote  = array(
 			'type' => 'cmd',
 			'cmd'  => 'npx -y mcp-remote %ENDPOINT%',
 		);
 		// OpenClaw CLI — `openclaw mcp set <name> '<json>'` writes straight to
 		// ~/.openclaw/openclaw.json (mcp.servers). Basic-auth via the headers map.
-		$openclaw_cli   = 'openclaw mcp set %NAME% \'{"url":"%ENDPOINT%","transport":"streamable-http","headers":{"Authorization":"Basic %B64%"}}\'';
+		$openclaw_cli = 'openclaw mcp set %NAME% \'{"url":"%ENDPOINT%","transport":"streamable-http","headers":{"Authorization":"Basic %B64%"}}\'';
 		// OpenClaw OAuth: same shape with auth:oauth; `openclaw mcp login` runs the flow.
 		$oauth_openclaw = array(
 			'type'      => 'config',
 			'lang'      => 'json',
-			'paths'     => array( array( 'path' => '~/.openclaw/openclaw.json', 'label' => '' ) ),
+			'paths'     => array(
+				array(
+					'path'  => '~/.openclaw/openclaw.json',
+					'label' => '',
+				),
+			),
 			// The "mcp" property (not a whole object) — openclaw.json usually has
 			// other keys already; add this, or drop the server under an existing
 			// mcp.servers.
@@ -538,7 +598,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 		$oauth_hermes = array(
 			'type'     => 'config',
 			'lang'     => 'yaml',
-			'paths'    => array( array( 'path' => '~/.hermes/config.yaml', 'label' => '' ) ),
+			'paths'    => array(
+				array(
+					'path'  => '~/.hermes/config.yaml',
+					'label' => '',
+				),
+			),
 			'template' => "mcp_servers:\n  %NAME%:\n    url: \"%ENDPOINT%\"",
 		);
 
@@ -564,7 +629,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'label'   => __( 'Claude Desktop', 'emcp-tools' ),
 				'icon'    => 'desktop',
 				'image'   => 'claude.png',
-				'methods' => array( 'bundle' => true, 'cli' => null, 'ai_prompt' => true, 'json' => array( 'npx', 'http' ) ),
+				'methods' => array(
+					'bundle'    => true,
+					'cli'       => null,
+					'ai_prompt' => true,
+					'json'      => array( 'npx', 'http' ),
+				),
 				'oauth'   => $oauth_claude_desktop,
 			),
 			array(
@@ -572,7 +642,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'label'   => __( 'Claude.ai', 'emcp-tools' ),
 				'icon'    => 'admin-site-alt3',
 				'image'   => 'claude.png',
-				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => true, 'json' => array( 'remote' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => null,
+					'ai_prompt' => true,
+					'json'      => array( 'remote' ),
+				),
 				'oauth'   => $oauth_claude_ai,
 			),
 			array(
@@ -580,7 +655,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'label'   => __( 'Claude Code', 'emcp-tools' ),
 				'icon'    => 'editor-code',
 				'image'   => 'claude.png',
-				'methods' => array( 'bundle' => false, 'cli' => $claude_cli, 'ai_prompt' => false, 'json' => array( 'npx', 'http' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => $claude_cli,
+					'ai_prompt' => false,
+					'json'      => array( 'npx', 'http' ),
+				),
 				'oauth'   => $oauth_claude_code,
 			),
 			array(
@@ -588,7 +668,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'label'   => __( 'Cursor', 'emcp-tools' ),
 				'icon'    => 'editor-code',
 				'image'   => 'cursor.png',
-				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => true, 'json' => array( 'http' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => null,
+					'ai_prompt' => true,
+					'json'      => array( 'http' ),
+				),
 				'oauth'   => $oauth_cursor,
 			),
 			array(
@@ -598,7 +683,12 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'image'       => 'gpt.png',
 				'guide_title' => __( 'Using the ChatGPT App “Custom MCP” form', 'emcp-tools' ),
 				'guide'       => $codex_guide,
-				'methods'     => array( 'bundle' => false, 'cli' => $codex_cli, 'ai_prompt' => false, 'json' => array( 'toml', 'toml-stdio' ) ),
+				'methods'     => array(
+					'bundle'    => false,
+					'cli'       => $codex_cli,
+					'ai_prompt' => false,
+					'json'      => array( 'toml', 'toml-stdio' ),
+				),
 				'oauth'       => $oauth_codex,
 			),
 			array(
@@ -606,28 +696,48 @@ trait EMCP_Tools_Admin_Connection_Trait {
 				'label'   => __( 'Antigravity', 'emcp-tools' ),
 				'icon'    => 'editor-code',
 				'image'   => 'antigravity.png',
-				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => false, 'json' => array( 'http' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => null,
+					'ai_prompt' => false,
+					'json'      => array( 'http' ),
+				),
 				'oauth'   => $oauth_antigravity,
 			),
 			array(
 				'id'      => 'openclaw',
 				'label'   => __( 'OpenClaw', 'emcp-tools' ),
 				'icon'    => 'editor-code',
-				'methods' => array( 'bundle' => false, 'cli' => $openclaw_cli, 'ai_prompt' => false, 'json' => array( 'openclaw-http', 'openclaw-npx' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => $openclaw_cli,
+					'ai_prompt' => false,
+					'json'      => array( 'openclaw-http', 'openclaw-npx' ),
+				),
 				'oauth'   => $oauth_openclaw,
 			),
 			array(
 				'id'      => 'hermes',
 				'label'   => __( 'Hermes', 'emcp-tools' ),
 				'icon'    => 'editor-code',
-				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => false, 'json' => array( 'hermes-http', 'hermes-npx' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => null,
+					'ai_prompt' => false,
+					'json'      => array( 'hermes-http', 'hermes-npx' ),
+				),
 				'oauth'   => $oauth_hermes,
 			),
 			array(
 				'id'      => 'mcp-remote',
 				'label'   => __( 'npx mcp-remote', 'emcp-tools' ),
 				'icon'    => 'admin-links',
-				'methods' => array( 'bundle' => false, 'cli' => null, 'ai_prompt' => false, 'json' => array( 'remote' ) ),
+				'methods' => array(
+					'bundle'    => false,
+					'cli'       => null,
+					'ai_prompt' => false,
+					'json'      => array( 'remote' ),
+				),
 				'oauth'   => $oauth_mcp_remote,
 			),
 		);

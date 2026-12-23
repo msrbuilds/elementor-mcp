@@ -25,9 +25,21 @@ final class EMCP_Tools_Admin_REST_Context extends EMCP_Tools_Admin_REST_Controll
 				),
 			)
 		);
-		$this->route( 'context/refresh', array( 'methods' => 'POST', 'callback' => array( $this, 'refresh' ) ) );
+		$this->route(
+			'context/refresh',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'refresh' ),
+			)
+		);
 		// POST, not GET: the preview carries an unsaved draft. It writes nothing.
-		$this->route( 'context/preview', array( 'methods' => 'POST', 'callback' => array( $this, 'preview' ) ) );
+		$this->route(
+			'context/preview',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'preview' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {

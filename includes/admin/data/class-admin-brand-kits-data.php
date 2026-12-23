@@ -34,12 +34,24 @@ final class EMCP_Tools_Admin_Brand_Kits_Data {
 		if ( self::licensed() ) {
 			$bundle = EMCP_Tools_Pro_Brand_Kits::get_bundle();
 			if ( ! is_wp_error( $bundle ) && ! empty( $bundle['categories'] ) ) {
-				return array( 'bundle' => $bundle, 'source' => 'pro', 'error' => '' );
+				return array(
+					'bundle' => $bundle,
+					'source' => 'pro',
+					'error'  => '',
+				);
 			}
 			$error = is_wp_error( $bundle ) ? $bundle->get_error_message() : __( 'The brand kit library is empty.', 'emcp-tools' );
-			return array( 'bundle' => EMCP_Tools_Free_Brand_Kits::get_bundle(), 'source' => 'free', 'error' => $error );
+			return array(
+				'bundle' => EMCP_Tools_Free_Brand_Kits::get_bundle(),
+				'source' => 'free',
+				'error'  => $error,
+			);
 		}
-		return array( 'bundle' => EMCP_Tools_Free_Brand_Kits::get_bundle(), 'source' => 'free', 'error' => '' );
+		return array(
+			'bundle' => EMCP_Tools_Free_Brand_Kits::get_bundle(),
+			'source' => 'free',
+			'error'  => '',
+		);
 	}
 
 	/** @return string[] Four colours: primary, secondary, text, accent. */
@@ -152,9 +164,9 @@ final class EMCP_Tools_Admin_Brand_Kits_Data {
 	}
 
 	public function payload( array $query = array() ): array {
-		$lib     = $this->library();
-		$current = self::current();
-		$list    = EMCP_Tools_Admin_Library_List::build(
+		$lib           = $this->library();
+		$current       = self::current();
+		$list          = EMCP_Tools_Admin_Library_List::build(
 			$lib['bundle']['categories'] ?? array(),
 			'kits',
 			static function ( array $k ): string {

@@ -18,15 +18,54 @@ final class EMCP_Tools_Admin_REST_Brand_Kits extends EMCP_Tools_Admin_REST_Contr
 				'methods'  => 'GET',
 				'callback' => array( $this, 'get' ),
 				'args'     => array(
-					'search'   => array( 'type' => 'string', 'default' => '' ),
-					'category' => array( 'type' => 'string', 'default' => '' ),
-					'page'     => array( 'type' => 'integer', 'default' => 1 ),
+					'search'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'category' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+					),
 				),
 			)
 		);
-		$this->route( 'brand-kits/(?P<category>[a-z0-9-]+)/(?P<slug>[a-z0-9-]+)/apply', array( 'methods' => 'POST', 'callback' => array( $this, 'apply' ), 'args' => array( 'backup' => array( 'type' => 'boolean', 'default' => true ) ) ) );
-		$this->route( 'brand-kits/restore', array( 'methods' => 'POST', 'callback' => array( $this, 'restore' ), 'args' => array( 'full_clobber' => array( 'type' => 'boolean', 'default' => false ) ) ) );
-		$this->route( 'brand-kits/sync', array( 'methods' => 'POST', 'callback' => array( $this, 'sync' ) ) );
+		$this->route(
+			'brand-kits/(?P<category>[a-z0-9-]+)/(?P<slug>[a-z0-9-]+)/apply',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'apply' ),
+				'args'     => array(
+					'backup' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+				),
+			)
+		);
+		$this->route(
+			'brand-kits/restore',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'restore' ),
+				'args'     => array(
+					'full_clobber' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+			)
+		);
+		$this->route(
+			'brand-kits/sync',
+			array(
+				'methods'  => 'POST',
+				'callback' => array( $this, 'sync' ),
+			)
+		);
 	}
 
 	public static function register_screen(): void {
@@ -61,7 +100,15 @@ final class EMCP_Tools_Admin_REST_Brand_Kits extends EMCP_Tools_Admin_REST_Contr
 			return $result;
 		}
 		$view = class_exists( 'EMCP_Tools_Pro_Ajax' ) ? EMCP_Tools_Pro_Ajax::recent_elementor_page_url() : home_url( '/' );
-		return new WP_REST_Response( array_merge( $data->payload(), array( 'applied' => $result, 'viewUrl' => $view ) ) );
+		return new WP_REST_Response(
+			array_merge(
+				$data->payload(),
+				array(
+					'applied' => $result,
+					'viewUrl' => $view,
+				)
+			)
+		);
 	}
 
 	public function restore( $request ) {

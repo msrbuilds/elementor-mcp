@@ -41,40 +41,44 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	 */
 	public static function platform_tabs(): array {
 		return array(
-			'elementor' => __( 'Elementor', 'emcp-tools' ),
-			'bebuilder' => __( 'BeBuilder', 'emcp-tools' ),
-			'bricks'    => __( 'Bricks', 'emcp-tools' ),
-			'breakdance' => __( 'Breakdance', 'emcp-tools' ),
-			'beaver' => __('Beaver Builder','emcp-tools'),
-			'visual-composer' => __('Visual Composer','emcp-tools'),
-			'wpbakery' => __('WPBakery','emcp-tools'),
-			'kirki' => __('Kirki','emcp-tools'),
-			'oxygen' => __('Oxygen','emcp-tools'),
-			'avada' => __( 'Avada', 'emcp-tools' ),
-			'flatsome' => __( 'Flatsome', 'emcp-tools' ),
-			'enfold' => __( 'Enfold', 'emcp-tools' ),
-			'divi' => __( 'Divi', 'emcp-tools' ),
-			'thrive' => __( 'Thrive Architect', 'emcp-tools' ),
-			'spectra' => __( 'Spectra', 'emcp-tools' ),
-			'kadence-blocks' => __( 'Kadence Blocks', 'emcp-tools' ),
-			'generateblocks' => __( 'GenerateBlocks', 'emcp-tools' ),
-			'blocksy-blocks' => __( 'Blocksy Blocks', 'emcp-tools' ),
-			'otter' => __( 'Otter Blocks', 'emcp-tools' ),
-			'wordpress' => __( 'WordPress', 'emcp-tools' ),
-			'plugins'   => __( 'Plugins', 'emcp-tools' ),
-			'themes'    => __( 'Themes', 'emcp-tools' ),
-			'gutenberg' => __( 'Gutenberg', 'emcp-tools' ),
+			'elementor'       => __( 'Elementor', 'emcp-tools' ),
+			'bebuilder'       => __( 'BeBuilder', 'emcp-tools' ),
+			'bricks'          => __( 'Bricks', 'emcp-tools' ),
+			'breakdance'      => __( 'Breakdance', 'emcp-tools' ),
+			'beaver'          => __( 'Beaver Builder', 'emcp-tools' ),
+			'visual-composer' => __( 'Visual Composer', 'emcp-tools' ),
+			'wpbakery'        => __( 'WPBakery', 'emcp-tools' ),
+			'kirki'           => __( 'Kirki', 'emcp-tools' ),
+			'oxygen'          => __( 'Oxygen', 'emcp-tools' ),
+			'avada'           => __( 'Avada', 'emcp-tools' ),
+			'flatsome'        => __( 'Flatsome', 'emcp-tools' ),
+			'enfold'          => __( 'Enfold', 'emcp-tools' ),
+			'divi'            => __( 'Divi', 'emcp-tools' ),
+			'thrive'          => __( 'Thrive Architect', 'emcp-tools' ),
+			'spectra'         => __( 'Spectra', 'emcp-tools' ),
+			'kadence-blocks'  => __( 'Kadence Blocks', 'emcp-tools' ),
+			'generateblocks'  => __( 'GenerateBlocks', 'emcp-tools' ),
+			'blocksy-blocks'  => __( 'Blocksy Blocks', 'emcp-tools' ),
+			'otter'           => __( 'Otter Blocks', 'emcp-tools' ),
+			'wordpress'       => __( 'WordPress', 'emcp-tools' ),
+			'plugins'         => __( 'Plugins', 'emcp-tools' ),
+			'themes'          => __( 'Themes', 'emcp-tools' ),
+			'gutenberg'       => __( 'Gutenberg', 'emcp-tools' ),
 			// EMCP's own subsystems: features this plugin implements rather than
 			// WordPress APIs it drives. Keeps the WordPress tab to core management.
-			'modules'   => __( 'EMCP Modules', 'emcp-tools' ),
+			'modules'         => __( 'EMCP Modules', 'emcp-tools' ),
 		);
 	}
 
 	/** Tabs belonging to integrations that can currently expose tools. */
 	public static function visible_platform_tabs(): array {
-		return array_filter( self::platform_tabs(), static function ( string $id ): bool {
-			return (! isset( EMCP_Tools_Page_Builders::catalog()[ $id ] ) && ! isset( EMCP_Tools_Page_Builders::block_packs()[ $id ] )) || EMCP_Tools_Page_Builders::enabled( $id );
-		}, ARRAY_FILTER_USE_KEY );
+		return array_filter(
+			self::platform_tabs(),
+			static function ( string $id ): bool {
+				return ( ! isset( EMCP_Tools_Page_Builders::catalog()[ $id ] ) && ! isset( EMCP_Tools_Page_Builders::block_packs()[ $id ] ) ) || EMCP_Tools_Page_Builders::enabled( $id );
+			},
+			ARRAY_FILTER_USE_KEY
+		);
 	}
 
 	/**
@@ -89,19 +93,19 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 	 */
 	public static function plugin_groups(): array {
 		return array(
-			'dynamic'   => array(
+			'dynamic'      => array(
 				'label' => __( 'Dynamic Content', 'emcp-tools' ),
 				'desc'  => __( 'Custom fields & metadata, read and write dynamic content.', 'emcp-tools' ),
 			),
-			'ecommerce' => array(
+			'ecommerce'    => array(
 				'label' => __( 'E-Commerce', 'emcp-tools' ),
 				'desc'  => __( 'Stores, products, orders, and customers.', 'emcp-tools' ),
 			),
-			'forms'     => array(
+			'forms'        => array(
 				'label' => __( 'Forms', 'emcp-tools' ),
 				'desc'  => __( 'Form definitions and submissions.', 'emcp-tools' ),
 			),
-			'seo'       => array(
+			'seo'          => array(
 				'label' => __( 'SEO', 'emcp-tools' ),
 				'desc'  => __( 'Read & write the SEO metadata your SEO plugin stores.', 'emcp-tools' ),
 			),
@@ -129,15 +133,15 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 				'label' => __( 'CRM and email marketing', 'emcp-tools' ),
 				'desc'  => __( 'Contacts, lists, campaigns and automations.', 'emcp-tools' ),
 			),
-			'addons'    => array(
+			'addons'       => array(
 				'label' => __( 'Elementor Addons', 'emcp-tools' ),
 				'desc'  => __( 'Discover addon widget packs, and manage Ultimate Addons for Elementor templates.', 'emcp-tools' ),
 			),
-			'performance' => array(
+			'performance'  => array(
 				'label' => __( 'Performance and caching', 'emcp-tools' ),
-				'desc' => __( 'Cache status and supported cache operations.', 'emcp-tools' ),
+				'desc'  => __( 'Cache status and supported cache operations.', 'emcp-tools' ),
 			),
-			'other'     => array(
+			'other'        => array(
 				'label' => __( 'Other Integrations', 'emcp-tools' ),
 				'desc'  => __( 'Additional plugin integrations.', 'emcp-tools' ),
 			),
@@ -159,7 +163,7 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 			$buckets[ $tab_id ] = array();
 		}
 		foreach ( $categories as $id => $cat ) {
-			$platform = ( isset( $cat['platform'] ) && isset( $buckets[ $cat['platform'] ] ) ) ? $cat['platform'] : 'elementor';
+			$platform                    = ( isset( $cat['platform'] ) && isset( $buckets[ $cat['platform'] ] ) ) ? $cat['platform'] : 'elementor';
 			$buckets[ $platform ][ $id ] = $cat;
 		}
 		// Sort danger categories (filesystem/database) to the end of their tab —
