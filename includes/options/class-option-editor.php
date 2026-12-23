@@ -231,7 +231,7 @@ final class EMCP_Tools_Option_Editor {
 			$boundary->stop();
 		}
 		if ( null !== $boundary->seen() ) {
-			return new WP_Error( 'transaction_ended', 'A hook ended the transaction.' );
+			return new WP_Error( 'transaction_ended', __( 'A hook ended the transaction.', 'emcp-tools' ) );
 		}
 
 		$after = $rows->lock( $name );

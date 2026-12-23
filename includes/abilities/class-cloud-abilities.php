@@ -198,7 +198,7 @@ class EMCP_Tools_Cloud_Abilities {
 	}
 
 	public function execute_config_inspect( $input ) {
-		if ( ! empty( (array) $input ) ) { return new WP_Error( 'invalid_input', 'This read accepts no settings or actions.' ); }
+		if ( ! empty( (array) $input ) ) { return new WP_Error( 'invalid_input', __( 'This read accepts no settings or actions.', 'emcp-tools' ) ); }
 		return EMCP_Tools_Settings_Sync::managed_snapshot();
 	}
 	public function execute_safe_updates( $input ) {

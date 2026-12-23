@@ -44,9 +44,9 @@ final class EMCP_Tools_Litespeed_Api {
 			$id = EMCP_Tools_Change_Log::record( array( 'domain' => 'litespeed', 'action' => $operation, 'target' => 'purge-path' === $operation ? $args['path'] : 'page-cache', 'summary' => 'LiteSpeed page-cache purge attempt. Verify cache response headers for completion.', 'rollback' => array( 'type' => 'irreversible', 'reason' => 'Invalidated cached copies cannot be restored.' ) ) );
 			if ( ! $id ) { return self::error( 'history_failed', 'Nothing purged because the audit record could not be saved.' ); }
 			try {
-				if ( 'purge-path' === $operation ) { $ok = LiteSpeed\Purge::cls()->purge_url( $args['path'], false, true ); if ( ! $ok ) { return new WP_Error( 'purge_failed', 'The native purge was refused.', array( 'change_id' => $id ) ); } }
+				if ( 'purge-path' === $operation ) { $ok = LiteSpeed\Purge::cls()->purge_url( $args['path'], false, true ); if ( ! $ok ) { return new WP_Error( 'purge_failed', __( 'The native purge was refused.', 'emcp-tools' ), array( 'change_id' => $id ) ); } }
 				else { LiteSpeed\Purge::purge_all_lscache( 'EMCP confirmed page-cache purge' ); }
-			} catch ( Throwable $error ) { return new WP_Error( 'partial_write', 'Purge outcome is uncertain after a native hook failure. Inspect cache headers before retrying.', array( 'change_id' => $id ) ); }
+			} catch ( Throwable $error ) { return new WP_Error( 'partial_write', __( 'Purge outcome is uncertain after a native hook failure. Inspect cache headers before retrying.', 'emcp-tools' ), array( 'change_id' => $id ) ); }
 			return array( 'state' => 'purge_requested', 'scope' => 'purge-path' === $operation ? 'path_and_query_variants' : 'page_cache', 'change_id' => $id, 'undoable' => false );
 		} finally { $lease->release( 'litespeed_cache', $owner ); }
 	}

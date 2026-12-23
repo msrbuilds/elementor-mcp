@@ -42,14 +42,14 @@ class EMCP_Tools_Config_Deployment {
  }
  public static function fingerprint($settings) { return hash('sha256',wp_json_encode((object)self::normalize($settings,true),JSON_UNESCAPED_SLASHES)); }
  public static function execute($input) {
-  if(!current_user_can('manage_options')) return new WP_Error('forbidden','Administrator access required.');
-  if(EMCP_Tools_Cloud::identity_conflict()) return new WP_Error('site_identity_conflict','Separate this installation first.');
+  if(!current_user_can('manage_options')) return new WP_Error('forbidden',__( 'Administrator access required.', 'emcp-tools' ));
+  if(EMCP_Tools_Cloud::identity_conflict()) return new WP_Error('site_identity_conflict',__( 'Separate this installation first.', 'emcp-tools' ));
   $a=(array)$input;$action=$a['action']??'';
   // Strict schemas require nullable placeholders even for recovery commands.
   if(in_array($action,array('rollback','status'),true)) foreach(array('expected','settings') as $key) if(array_key_exists($key,$a)&&$a[$key]===null) unset($a[$key]);
   $allowed=$action==='apply'?array('action','operation_id','site_uuid','expected','settings','confirm'):array('action','operation_id','site_uuid','confirm');
-  if(array_diff(array_keys($a),$allowed)||!in_array($action,array('apply','rollback','status'),true)||!is_string($a['operation_id']??null)||!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$a['operation_id'])||!is_string($a['site_uuid']??null)||$a['site_uuid']===''||$a['site_uuid']!==get_option(EMCP_Tools_Cloud::OPTION_SITE_UUID,'')) return new WP_Error('invalid_input','Invalid deployment request.');
-  if($action!=='status'&&($a['confirm']??false)!==true) return new WP_Error('confirmation_required','Explicit confirmation required.');
+  if(array_diff(array_keys($a),$allowed)||!in_array($action,array('apply','rollback','status'),true)||!is_string($a['operation_id']??null)||!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$a['operation_id'])||!is_string($a['site_uuid']??null)||$a['site_uuid']===''||$a['site_uuid']!==get_option(EMCP_Tools_Cloud::OPTION_SITE_UUID,'')) return new WP_Error('invalid_input',__( 'Invalid deployment request.', 'emcp-tools' ));
+  if($action!=='status'&&($a['confirm']??false)!==true) return new WP_Error('confirmation_required',__( 'Explicit confirmation required.', 'emcp-tools' ));
   $connection=null;$locked=false;$transaction=false;
   global $wpdb; $table=$wpdb->options;
   try {
@@ -112,7 +112,7 @@ class EMCP_Tools_Config_Deployment {
    return self::receipt($record);
   } catch(Throwable $e) {
    $codes=array('enable_requires_admin','invalid_input','invalid_settings','recovery_channel_required','transactional_storage_required','busy','storage_error','site_changed','idempotency_conflict','not_found','rollback_conflict','configuration_changed','journal_capacity');
-   if($e->getMessage()==='enable_requires_admin') return new WP_Error('enable_requires_admin','This profile would switch on tools that ship switched off. Turn those on under EMCP Tools, Tools in wp-admin.');
+   if($e->getMessage()==='enable_requires_admin') return new WP_Error('enable_requires_admin',__( 'This profile would switch on tools that ship switched off. Turn those on under EMCP Tools, Tools in wp-admin.', 'emcp-tools' ));
    return new WP_Error(in_array($e->getMessage(),$codes,true)?$e->getMessage():'deployment_unknown','Deployment did not return a confirmed result. Read operation status before retrying.');
   } finally {
    if($connection) {

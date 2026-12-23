@@ -63,31 +63,31 @@ class EMCP_Tools_Block_Pack_Integration {
     }
     public function legacy(string $mode,array $input) {
         $args=is_array($input['arguments']??null)?$input['arguments']:array();
-        if(!$this->allowed($args)) { return new WP_Error('block_pack_forbidden','Block integration or post permission unavailable.'); }
-        if($mode==='write' && !empty($input['operation']) && empty($args['post_id'])) { return new WP_Error('invalid_post','A post ID is required.'); }
+        if(!$this->allowed($args)) { return new WP_Error('block_pack_forbidden',__( 'Block integration or post permission unavailable.', 'emcp-tools' )); }
+        if($mode==='write' && !empty($input['operation']) && empty($args['post_id'])) { return new WP_Error('invalid_post',__( 'A post ID is required.', 'emcp-tools' )); }
         if($mode==='write' && !empty($args['post_id']) && EMCP_Tools_Content_Abilities::enfold_page(absint($args['post_id']))) { return EMCP_Tools_Content_Abilities::enfold_refusal(); }
         return $this->adapter->{'run_'.$mode}($input);
     }
     private function page(int $id) {
-        $post=get_post($id); if(!$post) { return new WP_Error('not_found','Post not found.'); }
+        $post=get_post($id); if(!$post) { return new WP_Error('not_found',__( 'Post not found.', 'emcp-tools' )); }
         return array('post_id'=>$id,'status'=>$post->post_status,'content_hash'=>hash('sha256',$post->post_content),'markup'=>$post->post_content,'blocks'=>EMCP_Tools_Block_Tree::summarize(EMCP_Tools_Block_Tree::from_markup($post->post_content)));
     }
     public function execute(string $slug,array $args) {
-        if(!$this->allowed($args)) { return new WP_Error('block_pack_forbidden','Block integration or post permission unavailable.'); }
-        $defs=$this->definitions(); if(!isset($defs[$slug])) { return new WP_Error('unknown_tool','Unknown block integration tool.'); }
+        if(!$this->allowed($args)) { return new WP_Error('block_pack_forbidden',__( 'Block integration or post permission unavailable.', 'emcp-tools' )); }
+        $defs=$this->definitions(); if(!isset($defs[$slug])) { return new WP_Error('unknown_tool',__( 'Unknown block integration tool.', 'emcp-tools' )); }
         if($slug==='get-context') { return array('integration'=>$this->id,'site_url'=>home_url(),'editor'=>'gutenberg','theme_required'=>$this->id==='blocksy-blocks','independent_toggle'=>true,'tools'=>$this->get_ability_names()); }
         if($slug==='get-post-blocks') { return $this->page((int)$args['post_id']); }
         if(!$defs[$slug][1]) { return $this->adapter->run_read(array('operation'=>$slug,'arguments'=>$args)); }
         $id=(int)($args['post_id']??0);
-        if(!$id) { return new WP_Error('invalid_post','A post ID is required.'); }
+        if(!$id) { return new WP_Error('invalid_post',__( 'A post ID is required.', 'emcp-tools' )); }
         if(EMCP_Tools_Content_Abilities::enfold_page($id)) { return EMCP_Tools_Content_Abilities::enfold_refusal(); }
         $lock='emcp_block_pack_lock_'.$id;
-        if(!add_option($lock,time(),'',false)) { return new WP_Error('page_locked','Another block integration save is in progress.'); }
+        if(!add_option($lock,time(),'',false)) { return new WP_Error('page_locked',__( 'Another block integration save is in progress.', 'emcp-tools' )); }
         try {
-            $post=get_post($id); if(!$post || in_array($post->post_status,array('trash','auto-draft'),true)) { return new WP_Error('invalid_post','Choose an editable post.'); }
-            if(!hash_equals(hash('sha256',$post->post_content),(string)($args['expected_hash']??''))) { return new WP_Error('stale_content','Page changed; read get-post-blocks again.'); }
+            $post=get_post($id); if(!$post || in_array($post->post_status,array('trash','auto-draft'),true)) { return new WP_Error('invalid_post',__( 'Choose an editable post.', 'emcp-tools' )); }
+            if(!hash_equals(hash('sha256',$post->post_content),(string)($args['expected_hash']??''))) { return new WP_Error('stale_content',__( 'Page changed; read get-post-blocks again.', 'emcp-tools' )); }
             if(!function_exists('wp_check_post_lock')) { require_once ABSPATH.'wp-admin/includes/post.php'; }
-            if(wp_check_post_lock($id)) { return new WP_Error('page_locked','Another user is editing this post.'); }
+            if(wp_check_post_lock($id)) { return new WP_Error('page_locked',__( 'Another user is editing this post.', 'emcp-tools' )); }
             if(in_array($slug,array('add-block','insert-pattern'),true)) {
                 $result=$this->adapter->run_write(array('operation'=>$slug,'arguments'=>$args));
                 return is_wp_error($result)?$result:array('result'=>$result,'page'=>$this->page($id));
@@ -95,16 +95,16 @@ class EMCP_Tools_Block_Pack_Integration {
             $tree=EMCP_Tools_Block_Tree::from_markup($post->post_content);
             $path=$args['path']; $node=EMCP_Tools_Block_Tree::at($tree,$path);
             $namespace=array('blocksy-blocks'=>'blocksy/','spectra'=>'uagb/','kadence-blocks'=>'kadence/','generateblocks'=>'generateblocks/')[$this->id];
-            if(!$node || strpos((string)$node['blockName'],$namespace)!==0) { return new WP_Error('wrong_block','Choose a block belonging to this integration.'); }
+            if(!$node || strpos((string)$node['blockName'],$namespace)!==0) { return new WP_Error('wrong_block',__( 'Choose a block belonging to this integration.', 'emcp-tools' )); }
             if($slug==='remove-block') { $tree=EMCP_Tools_Block_Tree::remove($tree,$path); }
             elseif($slug==='move-block') {
                 $position=$args['position']; $target=$position['path']??array();
-                if(!EMCP_Tools_Block_Tree::position_is_valid($tree,$position)) { return new WP_Error('invalid_position','Target does not resolve to a block.'); }
-                if(in_array($position['mode'],array('inside','before','after'),true) && array_slice($target,0,count($path))===$path) { return new WP_Error('invalid_move','Cannot move a block into itself or its descendants.'); }
+                if(!EMCP_Tools_Block_Tree::position_is_valid($tree,$position)) { return new WP_Error('invalid_position',__( 'Target does not resolve to a block.', 'emcp-tools' )); }
+                if(in_array($position['mode'],array('inside','before','after'),true) && array_slice($target,0,count($path))===$path) { return new WP_Error('invalid_move',__( 'Cannot move a block into itself or its descendants.', 'emcp-tools' )); }
                 $tree=EMCP_Tools_Block_Tree::move($tree,$path,$position);
             } else {
                 $new=EMCP_Tools_Block_Tree::from_markup($args['markup']);
-                if(count($new)!==1 || strpos((string)$new[0]['blockName'],$namespace)!==0) { return new WP_Error('invalid_markup','Provide one serialized block belonging to this plugin.'); }
+                if(count($new)!==1 || strpos((string)$new[0]['blockName'],$namespace)!==0) { return new WP_Error('invalid_markup',__( 'Provide one serialized block belonging to this plugin.', 'emcp-tools' )); }
                 $tree=EMCP_Tools_Block_Tree::replace($tree,$path,$new);
             }
             $result=wp_update_post(array('ID'=>$id,'post_content'=>wp_slash(EMCP_Tools_Block_Tree::to_markup($tree))),true);

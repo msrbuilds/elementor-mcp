@@ -164,7 +164,7 @@ class EMCP_Tools_Atomic_Layout_Abilities {
 		if ( ! empty( $parent_id ) ) {
 			$ok = $this->data->insert_element( $page_data, $parent_id, $element, $position );
 			if ( ! $ok ) {
-				return new \WP_Error( 'not_found', "Parent element '{$parent_id}' not found in page {$post_id}." );
+				return new \WP_Error( 'not_found', sprintf( /* translators: 1: element ID, 2: post ID. */ __( 'Parent element \'%1$s\' not found in page %2$d.', 'emcp-tools' ), $parent_id, $post_id ) );
 			}
 		} else {
 			// Top-level element.
@@ -269,7 +269,7 @@ class EMCP_Tools_Atomic_Layout_Abilities {
 		if ( ! empty( $parent_id ) ) {
 			$ok = $this->data->insert_element( $page_data, $parent_id, $element, $position );
 			if ( ! $ok ) {
-				return new \WP_Error( 'not_found', "Parent element '{$parent_id}' not found in page {$post_id}." );
+				return new \WP_Error( 'not_found', sprintf( /* translators: 1: element ID, 2: post ID. */ __( 'Parent element \'%1$s\' not found in page %2$d.', 'emcp-tools' ), $parent_id, $post_id ) );
 			}
 		} elseif ( -1 === $position || $position >= count( $page_data ) ) {
 			$page_data[] = $element;

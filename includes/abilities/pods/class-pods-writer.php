@@ -86,7 +86,7 @@ final class EMCP_Tools_Pods_Writer {
 					foreach ( $data as $key => $value ) { if ( ! self::same_value( $values[ $key ] ?? null, $value ) ) { $verified = false; } }
 				}
 				$change = self::record( $verified ? $operation : 'partial-' . $operation, $name, $id, null, '', true );
-				if ( ! $verified || '' === $change ) { return new WP_Error( 'partial_write', 'Creation did not finish cleanly. Inspect the captured native IDs and History; do not replay automatically.', array( 'created_ids' => $inserted, 'change_id' => $change ) ); }
+				if ( ! $verified || '' === $change ) { return new WP_Error( 'partial_write', __( 'Creation did not finish cleanly. Inspect the captured native IDs and History; do not replay automatically.', 'emcp-tools' ), array( 'created_ids' => $inserted, 'change_id' => $change ) ); }
 				return array( 'id' => $native_id, 'pod' => $name, 'change_id' => $change, 'irreversible' => true );
 			}
 			$current_pod = EMCP_Tools_Pods_Api::pod( $name ); $verified = ! is_wp_error( $current_pod ) && ! $capture['error'] && is_numeric( $capture['result'] );
@@ -137,7 +137,7 @@ final class EMCP_Tools_Pods_Writer {
 			$result = self::restore( $rb['pod'], $rb['object_id'], $rb['before'], $rb['schema'] );
 			if ( true === $result || is_wp_error( $result ) ) { return $result; }
 			$change = self::record( 'partial-undo', $rb['pod'], $rb['object_id'], null, '', true );
-			return new WP_Error( 'partial_write', 'Native undo failed. Inspect Pods before retrying.', array( 'change_id' => $change ) );
+			return new WP_Error( 'partial_write', __( 'Native undo failed. Inspect Pods before retrying.', 'emcp-tools' ), array( 'change_id' => $change ) );
 		} );
 	}
 }
