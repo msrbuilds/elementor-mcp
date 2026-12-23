@@ -40,10 +40,33 @@ final class EMCP_Tools_Static_Site_Discovery {
 					$types[] = 'page';
 				}
 				if ( in_array( 'cpts', $include, true ) ) {
-					$types = array_merge( $types, array_values( get_post_types( array( 'public' => true, '_builtin' => false ), 'names' ) ) );
+					$types = array_merge(
+						$types,
+						array_values(
+							get_post_types(
+								array(
+									'public'   => true,
+									'_builtin' => false,
+								),
+								'names'
+							)
+						)
+					);
 				}
 				if ( $types ) {
-					$ids = get_posts( array( 'post_type' => $types, 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => self::PAGE, 'offset' => $offset, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'suppress_filters' => false ) );
+					$ids = get_posts(
+						array(
+							'post_type'        => $types,
+							'post_status'      => 'publish',
+							'has_password'     => false,
+							'posts_per_page'   => self::PAGE,
+							'offset'           => $offset,
+							'orderby'          => 'ID',
+							'order'            => 'ASC',
+							'fields'           => 'ids',
+							'suppress_filters' => false,
+						)
+					);
 					foreach ( $ids as $id ) {
 						$urls[] = (string) get_permalink( $id );
 					}
@@ -59,7 +82,15 @@ final class EMCP_Tools_Static_Site_Discovery {
 					$taxonomies[] = 'post_tag';
 				}
 				if ( $taxonomies ) {
-					$terms = get_terms( array( 'taxonomy' => $taxonomies, 'hide_empty' => true, 'number' => self::PAGE, 'offset' => $offset, 'orderby' => 'term_id' ) );
+					$terms = get_terms(
+						array(
+							'taxonomy'   => $taxonomies,
+							'hide_empty' => true,
+							'number'     => self::PAGE,
+							'offset'     => $offset,
+							'orderby'    => 'term_id',
+						)
+					);
 					foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
 						$link = get_term_link( $term );
 						if ( ! is_wp_error( $link ) ) {
@@ -78,7 +109,7 @@ final class EMCP_Tools_Static_Site_Discovery {
 					foreach ( (array) $months as $row ) {
 						$urls[] = (string) get_month_link( (int) $row->y, (int) $row->m );
 						if ( ! isset( $years[ $row->y ] ) ) {
-							$urls[]            = (string) get_year_link( (int) $row->y );
+							$urls[]           = (string) get_year_link( (int) $row->y );
 							$years[ $row->y ] = true;
 						}
 					}
@@ -86,7 +117,14 @@ final class EMCP_Tools_Static_Site_Discovery {
 				break;
 			case 'authors':
 				if ( in_array( 'authors', $include, true ) ) {
-					$users = get_users( array( 'has_published_posts' => true, 'fields' => 'ID', 'number' => self::PAGE, 'offset' => $offset ) );
+					$users = get_users(
+						array(
+							'has_published_posts' => true,
+							'fields'              => 'ID',
+							'number'              => self::PAGE,
+							'offset'              => $offset,
+						)
+					);
 					foreach ( $users as $user_id ) {
 						$urls[] = (string) get_author_posts_url( (int) $user_id );
 					}
@@ -95,7 +133,14 @@ final class EMCP_Tools_Static_Site_Discovery {
 				break;
 			case 'post_type_archives':
 				if ( in_array( 'cpts', $include, true ) ) {
-					foreach ( get_post_types( array( 'public' => true, '_builtin' => false, 'has_archive' => true ), 'names' ) as $type ) {
+					foreach ( get_post_types(
+						array(
+							'public'      => true,
+							'_builtin'    => false,
+							'has_archive' => true,
+						),
+						'names'
+					) as $type ) {
 						$link = get_post_type_archive_link( $type );
 						if ( $link ) {
 							$urls[] = (string) $link;
@@ -112,9 +157,21 @@ final class EMCP_Tools_Static_Site_Discovery {
 				break;
 		}
 		if ( $more ) {
-			return array( 'urls' => $urls, 'cursor' => array( 'source' => $source, 'offset' => $offset + self::PAGE ) );
+			return array(
+				'urls'   => $urls,
+				'cursor' => array(
+					'source' => $source,
+					'offset' => $offset + self::PAGE,
+				),
+			);
 		}
 		$next = array_search( $source, self::SOURCES, true ) + 1;
-		return array( 'urls' => $urls, 'cursor' => isset( self::SOURCES[ $next ] ) ? array( 'source' => self::SOURCES[ $next ], 'offset' => 0 ) : null );
+		return array(
+			'urls'   => $urls,
+			'cursor' => isset( self::SOURCES[ $next ] ) ? array(
+				'source' => self::SOURCES[ $next ],
+				'offset' => 0,
+			) : null,
+		);
 	}
 }

@@ -70,22 +70,22 @@ class EMCP_Tools_WPCLI_Jobs {
 
 		$argv = array_merge( $runner->base_argv(), $tokens, array( '--path=' . rtrim( ABSPATH, '/\\' ), '--no-color' ) );
 		$meta = array(
-			'id'         => $id,
-			'command'    => $command,
-			'timeout'    => max( 1, $timeout ),
-			'status'     => 'queued',
-			'created'    => time(),
-			'started'    => null,
-			'finished'   => null,
-			'exit_code'  => null,
-			'user'       => get_current_user_id(),
+			'id'        => $id,
+			'command'   => $command,
+			'timeout'   => max( 1, $timeout ),
+			'status'    => 'queued',
+			'created'   => time(),
+			'started'   => null,
+			'finished'  => null,
+			'exit_code' => null,
+			'user'      => get_current_user_id(),
 		);
 		file_put_contents( $dir . '/meta.json', wp_json_encode( $meta ) ); // phpcs:ignore
 		file_put_contents( $dir . '/stdout.log', '' ); // phpcs:ignore
 		file_put_contents( $dir . '/stderr.log', '' ); // phpcs:ignore
 
 		if ( ! $this->spawn( $argv, $dir ) ) {
-			$meta['status'] = 'failed';
+			$meta['status']   = 'failed';
 			$meta['finished'] = time();
 			file_put_contents( $dir . '/meta.json', wp_json_encode( $meta ) ); // phpcs:ignore
 			return new \WP_Error( 'wpcli_spawn_failed', __( 'Could not start the background job.', 'emcp-tools' ) );
@@ -94,7 +94,10 @@ class EMCP_Tools_WPCLI_Jobs {
 		$meta['started'] = time();
 		file_put_contents( $dir . '/meta.json', wp_json_encode( $meta ) ); // phpcs:ignore
 
-		return array( 'job_id' => $id, 'status' => 'running' );
+		return array(
+			'job_id' => $id,
+			'status' => 'running',
+		);
 	}
 
 	/**
@@ -115,9 +118,9 @@ class EMCP_Tools_WPCLI_Jobs {
 		// Derive terminal state from the exit_code file the launcher writes.
 		if ( is_file( $dir . '/exit_code' ) ) {
 			$code               = (int) trim( (string) file_get_contents( $dir . '/exit_code' ) ); // phpcs:ignore
-			$meta['status']     = 0 === $code ? 'completed' : 'failed';
-			$meta['exit_code']  = $code;
-			$meta['finished']   = $meta['finished'] ?: filemtime( $dir . '/exit_code' );
+			$meta['status']    = 0 === $code ? 'completed' : 'failed';
+			$meta['exit_code'] = $code;
+			$meta['finished']  = $meta['finished'] ?: filemtime( $dir . '/exit_code' );
 		}
 		$meta['stdout'] = $this->tail( $dir . '/stdout.log' );
 		$meta['stderr'] = $this->tail( $dir . '/stderr.log' );

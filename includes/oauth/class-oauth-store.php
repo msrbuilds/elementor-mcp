@@ -36,8 +36,8 @@ class EMCP_Tools_OAuth_Store {
 	// clients that print the URL and require a manual copy-paste of the code
 	// (e.g. OpenClaw), where 60s was easy to miss. The code stays single-use and
 	// PKCE-bound; only the window widened.
-	const CODE_TTL          = 300;              // seconds (5 minutes)
-	const CODE_PREFIX       = 'emcp_oauth_code_';
+	const CODE_TTL    = 300;              // seconds (5 minutes)
+	const CODE_PREFIX = 'emcp_oauth_code_';
 
 	/**
 	 * Registered-clients table name.
@@ -194,7 +194,8 @@ class EMCP_Tools_OAuth_Store {
 		global $wpdb;
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT client_id FROM %i WHERE client_name = %s AND redirect_uris = %s LIMIT 1', self::clients_table(),
+				'SELECT client_id FROM %i WHERE client_name = %s AND redirect_uris = %s LIMIT 1',
+				self::clients_table(),
 				mb_substr( $name, 0, 191 ),
 				(string) wp_json_encode( $uris )
 			),
@@ -254,7 +255,11 @@ class EMCP_Tools_OAuth_Store {
 			$wpdb->suppress_errors( $quiet );
 		}
 		if ( '1' === (string) $answer ) {
-			self::$held[ $key ] = array( 'depth' => 1, 'mode' => 'named', 'owner' => '' );
+			self::$held[ $key ] = array(
+				'depth' => 1,
+				'mode'  => 'named',
+				'owner' => '',
+			);
 			return true;
 		}
 		if ( '0' === (string) $answer ) {
@@ -272,7 +277,11 @@ class EMCP_Tools_OAuth_Store {
 		$deadline = microtime( true ) + max( 0, $timeout );
 		while ( true ) {
 			if ( $lease->acquire( $name, $owner, self::LOCK_LEASE_TTL ) ) {
-				self::$held[ $key ] = array( 'depth' => 1, 'mode' => 'lease', 'owner' => $owner );
+				self::$held[ $key ] = array(
+					'depth' => 1,
+					'mode'  => 'lease',
+					'owner' => $owner,
+				);
 				return true;
 			}
 			if ( microtime( true ) >= $deadline ) {
@@ -414,9 +423,9 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function issue_token( string $type, string $client_id, int $user_id, string $scopes, int $ttl, ?int $refresh_of = null, string $resource = '' ): array {
 		global $wpdb;
-		$token   = EMCP_Tools_OAuth_Util::generate_token();
+		$token    = EMCP_Tools_OAuth_Util::generate_token();
 		$resource = '' !== $resource ? $resource : EMCP_Tools_OAuth_Metadata::resource();
-		$data    = array(
+		$data     = array(
 			'token_hash' => EMCP_Tools_OAuth_Util::hash_token( $token ),
 			'token_type' => $type,
 			'client_id'  => $client_id,
@@ -427,7 +436,7 @@ class EMCP_Tools_OAuth_Store {
 			'refresh_of' => $refresh_of,
 			'created_at' => time(),
 		);
-		$formats = array( '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%d', '%d' );
+		$formats  = array( '%s', '%s', '%s', '%d', '%s', '%s', '%d', '%d', '%d' );
 
 		$ok = $wpdb->insert( self::tokens_table(), $data, $formats );
 		if ( false === $ok ) {
@@ -443,13 +452,19 @@ class EMCP_Tools_OAuth_Store {
 			if ( function_exists( 'error_log' ) ) {
 				error_log( '[EMCP Tools] OAuth token was not persisted: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			}
-			return array( 'token' => '', 'id' => 0 );
+			return array(
+				'token' => '',
+				'id'    => 0,
+			);
 		}
 		// A token was issued for this client, so it completed an authorization:
 		// stamp it so gc() never prunes the registration when the tokens later
 		// lapse (that deletion is what produced the permanent "Invalid client").
 		self::mark_client_authorized( $client_id );
-		return array( 'token' => $token, 'id' => (int) $wpdb->insert_id );
+		return array(
+			'token' => $token,
+			'id'    => (int) $wpdb->insert_id,
+		);
 	}
 
 	/**
@@ -463,7 +478,8 @@ class EMCP_Tools_OAuth_Store {
 		global $wpdb;
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT * FROM %i WHERE token_hash = %s AND token_type = %s AND expires_at > %d', self::tokens_table(),
+				'SELECT * FROM %i WHERE token_hash = %s AND token_type = %s AND expires_at > %d',
+				self::tokens_table(),
 				EMCP_Tools_OAuth_Util::hash_token( $token ),
 				$type,
 				time()
@@ -517,7 +533,8 @@ class EMCP_Tools_OAuth_Store {
 		$until = time() + $grace;
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET expires_at = %d WHERE id = %d AND expires_at > %d', self::tokens_table(),
+				'UPDATE %i SET expires_at = %d WHERE id = %d AND expires_at > %d',
+				self::tokens_table(),
 				$until,
 				$id,
 				$until
@@ -546,7 +563,8 @@ class EMCP_Tools_OAuth_Store {
 		$until  = time() + max( 0, $ttl );
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET refresh_of = %d, expires_at = LEAST(expires_at, %d) WHERE id = %d AND token_type = %s', self::tokens_table(),
+				'UPDATE %i SET refresh_of = %d, expires_at = LEAST(expires_at, %d) WHERE id = %d AND token_type = %s',
+				self::tokens_table(),
 				$successor_id,
 				$until,
 				$id,
@@ -596,7 +614,8 @@ class EMCP_Tools_OAuth_Store {
 		global $wpdb;
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET expires_at = %d WHERE client_id = %s AND token_type = %s AND scopes = %s AND expires_at > %d AND refresh_of IS NULL', self::tokens_table(),
+				'UPDATE %i SET expires_at = %d WHERE client_id = %s AND token_type = %s AND scopes = %s AND expires_at > %d AND refresh_of IS NULL',
+				self::tokens_table(),
 				$expires_at,
 				$client_id,
 				'refresh',
@@ -678,7 +697,8 @@ class EMCP_Tools_OAuth_Store {
 		}
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				'DELETE FROM %i WHERE client_id = %s AND id <> %d', self::tokens_table(),
+				'DELETE FROM %i WHERE client_id = %s AND id <> %d',
+				self::tokens_table(),
 				$client_id,
 				$keep_id
 			)
@@ -699,15 +719,17 @@ class EMCP_Tools_OAuth_Store {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT c.client_id, c.client_name, c.created_at,
+				'SELECT c.client_id, c.client_name, c.created_at,
 					COUNT( t.id ) AS active_tokens,
 					MAX( t.user_id ) AS user_id
 				FROM %i c
 				INNER JOIN %i t
 					ON t.client_id = c.client_id AND t.expires_at > %d
 				GROUP BY c.client_id, c.client_name, c.created_at
-				ORDER BY c.created_at DESC",
-				$clients, $tokens, time()
+				ORDER BY c.created_at DESC',
+				$clients,
+				$tokens,
+				time()
 			),
 			ARRAY_A
 		);
@@ -757,7 +779,7 @@ class EMCP_Tools_OAuth_Store {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT c.client_id, c.client_name, c.redirect_uris, c.created_at, c.authorized_at,
+				'SELECT c.client_id, c.client_name, c.redirect_uris, c.created_at, c.authorized_at,
 					COUNT( t.id ) AS active_tokens,
 					MAX( t.user_id ) AS user_id
 				FROM %i c
@@ -765,8 +787,10 @@ class EMCP_Tools_OAuth_Store {
 					ON t.client_id = c.client_id AND t.expires_at > %d
 				GROUP BY c.client_id, c.client_name, c.redirect_uris, c.created_at, c.authorized_at
 				ORDER BY active_tokens DESC, c.created_at DESC, c.client_id DESC
-				LIMIT %d OFFSET %d",
-				$clients, $tokens, time(),
+				LIMIT %d OFFSET %d',
+				$clients,
+				$tokens,
+				time(),
 				max( 1, $limit ),
 				max( 0, $offset )
 			),
@@ -912,9 +936,9 @@ class EMCP_Tools_OAuth_Store {
 		}
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE c FROM %i c
+				'DELETE c FROM %i c
 				 LEFT JOIN %i t ON t.client_id = c.client_id
-				 WHERE t.id IS NULL AND c.authorized_at = 0 AND c.created_at < %d",
+				 WHERE t.id IS NULL AND c.authorized_at = 0 AND c.created_at < %d',
 				$clients,
 				$tokens,
 				$now - self::ORPHAN_CLIENT_GRACE
@@ -942,10 +966,10 @@ class EMCP_Tools_OAuth_Store {
 		$tokens  = self::tokens_table();
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE %i c
+				'UPDATE %i c
 				 SET c.authorized_at = %d
 				 WHERE c.authorized_at = 0
-				   AND EXISTS ( SELECT 1 FROM %i t WHERE t.client_id = c.client_id )",
+				   AND EXISTS ( SELECT 1 FROM %i t WHERE t.client_id = c.client_id )',
 				$clients,
 				time(),
 				$tokens
@@ -962,7 +986,8 @@ class EMCP_Tools_OAuth_Store {
 		global $wpdb;
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET resource = %s WHERE resource = %s OR resource IS NULL', self::tokens_table(),
+				'UPDATE %i SET resource = %s WHERE resource = %s OR resource IS NULL',
+				self::tokens_table(),
 				EMCP_Tools_OAuth_Metadata::resource(),
 				''
 			)
@@ -976,7 +1001,8 @@ class EMCP_Tools_OAuth_Store {
 		global $wpdb;
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET authorized_at = %d WHERE client_id = %s AND authorized_at = 0', self::clients_table(),
+				'UPDATE %i SET authorized_at = %d WHERE client_id = %s AND authorized_at = 0',
+				self::clients_table(),
 				time(),
 				$client_id
 			)

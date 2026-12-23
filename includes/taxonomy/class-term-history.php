@@ -50,7 +50,13 @@ final class EMCP_Tools_Term_History {
 			$term,
 			/* translators: 1: term name, 2: taxonomy name. */
 			sprintf( __( 'Created term "%1$s" in %2$s', 'emcp-tools' ), $term['name'], $term['taxonomy'] ),
-			array( 'mode' => 'create', 'term_id' => $id, 'taxonomy' => $term['taxonomy'], 'scope' => 'create', 'after_hash' => self::hash( $id, 'create' ) )
+			array(
+				'mode'       => 'create',
+				'term_id'    => $id,
+				'taxonomy'   => $term['taxonomy'],
+				'scope'      => 'create',
+				'after_hash' => self::hash( $id, 'create' ),
+			)
 		);
 	}
 
@@ -68,7 +74,16 @@ final class EMCP_Tools_Term_History {
 			$before,
 			/* translators: 1: term name, 2: taxonomy name. */
 			sprintf( __( 'Updated term "%1$s" in %2$s', 'emcp-tools' ), $before['name'], $before['taxonomy'] ),
-			array( 'mode' => 'update', 'term_id' => $id, 'taxonomy' => $before['taxonomy'], 'scope' => 'update', 'meta_keys' => $keys, 'before' => $before, 'before_meta' => $before_meta, 'after_hash' => self::hash( $id, 'update', $keys ) )
+			array(
+				'mode'        => 'update',
+				'term_id'     => $id,
+				'taxonomy'    => $before['taxonomy'],
+				'scope'       => 'update',
+				'meta_keys'   => $keys,
+				'before'      => $before,
+				'before_meta' => $before_meta,
+				'after_hash'  => self::hash( $id, 'update', $keys ),
+			)
 		);
 	}
 
@@ -105,7 +120,13 @@ final class EMCP_Tools_Term_History {
 	 */
 	public static function record_delete( array $snapshot ): string {
 		$term = $snapshot['term'];
-		$rb   = array( 'mode' => 'delete', 'term_id' => (int) $term['term_id'], 'taxonomy' => (string) $term['taxonomy'], 'scope' => 'create', 'after_hash' => 'absent' );
+		$rb   = array(
+			'mode'       => 'delete',
+			'term_id'    => (int) $term['term_id'],
+			'taxonomy'   => (string) $term['taxonomy'],
+			'scope'      => 'create',
+			'after_hash' => 'absent',
+		);
 		if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
 			$rb = EMCP_Tools_Change_Recorder::attach_before( $rb, array( 'snapshot' => $snapshot ) );
 		} else {

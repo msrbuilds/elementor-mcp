@@ -23,10 +23,10 @@ class EMCP_Tools_OAuth_Clients {
 	 * Register the REST route.
 	 */
 	/** Hard bounds on a public (unauthenticated) registration. */
-	const MAX_CLIENT_NAME     = 191;  // matches the stored column width.
-	const MAX_REDIRECT_URIS   = 10;   // native clients register 1-3 in practice.
+	const MAX_CLIENT_NAME      = 191;  // matches the stored column width.
+	const MAX_REDIRECT_URIS    = 10;   // native clients register 1-3 in practice.
 	const MAX_REDIRECT_URI_LEN = 512; // per URI.
-	const MAX_METADATA_BYTES  = 4096; // aggregate name + URIs.
+	const MAX_METADATA_BYTES   = 4096; // aggregate name + URIs.
 	/** Registrations allowed per IP inside REGISTER_WINDOW. */
 	const REGISTER_MAX    = 20;
 	const REGISTER_WINDOW = 900;
@@ -40,12 +40,42 @@ class EMCP_Tools_OAuth_Clients {
 	 */
 	/** Registered IANA schemes that are transports or messaging, not app callbacks. */
 	const RESERVED_SCHEMES = array(
-		'ftp', 'ftps', 'sftp', 'tftp', 'mailto', 'tel', 'sms', 'fax', 'callto',
-		'telnet', 'ssh', 'rsync', 'ldap', 'ldaps', 'news', 'nntp', 'gopher',
-		'ws', 'wss', 'irc', 'ircs', 'smb', 'nfs', 'rtsp', 'rtmp', 'mms',
-		'magnet', 'bitcoin', 'webcal', 'feed', 'imap', 'pop', 'smtp', 'dns',
+		'ftp',
+		'ftps',
+		'sftp',
+		'tftp',
+		'mailto',
+		'tel',
+		'sms',
+		'fax',
+		'callto',
+		'telnet',
+		'ssh',
+		'rsync',
+		'ldap',
+		'ldaps',
+		'news',
+		'nntp',
+		'gopher',
+		'ws',
+		'wss',
+		'irc',
+		'ircs',
+		'smb',
+		'nfs',
+		'rtsp',
+		'rtmp',
+		'mms',
+		'magnet',
+		'bitcoin',
+		'webcal',
+		'feed',
+		'imap',
+		'pop',
+		'smtp',
+		'dns',
 	);
-	const DENIED_SCHEMES = array( 'javascript', 'data', 'vbscript', 'file', 'blob', 'about', 'jar', 'view-source', 'chrome', 'chrome-extension', 'resource', 'filesystem' );
+	const DENIED_SCHEMES   = array( 'javascript', 'data', 'vbscript', 'file', 'blob', 'about', 'jar', 'view-source', 'chrome', 'chrome-extension', 'resource', 'filesystem' );
 
 	public static function register_routes(): void {
 		register_rest_route(
@@ -68,7 +98,10 @@ class EMCP_Tools_OAuth_Clients {
 	public static function handle_register( $request ) {
 		if ( self::register_rate_limited() ) {
 			return new WP_REST_Response(
-				array( 'error' => 'temporarily_unavailable', 'error_description' => 'Too many registration requests. Try again later.' ),
+				array(
+					'error'             => 'temporarily_unavailable',
+					'error_description' => 'Too many registration requests. Try again later.',
+				),
 				429
 			);
 		}
@@ -76,7 +109,10 @@ class EMCP_Tools_OAuth_Clients {
 		// sidestepped by changing source address, this cannot.
 		if ( self::unauthorized_at_capacity() ) {
 			return new WP_REST_Response(
-				array( 'error' => 'temporarily_unavailable', 'error_description' => 'Registration is temporarily closed. Try again later.' ),
+				array(
+					'error'             => 'temporarily_unavailable',
+					'error_description' => 'Registration is temporarily closed. Try again later.',
+				),
 				503
 			);
 		}
@@ -104,7 +140,10 @@ class EMCP_Tools_OAuth_Clients {
 		if ( is_wp_error( $client ) ) {
 			self::log_register( 'failed' );
 			return new WP_REST_Response(
-				array( 'error' => 'server_error', 'error_description' => 'The registration could not be saved. Try again.' ),
+				array(
+					'error'             => 'server_error',
+					'error_description' => 'The registration could not be saved. Try again.',
+				),
 				500
 			);
 		}
@@ -150,7 +189,7 @@ class EMCP_Tools_OAuth_Clients {
 				if ( empty( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) {
 					continue;
 				}
-				$raw   = wp_unslash( $_SERVER[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate IP below without transforming malformed header bytes into a valid address.
+				$raw = wp_unslash( $_SERVER[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate IP below without transforming malformed header bytes into a valid address.
 				if ( preg_match( '/[\x00-\x1f\x7f]/', $raw ) ) {
 					continue;
 				}

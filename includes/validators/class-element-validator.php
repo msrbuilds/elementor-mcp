@@ -35,11 +35,21 @@ class EMCP_Tools_Element_Validator {
 		}
 
 		$valid_types = array(
-			'container', 'widget', 'section', 'column',
+			'container',
+			'widget',
+			'section',
+			'column',
 			// Atomic container types (Elementor 4.0+).
-			'e-div-block', 'e-flexbox',
-			'e-tabs', 'e-tabs-menu', 'e-tab', 'e-tabs-content-area', 'e-tab-content',
-			'e-form', 'e-form-success-message', 'e-form-error-message',
+			'e-div-block',
+			'e-flexbox',
+			'e-tabs',
+			'e-tabs-menu',
+			'e-tab',
+			'e-tabs-content-area',
+			'e-tab-content',
+			'e-form',
+			'e-form-success-message',
+			'e-form-error-message',
 		);
 		if ( ! in_array( $element['elType'], $valid_types, true ) ) {
 			return new \WP_Error(

@@ -193,10 +193,10 @@ class EMCP_Tools_Redirect_Store {
 	 */
 	private static function upgrade(): bool {
 		global $wpdb;
-		$t     = self::table();
-		$cols  = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB
-		$keys  = (array) $wpdb->get_col( "SHOW INDEX FROM {$t}", 2 ); // phpcs:ignore WordPress.DB -- column 2 is Key_name.
-		$state = array(
+		$t       = self::table();
+		$cols    = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB
+		$keys    = (array) $wpdb->get_col( "SHOW INDEX FROM {$t}", 2 ); // phpcs:ignore WordPress.DB -- column 2 is Key_name.
+		$state   = array(
 			'has_query_col'  => in_array( 'source_query', $cols, true ),
 			'has_key_col'    => in_array( 'source_key', $cols, true ),
 			'has_old_unique' => in_array( 'source_unique', $keys, true ),
@@ -538,7 +538,7 @@ class EMCP_Tools_Redirect_Store {
 			),
 			array( '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%s', '%s' )
 		);
-		$row = $inserted ? self::get( (int) $wpdb->insert_id ) : null;
+		$row      = $inserted ? self::get( (int) $wpdb->insert_id ) : null;
 		return $row ? $row : new \WP_Error( 'save_failed', __( 'The redirect could not be saved.', 'emcp-tools' ), array( 'status' => 500 ) );
 	}
 
@@ -721,12 +721,12 @@ class EMCP_Tools_Redirect_Store {
 			$params[] = $like;
 			$params[] = $like;
 		}
-		$limit  = max( 1, min( 500, (int) ( $filters['limit'] ?? 100 ) ) );
-		$offset = max( 0, (int) ( $filters['offset'] ?? 0 ) );
-		$sql    = 'SELECT * FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where ) . ' ORDER BY updated_at DESC LIMIT %d OFFSET %d';
+		$limit    = max( 1, min( 500, (int) ( $filters['limit'] ?? 100 ) ) );
+		$offset   = max( 0, (int) ( $filters['offset'] ?? 0 ) );
+		$sql      = 'SELECT * FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where ) . ' ORDER BY updated_at DESC LIMIT %d OFFSET %d';
 		$params[] = $limit;
 		$params[] = $offset;
-		$rows   = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return is_array( $rows ) ? array_map( array( __CLASS__, 'cast' ), $rows ) : array();
 	}
 

@@ -14,15 +14,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * encrypted OAuth token bundle. No network here.
  */
 class EMCP_Tools_Cloud {
-	const OPTION_CONNECTION = 'emcp_tools_cloud_connection';
-	const OPTION_BASE_URL   = 'emcp_tools_cloud_base_url';
-	const OPTION_SITE_UUID  = 'emcp_tools_site_uuid';
+	const OPTION_CONNECTION    = 'emcp_tools_cloud_connection';
+	const OPTION_BASE_URL      = 'emcp_tools_cloud_base_url';
+	const OPTION_SITE_UUID     = 'emcp_tools_site_uuid';
 	const OPTION_IDENTITY_BASE = 'emcp_tools_cloud_identity_base';
 	// The same address as a hash: a search and replace on a copy rewrites the plain one.
 	const OPTION_IDENTITY_HASH = 'emcp_tools_cloud_identity_hash';
-	const DEFAULT_BASE_URL  = 'https://emcptools.com';
+	const DEFAULT_BASE_URL     = 'https://emcptools.com';
 	// email: the Connection screen shows which account the site is linked to.
-	const SCOPES            = 'openid email cloud offline_access';
+	const SCOPES = 'openid email cloud offline_access';
 
 	/** @var array|null The connection being disconnected: it serves the last Cloud calls, and is not stored any more. */
 	private static $leaving = null;

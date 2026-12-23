@@ -73,7 +73,12 @@ final class EMCP_Tools_Change_Sessions {
 			$groups = $this->store->storage()->table_stamped_sessions( $args );
 		} else {
 			$groups = array();
-			foreach ( $this->store->select( $filter + array( 'order' => 'asc', 'limit' => PHP_INT_MAX ) ) as $r ) {
+			foreach ( $this->store->select(
+				$filter + array(
+					'order' => 'asc',
+					'limit' => PHP_INT_MAX,
+				)
+			) as $r ) {
 				if ( '' === $r['session'] ) {
 					continue;
 				}
@@ -112,7 +117,7 @@ final class EMCP_Tools_Change_Sessions {
 		);
 		$open = array();
 		$done = array();
-		$out = array();
+		$out  = array();
 		foreach ( $rows as $r ) {
 			if ( self::is_single( $r ) ) {
 				$g = self::grow( null, $r );

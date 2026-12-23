@@ -31,7 +31,11 @@ class EMCP_Tools_Security_Integrity_Audit {
 			$actual = $hasher( (string) $path );
 			if ( null === $actual ) {
 				$findings[] = EMCP_Tools_Security_Finding::make(
-					'integrity_missing', 'integrity', 'Missing core file', 'warning', (string) $path,
+					'integrity_missing',
+					'integrity',
+					'Missing core file',
+					'warning',
+					(string) $path,
 					sprintf( 'Core file %s is missing.', $path ),
 					'Reinstall WordPress core (Dashboard → Updates → Re-install) to restore missing files.'
 				);
@@ -39,7 +43,11 @@ class EMCP_Tools_Security_Integrity_Audit {
 			}
 			if ( ! hash_equals( strtolower( (string) $expected ), strtolower( (string) $actual ) ) ) {
 				$findings[] = EMCP_Tools_Security_Finding::make(
-					'integrity_modified', 'integrity', 'Modified core file', 'critical', (string) $path,
+					'integrity_modified',
+					'integrity',
+					'Modified core file',
+					'critical',
+					(string) $path,
 					sprintf( 'Core file %s does not match the official checksum.', $path ),
 					'A modified core file is a strong infection signal. Re-install WordPress core and investigate how it changed.'
 				);
@@ -66,12 +74,19 @@ class EMCP_Tools_Security_Integrity_Audit {
 			return array(
 				'findings' => array(
 					EMCP_Tools_Security_Finding::make(
-						'integrity_unavailable', 'integrity', 'Core checksums', 'info', false,
+						'integrity_unavailable',
+						'integrity',
+						'Core checksums',
+						'info',
+						false,
 						'Could not retrieve official core checksums (offline or wordpress.org unreachable).',
 						'Run this scan on an internet-connected environment to verify core file integrity.'
 					),
 				),
-				'api'      => array( 'ok' => false, 'error' => 'checksums_unavailable' ),
+				'api'      => array(
+					'ok'    => false,
+					'error' => 'checksums_unavailable',
+				),
 			);
 		}
 
@@ -98,7 +113,10 @@ class EMCP_Tools_Security_Integrity_Audit {
 
 		return array(
 			'findings' => $this->diff( $filtered, $hasher ),
-			'api'      => array( 'ok' => true, 'error' => null ),
+			'api'      => array(
+				'ok'    => true,
+				'error' => null,
+			),
 		);
 	}
 }

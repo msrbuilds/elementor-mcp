@@ -42,8 +42,8 @@ class EMCP_Tools_Cloud_Http {
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 		return array(
-			'code' => $code,
-			'json' => is_array( $json ) ? $json : array(),
+			'code'        => $code,
+			'json'        => is_array( $json ) ? $json : array(),
 			'retry_after' => (string) wp_remote_retrieve_header( $res, 'retry-after' ),
 		);
 	}
@@ -60,7 +60,13 @@ class EMCP_Tools_Cloud_Http {
 		return self::send(
 			$url,
 			array(
-				'headers' => array_merge( array( 'Content-Type' => 'application/json', 'Accept' => 'application/json' ), $headers ),
+				'headers' => array_merge(
+					array(
+						'Content-Type' => 'application/json',
+						'Accept'       => 'application/json',
+					),
+					$headers
+				),
 				'body'    => wp_json_encode( $body ),
 			)
 		);
@@ -79,7 +85,13 @@ class EMCP_Tools_Cloud_Http {
 		return self::send(
 			$url,
 			array(
-				'headers' => array_merge( array( 'Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json' ), $headers ),
+				'headers' => array_merge(
+					array(
+						'Content-Type' => 'application/x-www-form-urlencoded',
+						'Accept'       => 'application/json',
+					),
+					$headers
+				),
 				'body'    => $fields,
 			)
 		);

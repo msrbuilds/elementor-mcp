@@ -49,7 +49,8 @@ final class EMCP_Tools_Static_Site_Store implements EMCP_Tools_Static_Site_Stora
 
 	public function install(): bool {
 		try {
-			$this->db->query( "CREATE TABLE IF NOT EXISTS {$this->t( 'pages' )} (
+			$this->db->query(
+				"CREATE TABLE IF NOT EXISTS {$this->t( 'pages' )} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				generation char(36) NOT NULL,
 				url text NOT NULL,
@@ -64,21 +65,26 @@ final class EMCP_Tools_Static_Site_Store implements EMCP_Tools_Static_Site_Stora
 				PRIMARY KEY (id),
 				UNIQUE KEY gen_url (generation, url_hash),
 				KEY gen_status (generation, status)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" );
-			$this->db->query( "CREATE TABLE IF NOT EXISTS {$this->t( 'state' )} (
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+			);
+			$this->db->query(
+				"CREATE TABLE IF NOT EXISTS {$this->t( 'state' )} (
 				name varchar(32) NOT NULL,
 				value longtext NOT NULL,
 				updated_at datetime NOT NULL,
 				PRIMARY KEY (name)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" );
-			$this->db->query( "CREATE TABLE IF NOT EXISTS {$this->t( 'invalidations' )} (
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+			);
+			$this->db->query(
+				"CREATE TABLE IF NOT EXISTS {$this->t( 'invalidations' )} (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				url text NOT NULL,
 				ack_run char(36) DEFAULT NULL,
 				created_at datetime NOT NULL,
 				PRIMARY KEY (id),
 				KEY ack_run (ack_run)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" );
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+			);
 			$this->db->query( "INSERT IGNORE INTO {$this->t( 'state' )} (name, value, updated_at) VALUES ('current', '{}', %s)", array( gmdate( 'Y-m-d H:i:s' ) ) );
 			foreach ( array( 'pages', 'state', 'invalidations' ) as $table ) {
 				$engine = $this->db->value( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', array( $this->t( $table ) ) );

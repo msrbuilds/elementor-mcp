@@ -44,13 +44,19 @@ class EMCP_Tools_Performance_Analyzer {
 		}
 
 		$findings   = $this->server->run();
-		$page_fetch = array( 'ok' => false, 'status_code' => 0, 'response_ms' => 0, 'total_bytes' => 0, 'error' => 'not_requested' );
+		$page_fetch = array(
+			'ok'          => false,
+			'status_code' => 0,
+			'response_ms' => 0,
+			'total_bytes' => 0,
+			'error'       => 'not_requested',
+		);
 
 		$do_fetch = ! isset( $input['include_page_fetch'] ) || (bool) $input['include_page_fetch'];
 		if ( $do_fetch ) {
-			$fetched   = $this->page->fetch( $target['resolved_url'] );
-			$result    = $this->page->analyze( $fetched, ! empty( $input['deep_assets'] ) );
-			$findings  = array_merge( $findings, $result['findings'] );
+			$fetched    = $this->page->fetch( $target['resolved_url'] );
+			$result     = $this->page->analyze( $fetched, ! empty( $input['deep_assets'] ) );
+			$findings   = array_merge( $findings, $result['findings'] );
 			$page_fetch = $result['page_fetch'];
 		}
 
@@ -84,7 +90,11 @@ class EMCP_Tools_Performance_Analyzer {
 			if ( '' === $url || ! $this->validate_same_host( $url, $site_host ) ) {
 				return new \WP_Error( 'invalid_target', __( 'The url must be a page on this site.', 'emcp-tools' ) );
 			}
-			return array( 'resolved_url' => $url, 'post_id' => null, 'is_front_page' => false );
+			return array(
+				'resolved_url'  => $url,
+				'post_id'       => null,
+				'is_front_page' => false,
+			);
 		}
 
 		if ( ! empty( $input['post_id'] ) ) {
@@ -93,10 +103,18 @@ class EMCP_Tools_Performance_Analyzer {
 			if ( ! $link ) {
 				return new \WP_Error( 'invalid_target', __( 'No published page found for that post_id.', 'emcp-tools' ) );
 			}
-			return array( 'resolved_url' => $link, 'post_id' => $post_id, 'is_front_page' => false );
+			return array(
+				'resolved_url'  => $link,
+				'post_id'       => $post_id,
+				'is_front_page' => false,
+			);
 		}
 
-		return array( 'resolved_url' => home_url( '/' ), 'post_id' => null, 'is_front_page' => true );
+		return array(
+			'resolved_url'  => home_url( '/' ),
+			'post_id'       => null,
+			'is_front_page' => true,
+		);
 	}
 
 	/**
@@ -122,29 +140,35 @@ class EMCP_Tools_Performance_Analyzer {
 	 * @return array { counts, score, grade, top_recommendations }
 	 */
 	public function summarize( array $findings ): array {
-		$counts = array( 'critical' => 0, 'warning' => 0, 'pass' => 0, 'info' => 0 );
+		$counts = array(
+			'critical' => 0,
+			'warning'  => 0,
+			'pass'     => 0,
+			'info'     => 0,
+		);
 		foreach ( $findings as $f ) {
 			$status = (string) ( $f['status'] ?? 'info' );
 			if ( isset( $counts[ $status ] ) ) {
-				$counts[ $status ]++;
+				++$counts[ $status ];
 			}
 		}
 
 		$score = 100 - ( $counts['critical'] * self::CRITICAL_WEIGHT ) - ( $counts['warning'] * self::WARNING_WEIGHT );
 		$score = max( 0, min( 100, $score ) );
 
-		if ( $score >= 90 )      { $grade = 'A'; }
-		elseif ( $score >= 80 )  { $grade = 'B'; }
-		elseif ( $score >= 70 )  { $grade = 'C'; }
-		elseif ( $score >= 60 )  { $grade = 'D'; }
-		else                     { $grade = 'F'; }
+		if ( $score >= 90 ) {
+			$grade = 'A'; } elseif ( $score >= 80 ) {
+			$grade = 'B'; } elseif ( $score >= 70 ) {
+				$grade = 'C'; } elseif ( $score >= 60 ) {
+				$grade = 'D'; } else {
+					$grade = 'F'; }
 
-		return array(
-			'counts'              => $counts,
-			'score'               => $score,
-			'grade'               => $grade,
-			'top_recommendations' => $this->rank_recommendations( $findings ),
-		);
+				return array(
+					'counts'              => $counts,
+					'score'               => $score,
+					'grade'               => $grade,
+					'top_recommendations' => $this->rank_recommendations( $findings ),
+				);
 	}
 
 	/**
@@ -174,7 +198,13 @@ class EMCP_Tools_Performance_Analyzer {
 	 * @return array category => Finding[]
 	 */
 	private function group_by_category( array $findings ): array {
-		$sections = array( 'server' => array(), 'database' => array(), 'config' => array(), 'page' => array(), 'assets' => array() );
+		$sections = array(
+			'server'   => array(),
+			'database' => array(),
+			'config'   => array(),
+			'page'     => array(),
+			'assets'   => array(),
+		);
 		foreach ( $findings as $f ) {
 			$cat = (string) ( $f['category'] ?? 'server' );
 			if ( ! isset( $sections[ $cat ] ) ) {

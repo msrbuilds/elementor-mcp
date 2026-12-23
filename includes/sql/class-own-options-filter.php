@@ -75,7 +75,7 @@ final class EMCP_Tools_Own_Options_Filter {
 			if ( null !== $next && '.' === $words[ $n + 1 ] ) {
 				continue; // table.column: names the subquery.
 			}
-			$aliased = null !== $next && EMCP_Tools_SQL_Lexer::T_IDENT === $tokens[ $next ]['t'] && ( $tokens[ $next ]['quoted'] || ! in_array( $words[ $n + 1 ], self::AFTER_TABLE, true ) );
+			$aliased           = null !== $next && EMCP_Tools_SQL_Lexer::T_IDENT === $tokens[ $next ]['t'] && ( $tokens[ $next ]['quoted'] || ! in_array( $words[ $n + 1 ], self::AFTER_TABLE, true ) );
 			$tokens[ $i ]['v'] = '(SELECT * FROM `' . $table . '` WHERE ' . self::condition( str_ends_with( $table, 'sitemeta' ) ? 'meta_key' : 'option_name' ) . "\n)" . ( $aliased ? '' : ' AS `' . $table . '`' );
 		}
 		return implode( '', array_column( $tokens, 'v' ) );

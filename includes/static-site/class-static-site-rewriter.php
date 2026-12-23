@@ -73,7 +73,7 @@ final class EMCP_Tools_Static_Site_Rewriter {
 	private function srcset( string $value, string $from_url, string $file_path ): string {
 		$parts = array();
 		foreach ( explode( ',', $value ) as $part ) {
-			$pieces = preg_split( '/(\s+)/', trim( $part ), 2, PREG_SPLIT_DELIM_CAPTURE );
+			$pieces  = preg_split( '/(\s+)/', trim( $part ), 2, PREG_SPLIT_DELIM_CAPTURE );
 			$parts[] = $this->rewrite( (string) $pieces[0], $from_url, $file_path ) . ( isset( $pieces[2] ) ? $pieces[1] . $pieces[2] : '' );
 		}
 		return implode( ', ', $parts );
@@ -100,7 +100,20 @@ final class EMCP_Tools_Static_Site_Rewriter {
 	 * as a bare quote and add an attribute the original page never had.
 	 */
 	private static function safe( string $url ): string {
-		return strtr( $url, array( '"' => '%22', "'" => '%27', '<' => '%3C', '>' => '%3E', '`' => '%60', ' ' => '%20', '\\' => '%5C', '(' => '%28', ')' => '%29' ) );
+		return strtr(
+			$url,
+			array(
+				'"'  => '%22',
+				"'"  => '%27',
+				'<'  => '%3C',
+				'>'  => '%3E',
+				'`'  => '%60',
+				' '  => '%20',
+				'\\' => '%5C',
+				'('  => '%28',
+				')'  => '%29',
+			)
+		);
 	}
 
 	private function link( string $target, string $file_path ): string {
@@ -124,7 +137,7 @@ final class EMCP_Tools_Static_Site_Rewriter {
 		$to     = explode( '/', $target );
 		$common = 0;
 		while ( $common < count( $from ) && $common < count( $to ) - 1 && $from[ $common ] === $to[ $common ] ) {
-			$common++;
+			++$common;
 		}
 		$rel = str_repeat( '../', count( $from ) - $common ) . implode( '/', array_slice( $to, $common ) );
 		return '' === $rel ? './' : $rel;

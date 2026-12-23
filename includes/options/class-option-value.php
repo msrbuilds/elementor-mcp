@@ -83,7 +83,13 @@ final class EMCP_Tools_Option_Value {
 		if ( ! is_serialized( $raw ) ) {
 			return self::error( 'not_an_array', __( 'The option is not a PHP-serialized array.', 'emcp-tools' ) );
 		}
-		$value = @unserialize( $raw, array( 'allowed_classes' => false, 'max_depth' => self::MAX_DEPTH * 2 ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		$value = @unserialize(
+			$raw,
+			array(
+				'allowed_classes' => false,
+				'max_depth'       => self::MAX_DEPTH * 2,
+			)
+		); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
 		if ( false === $value && 'b:0;' !== $raw ) {
 			return self::error( 'malformed_value', __( 'The stored value is not valid serialized data.', 'emcp-tools' ) );
 		}
@@ -150,7 +156,10 @@ final class EMCP_Tools_Option_Value {
 		if ( ! self::json_safe( $value ) ) {
 			return self::json_error();
 		}
-		return array( 'value' => $value, 'changes' => $report );
+		return array(
+			'value'   => $value,
+			'changes' => $report,
+		);
 	}
 
 	/** array, string, integer, float, boolean or null. */
@@ -219,8 +228,8 @@ final class EMCP_Tools_Option_Value {
 			if ( ! is_array( $before ) || ( array() !== $before && ! array_is_list( $before ) ) ) {
 				return self::error( 'not_a_list', __( 'append needs a list (keys 0, 1, 2 ...) or an empty array at that path.', 'emcp-tools' ) );
 			}
-			$after       = $before;
-			$after[]     = $new;
+			$after           = $before;
+			$after[]         = $new;
 			$parent[ $last ] = $after;
 		} elseif ( 'delete' === $op ) {
 			if ( ! $existed ) {
@@ -244,7 +253,12 @@ final class EMCP_Tools_Option_Value {
 			$after           = $new;
 			$parent[ $last ] = $new;
 		}
-		return array( 'value' => self::put( $value, $path, $parent ), 'before' => $before, 'after' => $after, 'existed' => $existed );
+		return array(
+			'value'   => self::put( $value, $path, $parent ),
+			'before'  => $before,
+			'after'   => $after,
+			'existed' => $existed,
+		);
 	}
 
 	/** $value with the array at $path replaced by $node. */

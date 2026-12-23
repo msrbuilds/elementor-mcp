@@ -277,8 +277,22 @@ class EMCP_Tools_Link_Checker {
 			return 'index' === ( $vars['sitemap'] ?? '' ) ? 'ok' : '';
 		}
 
-		$q = new WP_Query( array_merge( $vars, array( 'fields' => 'ids', 'no_found_rows' => true ) ) );
-		if ( '' !== $request && $q->is_home && array_diff_key( $vars, array( 'paged' => 1, 'feed' => 1 ) ) ) {
+		$q = new WP_Query(
+			array_merge(
+				$vars,
+				array(
+					'fields'        => 'ids',
+					'no_found_rows' => true,
+				)
+			)
+		);
+		if ( '' !== $request && $q->is_home && array_diff_key(
+			$vars,
+			array(
+				'paged' => 1,
+				'feed'  => 1,
+			)
+		) ) {
 			return ''; // WP_Query ignored the variables: another plugin decides what this address shows.
 		}
 		if ( $q->posts ) {
@@ -442,11 +456,18 @@ class EMCP_Tools_Link_Checker {
 
 	/** @return array{kind:string,suggestion:string,request:string} */
 	private static function found( string $kind, string $suggestion = '', string $request = '' ): array {
-		return array( 'kind' => $kind, 'suggestion' => $suggestion, 'request' => $request );
+		return array(
+			'kind'       => $kind,
+			'suggestion' => $suggestion,
+			'request'    => $request,
+		);
 	}
 
 	/** @return array{kind:string,suggestion:string} */
 	private static function verdict( string $kind, string $suggestion = '' ): array {
-		return array( 'kind' => $kind, 'suggestion' => $suggestion );
+		return array(
+			'kind'       => $kind,
+			'suggestion' => $suggestion,
+		);
 	}
 }

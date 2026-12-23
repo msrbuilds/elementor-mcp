@@ -64,9 +64,9 @@ final class EMCP_Tools_Change_Notices {
 		$fb = $s->get_meta( EMCP_Tools_Change_Names::fallback() );
 		$er = $s->get_meta( EMCP_Tools_Change_Names::cutover_error() );
 		return array(
-			'stray'      => self::stray_option(),
-			'upgrade'    => self::upgrade_notice_pending(),
-			'unrecorded' => is_array( $u ) ? (int) ( $u['count'] ?? 0 ) : 0,
+			'stray'         => self::stray_option(),
+			'upgrade'       => self::upgrade_notice_pending(),
+			'unrecorded'    => is_array( $u ) ? (int) ( $u['count'] ?? 0 ) : 0,
 			'fallback'      => is_array( $fb ) ? (string) ( $fb['reason'] ?? '' ) : '',
 			'cutover_error' => is_array( $er ) ? (string) ( $er['reason'] ?? '' ) : '',
 		);

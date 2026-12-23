@@ -268,10 +268,10 @@ class EMCP_Tools_DB_Change {
 	 * @return true|WP_Error
 	 */
 	public static function rollback( array $rb, bool $force ) {
-		$rows   = EMCP_Tools_DB_Rows::driver();
-		$table  = (string) ( $rb['table'] ?? '' );
-		$keys   = (array) ( $rb['keys'] ?? array() );
-		$after  = (array) ( $rb['after'] ?? array() );
+		$rows     = EMCP_Tools_DB_Rows::driver();
+		$table    = (string) ( $rb['table'] ?? '' );
+		$keys     = (array) ( $rb['keys'] ?? array() );
+		$after    = (array) ( $rb['after'] ?? array() );
 		$before   = (array) ( $rb['before_rows'] ?? array() );
 		$volatile = (array) ( $rb['volatile'] ?? array() );
 		if ( '' === $table || count( $keys ) !== count( $after ) || count( $keys ) !== count( $before ) ) {

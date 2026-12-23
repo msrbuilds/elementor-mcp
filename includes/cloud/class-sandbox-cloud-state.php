@@ -180,5 +180,4 @@ final class EMCP_Tools_Sandbox_Cloud_State {
 			'publishUrl' => $sync ? EMCP_Tools_Cloud_Sync::publish_url( $kind, $id ) : '',
 		);
 	}
-
 }

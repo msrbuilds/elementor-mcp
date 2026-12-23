@@ -138,12 +138,20 @@ class EMCP_Tools_Term_Api {
 			$args['parent'] = (int) $q['parent'];
 		}
 		$total = (int) wp_count_terms( $args );
-		$terms = get_terms( $args + array( 'number' => (int) $q['number'], 'offset' => (int) $q['offset'] ) );
+		$terms = get_terms(
+			$args + array(
+				'number' => (int) $q['number'],
+				'offset' => (int) $q['offset'],
+			)
+		);
 		$items = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $t ) {
 			$items[] = $this->term( (int) $t->term_id );
 		}
-		return array( 'items' => array_values( array_filter( $items ) ), 'total' => $total );
+		return array(
+			'items' => array_values( array_filter( $items ) ),
+			'total' => $total,
+		);
 	}
 
 	/**
@@ -154,7 +162,14 @@ class EMCP_Tools_Term_Api {
 	 * @return int[]
 	 */
 	public function children( int $id, string $tax ): array {
-		$ids = get_terms( array( 'taxonomy' => $tax, 'parent' => $id, 'hide_empty' => false, 'fields' => 'ids' ) );
+		$ids = get_terms(
+			array(
+				'taxonomy'   => $tax,
+				'parent'     => $id,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+			)
+		);
 		return is_array( $ids ) ? array_map( 'intval', $ids ) : array();
 	}
 
@@ -166,7 +181,15 @@ class EMCP_Tools_Term_Api {
 	 * @return int|WP_Error Term id.
 	 */
 	public function insert( string $tax, array $f ) {
-		$res = wp_insert_term( (string) $f['name'], $tax, array( 'slug' => (string) $f['slug'], 'description' => (string) $f['description'], 'parent' => (int) $f['parent'] ) );
+		$res = wp_insert_term(
+			(string) $f['name'],
+			$tax,
+			array(
+				'slug'        => (string) $f['slug'],
+				'description' => (string) $f['description'],
+				'parent'      => (int) $f['parent'],
+			)
+		);
 		return is_wp_error( $res ) ? $res : (int) $res['term_id'];
 	}
 
@@ -215,11 +238,31 @@ class EMCP_Tools_Term_Api {
 		if ( ! $free ) {
 			return $this->insert( (string) $f['taxonomy'], $f );
 		}
-		$ok = $wpdb->insert( $wpdb->terms, array( 'term_id' => $id, 'name' => (string) $f['name'], 'slug' => (string) $f['slug'], 'term_group' => 0 ), array( '%d', '%s', '%s', '%d' ) );
+		$ok = $wpdb->insert(
+			$wpdb->terms,
+			array(
+				'term_id'    => $id,
+				'name'       => (string) $f['name'],
+				'slug'       => (string) $f['slug'],
+				'term_group' => 0,
+			),
+			array( '%d', '%s', '%s', '%d' )
+		);
 		if ( false === $ok ) {
 			return new WP_Error( 'restore_failed', __( 'The term could not be restored.', 'emcp-tools' ) );
 		}
-		$ok = $wpdb->insert( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => $tt_id, 'term_id' => $id, 'taxonomy' => (string) $f['taxonomy'], 'description' => (string) $f['description'], 'parent' => (int) $f['parent'], 'count' => 0 ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) );
+		$ok = $wpdb->insert(
+			$wpdb->term_taxonomy,
+			array(
+				'term_taxonomy_id' => $tt_id,
+				'term_id'          => $id,
+				'taxonomy'         => (string) $f['taxonomy'],
+				'description'      => (string) $f['description'],
+				'parent'           => (int) $f['parent'],
+				'count'            => 0,
+			),
+			array( '%d', '%d', '%s', '%s', '%d', '%d' )
+		);
 		if ( false === $ok ) {
 			$wpdb->delete( $wpdb->terms, array( 'term_id' => $id ), array( '%d' ) );
 			return new WP_Error( 'restore_failed', __( 'The term could not be restored.', 'emcp-tools' ) );
@@ -346,16 +389,28 @@ class EMCP_Tools_Term_Api {
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- indexed by post type, bounded.
-					array( 'key' => '_menu_item_type', 'value' => 'taxonomy' ),
-					array( 'key' => '_menu_item_object', 'value' => $tax ),
-					array( 'key' => '_menu_item_object_id', 'value' => (string) $id ),
+					array(
+			'key'   => '_menu_item_type',
+			'value' => 'taxonomy',
+				),
+					array(
+				'key'   => '_menu_item_object',
+				'value' => $tax,
+				),
+					array(
+				'key'   => '_menu_item_object_id',
+				'value' => (string) $id,
+				),
 				),
 			)
 		);
-		$out = array();
+		$out   = array();
 		foreach ( (array) $items as $item_id ) {
 			$menus = wp_get_object_terms( (int) $item_id, 'nav_menu', array( 'fields' => 'names' ) );
-			$out[] = array( 'menu_item_id' => (int) $item_id, 'menu' => is_array( $menus ) && $menus ? (string) $menus[0] : '' );
+			$out[] = array(
+				'menu_item_id' => (int) $item_id,
+				'menu'         => is_array( $menus ) && $menus ? (string) $menus[0] : '',
+			);
 		}
 		return $out;
 	}

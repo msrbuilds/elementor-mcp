@@ -234,7 +234,15 @@ class EMCP_Tools_OAuth_Authorize {
 			)
 		);
 
-		wp_redirect( self::build_redirect( $redirect_uri, array( 'code' => $code, 'state' => $state ) ) );
+		wp_redirect(
+			self::build_redirect(
+				$redirect_uri,
+				array(
+					'code'  => $code,
+					'state' => $state,
+				)
+			)
+		);
 		exit;
 	}
 
@@ -427,7 +435,15 @@ class EMCP_Tools_OAuth_Authorize {
 	 * @param string $state        Opaque state to echo back.
 	 */
 	private static function redirect_error( string $redirect_uri, string $error, string $state ): void {
-		wp_redirect( self::build_redirect( $redirect_uri, array( 'error' => $error, 'state' => $state ) ) );
+		wp_redirect(
+			self::build_redirect(
+				$redirect_uri,
+				array(
+					'error' => $error,
+					'state' => $state,
+				)
+			)
+		);
 		exit;
 	}
 

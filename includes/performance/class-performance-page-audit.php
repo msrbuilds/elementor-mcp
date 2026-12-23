@@ -116,7 +116,10 @@ class EMCP_Tools_Performance_Page_Audit {
 			$findings = array(
 				EMCP_Tools_Performance_Finding::make( 'page_fetch', 'page', 'Page fetch', 'warning', false, sprintf( 'Could not fetch the page: %s', (string) ( $fetched['error'] ?? 'unknown error' ) ), 'The loopback request failed (often a local firewall, DNS, or self-SSL issue). Server and database checks are still reported.' ),
 			);
-			return array( 'findings' => $findings, 'page_fetch' => $page_fetch );
+			return array(
+				'findings'   => $findings,
+				'page_fetch' => $page_fetch,
+			);
 		}
 
 		$headers  = (array) ( $fetched['headers'] ?? array() );
@@ -160,7 +163,10 @@ class EMCP_Tools_Performance_Page_Audit {
 			$findings = array_merge( $findings, $this->asset_findings( $dom, $host ) );
 		}
 
-		return array( 'findings' => $findings, 'page_fetch' => $page_fetch );
+		return array(
+			'findings'   => $findings,
+			'page_fetch' => $page_fetch,
+		);
 	}
 
 	// ---- DOM helpers --------------------------------------------------
@@ -191,9 +197,9 @@ class EMCP_Tools_Performance_Page_Audit {
 			if ( 'stylesheet' !== $rel ) {
 				continue;
 			}
-			$css_total++;
+			++$css_total;
 			if ( $this->in_head( $link ) ) {
-				$head_css++;
+				++$head_css;
 			}
 			$this->track_third_party( (string) $link->getAttribute( 'href' ), $host, $third_parties );
 		}
@@ -205,20 +211,20 @@ class EMCP_Tools_Performance_Page_Audit {
 			if ( '' === $src ) {
 				continue; // inline.
 			}
-			$js_total++;
+			++$js_total;
 			$this->track_third_party( $src, $host, $third_parties );
 			$is_async = $script->hasAttribute( 'async' ) || $script->hasAttribute( 'defer' );
 			if ( ! $is_async && $this->in_head( $script ) ) {
-				$sync_head++;
+				++$sync_head;
 			}
 		}
 
 		$img_total = 0;
 		$not_lazy  = 0;
 		foreach ( $images as $img ) {
-			$img_total++;
+			++$img_total;
 			if ( 'lazy' !== strtolower( (string) $img->getAttribute( 'loading' ) ) ) {
-				$not_lazy++;
+				++$not_lazy;
 			}
 		}
 
@@ -229,7 +235,18 @@ class EMCP_Tools_Performance_Page_Audit {
 			? EMCP_Tools_Performance_Finding::make( 'render_blocking', 'assets', 'Render-blocking resources', 'warning', $render_blocking, sprintf( '%d render-blocking resources in <head> (%d CSS, %d sync JS).', $render_blocking, $head_css, $sync_head ), 'Defer non-critical JS (async/defer) and combine or inline critical CSS to unblock first paint.' )
 			: EMCP_Tools_Performance_Finding::make( 'render_blocking', 'assets', 'Render-blocking resources', 'info', $render_blocking, sprintf( '%d render-blocking resources in <head> (%d CSS, %d sync JS).', $render_blocking, $head_css, $sync_head ) );
 
-		$findings[] = EMCP_Tools_Performance_Finding::make( 'asset_counts', 'assets', 'Asset counts', 'info', array( 'css' => $css_total, 'js' => $js_total, 'images' => $img_total ), sprintf( '%d CSS, %d JS, %d images referenced.', $css_total, $js_total, $img_total ) );
+		$findings[] = EMCP_Tools_Performance_Finding::make(
+			'asset_counts',
+			'assets',
+			'Asset counts',
+			'info',
+			array(
+				'css'    => $css_total,
+				'js'     => $js_total,
+				'images' => $img_total,
+			),
+			sprintf( '%d CSS, %d JS, %d images referenced.', $css_total, $js_total, $img_total )
+		);
 
 		$findings[] = ( $not_lazy > 0 )
 			? EMCP_Tools_Performance_Finding::make( 'image_lazy_loading', 'assets', 'Image lazy-loading', 'info', $not_lazy, sprintf( '%d of %d images lack loading="lazy".', $not_lazy, $img_total ), 'Add loading="lazy" to below-the-fold images to defer offscreen downloads.' )

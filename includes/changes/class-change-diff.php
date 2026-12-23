@@ -104,7 +104,10 @@ final class EMCP_Tools_Change_Diff {
 		$post   = $rows->post( $id );
 		$b      = '';
 		$a      = '';
-		foreach ( array( 'content' => 'post_content', 'excerpt' => 'post_excerpt' ) as $field => $column ) {
+		foreach ( array(
+			'content' => 'post_content',
+			'excerpt' => 'post_excerpt',
+		) as $field => $column ) {
 			if ( isset( $before[ $field ] ) ) {
 				$b .= self::section( $column, $before[ $field ] );
 				$a .= self::section( $column, $post[ $column ] ?? self::NOT_SET );

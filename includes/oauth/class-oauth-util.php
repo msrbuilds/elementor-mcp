@@ -199,7 +199,7 @@ class EMCP_Tools_OAuth_Util {
 	 * @return string
 	 */
 	private static function normalize_loopback_path( string $path ): string {
-		$path = '' === $path ? '/' : $path;
+		$path    = '' === $path ? '/' : $path;
 		$trimmed = rtrim( $path, '/' );
 		return '' === $trimmed ? '/' : $trimmed;
 	}

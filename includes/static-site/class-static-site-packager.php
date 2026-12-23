@@ -19,7 +19,10 @@ final class EMCP_Tools_Static_Site_Packager {
 	public static function zip_batch( string $zip_path, string $root, array $rows, callable $mark, float $deadline ): array {
 		$zip = null !== self::$factory ? ( self::$factory )() : new ZipArchive();
 		if ( true !== $zip->open( $zip_path, ZipArchive::CREATE ) ) {
-			return array( 'added' => 0, 'error' => 'zip_open_failed' );
+			return array(
+				'added' => 0,
+				'error' => 'zip_open_failed',
+			);
 		}
 		$start   = microtime( true );
 		$stop    = $start + 0.6 * max( 1.0, $deadline - $start );
@@ -49,9 +52,15 @@ final class EMCP_Tools_Static_Site_Packager {
 			}
 		}
 		if ( true !== $zip->close() ) {
-			return array( 'added' => 0, 'error' => 'zip_close_failed' );
+			return array(
+				'added' => 0,
+				'error' => 'zip_close_failed',
+			);
 		}
 		$mark( array_merge( $present, $added ), $missing, $failed );
-		return array( 'added' => count( $added ), 'error' => '' );
+		return array(
+			'added' => count( $added ),
+			'error' => '',
+		);
 	}
 }

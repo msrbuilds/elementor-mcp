@@ -126,8 +126,8 @@ class EMCP_Tools_Widget_Setting_Keys {
 	public static function messages( string $widget_type, array $unknown ): array {
 		$warnings = array();
 		foreach ( $unknown as $key => $suggestion ) {
-			$message = sprintf( '"%1$s" is not a registered control of the %2$s widget and is likely ignored.', $key, $widget_type );
-			$message .= null !== $suggestion
+			$message    = sprintf( '"%1$s" is not a registered control of the %2$s widget and is likely ignored.', $key, $widget_type );
+			$message   .= null !== $suggestion
 				? sprintf( ' Did you mean "%s"?', $suggestion )
 				: ' See get-widget-schema (full: true) for the control names.';
 			$warnings[] = $message;

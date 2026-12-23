@@ -8,7 +8,8 @@
  * @since   3.7.0
  */
 
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 /**
  * Thin adapter: reads/writes go through `EMCP_Tools_Widget_Store`'s existing

@@ -62,19 +62,34 @@ class EMCP_Tools_Hardening_Status {
 	 */
 	public static function interpret_users( int $code, string $body ): array {
 		if ( 0 === $code ) {
-			return array( 'status' => 'unknown', 'count' => 0 );
+			return array(
+				'status' => 'unknown',
+				'count'  => 0,
+			);
 		}
 		if ( 200 === $code ) {
 			$data = json_decode( $body, true );
 			if ( is_array( $data ) && array_is_list( $data ) ) {
-				return array( 'status' => empty( $data ) ? 'empty' : 'lists_users', 'count' => count( $data ) );
+				return array(
+					'status' => empty( $data ) ? 'empty' : 'lists_users',
+					'count'  => count( $data ),
+				);
 			}
-			return array( 'status' => 'unknown', 'count' => 0 );
+			return array(
+				'status' => 'unknown',
+				'count'  => 0,
+			);
 		}
 		if ( in_array( $code, array( 401, 403, 404 ), true ) ) {
-			return array( 'status' => 'blocked', 'count' => 0 );
+			return array(
+				'status' => 'blocked',
+				'count'  => 0,
+			);
 		}
-		return array( 'status' => 'unknown', 'count' => 0 );
+		return array(
+			'status' => 'unknown',
+			'count'  => 0,
+		);
 	}
 
 	/**
@@ -152,7 +167,12 @@ class EMCP_Tools_Hardening_Status {
 		}
 		$res = wp_remote_request( $url, $args );
 		if ( is_wp_error( $res ) ) {
-			return array( 'code' => 0, 'body' => '', 'location' => '', 'error' => $res->get_error_message() );
+			return array(
+				'code'     => 0,
+				'body'     => '',
+				'location' => '',
+				'error'    => $res->get_error_message(),
+			);
 		}
 		$location = wp_remote_retrieve_header( $res, 'location' );
 		return array(

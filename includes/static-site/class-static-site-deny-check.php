@@ -57,17 +57,32 @@ final class EMCP_Tools_Static_Site_Deny_Check {
 	}
 
 	private static function result( bool $passed, string $reason, int $status = 0 ): array {
-		return array( 'passed' => $passed, 'reason' => $reason, 'status' => $status );
+		return array(
+			'passed' => $passed,
+			'reason' => $reason,
+			'status' => $status,
+		);
 	}
 
 	private static function request( string $url, bool $verify_tls ) {
 		if ( null !== self::$transport ) {
 			return ( self::$transport )( $url, array() );
 		}
-		$res = wp_remote_get( $url, array( 'timeout' => 10, 'redirection' => 0, 'sslverify' => $verify_tls, 'limit_response_size' => 65536 ) );
+		$res = wp_remote_get(
+			$url,
+			array(
+				'timeout'             => 10,
+				'redirection'         => 0,
+				'sslverify'           => $verify_tls,
+				'limit_response_size' => 65536,
+			)
+		);
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		return array( 'code' => (int) wp_remote_retrieve_response_code( $res ), 'body' => (string) wp_remote_retrieve_body( $res ) );
+		return array(
+			'code' => (int) wp_remote_retrieve_response_code( $res ),
+			'body' => (string) wp_remote_retrieve_body( $res ),
+		);
 	}
 }

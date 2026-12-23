@@ -10,13 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class EMCP_Tools_Cloud_Connect {
-	const ACTION_CONNECT    = 'emcp_tools_cloud_connect';
-	const ACTION_CALLBACK   = 'emcp_tools_cloud_callback';
-	const ACTION_DISCONNECT = 'emcp_tools_cloud_disconnect';
-	const ACTION_REISSUE    = 'emcp_tools_cloud_gateway_reissue';
+	const ACTION_CONNECT     = 'emcp_tools_cloud_connect';
+	const ACTION_CALLBACK    = 'emcp_tools_cloud_callback';
+	const ACTION_DISCONNECT  = 'emcp_tools_cloud_disconnect';
+	const ACTION_REISSUE     = 'emcp_tools_cloud_gateway_reissue';
 	const ACTION_GATEWAY_OFF = 'emcp_tools_cloud_gateway_off';
-	const ACTION_SEPARATE = 'emcp_tools_cloud_separate';
-	const PENDING_TRANSIENT = 'emcp_tools_cloud_pending';
+	const ACTION_SEPARATE    = 'emcp_tools_cloud_separate';
+	const PENDING_TRANSIENT  = 'emcp_tools_cloud_pending';
 	// Treat the access token as expired this many seconds early (matches the
 	// client's own leeway) when deciding whether a concurrent request already
 	// refreshed it.
@@ -24,11 +24,11 @@ class EMCP_Tools_Cloud_Connect {
 	// Seconds a waiting request blocks on the refresh mutex before giving up and
 	// proceeding best-effort. Kept short so an admin page never stalls.
 	const REFRESH_LOCK_WAIT = 5;
-	const KEEPALIVE_HOOK = 'emcp_tools_cloud_keepalive';
+	const KEEPALIVE_HOOK    = 'emcp_tools_cloud_keepalive';
 	// Cloud refresh tokens last 30 days from their last use. A daily check that
 	// renews weekly survives weeks without WP-Cron traffic, and rotates seldom,
 	// because each rotation is a chance to lose the response.
-	const KEEPALIVE_AGE = 604800;
+	const KEEPALIVE_AGE                  = 604800;
 	const OPTION_GATEWAY_TOKENS_EXTENDED = 'emcp_tools_gateway_tokens_extended';
 	// Cloud replays a rotated refresh token for 2 minutes. A quiet site has no other
 	// request to retry a lost response in that window, so the tick retries itself.
@@ -93,12 +93,12 @@ class EMCP_Tools_Cloud_Connect {
 		}
 		$id    = (string) ( $res['json']['client_id'] ?? '' );
 		$proof = (string) ( $res['json']['emcp_site_registration_proof'] ?? '' );
-		$code = (int) $res['code'];
+		$code  = (int) $res['code'];
 		if ( ( 200 !== $code && 201 !== $code ) || '' === $id ) {
 			return new \WP_Error( 'dcr_failed', __( 'Could not register this site with EMCP Cloud.', 'emcp-tools' ) );
 		}
 		return array(
-			'client_id'         => $id,
+			'client_id'          => $id,
 			'registration_proof' => $proof,
 		);
 	}
@@ -138,7 +138,7 @@ class EMCP_Tools_Cloud_Connect {
 		if ( '' !== $expected_workspace ) {
 			$state_payload['expected_workspace'] = $expected_workspace;
 		}
-		$state = EMCP_Tools_OAuth_Util::base64url_encode( (string) wp_json_encode( $state_payload ) );
+		$state  = EMCP_Tools_OAuth_Util::base64url_encode( (string) wp_json_encode( $state_payload ) );
 		$params = array(
 			'response_type'         => 'code',
 			'client_id'             => $client_id,
@@ -164,11 +164,11 @@ class EMCP_Tools_Cloud_Connect {
 		$res = EMCP_Tools_Cloud_Http::post_form(
 			EMCP_Tools_Cloud::base_url() . '/api/auth/oauth2/token',
 			array(
-				'grant_type'    => 'authorization_code',
-				'code'          => $code,
-				'redirect_uri'  => self::redirect_uri(),
-				'client_id'     => $client_id,
-				'code_verifier' => $verifier,
+				'grant_type'              => 'authorization_code',
+				'code'                    => $code,
+				'redirect_uri'            => self::redirect_uri(),
+				'client_id'               => $client_id,
+				'code_verifier'           => $verifier,
 				'emcp_expected_workspace' => $expected_workspace,
 			),
 			array( 'Origin' => self::origin() )
@@ -187,7 +187,7 @@ class EMCP_Tools_Cloud_Connect {
 			'client_id'         => $client_id,
 			'connected_at'      => time(),
 		);
-		$email = self::fetch_account_email( $bundle['access_token'] );
+		$email  = self::fetch_account_email( $bundle['access_token'] );
 		if ( '' !== $email ) {
 			$bundle['account_email'] = $email;
 		}
@@ -273,7 +273,7 @@ class EMCP_Tools_Cloud_Connect {
 			self::db_unlock( $lock_key, $locked );
 			return false;
 		}
-		$res     = EMCP_Tools_Cloud_Http::post_form(
+		$res = EMCP_Tools_Cloud_Http::post_form(
 			EMCP_Tools_Cloud::base_url() . '/api/auth/oauth2/token',
 			array(
 				'grant_type'    => 'refresh_token',
@@ -294,9 +294,9 @@ class EMCP_Tools_Cloud_Connect {
 			$fresh = EMCP_Tools_Cloud::reload_connection();
 			// Do not overwrite a reconnect or a concurrent successful rotation.
 			if ( ( $fresh['refresh_token'] ?? '' ) === $used_rt && ( $fresh['client_id'] ?? '' ) === $c['client_id'] ) {
-				$retry = is_wp_error( $res ) ? '' : trim( (string) ( $res['retry_after'] ?? '' ) );
-				$is_date = preg_match( '/^[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/', $retry );
-				$delay = ctype_digit( $retry ) ? (float) $retry : ( $is_date ? ( ( strtotime( $retry ) ?: 0 ) - time() ) : 0 );
+				$retry                     = is_wp_error( $res ) ? '' : trim( (string) ( $res['retry_after'] ?? '' ) );
+				$is_date                   = preg_match( '/^[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/', $retry );
+				$delay                     = ctype_digit( $retry ) ? (float) $retry : ( $is_date ? ( ( strtotime( $retry ) ?: 0 ) - time() ) : 0 );
 				$fresh['refresh_retry_at'] = time() + ( $delay > 0 ? (int) min( 3600, max( 1, $delay ) ) : 30 );
 				EMCP_Tools_Cloud::save_connection( $fresh );
 			}
@@ -314,7 +314,7 @@ class EMCP_Tools_Cloud_Connect {
 				self::db_unlock( $lock_key, $locked );
 				return false;
 			}
-			$won   = ( ! empty( $fresh['refresh_token'] ) && (string) $fresh['refresh_token'] !== $used_rt )
+			$won = ( ! empty( $fresh['refresh_token'] ) && (string) $fresh['refresh_token'] !== $used_rt )
 				|| self::access_token_fresh( $fresh );
 			if ( $won ) {
 				self::db_unlock( $lock_key, $locked );
@@ -612,11 +612,11 @@ class EMCP_Tools_Cloud_Connect {
 			&& (bool) get_option( EMCP_Tools_Gateway_Credential::OPTION_FLAG, 0 );
 		return array(
 			'installation_base' => EMCP_Tools_Cloud::installation_base(),
-			'verifier'        => $verifier,
-			'csrf'            => $csrf,
-			'client_id'       => $client_id,
-			'gateway'         => $gateway_optin,
-			'was_provisioned' => $was_provisioned,
+			'verifier'          => $verifier,
+			'csrf'              => $csrf,
+			'client_id'         => $client_id,
+			'gateway'           => $gateway_optin,
+			'was_provisioned'   => $was_provisioned,
 		);
 	}
 

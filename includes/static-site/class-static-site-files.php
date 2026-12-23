@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class EMCP_Tools_Static_Site_Files {
 
-	const HTACCESS = "# EMCP Static Site: generated files are read through WordPress only.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+	const HTACCESS   = "# EMCP Static Site: generated files are read through WordPress only.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
 	const WEB_CONFIG = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><security><authorization><remove users=\"*\" roles=\"\" verbs=\"\" /><add accessType=\"Deny\" users=\"*\" /></authorization></security></system.webServer></configuration>\n";
 
 	public static function ensure_dir( string $dir ): bool {
@@ -21,7 +21,11 @@ final class EMCP_Tools_Static_Site_Files {
 	/** Deny files in the base directory; rewritten only when missing. */
 	public static function protect_base( string $base ): void {
 		self::ensure_dir( $base );
-		foreach ( array( '.htaccess' => self::HTACCESS, 'web.config' => self::WEB_CONFIG, 'index.html' => '' ) as $name => $body ) {
+		foreach ( array(
+			'.htaccess'  => self::HTACCESS,
+			'web.config' => self::WEB_CONFIG,
+			'index.html' => '',
+		) as $name => $body ) {
 			if ( ! is_file( $base . '/' . $name ) ) {
 				file_put_contents( $base . '/' . $name, $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			}

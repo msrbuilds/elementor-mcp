@@ -111,7 +111,14 @@ class EMCP_Tools_Cloud_Site_Name {
 			// A refusal that will not change for this title waits for a new title;
 			// anything else (an older Cloud's 404, an outage) waits a week.
 			$until = in_array( $status, self::FINAL_STATUS, true ) ? PHP_INT_MAX : time() + self::RETRY_AFTER;
-			update_option( self::OPTION_HOLD, array( 'key' => $key, 'until' => $until ), false );
+			update_option(
+				self::OPTION_HOLD,
+				array(
+					'key'   => $key,
+					'until' => $until,
+				),
+				false
+			);
 			return 'failed';
 		}
 		update_option( self::OPTION_SENT, $key, false );

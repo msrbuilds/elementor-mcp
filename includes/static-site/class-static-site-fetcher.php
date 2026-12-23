@@ -101,7 +101,14 @@ final class EMCP_Tools_Static_Site_Fetcher {
 	}
 
 	private static function fail( string $error, int $code = 0 ): array {
-		return array( 'ok' => false, 'code' => $code, 'type' => '', 'body' => '', 'final' => '', 'error' => $error );
+		return array(
+			'ok'    => false,
+			'code'  => $code,
+			'type'  => '',
+			'body'  => '',
+			'final' => '',
+			'error' => $error,
+		);
 	}
 
 	/** @return array{code:int,headers:array,body:string}|WP_Error */

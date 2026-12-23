@@ -63,7 +63,7 @@ final class EMCP_Tools_Option_Editor {
 		if ( null === $row ) {
 			return self::not_found();
 		}
-		$out = array(
+		$out     = array(
 			'name'     => $found,
 			'autoload' => $row['autoload'],
 			'md5'      => md5( $row['value'] ),
@@ -158,7 +158,12 @@ final class EMCP_Tools_Option_Editor {
 			return new WP_Error( 'option_busy', __( 'Another EMCP call is changing this option. Try again in a moment.', 'emcp-tools' ), array( 'status' => 409 ) );
 		}
 		$boundary = new EMCP_Tools_Option_Boundary();
-		$state    = array( 'before' => null, 'saved' => false, 'intended' => null, 'plan' => null );
+		$state    = array(
+			'before'   => null,
+			'saved'    => false,
+			'intended' => null,
+			'plan'     => null,
+		);
 		try {
 			$out = EMCP_Tools_Change_Log::transaction(
 				static function () use ( $rows, $name, $changes, $if_md5, $boundary, &$state ) {
@@ -177,9 +182,9 @@ final class EMCP_Tools_Option_Editor {
 		}
 		if ( is_wp_error( $out ) && $state['saved'] && 'partial_write' !== $out->get_error_code() ) {
 			// update_option() ran and was rolled back: anything its hooks did outside the database stays.
-			$data = (array) $out->get_error_data();
+			$data                               = (array) $out->get_error_data();
 			$data['hook_side_effects_possible'] = true;
-			$out  = new WP_Error( $out->get_error_code(), $out->get_error_message(), $data );
+			$out                                = new WP_Error( $out->get_error_code(), $out->get_error_message(), $data );
 		}
 		return $out;
 	}
@@ -191,7 +196,14 @@ final class EMCP_Tools_Option_Editor {
 			return self::not_found();
 		}
 		if ( md5( $row['value'] ) !== $if_md5 ) {
-			return new WP_Error( 'value_changed', __( 'The option changed since you read it, so nothing was written. Read it again and send the new md5.', 'emcp-tools' ), array( 'status' => 409, 'md5' => md5( $row['value'] ) ) );
+			return new WP_Error(
+				'value_changed',
+				__( 'The option changed since you read it, so nothing was written. Read it again and send the new md5.', 'emcp-tools' ),
+				array(
+					'status' => 409,
+					'md5'    => md5( $row['value'] ),
+				)
+			);
 		}
 		$plan = self::plan( $row, $changes );
 		if ( is_wp_error( $plan ) ) {
@@ -236,7 +248,14 @@ final class EMCP_Tools_Option_Editor {
 
 		$after = $rows->lock( $name );
 		if ( null === $after || $after['value'] === $row['value'] ) {
-			return new WP_Error( 'write_failed', __( 'WordPress stored nothing for this change, so nothing was written.', 'emcp-tools' ), array( 'status' => 500, 'hook_side_effects_possible' => true ) );
+			return new WP_Error(
+				'write_failed',
+				__( 'WordPress stored nothing for this change, so nothing was written.', 'emcp-tools' ),
+				array(
+					'status'                     => 500,
+					'hook_side_effects_possible' => true,
+				)
+			);
 		}
 		if ( $after['autoload'] !== $row['autoload'] ) {
 			$rows->set_autoload( $name, $row['autoload'] );
@@ -272,7 +291,14 @@ final class EMCP_Tools_Option_Editor {
 		$before = $state['before'];
 		$now    = $rows->read( $name );
 		if ( null === $now || $now['value'] === $before['value'] ) {
-			return new WP_Error( 'write_failed', __( 'A plugin hook ended the save early and the option is as it was.', 'emcp-tools' ), array( 'status' => 500, 'hook_side_effects_possible' => true ) );
+			return new WP_Error(
+				'write_failed',
+				__( 'A plugin hook ended the save early and the option is as it was.', 'emcp-tools' ),
+				array(
+					'status'                     => 500,
+					'hook_side_effects_possible' => true,
+				)
+			);
 		}
 		if ( $now['autoload'] !== $before['autoload'] ) {
 			$rows->set_autoload( $name, $before['autoload'] );
@@ -283,7 +309,11 @@ final class EMCP_Tools_Option_Editor {
 			return new WP_Error(
 				'partial_write',
 				__( 'A plugin hook ended the database transaction while the option was saved. The change is stored and recorded in History, where it can be undone.', 'emcp-tools' ),
-				array( 'status' => 500, 'change_id' => $id, 'md5' => md5( $now['value'] ) )
+				array(
+					'status'    => 500,
+					'change_id' => $id,
+					'md5'       => md5( $now['value'] ),
+				)
 			);
 		}
 		$back = $rows->put( $name, $before['value'], $before['autoload'] );
@@ -295,20 +325,27 @@ final class EMCP_Tools_Option_Editor {
 			$ok
 				? __( 'A plugin hook ended the database transaction while the option was saved, and History could not record it, so the option was put back as it was.', 'emcp-tools' )
 				: __( 'A plugin hook ended the database transaction while the option was saved, History could not record it, and putting it back failed. before_md5 names the value to restore.', 'emcp-tools' ),
-			array( 'status' => 500, 'recovered' => $ok, 'before_md5' => md5( $before['value'] ) )
+			array(
+				'status'     => 500,
+				'recovered'  => $ok,
+				'before_md5' => md5( $before['value'] ),
+			)
 		);
 	}
 
 	/** Record the History entry. @return string Change id, '' when not recorded. */
 	private static function record( string $name, array $before, array $after, array $plan ): string {
-		$rb = array(
+		$rb    = array(
 			'type'           => self::TYPE,
 			'transactional'  => true,
 			'option'         => $name,
 			'after_md5'      => md5( $after['value'] ),
 			'after_autoload' => $after['autoload'],
 		);
-		$heavy = array( 'before_value' => $before['value'], 'before_autoload' => $before['autoload'] );
+		$heavy = array(
+			'before_value'    => $before['value'],
+			'before_autoload' => $before['autoload'],
+		);
 		$rb    = class_exists( 'EMCP_Tools_Change_Recorder' ) ? EMCP_Tools_Change_Recorder::attach_before( $rb, $heavy ) : array_merge( $rb, $heavy );
 		$paths = array();
 		foreach ( array_slice( $plan['changes'], 0, self::SUMMARY_PATHS ) as $c ) {
@@ -412,7 +449,11 @@ final class EMCP_Tools_Option_Editor {
 		if ( is_wp_error( $applied ) ) {
 			return $applied;
 		}
-		return array( 'current' => $decoded['value'], 'value' => $applied['value'], 'changes' => $applied['changes'] );
+		return array(
+			'current' => $decoded['value'],
+			'value'   => $applied['value'],
+			'changes' => $applied['changes'],
+		);
 	}
 
 	/** Per-change results against what was stored, and the paths where stored differs from intended. */
@@ -438,7 +479,10 @@ final class EMCP_Tools_Option_Editor {
 		} elseif ( $stored !== $plan['value'] ) {
 			self::diff( $plan['value'], $stored, array(), $differs );
 		}
-		return array( 'changes' => $changes, 'differs' => $differs );
+		return array(
+			'changes' => $changes,
+			'differs' => $differs,
+		);
 	}
 
 	/** Paths where two values differ, leaves first, at most MAX_DIFFS. */
@@ -479,7 +523,10 @@ final class EMCP_Tools_Option_Editor {
 			return new WP_Error(
 				'option_name_mismatch',
 				__( 'The option is stored under a different spelling. Repeat the call with stored_name.', 'emcp-tools' ),
-				array( 'status' => 400, 'stored_name' => (string) $names[0] )
+				array(
+					'status'      => 400,
+					'stored_name' => (string) $names[0],
+				)
 			);
 		}
 		return $names[0];

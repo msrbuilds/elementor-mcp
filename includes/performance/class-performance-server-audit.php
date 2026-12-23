@@ -18,16 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EMCP_Tools_Performance_Server_Audit {
 
-	const MIN_MEMORY_BYTES      = 134217728;   // 128 MB
-	const AUTOLOAD_WARN_BYTES   = 1048576;     // 1 MB
-	const AUTOLOAD_CRIT_BYTES   = 3145728;     // 3 MB
-	const PLUGIN_WARN_COUNT     = 40;
-	const REVISIONS_WARN_COUNT  = 1000;
-	const OPCACHE_MIN_HIT_RATE  = 90;
-	const OPCACHE_MIN_REQUESTS  = 1000;
-	const OPCACHE_MIN_FREE_PCT  = 5;
-	const TOP_TABLES            = 5;
-	const TOP_AUTOLOAD_OPTIONS  = 5;
+	const MIN_MEMORY_BYTES     = 134217728;   // 128 MB
+	const AUTOLOAD_WARN_BYTES  = 1048576;     // 1 MB
+	const AUTOLOAD_CRIT_BYTES  = 3145728;     // 3 MB
+	const PLUGIN_WARN_COUNT    = 40;
+	const REVISIONS_WARN_COUNT = 1000;
+	const OPCACHE_MIN_HIT_RATE = 90;
+	const OPCACHE_MIN_REQUESTS = 1000;
+	const OPCACHE_MIN_FREE_PCT = 5;
+	const TOP_TABLES           = 5;
+	const TOP_AUTOLOAD_OPTIONS = 5;
 
 	/**
 	 * Run every server/DB/config check against the live environment.
@@ -44,7 +44,7 @@ class EMCP_Tools_Performance_Server_Audit {
 		$findings[] = $this->evaluate_object_cache( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() );
 		$findings[] = $this->evaluate_image_lib( extension_loaded( 'imagick' ), extension_loaded( 'gd' ) );
 
-		$env = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
+		$env        = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
 		$findings[] = $this->evaluate_wp_debug( defined( 'WP_DEBUG' ) && WP_DEBUG, $env );
 
 		$findings[] = $this->evaluate_plugin_count( count( (array) get_option( 'active_plugins', array() ) ) );
@@ -52,10 +52,10 @@ class EMCP_Tools_Performance_Server_Audit {
 		$findings[] = $this->evaluate_cron_backlog( $this->count_overdue_cron() );
 
 		list( $autoload_bytes, $top_autoload ) = $this->autoload_stats( $wpdb );
-		$findings[] = $this->evaluate_autoload_size( $autoload_bytes, $top_autoload );
+		$findings[]                            = $this->evaluate_autoload_size( $autoload_bytes, $top_autoload );
 
 		list( $db_bytes, $top_tables ) = $this->database_stats( $wpdb );
-		$findings[] = $this->evaluate_database_size( $db_bytes, $top_tables );
+		$findings[]                    = $this->evaluate_database_size( $db_bytes, $top_tables );
 
 		return $findings;
 	}
@@ -103,9 +103,9 @@ class EMCP_Tools_Performance_Server_Audit {
 			return EMCP_Tools_Performance_Finding::make( 'opcache', 'server', $label, 'pass', true, 'OPcache is enabled. Its statistics are not readable here, so the hit rate was not checked.' );
 		}
 
-		$hits     = (int) ( $stats['hits'] ?? 0 );
-		$misses   = (int) ( $stats['misses'] ?? 0 );
-		$black    = (int) ( $stats['blacklist_misses'] ?? 0 );
+		$hits   = (int) ( $stats['hits'] ?? 0 );
+		$misses = (int) ( $stats['misses'] ?? 0 );
+		$black  = (int) ( $stats['blacklist_misses'] ?? 0 );
 		// PHP reports blacklisted files apart from `misses` but counts them in its
 		// own hit rate: a blacklisted plugin is compiled on every request.
 		$total    = $hits + $misses + $black;
@@ -191,7 +191,10 @@ class EMCP_Tools_Performance_Server_Audit {
 
 	public function evaluate_autoload_size( int $bytes, array $top_options ): array {
 		$human = $this->human_bytes( $bytes );
-		$value = array( 'bytes' => $bytes, 'top' => $top_options );
+		$value = array(
+			'bytes' => $bytes,
+			'top'   => $top_options,
+		);
 		if ( $bytes >= self::AUTOLOAD_CRIT_BYTES ) {
 			return EMCP_Tools_Performance_Finding::make( 'autoload_size', 'database', 'Autoloaded options', 'critical', $value, sprintf( 'Autoloaded options total %s, loaded on every request.', $human ), 'Find and disable autoload for the largest offenders (often stale plugin caches). See the listed options.' );
 		}
@@ -202,7 +205,17 @@ class EMCP_Tools_Performance_Server_Audit {
 	}
 
 	public function evaluate_database_size( int $bytes, array $top_tables ): array {
-		return EMCP_Tools_Performance_Finding::make( 'database_size', 'database', 'Database size', 'info', array( 'bytes' => $bytes, 'top_tables' => $top_tables ), sprintf( 'Database is %s; %d largest tables listed.', $this->human_bytes( $bytes ), count( $top_tables ) ) );
+		return EMCP_Tools_Performance_Finding::make(
+			'database_size',
+			'database',
+			'Database size',
+			'info',
+			array(
+				'bytes'      => $bytes,
+				'top_tables' => $top_tables,
+			),
+			sprintf( 'Database is %s; %d largest tables listed.', $this->human_bytes( $bytes ), count( $top_tables ) )
+		);
 	}
 
 	// ---- Live gatherers (exercised in live verification, not unit tests) ----
@@ -247,7 +260,7 @@ class EMCP_Tools_Performance_Server_Audit {
 		$overdue = 0;
 		foreach ( array_keys( $crons ) as $timestamp ) {
 			if ( (int) $timestamp < ( $now - 300 ) ) { // >5 min late.
-				$overdue++;
+				++$overdue;
 			}
 		}
 		return $overdue;
@@ -262,15 +275,18 @@ class EMCP_Tools_Performance_Server_Audit {
 			),
 			ARRAY_A
 		);
-		$top = array();
+		$top   = array();
 		foreach ( (array) $rows as $r ) {
-			$top[] = array( 'option' => (string) $r['option_name'], 'bytes' => (int) $r['sz'] );
+			$top[] = array(
+				'option' => (string) $r['option_name'],
+				'bytes'  => (int) $r['sz'],
+			);
 		}
 		return array( $bytes, $top );
 	}
 
 	private function database_stats( $wpdb ): array {
-		$rows = $wpdb->get_results(
+		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT table_name AS n, (data_length + index_length) AS sz FROM information_schema.TABLES WHERE table_schema = %s ORDER BY sz DESC LIMIT %d',
 				DB_NAME,
@@ -284,9 +300,12 @@ class EMCP_Tools_Performance_Server_Audit {
 				DB_NAME
 			)
 		);
-		$top = array();
+		$top   = array();
 		foreach ( (array) $rows as $r ) {
-			$top[] = array( 'table' => (string) $r['n'], 'bytes' => (int) $r['sz'] );
+			$top[] = array(
+				'table' => (string) $r['n'],
+				'bytes' => (int) $r['sz'],
+			);
 		}
 		return array( $total, $top );
 	}
@@ -301,10 +320,14 @@ class EMCP_Tools_Performance_Server_Audit {
 		$unit = strtolower( substr( $value, -1 ) );
 		$num  = (int) $value;
 		switch ( $unit ) {
-			case 'g': return $num * 1024 * 1024 * 1024;
-			case 'm': return $num * 1024 * 1024;
-			case 'k': return $num * 1024;
-			default:  return (int) $value;
+			case 'g':
+				return $num * 1024 * 1024 * 1024;
+			case 'm':
+				return $num * 1024 * 1024;
+			case 'k':
+				return $num * 1024;
+			default:
+				return (int) $value;
 		}
 	}
 

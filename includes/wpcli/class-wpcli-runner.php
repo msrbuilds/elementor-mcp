@@ -86,7 +86,12 @@ class EMCP_Tools_WPCLI_Runner {
 	private function run_in_process( string $command ) {
 		$result = \WP_CLI::runcommand(
 			$command,
-			array( 'return' => 'all', 'exit_error' => false, 'launch' => false, 'parse' => false )
+			array(
+				'return'     => 'all',
+				'exit_error' => false,
+				'launch'     => false,
+				'parse'      => false,
+			)
 		);
 		return array(
 			'stdout'    => $this->cap( (string) ( $result->stdout ?? '' ) ),
@@ -100,7 +105,10 @@ class EMCP_Tools_WPCLI_Runner {
 	/** Run the wp binary via proc_open with an argv array (no shell interpolation). */
 	private function run_shell( array $tokens, int $timeout ) {
 		$argv = array_merge( $this->base_argv(), $tokens, array( '--path=' . rtrim( ABSPATH, '/\\' ), '--no-color' ) );
-		$desc = array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) );
+		$desc = array(
+			1 => array( 'pipe', 'w' ),
+			2 => array( 'pipe', 'w' ),
+		);
 		// PHP 7.4+: an array command is executed WITHOUT a shell — arguments are
 		// passed verbatim, so no metacharacter can be interpreted.
 		$proc = proc_open( $argv, $desc, $pipes, ABSPATH );

@@ -152,10 +152,10 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 		if ( ! function_exists( 'dbDelta' ) ) {
 			return false;
 		}
-		$db      = $this->db();
-		$table   = $this->table();
-		$charset = $db->get_charset_collate();
-		$sql     = "CREATE TABLE {$table} (
+		$db       = $this->db();
+		$table    = $this->table();
+		$charset  = $db->get_charset_collate();
+		$sql      = "CREATE TABLE {$table} (
 			seq bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			id varchar(32) NOT NULL,
 			ts int(10) unsigned NOT NULL DEFAULT 0,
@@ -231,10 +231,10 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 	}
 
 	public function table_insert( array $row ): ?int {
-		$db             = $this->db();
-		list( $t, $v )  = $this->tuple( $row );
-		$sql            = 'INSERT INTO ' . $this->table() . ' (' . implode( ',', self::COLUMNS ) . ') VALUES ' . $t;
-		$ok             = $db->query( $db->prepare( $sql, $v ) );
+		$db            = $this->db();
+		list( $t, $v ) = $this->tuple( $row );
+		$sql           = 'INSERT INTO ' . $this->table() . ' (' . implode( ',', self::COLUMNS ) . ') VALUES ' . $t;
+		$ok            = $db->query( $db->prepare( $sql, $v ) );
 		return ( false === $ok || ! $db->insert_id ) ? null : (int) $db->insert_id;
 	}
 
@@ -311,7 +311,10 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 			$where[] = 'user_id = %d';
 			$vals[]  = (int) $a['user_id'];
 		}
-		foreach ( array( 'domains' => 'IN', 'domains_not' => 'NOT IN' ) as $k => $op ) {
+		foreach ( array(
+			'domains'     => 'IN',
+			'domains_not' => 'NOT IN',
+		) as $k => $op ) {
 			if ( isset( $a[ $k ] ) ) {
 				$list = array_values( array_map( 'strval', (array) $a[ $k ] ) );
 				if ( ! $list ) {
@@ -404,7 +407,13 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 	}
 
 	public function table_older_than( int $ts, int $limit ): array {
-		return $this->table_select( array( 'until' => $ts - 1, 'order' => 'asc', 'limit' => $limit ) );
+		return $this->table_select(
+			array(
+				'until' => $ts - 1,
+				'order' => 'asc',
+				'limit' => $limit,
+			)
+		);
 	}
 
 	public function table_stamped_sessions( array $args ): array {

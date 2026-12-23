@@ -1,9 +1,10 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 class EMCP_Tools_Sandbox_Bundle {
 	const SCHEMA_VERSION = 1;
-	const KINDS = array( 'block', 'widget', 'snippet' );
+	const KINDS          = array( 'block', 'widget', 'snippet' );
 
 	public static function build( string $kind, string $uuid, array $meta, array $spec, array $assets, int $version, string $updated_at ): array {
 		return array(

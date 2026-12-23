@@ -66,8 +66,14 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		}
 		$paths = array_keys( self::targets() );
 		return array(
-			array( 'path' => $paths[0], 'source' => EMCP_Tools_OAuth_Metadata::authorization_server_url() ),
-			array( 'path' => $paths[1], 'source' => EMCP_Tools_OAuth_Metadata::protected_resource_url() ),
+			array(
+				'path'   => $paths[0],
+				'source' => EMCP_Tools_OAuth_Metadata::authorization_server_url(),
+			),
+			array(
+				'path'   => $paths[1],
+				'source' => EMCP_Tools_OAuth_Metadata::protected_resource_url(),
+			),
 		);
 	}
 
@@ -82,8 +88,8 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( self::multisite() ) {
 			return new WP_Error( 'multisite_unsupported', __( 'Discovery files are available on single sites only.', 'emcp-tools' ) );
 		}
-		$root   = self::root( $root );
-		$source = $source ?? self::live_source();
+		$root    = self::root( $root );
+		$source  = $source ?? self::live_source();
 		$refused = self::source_refusal( $source );
 		if ( $refused ) {
 			return $refused;
@@ -104,7 +110,10 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 			return new WP_Error(
 				'path_exists',
 				__( 'A file or folder EMCP did not create is already at one of the discovery paths, so nothing was written.', 'emcp-tools' ),
-				array( 'status' => 409, 'paths' => $refused )
+				array(
+					'status' => 409,
+					'paths'  => $refused,
+				)
 			);
 		}
 		// Files written for an earlier issuer stay tracked, so remove() still finds them.
@@ -119,7 +128,14 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 			$bytes = (string) wp_json_encode( $doc, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT );
 			if ( ! wp_mkdir_p( dirname( $abs ) ) || false === file_put_contents( $abs, $bytes, LOCK_EX ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 				self::save( (string) $source['issuer'], $files + $owned );
-				return new WP_Error( 'write_failed', __( 'The discovery files could not be written. Check that the web root is writable.', 'emcp-tools' ), array( 'status' => 500, 'path' => $rel ) );
+				return new WP_Error(
+					'write_failed',
+					__( 'The discovery files could not be written. Check that the web root is writable.', 'emcp-tools' ),
+					array(
+						'status' => 500,
+						'path'   => $rel,
+					)
+				);
 			}
 			$files[ $rel ] = hash( 'sha256', $bytes );
 		}
@@ -139,8 +155,8 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 		if ( ! $owned || self::multisite() ) {
 			return 0;
 		}
-		$root     = self::root( $root );
-		$source   = $source ?? self::live_source();
+		$root   = self::root( $root );
+		$source = $source ?? self::live_source();
 		if ( '' === $root ) {
 			return 0;
 		}
@@ -351,7 +367,14 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 			delete_option( self::OPTION );
 			return;
 		}
-		update_option( self::OPTION, array( 'issuer' => $issuer, 'files' => $files ), false );
+		update_option(
+			self::OPTION,
+			array(
+				'issuer' => $issuer,
+				'files'  => $files,
+			),
+			false
+		);
 	}
 
 	/**
@@ -366,10 +389,10 @@ final class EMCP_Tools_OAuth_Static_Discovery {
 	 * @return string Root without a trailing slash, or '' when it cannot be known.
 	 */
 	public static function home_root( string $abspath, string $home, string $siteurl ): string {
-		$abs   = rtrim( wp_normalize_path( $abspath ), '/' );
-		$bare  = static fn( string $u ): string => strtolower( rtrim( (string) preg_replace( '#^[a-z][a-z0-9+.-]*://#i', '', $u ), '/' ) );
-		$h     = $bare( $home );
-		$s     = $bare( $siteurl );
+		$abs  = rtrim( wp_normalize_path( $abspath ), '/' );
+		$bare = static fn( string $u ): string => strtolower( rtrim( (string) preg_replace( '#^[a-z][a-z0-9+.-]*://#i', '', $u ), '/' ) );
+		$h    = $bare( $home );
+		$s    = $bare( $siteurl );
 		if ( '' === $abs || $h === $s ) {
 			return $abs;
 		}

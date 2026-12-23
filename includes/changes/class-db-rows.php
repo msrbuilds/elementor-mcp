@@ -112,7 +112,7 @@ class EMCP_Tools_DB_Rows {
 			$cond[] = self::quote( (string) $col ) . ' = %s';
 			$vals[] = (string) $val;
 		}
-		$sql = 'SELECT * FROM ' . self::quote( $table ) . ( $cond ? ' WHERE ' . implode( ' AND ', $cond ) : '' ) . ' LIMIT ' . max( 1, $limit ) . ( $lock ? ' FOR UPDATE' : '' );
+		$sql  = 'SELECT * FROM ' . self::quote( $table ) . ( $cond ? ' WHERE ' . implode( ' AND ', $cond ) : '' ) . ' LIMIT ' . max( 1, $limit ) . ( $lock ? ' FOR UPDATE' : '' );
 		$rows = $wpdb->get_results( $vals ? $wpdb->prepare( $sql, $vals ) : $sql, ARRAY_A ); // phpcs:ignore WordPress.DB
 		// A failed read (a lock wait timeout, a deadlock) must never look like "no rows":
 		// the caller's transaction catches this and changes nothing.

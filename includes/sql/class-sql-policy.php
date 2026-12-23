@@ -73,13 +73,52 @@ class EMCP_Tools_SQL_Policy {
 
 	/** Keywords that make a statement a write, DDL, or otherwise unsafe. */
 	const FORBIDDEN_KEYWORDS = array(
-		'insert', 'update', 'delete', 'replace', 'merge', 'drop', 'truncate',
-		'alter', 'create', 'rename', 'grant', 'revoke', 'handler', 'call',
-		'lock', 'unlock', 'prepare', 'execute', 'deallocate', 'load', 'do',
-		'set', 'start', 'commit', 'rollback', 'savepoint', 'begin', 'use',
-		'flush', 'reset', 'kill', 'shutdown', 'install', 'uninstall',
-		'analyze', 'optimize', 'repair', 'check', 'checksum', 'binlog',
-		'purge', 'change', 'stop', 'restart', 'clone', 'import',
+		'insert',
+		'update',
+		'delete',
+		'replace',
+		'merge',
+		'drop',
+		'truncate',
+		'alter',
+		'create',
+		'rename',
+		'grant',
+		'revoke',
+		'handler',
+		'call',
+		'lock',
+		'unlock',
+		'prepare',
+		'execute',
+		'deallocate',
+		'load',
+		'do',
+		'set',
+		'start',
+		'commit',
+		'rollback',
+		'savepoint',
+		'begin',
+		'use',
+		'flush',
+		'reset',
+		'kill',
+		'shutdown',
+		'install',
+		'uninstall',
+		'analyze',
+		'optimize',
+		'repair',
+		'check',
+		'checksum',
+		'binlog',
+		'purge',
+		'change',
+		'stop',
+		'restart',
+		'clone',
+		'import',
 	);
 
 	/**
@@ -103,9 +142,18 @@ class EMCP_Tools_SQL_Policy {
 	 * column named `sleep` is fine.
 	 */
 	const FORBIDDEN_FUNCTIONS = array(
-		'sleep', 'benchmark', 'get_lock', 'release_lock', 'release_all_locks',
-		'is_free_lock', 'is_used_lock', 'master_pos_wait', 'source_pos_wait',
-		'wait_for_executed_gtid_set', 'sys_exec', 'sys_eval',
+		'sleep',
+		'benchmark',
+		'get_lock',
+		'release_lock',
+		'release_all_locks',
+		'is_free_lock',
+		'is_used_lock',
+		'master_pos_wait',
+		'source_pos_wait',
+		'wait_for_executed_gtid_set',
+		'sys_exec',
+		'sys_eval',
 	);
 
 	/** Schemas that are never a legitimate target of this tool. */
@@ -140,7 +188,7 @@ class EMCP_Tools_SQL_Policy {
 		}
 		if ( EMCP_Tools_SQL_Lexer::T_PUNCT === $sig[ $last ]['t'] && ';' === $sig[ $last ]['v'] ) {
 			array_pop( $sig );
-			$last--;
+			--$last;
 		}
 		if ( $last < 0 ) {
 			return new WP_Error( 'empty_sql', __( 'Empty query.', 'emcp-tools' ) );
@@ -150,7 +198,7 @@ class EMCP_Tools_SQL_Policy {
 		// Leading parens are skipped so a parenthesized UNION branch is accepted.
 		$k = 0;
 		while ( $k <= $last && EMCP_Tools_SQL_Lexer::T_PUNCT === $sig[ $k ]['t'] && '(' === $sig[ $k ]['v'] ) {
-			$k++;
+			++$k;
 		}
 		$first = ( $k <= $last && EMCP_Tools_SQL_Lexer::T_IDENT === $sig[ $k ]['t'] && ! $sig[ $k ]['quoted'] )
 			? strtolower( $sig[ $k ]['name'] )
@@ -363,9 +411,9 @@ class EMCP_Tools_SQL_Policy {
 		foreach ( $sig as $n => $t ) {
 			if ( EMCP_Tools_SQL_Lexer::T_PUNCT === $t['t'] ) {
 				if ( '(' === $t['v'] ) {
-					$depth++;
+					++$depth;
 				} elseif ( ')' === $t['v'] ) {
-					$depth--;
+					--$depth;
 				}
 				continue;
 			}

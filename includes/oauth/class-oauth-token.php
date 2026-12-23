@@ -307,7 +307,11 @@ class EMCP_Tools_OAuth_Token {
 	 * @return array{access:string,refresh:string,refresh_id:int}
 	 */
 	private static function issue_pair( string $client_id, int $user_id, string $scope, string $resource ): array {
-		$failed  = array( 'access' => '', 'refresh' => '', 'refresh_id' => 0 );
+		$failed  = array(
+			'access'     => '',
+			'refresh'    => '',
+			'refresh_id' => 0,
+		);
 		$refresh = EMCP_Tools_OAuth_Store::issue_token( 'refresh', $client_id, $user_id, $scope, self::refresh_ttl( $client_id, $scope ), null, $resource );
 		if ( '' === $refresh['token'] ) {
 			return $failed;
@@ -316,7 +320,11 @@ class EMCP_Tools_OAuth_Token {
 		if ( '' === $access['token'] ) {
 			return $failed;
 		}
-		return array( 'access' => $access['token'], 'refresh' => $refresh['token'], 'refresh_id' => (int) $refresh['id'] );
+		return array(
+			'access'     => $access['token'],
+			'refresh'    => $refresh['token'],
+			'refresh_id' => (int) $refresh['id'],
+		);
 	}
 
 	/**

@@ -28,10 +28,22 @@ class EMCP_Tools_WPCLI_Validator {
 
 	/** `command subcommand` pairs that are never allowed. */
 	const BLOCKED_SUBCOMMANDS = array(
-		'db query', 'db cli', 'db import', 'db export', 'db reset', 'db drop', 'db clean',
-		'config set', 'config delete', 'config edit',
-		'package install', 'package update', 'package uninstall',
-		'cli update', 'cli cmd-dump', 'cli info',
+		'db query',
+		'db cli',
+		'db import',
+		'db export',
+		'db reset',
+		'db drop',
+		'db clean',
+		'config set',
+		'config delete',
+		'config edit',
+		'package install',
+		'package update',
+		'package uninstall',
+		'cli update',
+		'cli cmd-dump',
+		'cli info',
 	);
 
 	/**

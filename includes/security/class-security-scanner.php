@@ -152,8 +152,14 @@ class EMCP_Tools_Security_Scanner {
 			'truncated_reason'   => null,
 			'deep'               => $deep,
 			'checks_run'         => $checks,
-			'integrity_api'      => array( 'ok' => false, 'error' => 'not_run' ),
-			'headers_fetch'      => array( 'ok' => false, 'error' => 'not_run' ),
+			'integrity_api'      => array(
+				'ok'    => false,
+				'error' => 'not_run',
+			),
+			'headers_fetch'      => array(
+				'ok'    => false,
+				'error' => 'not_run',
+			),
 			'compromise'         => array( 'error' => 'not_run' ),
 			'malware_available'  => $has_malware,
 			'elapsed_ms'         => 0,
@@ -170,33 +176,33 @@ class EMCP_Tools_Security_Scanner {
 				'Add the file includes/security/class-security-malware-audit.php in this plugin to the ignore list of your host malware scanner (for example Imunify360, Ignore List), then reinstall the plugin.'
 			);
 		} elseif ( in_array( 'malware', $checks, true ) ) {
-			$m = $this->malware()->run( $deep, $max_files, $max_seconds );
-			$findings = array_merge( $findings, $m['findings'] );
+			$m                               = $this->malware()->run( $deep, $max_files, $max_seconds );
+			$findings                        = array_merge( $findings, $m['findings'] );
 			$scan_meta['files_scanned']      = (int) $m['stats']['files_scanned'];
 			$scan_meta['files_skipped_size'] = (int) $m['stats']['files_skipped_size'];
 			$scan_meta['truncated']          = (bool) $m['stats']['truncated'];
 			$scan_meta['truncated_reason']   = $m['stats']['truncated_reason'];
 		}
 		if ( in_array( 'integrity', $checks, true ) ) {
-			$i = $this->integrity()->run();
-			$findings = array_merge( $findings, $i['findings'] );
+			$i                          = $this->integrity()->run();
+			$findings                   = array_merge( $findings, $i['findings'] );
 			$scan_meta['integrity_api'] = $i['api'];
 		}
 		if ( in_array( 'hardening', $checks, true ) ) {
-			$h = $this->hardening()->run();
-			$findings = array_merge( $findings, $h['findings'] );
+			$h                          = $this->hardening()->run();
+			$findings                   = array_merge( $findings, $h['findings'] );
 			$scan_meta['headers_fetch'] = $h['headers_fetch'];
 		}
 		if ( in_array( 'software', $checks, true ) ) {
 			$findings = array_merge( $findings, $this->software()->run() );
 		}
 		if ( in_array( 'compromise', $checks, true ) ) {
-			$c = $this->compromise()->run( $max_seconds );
-			$findings = array_merge( $findings, $c['findings'] );
+			$c                       = $this->compromise()->run( $max_seconds );
+			$findings                = array_merge( $findings, $c['findings'] );
 			$scan_meta['compromise'] = $c['stats'];
 		}
 
-		$summary               = $this->summarize( $findings );
+		$summary                 = $this->summarize( $findings );
 		$scan_meta['elapsed_ms'] = (int) round( ( microtime( true ) - $started ) * 1000 );
 
 		return array(
@@ -218,17 +224,22 @@ class EMCP_Tools_Security_Scanner {
 	 * @return array { counts, score, grade, top_recommendations }
 	 */
 	public function summarize( array $findings ): array {
-		$counts        = array( 'critical' => 0, 'warning' => 0, 'pass' => 0, 'info' => 0 );
-		$cat_crit_pen  = array();
-		$warn_penalty  = 0;
+		$counts       = array(
+			'critical' => 0,
+			'warning'  => 0,
+			'pass'     => 0,
+			'info'     => 0,
+		);
+		$cat_crit_pen = array();
+		$warn_penalty = 0;
 
 		foreach ( $findings as $f ) {
 			$status = (string) ( $f['status'] ?? 'info' );
 			if ( isset( $counts[ $status ] ) ) {
-				$counts[ $status ]++;
+				++$counts[ $status ];
 			}
 			if ( 'critical' === $status ) {
-				$cat = (string) ( $f['category'] ?? 'malware' );
+				$cat                  = (string) ( $f['category'] ?? 'malware' );
 				$cat_crit_pen[ $cat ] = min( self::CATEGORY_CRIT_CAP, ( $cat_crit_pen[ $cat ] ?? 0 ) + self::CRITICAL_WEIGHT );
 			} elseif ( 'warning' === $status ) {
 				$warn_penalty += self::WARNING_WEIGHT;
@@ -238,18 +249,19 @@ class EMCP_Tools_Security_Scanner {
 		$score = 100 - array_sum( $cat_crit_pen ) - $warn_penalty;
 		$score = max( 0, min( 100, $score ) );
 
-		if ( $score >= 90 )     { $grade = 'A'; }
-		elseif ( $score >= 80 ) { $grade = 'B'; }
-		elseif ( $score >= 70 ) { $grade = 'C'; }
-		elseif ( $score >= 60 ) { $grade = 'D'; }
-		else                    { $grade = 'F'; }
+		if ( $score >= 90 ) {
+			$grade = 'A'; } elseif ( $score >= 80 ) {
+			$grade = 'B'; } elseif ( $score >= 70 ) {
+				$grade = 'C'; } elseif ( $score >= 60 ) {
+				$grade = 'D'; } else {
+					$grade = 'F'; }
 
-		return array(
-			'counts'              => $counts,
-			'score'               => $score,
-			'grade'               => $grade,
-			'top_recommendations' => $this->rank_recommendations( $findings ),
-		);
+				return array(
+					'counts'              => $counts,
+					'score'               => $score,
+					'grade'               => $grade,
+					'top_recommendations' => $this->rank_recommendations( $findings ),
+				);
 	}
 
 	/**
@@ -257,7 +269,13 @@ class EMCP_Tools_Security_Scanner {
 	 * @return array category => Finding[]
 	 */
 	public function group_by_category( array $findings ): array {
-		$sections = array( 'malware' => array(), 'integrity' => array(), 'hardening' => array(), 'software' => array(), 'compromise' => array() );
+		$sections = array(
+			'malware'    => array(),
+			'integrity'  => array(),
+			'hardening'  => array(),
+			'software'   => array(),
+			'compromise' => array(),
+		);
 		foreach ( $findings as $f ) {
 			$cat = (string) ( $f['category'] ?? 'malware' );
 			if ( ! isset( $sections[ $cat ] ) ) {

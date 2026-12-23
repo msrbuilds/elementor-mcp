@@ -34,7 +34,12 @@ final class EMCP_Tools_Change_Codec {
 		// envelope, so a change that was reversible in the option store stays
 		// reversible in the table.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
-		return (string) json_encode( array( 'type' => (string) ( $rb['type'] ?? '' ), self::ENVELOPE => bin2hex( serialize( $rb ) ) ) );
+		return (string) json_encode(
+			array(
+				'type'         => (string) ( $rb['type'] ?? '' ),
+				self::ENVELOPE => bin2hex( serialize( $rb ) ),
+			)
+		);
 	}
 
 	/** Envelope key for payloads JSON cannot hold exactly. */

@@ -65,10 +65,10 @@ class EMCP_Tools_Access_Log_Search {
 			$dirs['configured'] = rtrim( str_replace( '\\', '/', trim( $configured ) ), '/' );
 		}
 		if ( '' !== $root ) {
-			$parent                    = dirname( $root );
-			$dirs['site-parent']       = $parent . '/logs';
-			$dirs['site-grandparent']  = dirname( $parent ) . '/logs';
-			$dirs['site']              = $root . '/logs';
+			$parent                   = dirname( $root );
+			$dirs['site-parent']      = $parent . '/logs';
+			$dirs['site-grandparent'] = dirname( $parent ) . '/logs';
+			$dirs['site']             = $root . '/logs';
 		}
 		if ( '' !== trim( $home ) ) {
 			$dirs['home'] = rtrim( str_replace( '\\', '/', trim( $home ) ), '/' ) . '/logs';
@@ -148,7 +148,11 @@ class EMCP_Tools_Access_Log_Search {
 				);
 				++$found;
 			}
-			$dirs[] = array( 'label' => $label, 'path' => $key, 'log_files' => $found );
+			$dirs[] = array(
+				'label'     => $label,
+				'path'      => $key,
+				'log_files' => $found,
+			);
 		}
 		usort(
 			$files,
@@ -270,7 +274,7 @@ class EMCP_Tools_Access_Log_Search {
 	 * @return array
 	 */
 	public function search( array $files, array $filters ): array {
-		$state = array(
+		$state    = array(
 			'started'   => microtime( true ),
 			'deadline'  => microtime( true ) + $filters['max_seconds'],
 			'max_bytes' => $filters['max_mb'] * 1048576,
@@ -283,16 +287,25 @@ class EMCP_Tools_Access_Log_Search {
 
 		foreach ( $files as $file ) {
 			if ( null !== $state['stop'] ) {
-				$skipped[] = array( 'name' => $file['id'], 'reason' => 'budget' );
+				$skipped[] = array(
+					'name'   => $file['id'],
+					'reason' => 'budget',
+				);
 				continue;
 			}
 			if ( null !== $filters['since'] && $file['mtime'] > 0 && $file['mtime'] < $filters['since'] ) {
-				$skipped[] = array( 'name' => $file['id'], 'reason' => 'older_than_since' );
+				$skipped[] = array(
+					'name'   => $file['id'],
+					'reason' => 'older_than_since',
+				);
 				continue;
 			}
 			$result = $this->scan_file( $file, $filters, $state );
 			if ( null === $result ) {
-				$skipped[] = array( 'name' => $file['id'], 'reason' => 'unreadable' );
+				$skipped[] = array(
+					'name'   => $file['id'],
+					'reason' => 'unreadable',
+				);
 				continue;
 			}
 			$searched[] = array_merge( self::describe( $file ), $result );

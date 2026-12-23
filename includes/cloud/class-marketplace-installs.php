@@ -27,7 +27,12 @@ final class EMCP_Tools_Marketplace_Installs {
 			return;
 		}
 		$all          = self::raw();
-		$all[ $slug ] = array( 'kind' => $kind, 'id' => $id, 'title' => $title, 'at' => time() );
+		$all[ $slug ] = array(
+			'kind'  => $kind,
+			'id'    => $id,
+			'title' => $title,
+			'at'    => time(),
+		);
 		update_option( self::OPTION, $all, false );
 	}
 
@@ -44,7 +49,10 @@ final class EMCP_Tools_Marketplace_Installs {
 		if ( false === $status || 'trash' === $status ) {
 			return null;
 		}
-		return array( 'id' => (int) $rec['id'], 'reviewUrl' => self::review_url( (int) $rec['id'] ) );
+		return array(
+			'id'        => (int) $rec['id'],
+			'reviewUrl' => self::review_url( (int) $rec['id'] ),
+		);
 	}
 
 	/** Installs whose draft still exists and is not trashed, newest first; records of deleted posts are dropped. */

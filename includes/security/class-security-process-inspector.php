@@ -137,7 +137,7 @@ class EMCP_Tools_Security_Process_Inspector {
 	 * @return array { argv: string[], text: string, truncated: bool }
 	 */
 	public static function parse_cmdline( string $raw, int $max = self::MAX_CMDLINE ): array {
-		$argv = array_values(
+		$argv      = array_values(
 			array_filter(
 				explode( "\0", $raw ),
 				static function ( $part ) {

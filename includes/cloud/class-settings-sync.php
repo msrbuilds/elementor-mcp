@@ -17,19 +17,26 @@ class EMCP_Tools_Settings_Sync {
 
 	/** Fixed v1 managed profile surface. Deliberately separate from the legacy filterable blob. */
 	public static function managed_snapshot() {
-		if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', 'Administrator access required.' ); }
-		if ( EMCP_Tools_Cloud::identity_conflict() ) { return new WP_Error( 'site_identity_conflict', 'Separate this installation before collecting settings.' ); }
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'forbidden', 'Administrator access required.' ); }
+		if ( EMCP_Tools_Cloud::identity_conflict() ) {
+			return new WP_Error( 'site_identity_conflict', 'Separate this installation before collecting settings.' ); }
 		$boolean_keys = array(
-			'emcp_tools_dispatcher_mode', 'emcp_tools_strict_schemas', 'emcp_tools_content_mirror_enabled',
-			'emcp_tools_site_context_enabled', 'emcp_tools_module_themer_force_render',
-			'emcp_tools_memory_require_approval', 'emcp_tools_memory_auto_summarize',
+			'emcp_tools_dispatcher_mode',
+			'emcp_tools_strict_schemas',
+			'emcp_tools_content_mirror_enabled',
+			'emcp_tools_site_context_enabled',
+			'emcp_tools_module_themer_force_render',
+			'emcp_tools_memory_require_approval',
+			'emcp_tools_memory_auto_summarize',
 		);
-		$list_keys = array( 'emcp_tools_disabled_tools', 'emcp_tools_active_modules' );
-		$settings = array();
-		$missing = new stdClass();
+		$list_keys    = array( 'emcp_tools_disabled_tools', 'emcp_tools_active_modules' );
+		$settings     = array();
+		$missing      = new stdClass();
 		foreach ( array_merge( $boolean_keys, $list_keys ) as $key ) {
 			$value = get_option( $key, $missing );
-			if ( $value === $missing ) { continue; }
+			if ( $value === $missing ) {
+				continue; }
 			if ( in_array( $key, $boolean_keys, true ) ) {
 				// WordPress returns a persisted false option as an empty string.
 				if ( ! in_array( $value, array( true, false, 0, 1, '', '0', '1' ), true ) ) {
@@ -45,14 +52,18 @@ class EMCP_Tools_Settings_Sync {
 						return new WP_Error( 'invalid_managed_setting', 'A managed setting has an unsupported value.' );
 					}
 				}
-				$value = array_values( array_unique( $value ) ); sort( $value, SORT_STRING );
+				$value = array_values( array_unique( $value ) );
+				sort( $value, SORT_STRING );
 				$settings[ $key ] = $value;
 			}
 		}
 		ksort( $settings, SORT_STRING );
-		return array( 'schema_version' => 1, 'plugin_version' => EMCP_TOOLS_VERSION,
-			'site_uuid' => (string) get_option( EMCP_Tools_Cloud::OPTION_SITE_UUID, '' ),
-			'settings' => (object) $settings );
+		return array(
+			'schema_version' => 1,
+			'plugin_version' => EMCP_TOOLS_VERSION,
+			'site_uuid'      => (string) get_option( EMCP_Tools_Cloud::OPTION_SITE_UUID, '' ),
+			'settings'       => (object) $settings,
+		);
 	}
 
 	/**
@@ -132,7 +143,7 @@ class EMCP_Tools_Settings_Sync {
 			if ( isset( $allow[ $key ] ) ) {
 				$before[ $key ] = get_option( $key, '__ABSENT__' );
 				update_option( $key, $val );
-				$n++;
+				++$n;
 			}
 		}
 		// A pull replaces this site's settings: record it so History can undo it.

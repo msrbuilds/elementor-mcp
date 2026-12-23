@@ -51,7 +51,18 @@ class EMCP_Tools_Security_Hardening_Audit {
 
 	public function evaluate_version_disclosure( bool $readme_present, bool $generator_meta ): array {
 		if ( $readme_present || $generator_meta ) {
-			return EMCP_Tools_Security_Finding::make( 'harden_version_disclosure', 'hardening', 'Version disclosure', 'warning', array( 'readme' => $readme_present, 'generator' => $generator_meta ), 'The WordPress version is discoverable (readme.html and/or the generator meta tag).', 'Delete readme.html after upgrades and remove the generator meta tag so attackers cannot fingerprint your version.' );
+			return EMCP_Tools_Security_Finding::make(
+				'harden_version_disclosure',
+				'hardening',
+				'Version disclosure',
+				'warning',
+				array(
+					'readme'    => $readme_present,
+					'generator' => $generator_meta,
+				),
+				'The WordPress version is discoverable (readme.html and/or the generator meta tag).',
+				'Delete readme.html after upgrades and remove the generator meta tag so attackers cannot fingerprint your version.'
+			);
 		}
 		return EMCP_Tools_Security_Finding::make( 'harden_version_disclosure', 'hardening', 'Version disclosure', 'pass', false, 'No obvious WordPress version disclosure detected.' );
 	}
@@ -104,13 +115,16 @@ class EMCP_Tools_Security_Hardening_Audit {
 		$findings[] = $this->evaluate_https( home_url() );
 
 		// One loopback GET for headers + generator meta.
-		$fetch  = $this->fetch_home();
+		$fetch      = $this->fetch_home();
 		$findings[] = $this->evaluate_security_headers( $fetch['headers'] );
 		$findings[] = $this->evaluate_version_disclosure( file_exists( ABSPATH . 'readme.html' ), $fetch['generator'] );
 
 		return array(
 			'findings'      => $findings,
-			'headers_fetch' => array( 'ok' => $fetch['ok'], 'error' => $fetch['error'] ),
+			'headers_fetch' => array(
+				'ok'    => $fetch['ok'],
+				'error' => $fetch['error'],
+			),
 		);
 	}
 
@@ -141,12 +155,22 @@ class EMCP_Tools_Security_Hardening_Audit {
 			)
 		);
 		if ( is_wp_error( $res ) ) {
-			return array( 'ok' => false, 'headers' => array(), 'generator' => false, 'error' => $res->get_error_message() );
+			return array(
+				'ok'        => false,
+				'headers'   => array(),
+				'generator' => false,
+				'error'     => $res->get_error_message(),
+			);
 		}
 		$headers = $this->normalize_headers( wp_remote_retrieve_headers( $res ) );
 		$body    = (string) wp_remote_retrieve_body( $res );
 		$gen     = $this->detect_generator( $body );
-		return array( 'ok' => true, 'headers' => $headers, 'generator' => $gen, 'error' => null );
+		return array(
+			'ok'        => true,
+			'headers'   => $headers,
+			'generator' => $gen,
+			'error'     => null,
+		);
 	}
 
 	private function normalize_headers( $headers ): array {

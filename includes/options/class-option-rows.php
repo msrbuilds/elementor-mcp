@@ -97,6 +97,9 @@ class EMCP_Tools_Option_Rows {
 		if ( ! is_array( $row ) ) {
 			return null;
 		}
-		return array( 'value' => (string) $row['option_value'], 'autoload' => (string) $row['autoload'] );
+		return array(
+			'value'    => (string) $row['option_value'],
+			'autoload' => (string) $row['autoload'],
+		);
 	}
 }

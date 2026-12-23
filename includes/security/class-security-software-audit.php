@@ -23,13 +23,24 @@ class EMCP_Tools_Security_Software_Audit {
 
 	public function evaluate_core_update( bool $available, string $current, string $new ): array {
 		return $available
-			? EMCP_Tools_Security_Finding::make( 'software_core_update', 'software', 'WordPress core', 'warning', array( 'current' => $current, 'new' => $new ), sprintf( 'WordPress core is outdated (%s → %s).', $current, $new ), 'Update WordPress core; releases include security fixes.' )
+			? EMCP_Tools_Security_Finding::make(
+				'software_core_update',
+				'software',
+				'WordPress core',
+				'warning',
+				array(
+					'current' => $current,
+					'new'     => $new,
+				),
+				sprintf( 'WordPress core is outdated (%s → %s).', $current, $new ),
+				'Update WordPress core; releases include security fixes.'
+			)
 			: EMCP_Tools_Security_Finding::make( 'software_core_update', 'software', 'WordPress core', 'pass', $current, sprintf( 'WordPress core is up to date (%s).', $current ) );
 	}
 
 	/**
 	 * @param array<int,array{name:string,current:string,new:string}> $updates
-	 * @param string                                                   $kind 'plugin'|'theme'
+	 * @param string                                                  $kind 'plugin'|'theme'
 	 * @return array Finding[]
 	 */
 	public function evaluate_updates( array $updates, string $kind ): array {
@@ -41,8 +52,15 @@ class EMCP_Tools_Security_Software_Audit {
 			$current = (string) ( $u['current'] ?? '?' );
 			$new     = (string) ( $u['new'] ?? '?' );
 			$out[]   = EMCP_Tools_Security_Finding::make(
-				$id, 'software', $label, 'warning',
-				array( 'name' => $name, 'current' => $current, 'new' => $new ),
+				$id,
+				'software',
+				$label,
+				'warning',
+				array(
+					'name'    => $name,
+					'current' => $current,
+					'new'     => $new,
+				),
 				sprintf( '%s "%s" is outdated (%s → %s).', ucfirst( $kind ), $name, $current, $new ),
 				sprintf( 'Update %s "%s"; outdated %ss are a leading source of site compromise.', $kind, $name, $kind )
 			);
@@ -58,7 +76,11 @@ class EMCP_Tools_Security_Software_Audit {
 		$out = array();
 		foreach ( $slugs as $slug ) {
 			$out[] = EMCP_Tools_Security_Finding::make(
-				'software_abandoned', 'software', 'Abandoned plugin', 'warning', (string) $slug,
+				'software_abandoned',
+				'software',
+				'Abandoned plugin',
+				'warning',
+				(string) $slug,
 				sprintf( 'Plugin "%s" appears closed or removed from the wordpress.org directory.', $slug ),
 				'Plugins removed from the directory often have unpatched security issues. Replace it with a maintained alternative.'
 			);
@@ -163,9 +185,15 @@ class EMCP_Tools_Security_Software_Audit {
 			if ( $checked >= self::MAX_ABANDONED_LOOKUPS ) {
 				continue; // Live API-call budget spent; skip uncached slugs this run.
 			}
-			$checked++;
+			++$checked;
 
-			$info = plugins_api( 'plugin_information', array( 'slug' => $slug, 'fields' => array( 'sections' => false ) ) );
+			$info = plugins_api(
+				'plugin_information',
+				array(
+					'slug'   => $slug,
+					'fields' => array( 'sections' => false ),
+				)
+			);
 			if ( is_wp_error( $info ) ) {
 				continue; // Not on wordpress.org, or API down, don't flag, don't cache.
 			}

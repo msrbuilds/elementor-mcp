@@ -1,5 +1,6 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; }
 
 abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 	const META_UUID       = '_emcp_uuid';
@@ -21,7 +22,8 @@ abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 		}
 		return $u;
 	}
-	public function uuid( int $id ): string { return $this->ensure_uuid( $id ); }
+	public function uuid( int $id ): string {
+		return $this->ensure_uuid( $id ); }
 
 	public function bump_version( int $id ): int {
 		$v = (int) get_post_meta( $id, self::META_VERSION, true ) + 1;
@@ -45,9 +47,12 @@ abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 		);
 	}
 
-	public function sandbox_base(): string { return EMCP_Tools_Sandbox_Paths::base_dir(); }
-	protected function subdir_path(): string { return $this->sandbox_base() . '/' . $this->sandbox_subdir(); }
-	public function artifact_dir( int $id ): string { return $this->subdir_path() . '/' . $id; }
+	public function sandbox_base(): string {
+		return EMCP_Tools_Sandbox_Paths::base_dir(); }
+	protected function subdir_path(): string {
+		return $this->sandbox_base() . '/' . $this->sandbox_subdir(); }
+	public function artifact_dir( int $id ): string {
+		return $this->subdir_path() . '/' . $id; }
 	/**
 	 * Public URL to an artifact's directory (no trailing slash). Needed to
 	 * enqueue an artifact's own assets (e.g. a block's editor script/style),
@@ -60,7 +65,8 @@ abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 	public function artifact_url( int $id ): string {
 		return EMCP_Tools_Sandbox_Paths::base_url() . '/' . $this->sandbox_subdir() . '/' . $id;
 	}
-	public function manifest_path(): string { return $this->sandbox_base() . '/' . $this->manifest_filename(); }
+	public function manifest_path(): string {
+		return $this->sandbox_base() . '/' . $this->manifest_filename(); }
 
 	protected function write_file( string $path, string $contents ): bool {
 		wp_mkdir_p( dirname( $path ) );
@@ -72,7 +78,8 @@ abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 		return $ok;
 	}
 	protected function read_file( string $path ): string {
-		if ( ! file_exists( $path ) ) { return ''; }
+		if ( ! file_exists( $path ) ) {
+			return ''; }
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		return (string) file_get_contents( $path );
 	}
@@ -80,10 +87,14 @@ abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 		if ( file_exists( $path ) ) { /* phpcs:ignore */ @unlink( $path ); }
 	}
 	protected function rmdir_recursive( string $dir ): void {
-		if ( ! is_dir( $dir ) ) { return; }
-		$items = scandir( $dir ); if ( false === $items ) { return; }
+		if ( ! is_dir( $dir ) ) {
+			return; }
+		$items = scandir( $dir );
+		if ( false === $items ) {
+			return; }
 		foreach ( $items as $i ) {
-			if ( '.' === $i || '..' === $i ) { continue; }
+			if ( '.' === $i || '..' === $i ) {
+				continue; }
 			$p = $dir . '/' . $i;
 			is_dir( $p ) ? $this->rmdir_recursive( $p ) : @unlink( $p ); // phpcs:ignore
 		}

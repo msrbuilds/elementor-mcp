@@ -68,9 +68,33 @@ class EMCP_Tools_SQL_Lexer {
 	/** Longest operators first so the greedy match is correct. */
 	const OPERATORS = array(
 		'<=>',
-		'>=', '<=', '<>', '!=', '&&', '||', '<<', '>>', ':=',
-		'=', '<', '>', '+', '-', '*', '/', '%', '&', '|', '^', '~', '!',
-		'(', ')', ',', ';', '.',
+		'>=',
+		'<=',
+		'<>',
+		'!=',
+		'&&',
+		'||',
+		'<<',
+		'>>',
+		':=',
+		'=',
+		'<',
+		'>',
+		'+',
+		'-',
+		'*',
+		'/',
+		'%',
+		'&',
+		'|',
+		'^',
+		'~',
+		'!',
+		'(',
+		')',
+		',',
+		';',
+		'.',
 	);
 
 	/**
@@ -104,7 +128,7 @@ class EMCP_Tools_SQL_Lexer {
 			if ( self::is_space( $c ) ) {
 				$start = $i;
 				while ( $i < $len && self::is_space( $sql[ $i ] ) ) {
-					$i++;
+					++$i;
 				}
 				$tokens[] = self::tok( self::T_WHITESPACE, substr( $sql, $start, $i - $start ) );
 				continue;
@@ -178,12 +202,12 @@ class EMCP_Tools_SQL_Lexer {
 			// --- variables ---------------------------------------------------
 			if ( '@' === $c ) {
 				$start = $i;
-				$i++;
+				++$i;
 				if ( $i < $len && '@' === $sql[ $i ] ) {
-					$i++;
+					++$i;
 				}
 				while ( $i < $len && ( self::is_ident_char( $sql[ $i ] ) || '.' === $sql[ $i ] ) ) {
-					$i++;
+					++$i;
 				}
 				$tokens[] = self::tok( self::T_VARIABLE, substr( $sql, $start, $i - $start ) );
 				continue;
@@ -192,7 +216,7 @@ class EMCP_Tools_SQL_Lexer {
 			// --- placeholder --------------------------------------------------
 			if ( '?' === $c ) {
 				$tokens[] = self::tok( self::T_PARAM, '?' );
-				$i++;
+				++$i;
 				continue;
 			}
 
@@ -204,7 +228,7 @@ class EMCP_Tools_SQL_Lexer {
 			if ( self::is_digit( $c ) || ( '.' === $c && ! $after_name && $tokens && self::T_IDENT === end( $tokens )['t'] ) ) {
 				if ( '.' === $c ) {
 					$tokens[] = self::tok( self::T_PUNCT, '.' );
-					$i++;
+					++$i;
 					continue;
 				}
 				$run = '';
@@ -228,24 +252,24 @@ class EMCP_Tools_SQL_Lexer {
 				if ( '0' === $c && $i + 1 < $len && ( 'x' === $sql[ $i + 1 ] || 'X' === $sql[ $i + 1 ] ) ) {
 					$i += 2;
 					while ( $i < $len && ctype_xdigit( $sql[ $i ] ) ) {
-						$i++;
+						++$i;
 					}
 				} elseif ( '0' === $c && $i + 1 < $len && 'b' === strtolower( $sql[ $i + 1 ] ) ) {
 					$i += 2 + strspn( $sql, '01', $i + 2 );
 				} else {
 					while ( $i < $len && ( self::is_digit( $sql[ $i ] ) || '.' === $sql[ $i ] ) ) {
-						$i++;
+						++$i;
 					}
 					// Exponent.
 					if ( $i < $len && ( 'e' === $sql[ $i ] || 'E' === $sql[ $i ] ) ) {
 						$save = $i;
-						$i++;
+						++$i;
 						if ( $i < $len && ( '+' === $sql[ $i ] || '-' === $sql[ $i ] ) ) {
-							$i++;
+							++$i;
 						}
 						if ( $i < $len && self::is_digit( $sql[ $i ] ) ) {
 							while ( $i < $len && self::is_digit( $sql[ $i ] ) ) {
-								$i++;
+								++$i;
 							}
 						} else {
 							$i = $save; // Not an exponent after all.
@@ -263,7 +287,7 @@ class EMCP_Tools_SQL_Lexer {
 			if ( self::is_ident_start( $c ) ) {
 				$start = $i;
 				while ( $i < $len && self::is_ident_char( $sql[ $i ] ) ) {
-					$i++;
+					++$i;
 				}
 				$raw      = substr( $sql, $start, $i - $start );
 				$tokens[] = self::tok( self::T_IDENT, $raw, $raw, false );
@@ -315,7 +339,7 @@ class EMCP_Tools_SQL_Lexer {
 		$len   = strlen( $sql );
 		$start = $i;
 		$value = '';
-		$i++;
+		++$i;
 		while ( $i < $len ) {
 			$ch = $sql[ $i ];
 			if ( $backslash_escapes && '\\' === $ch ) {
@@ -333,7 +357,7 @@ class EMCP_Tools_SQL_Lexer {
 					$i     += 2;
 					continue;
 				}
-				$i++;
+				++$i;
 				return array(
 					'raw'   => substr( $sql, $start, $i - $start ),
 					'value' => $value,
@@ -341,7 +365,7 @@ class EMCP_Tools_SQL_Lexer {
 				);
 			}
 			$value .= $ch;
-			$i++;
+			++$i;
 		}
 		return self::err( 'unterminated_quote', __( 'The query has an unterminated quoted string or identifier.', 'emcp-tools' ) );
 	}
@@ -374,14 +398,14 @@ class EMCP_Tools_SQL_Lexer {
 		// `SELECT 1--<byte>XYZZY` for every byte 0x00 to 0x7F and recording which
 		// ones swallow the tail. Two results shaped this:
 		//
-		//  - NUL is NOT a comment introducer, even though it is a control
-		//    character. Treating it as one hid bytes the server still tried to
-		//    execute, which is the exact failure mode this rewrite exists to end.
-		//  - MySQL DOES comment on the other C0 controls (0x01-0x08, 0x0E-0x1F).
-		//    We deliberately do not follow it there, because being a strict SUBSET
-		//    of the server's comment set is the safe direction: we may treat as
-		//    code something the server ignores, which at worst causes a refusal,
-		//    but we can never ignore something the server runs.
+		// - NUL is NOT a comment introducer, even though it is a control
+		// character. Treating it as one hid bytes the server still tried to
+		// execute, which is the exact failure mode this rewrite exists to end.
+		// - MySQL DOES comment on the other C0 controls (0x01-0x08, 0x0E-0x1F).
+		// We deliberately do not follow it there, because being a strict SUBSET
+		// of the server's comment set is the safe direction: we may treat as
+		// code something the server ignores, which at worst causes a refusal,
+		// but we can never ignore something the server runs.
 		return self::is_space( $c );
 	}
 

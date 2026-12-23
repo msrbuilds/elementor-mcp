@@ -71,24 +71,54 @@ final class EMCP_Tools_Static_Site_Credits implements EMCP_Tools_Static_Site_Cre
 	/** @return array{kind:string,status:int,code:string,data:array} */
 	public static function classify( $res ): array {
 		if ( ! is_wp_error( $res ) ) {
-			return array( 'kind' => 'ok', 'status' => 200, 'code' => '', 'data' => (array) $res );
+			return array(
+				'kind'   => 'ok',
+				'status' => 200,
+				'code'   => '',
+				'data'   => (array) $res,
+			);
 		}
 		$code = (string) $res->get_error_code();
 		if ( 'not_connected' === $code ) {
-			return array( 'kind' => 'refused', 'status' => 0, 'code' => 'not_connected', 'data' => array() );
+			return array(
+				'kind'   => 'refused',
+				'status' => 0,
+				'code'   => 'not_connected',
+				'data'   => array(),
+			);
 		}
 		if ( preg_match( '/^cloud_http_(\d{3})$/', $code, $m ) ) {
 			$status = (int) $m[1];
 			$error  = (string) $res->get_error_message();
 			if ( 410 === $status && 'request_voided' === $error ) {
-				return array( 'kind' => 'voided', 'status' => 410, 'code' => $error, 'data' => array() );
+				return array(
+					'kind'   => 'voided',
+					'status' => 410,
+					'code'   => $error,
+					'data'   => array(),
+				);
 			}
 			if ( in_array( $status, self::REFUSALS, true ) && 'cloud_error' !== $error ) {
-				return array( 'kind' => 'refused', 'status' => $status, 'code' => $error, 'data' => array() );
+				return array(
+					'kind'   => 'refused',
+					'status' => $status,
+					'code'   => $error,
+					'data'   => array(),
+				);
 			}
-			return array( 'kind' => 'uncertain', 'status' => $status, 'code' => $error, 'data' => array() );
+			return array(
+				'kind'   => 'uncertain',
+				'status' => $status,
+				'code'   => $error,
+				'data'   => array(),
+			);
 		}
-		return array( 'kind' => 'uncertain', 'status' => 0, 'code' => 'cloud_unreachable', 'data' => array() );
+		return array(
+			'kind'   => 'uncertain',
+			'status' => 0,
+			'code'   => 'cloud_unreachable',
+			'data'   => array(),
+		);
 	}
 
 	/** Cached 60 s; the screen asks for a fresh copy after it mounts. */

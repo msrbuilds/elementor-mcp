@@ -89,7 +89,12 @@ final class EMCP_Tools_OAuth_Events {
 	/** Both lists, newest first. */
 	public static function recent(): array {
 		$events = array_merge( self::read( self::OPTION ), self::read( self::OPTION_UNTRUSTED ) );
-		usort( $events, static function ( $a, $b ) { return (int) ( $b['time'] ?? 0 ) <=> (int) ( $a['time'] ?? 0 ); } );
+		usort(
+			$events,
+			static function ( $a, $b ) {
+				return (int) ( $b['time'] ?? 0 ) <=> (int) ( $a['time'] ?? 0 );
+			}
+		);
 		return $events;
 	}
 

@@ -57,7 +57,7 @@ class EMCP_Tools_Change_WPDB_Transaction {
 					$wpdb->prefix . 'emcp_change_blobs'
 				)
 			);
-			$ok = 2 === count( (array) $engines );
+			$ok      = 2 === count( (array) $engines );
 			foreach ( (array) $engines as $engine ) {
 				$ok = $ok && 'innodb' === strtolower( (string) $engine );
 			}

@@ -106,7 +106,12 @@ class EMCP_Tools_Cloud_Sync {
 		}
 		$map     = self::kind_post_types();
 		$kinds   = empty( $kinds ) ? array_keys( $map ) : array_values( array_intersect( $kinds, array_keys( $map ) ) );
-		$results = array( 'pushed' => 0, 'skipped' => 0, 'failed' => 0, 'items' => array() );
+		$results = array(
+			'pushed'  => 0,
+			'skipped' => 0,
+			'failed'  => 0,
+			'items'   => array(),
+		);
 
 		foreach ( $kinds as $kind ) {
 			// Skip a kind whose store isn't available (e.g. block on a free build).
@@ -124,17 +129,31 @@ class EMCP_Tools_Cloud_Sync {
 			);
 			foreach ( (array) $ids as $id ) {
 				if ( ! $force && self::is_up_to_date( $kind, (int) $id ) ) {
-					$results['skipped']++;
-					$results['items'][] = array( 'kind' => $kind, 'id' => (int) $id, 'ok' => true, 'skipped' => true );
+					++$results['skipped'];
+					$results['items'][] = array(
+						'kind'    => $kind,
+						'id'      => (int) $id,
+						'ok'      => true,
+						'skipped' => true,
+					);
 					continue;
 				}
 				$res = self::backup( $kind, (int) $id );
 				if ( is_wp_error( $res ) ) {
-					$results['failed']++;
-					$results['items'][] = array( 'kind' => $kind, 'id' => (int) $id, 'ok' => false, 'error' => $res->get_error_message() );
+					++$results['failed'];
+					$results['items'][] = array(
+						'kind'  => $kind,
+						'id'    => (int) $id,
+						'ok'    => false,
+						'error' => $res->get_error_message(),
+					);
 				} else {
-					$results['pushed']++;
-					$results['items'][] = array( 'kind' => $kind, 'id' => (int) $id, 'ok' => true );
+					++$results['pushed'];
+					$results['items'][] = array(
+						'kind' => $kind,
+						'id'   => (int) $id,
+						'ok'   => true,
+					);
 				}
 			}
 		}
@@ -213,7 +232,11 @@ class EMCP_Tools_Cloud_Sync {
 		$site_uuid = ( 'account' === $scope ) ? '' : EMCP_Tools_Cloud::site_uuid();
 		return EMCP_Tools_Cloud_Client::put(
 			'/api/cloud/v1/config/' . rawurlencode( $type ),
-			array( 'scope' => $scope, 'site_uuid' => $site_uuid, 'data' => (string) wp_json_encode( $data ) )
+			array(
+				'scope'     => $scope,
+				'site_uuid' => $site_uuid,
+				'data'      => (string) wp_json_encode( $data ),
+			)
 		);
 	}
 
@@ -300,7 +323,12 @@ class EMCP_Tools_Cloud_Sync {
 		}
 		return EMCP_Tools_Cloud_Client::put(
 			'/api/cloud/v1/marketplace',
-			array( 'artifact_uuid' => $artifact_uuid, 'title' => $title, 'summary' => $summary, 'category' => $category )
+			array(
+				'artifact_uuid' => $artifact_uuid,
+				'title'         => $title,
+				'summary'       => $summary,
+				'category'      => $category,
+			)
 		);
 	}
 
@@ -392,7 +420,10 @@ class EMCP_Tools_Cloud_Sync {
 		return EMCP_Tools_Cloud_Client::request(
 			'POST',
 			'/api/cloud/v1/marketplace/update',
-			array( 'artifact_uuid' => (string) $art->uuid( $id ), 'changelog' => $changelog )
+			array(
+				'artifact_uuid' => (string) $art->uuid( $id ),
+				'changelog'     => $changelog,
+			)
 		);
 	}
 

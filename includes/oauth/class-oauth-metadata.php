@@ -395,9 +395,16 @@ class EMCP_Tools_OAuth_Metadata {
 		$issuer = (string) wp_parse_url( self::issuer(), PHP_URL_PATH );
 		$issuer = '/' . ltrim( untrailingslashit( $issuer ), '/' );
 		$paths  = array( $issuer, self::normalize_request_path( $issuer ) );
-		return array_values( array_unique( array_filter( $paths, static function ( $p ) {
-			return '' !== $p && '/' !== $p;
-		} ) ) );
+		return array_values(
+			array_unique(
+				array_filter(
+					$paths,
+					static function ( $p ) {
+						return '' !== $p && '/' !== $p;
+					}
+				)
+			)
+		);
 	}
 
 	/**
@@ -429,9 +436,16 @@ class EMCP_Tools_OAuth_Metadata {
 		$resource = (string) wp_parse_url( self::resource(), PHP_URL_PATH );
 		$resource = '/' . ltrim( untrailingslashit( $resource ), '/' );
 		$paths    = array( $resource, self::normalize_request_path( $resource ) );
-		return array_values( array_unique( array_filter( $paths, static function ( $p ) {
-			return '' !== $p && '/' !== $p;
-		} ) ) );
+		return array_values(
+			array_unique(
+				array_filter(
+					$paths,
+					static function ( $p ) {
+						return '' !== $p && '/' !== $p;
+					}
+				)
+			)
+		);
 	}
 
 	/**
