@@ -307,9 +307,10 @@ class EMCP_Tools_Themer_CPT {
 					. '</div>'
 				. '</div>'
 			. '</div>',
-			$purple,
+			esc_attr( $purple ),
 			esc_html__( 'You\'re on EMCP Themer Free', 'emcp-tools' ),
 			esc_html__( 'Free includes 1 template per type with site-wide / post-type / archive conditions. Upgrade to Pro for unlimited templates per type, granular display conditions (specific pages, terms, authors, dates), Exclude rules, and priority ordering.', 'emcp-tools' ),
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every chip is escaped where it is built.
 			$chips, // Already escaped above.
 			esc_url( function_exists( 'emcp_tools_upgrade_url' ) ? emcp_tools_upgrade_url() : 'https://emcptools.com/pricing' ),
 			esc_html__( 'Upgrade to Pro', 'emcp-tools' ),

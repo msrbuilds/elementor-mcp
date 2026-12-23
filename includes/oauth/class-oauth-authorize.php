@@ -234,6 +234,7 @@ class EMCP_Tools_OAuth_Authorize {
 			)
 		);
 
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Client redirect URI, checked against its registered list above; it is off-site by design.
 		wp_redirect( self::build_redirect( $redirect_uri, array( 'code' => $code, 'state' => $state ) ) );
 		exit;
 	}
@@ -427,6 +428,7 @@ class EMCP_Tools_OAuth_Authorize {
 	 * @param string $state        Opaque state to echo back.
 	 */
 	private static function redirect_error( string $redirect_uri, string $error, string $state ): void {
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Client redirect URI, checked against its registered list above; it is off-site by design.
 		wp_redirect( self::build_redirect( $redirect_uri, array( 'error' => $error, 'state' => $state ) ) );
 		exit;
 	}

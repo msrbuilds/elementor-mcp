@@ -28,15 +28,16 @@ final class EMCP_Tools_Management_Access_Admin {
 		check_admin_referer( self::ACTION );
 		$mode = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
 		$version = isset( $_POST['version'] ) && is_string( $_POST['version'] ) ? filter_var( wp_unslash( $_POST['version'] ), FILTER_VALIDATE_INT ) : false;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed strictly by parse_users(): anything but positive integers is rejected.
 		$text = isset( $_POST['users'] ) && is_string( $_POST['users'] ) ? trim( wp_unslash( $_POST['users'] ) ) : '';
 		$users = 'all_admins' === $mode ? array() : EMCP_Tools_Management_Policy::parse_users( $text );
-		if ( false === $version || $version < 0 || '1' !== ( $_POST['confirm'] ?? '' ) || is_wp_error( $users ) ) {
+		if ( false === $version || $version < 0 || '1' !== sanitize_key( wp_unslash( $_POST['confirm'] ?? '' ) ) || is_wp_error( $users ) ) {
 			wp_die( esc_html__( 'Confirm the policy and supply valid administrator IDs. Reload before trying again.', 'emcp-tools' ), '', array( 'response' => 400 ) );
 		}
 		$result = EMCP_Tools_Management_Policy::save( $mode, $users, $version, (int) get_current_user_id() );
 		if ( is_wp_error( $result ) ) {
 			$data = $result->get_error_data();
-			wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => $data['status'] ?? 503 ) );
+			wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => (int) ( $data['status'] ?? 503 ) ) );
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=emcp-tools-management&saved=1' ) );
 		exit;

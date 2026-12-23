@@ -37,7 +37,7 @@ final class EMCP_Tools_Cptui_Api {
 	}
 	/** Native helpers inspect POST as well as their argument. Restore all transport state. */
 	public static function save( string $kind, array $row, bool $new ) {
-		$old = $_POST;
+		$old = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- snapshot only, restored after the native save; callers check permissions.
 		// These native form fields are unslashed before storage. Other configuration fields are not.
 		foreach ( array( 'label', 'singular_label', 'description', 'labels' ) as $key ) {
 			if ( isset( $row[ $key ] ) ) { $row[ $key ] = wp_slash( $row[ $key ] ); }

@@ -8,6 +8,8 @@ function update_option( $key, $value, $autoload = null ) { $GLOBALS['options'][ 
 function delete_option( $key ) { unset( $GLOBALS['options'][ $key ] ); }
 function home_url() { return $GLOBALS['base']; }
 function wp_json_encode( $value ) { return json_encode( $value ); }
+function wp_unslash( $value ) { return $value; }
+function sanitize_key( $key ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ); }
 function wp_generate_uuid4() { return bin2hex( random_bytes( 16 ) ); }
 function wp_cache_delete( $key, $group = '' ) { $GLOBALS['forgotten'][] = $key; return true; }
 function delete_transient( $key ) { unset( $GLOBALS['options'][ $key ] ); }

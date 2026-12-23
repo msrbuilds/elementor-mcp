@@ -47,7 +47,7 @@ class EMCP_Tools_DB_Rows {
 	 */
 	public function primary_key( string $table ): array {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- validated table name.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifiers are validated and quoted; values are prepared.
 		$keys = (array) $wpdb->get_results( 'SHOW KEYS FROM ' . self::quote( $table ) . " WHERE Key_name = 'PRIMARY'", ARRAY_A );
 		usort(
 			$keys,
@@ -68,7 +68,7 @@ class EMCP_Tools_DB_Rows {
 	 */
 	public function generated_columns( string $table ): array {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- validated table name.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifiers are validated and quoted; values are prepared.
 		$columns = (array) $wpdb->get_results( 'SHOW COLUMNS FROM ' . self::quote( $table ), ARRAY_A );
 		$out     = array();
 		foreach ( $columns as $column ) {
@@ -117,6 +117,7 @@ class EMCP_Tools_DB_Rows {
 		// A failed read (a lock wait timeout, a deadlock) must never look like "no rows":
 		// the caller's transaction catches this and changes nothing.
 		if ( '' !== (string) $wpdb->last_error ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 			throw new RuntimeException( (string) $wpdb->last_error );
 		}
 		return is_array( $rows ) ? $rows : array();

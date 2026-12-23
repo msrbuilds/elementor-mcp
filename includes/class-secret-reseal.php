@@ -71,8 +71,10 @@ final class EMCP_Tools_Secret_Reseal {
 		if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 			return true;
 		}
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		foreach ( (array) $wpdb->get_results( "SELECT id, secret_enc FROM `{$table}`" ) as $row ) {
 			$new = EMCP_Tools_Secret::reseal( (string) $row->secret_enc );
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 			if ( null !== $new && 1 !== $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET secret_enc = %s WHERE id = %d AND secret_enc = %s", $new, $row->id, $row->secret_enc ) ) ) {
 				return false;
 			}

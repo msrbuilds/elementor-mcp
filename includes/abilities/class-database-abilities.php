@@ -94,6 +94,7 @@ class EMCP_Tools_Database_Abilities {
 			return $table;
 		}
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifier is validated, or the statement passed the read-only SQL policy.
 		$cols = $wpdb->get_results( 'DESCRIBE `' . str_replace( '`', '', $table ) . '`', ARRAY_A );
 		return array( 'table' => $table, 'columns' => is_array( $cols ) ? $cols : array() );
 	}
@@ -144,7 +145,7 @@ class EMCP_Tools_Database_Abilities {
 		// Server-side statement timeout, restored in the finally block below.
 		$restore_timeout = EMCP_Tools_Database_Guard::apply_statement_timeout( $wpdb );
 		try {
-			$rows = $wpdb->get_results( $filtered, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
+			$rows = $wpdb->get_results( $filtered, ARRAY_A ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated read-only; admin-authored.
 		} finally {
 			if ( is_callable( $restore_timeout ) ) {
 				$restore_timeout();
