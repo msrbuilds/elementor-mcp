@@ -14,6 +14,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Hides EMCP's settings, licence data and salts from the query tool.
+ */
 final class EMCP_Tools_Own_Options_Filter {
 
 	/** Words that can follow a table name and are not its alias. */

@@ -1,6 +1,9 @@
 <?php
 /** Bounded native Pods access for ordinary post/meta storage. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads Pods definitions and values for posts stored in core tables.
+ */
 final class EMCP_Tools_Pods_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '3.3.9.2';

@@ -1,6 +1,9 @@
 <?php
 /** Native page-cache inspection and bounded invalidation. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Inspects the LiteSpeed page cache and purges it within set limits.
+ */
 final class EMCP_Tools_Litespeed_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '7.9.2';

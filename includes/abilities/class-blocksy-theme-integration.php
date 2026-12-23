@@ -2,6 +2,9 @@
 /** Blocksy theme settings, separate from Companion content. @package EMCP_Tools */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Reads and writes Blocksy theme settings.
+ */
 class EMCP_Tools_Blocksy_Theme_Integration extends EMCP_Tools_Theme_Integration {
     /** Native layout sliders verified against Blocksy 2.1.57. */
     const SETTINGS = array(

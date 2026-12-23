@@ -20,6 +20,9 @@ interface EMCP_Tools_Static_Site_Db {
 	public function rows( string $sql, array $args = array() ): array;
 }
 
+/**
+ * Database access used by the Static Site store.
+ */
 final class EMCP_Tools_Static_Site_Wpdb implements EMCP_Tools_Static_Site_Db {
 
 	public function prefix(): string {

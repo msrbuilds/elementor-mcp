@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Extracts candidate URLs from HTML and CSS.
+ */
 final class EMCP_Tools_Static_Site_Extractor {
 
 	const ASSET_EXT = 'js|css|woff2?|ttf|eot|otf|png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mp3|pdf';

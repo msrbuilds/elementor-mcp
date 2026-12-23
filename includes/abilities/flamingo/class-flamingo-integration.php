@@ -2,6 +2,9 @@
 /** Pro-only Flamingo tools. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the Flamingo read and write tools.
+ */
 final class EMCP_Tools_Flamingo_Integration {
 
 	public static function operations(): array {

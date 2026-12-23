@@ -19,6 +19,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Short log of OAuth registration events for the Connection screen.
+ */
 final class EMCP_Tools_OAuth_Events {
 
 	const OPTION           = 'emcp_tools_oauth_events';

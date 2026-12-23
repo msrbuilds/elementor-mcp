@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Compact tool mode meta-tools that list, describe and call the other tools.
+ */
 class EMCP_Tools_Dispatcher_Abilities {
 
 	const NAMES = array(

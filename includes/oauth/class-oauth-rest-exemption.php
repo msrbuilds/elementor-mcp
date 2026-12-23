@@ -23,6 +23,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Keeps EMCP's public OAuth routes reachable when the REST API is restricted.
+ */
 final class EMCP_Tools_OAuth_Rest_Exemption {
 
 	/** Routes under EMCP_Tools_OAuth_Server::REST_NAMESPACE that a signed-out client must reach. */

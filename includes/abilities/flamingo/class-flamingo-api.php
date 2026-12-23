@@ -1,6 +1,9 @@
 <?php
 /** Native Flamingo reads with per-object authorization and minimized metadata. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads Flamingo messages with per-object permission checks.
+ */
 final class EMCP_Tools_Flamingo_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '2.6.4';

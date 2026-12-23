@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Runs a static site generation step by step.
+ */
 final class EMCP_Tools_Static_Site_Runner {
 
 	const LEASE      = 'static-site-build';

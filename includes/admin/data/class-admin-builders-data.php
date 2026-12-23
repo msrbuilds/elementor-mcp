@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data and block pack switches for the Page Builders screen.
+ */
 final class EMCP_Tools_Admin_Builders_Data {
 
 	/** The screen payload. */

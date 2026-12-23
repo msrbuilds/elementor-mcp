@@ -2,6 +2,9 @@
 /** Human-only local management policy form. @package EMCP_Tools */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Admin form for the local management access policy.
+ */
 final class EMCP_Tools_Management_Access_Admin {
 	const ACTION = 'emcp_tools_management_policy_save';
 

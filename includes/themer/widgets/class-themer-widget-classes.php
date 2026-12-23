@@ -360,37 +360,70 @@ abstract class EMCP_Tools_Themer_Widget_Base extends \Elementor\Widget_Base {
 class EMCP_Tools_Themer_Widget_Post_Title extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'post-title'; }
 }
+/**
+ * Elementor widget for the archive title.
+ */
 class EMCP_Tools_Themer_Widget_Archive_Title extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'archive-title'; }
 }
+/**
+ * Elementor widget for breadcrumbs.
+ */
 class EMCP_Tools_Themer_Widget_Breadcrumbs extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'breadcrumbs'; }
 }
+/**
+ * Elementor widget for post meta.
+ */
 class EMCP_Tools_Themer_Widget_Post_Meta extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'post-meta'; }
 }
+/**
+ * Elementor widget for the site logo.
+ */
 class EMCP_Tools_Themer_Widget_Site_Logo extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'site-logo'; }
 }
+/**
+ * Elementor widget for the site title.
+ */
 class EMCP_Tools_Themer_Widget_Site_Title extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'site-title'; }
 }
+/**
+ * Elementor widget for a navigation menu.
+ */
 class EMCP_Tools_Themer_Widget_Nav_Menu extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'nav-menu'; }
 }
+/**
+ * Elementor widget for the description.
+ */
 class EMCP_Tools_Themer_Widget_Description extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'description'; }
 }
+/**
+ * Elementor widget for the post content.
+ */
 class EMCP_Tools_Themer_Widget_Post_Content extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'post-content'; }
 }
+/**
+ * Elementor widget for the archive loop.
+ */
 class EMCP_Tools_Themer_Widget_Archive_Loop extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'archive-loop'; }
 }
 
+/**
+ * Elementor widget for the featured image.
+ */
 class EMCP_Tools_Themer_Widget_Featured_Image extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'featured-image'; }
 }
+/**
+ * Elementor widget for the post excerpt.
+ */
 class EMCP_Tools_Themer_Widget_Post_Excerpt extends EMCP_Tools_Themer_Widget_Base {
 	protected function emcp_key(): string { return 'post-excerpt'; }
 }

@@ -1,6 +1,9 @@
 <?php
 /** Atomic managed-option deployment. Uses a dedicated connection; never nests a caller transaction. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+/**
+ * Applies and rolls back managed settings atomically.
+ */
 class EMCP_Tools_Config_Deployment {
  const BOOLS = array('emcp_tools_dispatcher_mode','emcp_tools_strict_schemas','emcp_tools_content_mirror_enabled','emcp_tools_site_context_enabled','emcp_tools_module_themer_force_render','emcp_tools_memory_require_approval','emcp_tools_memory_auto_summarize');
  const LISTS = array('emcp_tools_disabled_tools','emcp_tools_active_modules');

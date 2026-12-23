@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Module that enables Static Site generation.
+ */
 class EMCP_Tools_Static_Site_Module extends EMCP_Tools_Module {
 
 	const ID              = 'static-site';

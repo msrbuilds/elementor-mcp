@@ -8,6 +8,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Stores the management access policy with versioned, atomic updates.
+ */
 final class EMCP_Tools_Management_Policy {
 
 	const OPTION = 'emcp_tools_management_policy';

@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Non-waiting named locks for the Static Site runner.
+ */
 final class EMCP_Tools_Static_Site_Locks {
 
 	const TTL = 120;

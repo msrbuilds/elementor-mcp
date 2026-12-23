@@ -7,6 +7,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Gate that limits EMCP admin screens and actions to allowed administrators.
+ */
 final class EMCP_Tools_Management_Access {
 
 	const CAPABILITY = 'manage_emcp_tools';

@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Remembers why a client receives fewer tools than EMCP offers.
+ */
 final class EMCP_Tools_MCP_Registration_Monitor {
 
 	const OPTION = 'emcp_tools_registration_failures';

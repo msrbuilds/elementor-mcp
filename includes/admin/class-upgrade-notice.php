@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-sale-banner.php';
 
+/**
+ * Dismissible "Upgrade to Pro" notice for other wp-admin screens.
+ */
 class EMCP_Tools_Upgrade_Notice {
 
 	/**

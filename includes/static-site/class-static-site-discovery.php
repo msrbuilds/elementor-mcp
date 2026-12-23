@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Pages through the URLs of a full-site generation.
+ */
 final class EMCP_Tools_Static_Site_Discovery {
 
 	const PAGE    = 200;

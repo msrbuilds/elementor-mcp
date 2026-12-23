@@ -1,6 +1,9 @@
 <?php
 /** Native Pods writes, insert attribution and bounded field recovery. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Writes through the native Pods API and recovers fields after a failed write.
+ */
 final class EMCP_Tools_Pods_Writer {
 	const HISTORY = 'pods-native';
 	const LOCK = 'pods_native';

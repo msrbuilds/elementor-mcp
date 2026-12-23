@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * OAuth client that connects the site to EMCP Cloud.
+ */
 class EMCP_Tools_Cloud_Connect {
 	const ACTION_CONNECT    = 'emcp_tools_cloud_connect';
 	const ACTION_CALLBACK   = 'emcp_tools_cloud_callback';

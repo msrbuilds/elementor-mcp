@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST routes for the Changelog screen.
+ */
 final class EMCP_Tools_Admin_REST_Changelog extends EMCP_Tools_Admin_REST_Controller {
 
 	/**

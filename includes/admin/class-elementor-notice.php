@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Dismissible admin notice suggesting Elementor for the page-building tools.
+ */
 class EMCP_Tools_Elementor_Notice {
 
 	/**

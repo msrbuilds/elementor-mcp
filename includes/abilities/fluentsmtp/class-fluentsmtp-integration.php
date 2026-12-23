@@ -2,6 +2,9 @@
 /** Pro-only FluentSMTP tools. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the FluentSMTP read and write tools.
+ */
 final class EMCP_Tools_Fluentsmtp_Integration {
 
 	public static function operations(): array {

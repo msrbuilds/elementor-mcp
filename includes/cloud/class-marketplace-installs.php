@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Local record of Marketplace installs on this site.
+ */
 final class EMCP_Tools_Marketplace_Installs {
 
 	const OPTION = 'emcp_tools_marketplace_installs';

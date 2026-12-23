@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Validation and plan hashing for agent-parsed document imports.
+ */
 class EMCP_Tools_Structured_Import {
 	const MAX_ITEMS = 100;
 

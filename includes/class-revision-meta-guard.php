@@ -14,6 +14,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Keeps revision meta out of memory while EMCP saves Elementor data.
+ */
 final class EMCP_Tools_Revision_Meta_Guard {
 
 	/** @var int[] Posts being saved, innermost last. */

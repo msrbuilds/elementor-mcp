@@ -2,6 +2,9 @@
 /** Native Redirection adapter. No raw SQL or endpoint passthrough is exposed. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Reads Redirection groups and items through the plugin's own models.
+ */
 final class EMCP_Tools_Redirection_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '5.10.1';
