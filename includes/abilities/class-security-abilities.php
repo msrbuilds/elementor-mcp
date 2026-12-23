@@ -60,12 +60,24 @@ class EMCP_Tools_Security_Abilities {
 					'properties' => array(
 						'checks'      => array(
 							'type'        => 'array',
-							'items'       => array( 'type' => 'string', 'enum' => array( 'malware', 'integrity', 'hardening', 'software', 'compromise' ) ),
+							'items'       => array(
+								'type' => 'string',
+								'enum' => array( 'malware', 'integrity', 'hardening', 'software', 'compromise' ),
+							),
 							'description' => __( 'Subset of audits to run. Omit to run all five.', 'emcp-tools' ),
 						),
-						'deep'        => array( 'type' => 'boolean', 'description' => __( 'When true, the malware scan covers ALL plugins/themes and the wider tree (slower). Default false: uploads + active plugins/themes only.', 'emcp-tools' ) ),
-						'max_files'   => array( 'type' => 'integer', 'description' => __( 'Override the malware file-count cap (default 2000, ceiling 20000).', 'emcp-tools' ) ),
-						'max_seconds' => array( 'type' => 'integer', 'description' => __( 'Time budget in seconds for the malware scan and, separately, for the compromise audit (default 20, ceiling 120). A compromise audit that runs out of time says which checks were only partly covered.', 'emcp-tools' ) ),
+						'deep'        => array(
+							'type'        => 'boolean',
+							'description' => __( 'When true, the malware scan covers ALL plugins/themes and the wider tree (slower). Default false: uploads + active plugins/themes only.', 'emcp-tools' ),
+						),
+						'max_files'   => array(
+							'type'        => 'integer',
+							'description' => __( 'Override the malware file-count cap (default 2000, ceiling 20000).', 'emcp-tools' ),
+						),
+						'max_seconds' => array(
+							'type'        => 'integer',
+							'description' => __( 'Time budget in seconds for the malware scan and, separately, for the compromise audit (default 20, ceiling 120). A compromise audit that runs out of time says which checks were only partly covered.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -74,11 +86,18 @@ class EMCP_Tools_Security_Abilities {
 						'summary'             => array( 'type' => 'object' ),
 						'sections'            => array( 'type' => 'object' ),
 						'scan_meta'           => array( 'type' => 'object' ),
-						'top_recommendations' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'top_recommendations' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -116,22 +135,29 @@ class EMCP_Tools_Security_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'toggles' => array(
-							'type'                 => 'object',
-							'description'          => __( 'Map of toggle name to true (on) or false (off).', 'emcp-tools' ),
-							'properties'           => array(
+							'type'        => 'object',
+							'description' => __( 'Map of toggle name to true (on) or false (off).', 'emcp-tools' ),
+							'properties'  => array(
 								'disable_xmlrpc'         => $toggle,
 								'hide_wp_version'        => $toggle,
 								'block_user_enumeration' => $toggle,
 								'hide_php_errors'        => $toggle,
 							),
 						),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to change the toggles.', 'emcp-tools' ) ),
+						'confirm' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to change the toggles.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'toggles' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -175,8 +201,8 @@ class EMCP_Tools_Security_Abilities {
 		$result['changed'] = true;
 
 		if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
-			$on  = array_keys( $next );
-			$id  = EMCP_Tools_Change_Recorder::record_options(
+			$on                  = array_keys( $next );
+			$id                  = EMCP_Tools_Change_Recorder::record_options(
 				array( $option => '__EMCP_ABSENT__' === $prior ? '__ABSENT__' : $prior ),
 				empty( $on ) ? 'Turned all hardening toggles off' : 'Hardening toggles on: ' . implode( ', ', $on ),
 				'Site hardening',
@@ -203,18 +229,31 @@ class EMCP_Tools_Security_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_hardening_status' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array() ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(),
+				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
 						'toggles' => array( 'type' => 'object' ),
 						'live'    => array( 'type' => 'object' ),
-						'errors'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-						'notes'   => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'errors'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'notes'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)

@@ -153,9 +153,12 @@ class EMCP_Tools_Composite_Abilities {
 									),
 									'widget_type' => array( 'type' => 'string' ),
 									'settings'    => array( 'type' => 'object' ),
-									'children'    => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+									'children'    => array(
+										'type'  => 'array',
+										'items' => array( 'type' => 'object' ),
+									),
 								),
-								'required' => array( 'type' ),
+								'required'   => array( 'type' ),
 							),
 						),
 					),
@@ -234,7 +237,7 @@ class EMCP_Tools_Composite_Abilities {
 		}
 
 		// 1. Build the Elementor element tree from the declarative structure
-		//    (in memory — no DB write yet, so dry_run can validate first).
+		// (in memory — no DB write yet, so dry_run can validate first).
 		$this->elements_created = 0;
 		$this->warnings         = array();
 		$elements               = $this->build_elements( $structure );
@@ -433,7 +436,7 @@ class EMCP_Tools_Composite_Abilities {
 					$container['isInner'] = true;
 				}
 
-				$this->elements_created++;
+				++$this->elements_created;
 				$elements[] = $container;
 
 			} elseif ( 'widget' === $type ) {
@@ -446,11 +449,18 @@ class EMCP_Tools_Composite_Abilities {
 					if ( ! $this->widget_type_exists( (string) $widget_type ) ) {
 						$this->warnings[] = sprintf( 'Unknown widget type "%s" — it may render nothing. Check list-widgets for valid types.', (string) $widget_type );
 					}
-					$guard          = EMCP_Tools_Element_Factory::guard_settings( (array) $settings, null, array( 'elType' => 'widget', 'widgetType' => (string) $widget_type ) );
+					$guard          = EMCP_Tools_Element_Factory::guard_settings(
+						(array) $settings,
+						null,
+						array(
+							'elType'     => 'widget',
+							'widgetType' => (string) $widget_type,
+						)
+					);
 					$settings       = $guard['settings'];
 					$widget         = $this->build_widget( $widget_type, $settings );
 					$this->warnings = array_merge( $this->warnings, $guard['warnings'] );
-					$this->elements_created++;
+					++$this->elements_created;
 
 					// Widgets placed directly inside a row container must be
 					// wrapped in a column container. Elementor's flexbox model
@@ -458,17 +468,17 @@ class EMCP_Tools_Composite_Abilities {
 					// no flex-basis and will not form a proper grid column; it
 					// just stretches to fill the row instead.
 					if ( $is_in_row && $child_count > 1 ) {
-						$col_settings = array(
-							'content_width' => 'full',
+						$col_settings   = array(
+							'content_width'  => 'full',
 							'flex_direction' => 'column',
-							'width'         => array(
+							'width'          => array(
 								'size' => $equal_width,
 								'unit' => '%',
 							),
 						);
 						$col            = $this->factory->create_container( $col_settings, array( $widget ) );
 						$col['isInner'] = true;
-						$this->elements_created++;
+						++$this->elements_created;
 						$elements[] = $col;
 					} else {
 						$elements[] = $widget;
@@ -553,5 +563,4 @@ class EMCP_Tools_Composite_Abilities {
 
 		return $this->factory->create_widget( $widget_type, $settings );
 	}
-
 }

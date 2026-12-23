@@ -34,15 +34,66 @@ class EMCP_Tools_GeneratePress_Integration extends EMCP_Tools_Theme_Integration 
 	 * @var array<string,array>
 	 */
 	const ALLOWLIST = array(
-		'global_colors'         => array( 'type' => 'array',  'label' => 'Global color palette', 'group' => 'palette', 'shape' => 'Array of { name, slug, color }: the palette other colors reference as var(--slug), e.g. var(--accent). Slugs use a-z, 0-9 and hyphens.' ),
-		'background_color'      => array( 'type' => 'color',  'label' => 'Body background',       'group' => 'colors', 'shape' => 'Hex (#fff or #ffffff), rgb(), rgba() or a palette var, e.g. "var(--base-2)". "" resets it.' ),
-		'text_color'           => array( 'type' => 'color',  'label' => 'Body text color',       'group' => 'colors', 'shape' => 'Hex, rgb(), rgba() or a palette var, e.g. "var(--contrast)".' ),
-		'link_color'           => array( 'type' => 'color',  'label' => 'Link color',            'group' => 'colors', 'shape' => 'Hex, rgb(), rgba() or a palette var, e.g. "var(--accent)".' ),
-		'link_color_hover'     => array( 'type' => 'color',  'label' => 'Link hover color',      'group' => 'colors', 'shape' => 'Hex, rgb(), rgba() or a palette var.' ),
-		'container_width'      => array( 'type' => 'number', 'label' => 'Container width (px)',  'group' => 'layout', 'shape' => 'Integer px, e.g. 1200.', 'min' => 200, 'max' => 5000 ),
-		'content_layout_setting' => array( 'type' => 'select', 'label' => 'Content layout',      'group' => 'layout', 'shape' => '"separate-containers" | "one-container".', 'choices' => array( 'separate-containers', 'one-container' ) ),
-		'container_alignment'  => array( 'type' => 'select', 'label' => 'Container alignment',   'group' => 'layout', 'shape' => '"boxes" | "text".', 'choices' => array( 'boxes', 'text' ) ),
-		'body_font_size'       => array( 'type' => 'number', 'label' => 'Body font size (px)',   'group' => 'typography', 'shape' => 'Integer px; null when the theme default applies. With dynamic typography (the GeneratePress 3.x default) it is the body rule of the typography list.', 'min' => 6, 'max' => 200 ),
+		'global_colors'          => array(
+			'type'  => 'array',
+			'label' => 'Global color palette',
+			'group' => 'palette',
+			'shape' => 'Array of { name, slug, color }: the palette other colors reference as var(--slug), e.g. var(--accent). Slugs use a-z, 0-9 and hyphens.',
+		),
+		'background_color'       => array(
+			'type'  => 'color',
+			'label' => 'Body background',
+			'group' => 'colors',
+			'shape' => 'Hex (#fff or #ffffff), rgb(), rgba() or a palette var, e.g. "var(--base-2)". "" resets it.',
+		),
+		'text_color'             => array(
+			'type'  => 'color',
+			'label' => 'Body text color',
+			'group' => 'colors',
+			'shape' => 'Hex, rgb(), rgba() or a palette var, e.g. "var(--contrast)".',
+		),
+		'link_color'             => array(
+			'type'  => 'color',
+			'label' => 'Link color',
+			'group' => 'colors',
+			'shape' => 'Hex, rgb(), rgba() or a palette var, e.g. "var(--accent)".',
+		),
+		'link_color_hover'       => array(
+			'type'  => 'color',
+			'label' => 'Link hover color',
+			'group' => 'colors',
+			'shape' => 'Hex, rgb(), rgba() or a palette var.',
+		),
+		'container_width'        => array(
+			'type'  => 'number',
+			'label' => 'Container width (px)',
+			'group' => 'layout',
+			'shape' => 'Integer px, e.g. 1200.',
+			'min'   => 200,
+			'max'   => 5000,
+		),
+		'content_layout_setting' => array(
+			'type'    => 'select',
+			'label'   => 'Content layout',
+			'group'   => 'layout',
+			'shape'   => '"separate-containers" | "one-container".',
+			'choices' => array( 'separate-containers', 'one-container' ),
+		),
+		'container_alignment'    => array(
+			'type'    => 'select',
+			'label'   => 'Container alignment',
+			'group'   => 'layout',
+			'shape'   => '"boxes" | "text".',
+			'choices' => array( 'boxes', 'text' ),
+		),
+		'body_font_size'         => array(
+			'type'  => 'number',
+			'label' => 'Body font size (px)',
+			'group' => 'typography',
+			'shape' => 'Integer px; null when the theme default applies. With dynamic typography (the GeneratePress 3.x default) it is the body rule of the typography list.',
+			'min'   => 6,
+			'max'   => 200,
+		),
 	);
 
 	public function id(): string {

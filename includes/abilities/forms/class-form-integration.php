@@ -102,7 +102,11 @@ abstract class EMCP_Tools_Form_Integration {
 				'permission_callback' => array( $this, 'can_read' ),
 				'input_schema'        => $this->dispatch_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -117,7 +121,11 @@ abstract class EMCP_Tools_Form_Integration {
 				'permission_callback' => array( $this, 'can_write' ),
 				'input_schema'        => $this->dispatch_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)

@@ -338,20 +338,43 @@ class EMCP_Tools_Media_Library_Abilities {
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'id' => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Attachment ID.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'id' => array( 'type' => 'integer' ), 'title' => array( 'type' => 'string' ),
-					'slug' => array( 'type' => 'string' ), 'url' => array( 'type' => 'string' ),
-					'mime_type' => array( 'type' => 'string' ), 'filesize' => array( 'type' => 'integer' ),
-					'alt' => array( 'type' => 'string' ), 'caption' => array( 'type' => 'string' ),
-					'description' => array( 'type' => 'string' ), 'date' => array( 'type' => 'string' ),
-					'author' => array( 'type' => 'object' ), 'post_parent' => array( 'type' => 'integer' ),
-					'width' => array( 'type' => 'integer' ), 'height' => array( 'type' => 'integer' ),
-					'sizes' => array( 'type' => 'object' ), 'metadata' => array( 'type' => 'object' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'          => array( 'type' => 'integer' ),
+						'title'       => array( 'type' => 'string' ),
+						'slug'        => array( 'type' => 'string' ),
+						'url'         => array( 'type' => 'string' ),
+						'mime_type'   => array( 'type' => 'string' ),
+						'filesize'    => array( 'type' => 'integer' ),
+						'alt'         => array( 'type' => 'string' ),
+						'caption'     => array( 'type' => 'string' ),
+						'description' => array( 'type' => 'string' ),
+						'date'        => array( 'type' => 'string' ),
+						'author'      => array( 'type' => 'object' ),
+						'post_parent' => array( 'type' => 'integer' ),
+						'width'       => array( 'type' => 'integer' ),
+						'height'      => array( 'type' => 'integer' ),
+						'sizes'       => array( 'type' => 'object' ),
+						'metadata'    => array( 'type' => 'object' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -365,7 +388,7 @@ class EMCP_Tools_Media_Library_Abilities {
 		if ( is_wp_error( $post ) ) {
 			return $post;
 		}
-		$id   = (int) $post->ID;
+		$id = (int) $post->ID;
 		// An attachment of a private or draft post is only for those who may read it.
 		if ( class_exists( 'EMCP_Tools_Post_Read_Access' ) && false === EMCP_Tools_Post_Read_Access::can_read( $id ) ) {
 			return new \WP_Error( 'cannot_read_post', __( 'You are not allowed to read this attachment.', 'emcp-tools' ), array( 'status' => 403 ) );
@@ -378,7 +401,11 @@ class EMCP_Tools_Media_Library_Abilities {
 			foreach ( array_keys( $meta['sizes'] ) as $size ) {
 				$src = wp_get_attachment_image_src( $id, $size );
 				if ( is_array( $src ) ) {
-					$sizes[ $size ] = array( 'url' => (string) $src[0], 'width' => (int) $src[1], 'height' => (int) $src[2] );
+					$sizes[ $size ] = array(
+						'url'    => (string) $src[0],
+						'width'  => (int) $src[1],
+						'height' => (int) $src[2],
+					);
 				}
 			}
 		}
@@ -402,7 +429,10 @@ class EMCP_Tools_Media_Library_Abilities {
 			'caption'     => (string) $post->post_excerpt,
 			'description' => (string) $post->post_content,
 			'date'        => (string) ( $post->post_date ?? '' ),
-			'author'      => array( 'id' => $author_id, 'name' => $author_obj ? (string) $author_obj->display_name : '' ),
+			'author'      => array(
+				'id'   => $author_id,
+				'name' => $author_obj ? (string) $author_obj->display_name : '',
+			),
 			'post_parent' => (int) ( $post->post_parent ?? 0 ),
 			'width'       => isset( $meta['width'] ) ? (int) $meta['width'] : 0,
 			'height'      => isset( $meta['height'] ) ? (int) $meta['height'] : 0,
@@ -427,20 +457,42 @@ class EMCP_Tools_Media_Library_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'          => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'emcp-tools' ) ),
+						'id'          => array(
+							'type'        => 'integer',
+							'description' => __( 'Attachment ID.', 'emcp-tools' ),
+						),
 						'title'       => array( 'type' => 'string' ),
-						'alt'         => array( 'type' => 'string', 'description' => __( 'Alt text (accessibility).', 'emcp-tools' ) ),
+						'alt'         => array(
+							'type'        => 'string',
+							'description' => __( 'Alt text (accessibility).', 'emcp-tools' ),
+						),
 						'caption'     => array( 'type' => 'string' ),
 						'description' => array( 'type' => 'string' ),
 					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'id' => array( 'type' => 'integer' ), 'updated' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-					'alt' => array( 'type' => 'string' ), 'title' => array( 'type' => 'string' ),
-					'caption' => array( 'type' => 'string' ), 'description' => array( 'type' => 'string' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'          => array( 'type' => 'integer' ),
+						'updated'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'alt'         => array( 'type' => 'string' ),
+						'title'       => array( 'type' => 'string' ),
+						'caption'     => array( 'type' => 'string' ),
+						'description' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -461,16 +513,23 @@ class EMCP_Tools_Media_Library_Abilities {
 		$emcp_before = null;
 		if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
 			$emcp_bf = array();
-			if ( array_key_exists( 'title', $input ) )       { $emcp_bf['post_title'] = $post->post_title; }
-			if ( array_key_exists( 'caption', $input ) )     { $emcp_bf['post_excerpt'] = $post->post_excerpt; }
-			if ( array_key_exists( 'description', $input ) ) { $emcp_bf['post_content'] = $post->post_content; }
+			if ( array_key_exists( 'title', $input ) ) {
+				$emcp_bf['post_title'] = $post->post_title; }
+			if ( array_key_exists( 'caption', $input ) ) {
+				$emcp_bf['post_excerpt'] = $post->post_excerpt; }
+			if ( array_key_exists( 'description', $input ) ) {
+				$emcp_bf['post_content'] = $post->post_content; }
 			$emcp_bm = array();
 			if ( array_key_exists( 'alt', $input ) ) {
-				$emcp_prior_alt = get_post_meta( $id, '_wp_attachment_image_alt', true );
+				$emcp_prior_alt                      = get_post_meta( $id, '_wp_attachment_image_alt', true );
 				$emcp_bm['_wp_attachment_image_alt'] = ( '' === $emcp_prior_alt ) ? '__DELETE__' : $emcp_prior_alt;
 			}
 			if ( $emcp_bf || $emcp_bm ) {
-				$emcp_before = array( 'fields' => $emcp_bf, 'meta' => $emcp_bm, 'terms' => array() );
+				$emcp_before = array(
+					'fields' => $emcp_bf,
+					'meta'   => $emcp_bm,
+					'terms'  => array(),
+				);
 			}
 		}
 
@@ -540,17 +599,37 @@ class EMCP_Tools_Media_Library_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'      => array( 'type' => 'integer', 'description' => __( 'Attachment ID.', 'emcp-tools' ) ),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to proceed (acknowledges permanent deletion).', 'emcp-tools' ) ),
-						'force'   => array( 'type' => 'boolean', 'description' => __( 'Skip Trash even when MEDIA_TRASH is defined. Default: false.', 'emcp-tools' ) ),
+						'id'      => array(
+							'type'        => 'integer',
+							'description' => __( 'Attachment ID.', 'emcp-tools' ),
+						),
+						'confirm' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to proceed (acknowledges permanent deletion).', 'emcp-tools' ),
+						),
+						'force'   => array(
+							'type'        => 'boolean',
+							'description' => __( 'Skip Trash even when MEDIA_TRASH is defined. Default: false.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id', 'confirm' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'success' => array( 'type' => 'boolean' ), 'id' => array( 'type' => 'integer' ),
-					'deleted' => array( 'type' => 'string' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success' => array( 'type' => 'boolean' ),
+						'id'      => array( 'type' => 'integer' ),
+						'deleted' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -618,31 +697,31 @@ class EMCP_Tools_Media_Library_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'filename'    => array(
+						'filename'     => array(
 							'type'        => 'string',
 							'description' => __( 'The file name including its extension (e.g. "photo.jpg", "logo.png", "brochure.pdf"). The extension determines the file type, so it must be correct.', 'emcp-tools' ),
 						),
-						'data'        => array(
+						'data'         => array(
 							'type'        => 'string',
 							'description' => __( 'The file contents, base64-encoded. A `data:<mime>;base64,` prefix is accepted and stripped automatically.', 'emcp-tools' ),
 						),
-						'alt'         => array(
+						'alt'          => array(
 							'type'        => 'string',
 							'description' => __( 'Alt text for the image (accessibility/SEO). Optional but recommended for images.', 'emcp-tools' ),
 						),
-						'title'       => array(
+						'title'        => array(
 							'type'        => 'string',
 							'description' => __( 'Attachment title. Defaults to the filename without its extension.', 'emcp-tools' ),
 						),
-						'caption'     => array(
+						'caption'      => array(
 							'type'        => 'string',
 							'description' => __( 'Attachment caption. Optional.', 'emcp-tools' ),
 						),
-						'description' => array(
+						'description'  => array(
 							'type'        => 'string',
 							'description' => __( 'Attachment description. Optional.', 'emcp-tools' ),
 						),
-						'post_id'     => array(
+						'post_id'      => array(
 							'type'        => 'integer',
 							'description' => __( 'Optional post ID to attach the media to (sets post_parent). Omit to leave it unattached.', 'emcp-tools' ),
 						),
@@ -668,7 +747,11 @@ class EMCP_Tools_Media_Library_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)

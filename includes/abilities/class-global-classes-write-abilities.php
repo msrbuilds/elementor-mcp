@@ -33,8 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EMCP_Tools_Global_Classes_Write_Abilities {
 
-	const REPOSITORY  = '\\Elementor\\Modules\\GlobalClasses\\Global_Classes_Repository';
-	const UPDATE_CAP  = 'elementor_global_classes_update_class';
+	const REPOSITORY = '\\Elementor\\Modules\\GlobalClasses\\Global_Classes_Repository';
+	const UPDATE_CAP = 'elementor_global_classes_update_class';
 
 	/** Elementor v4 breakpoint ids a variant may target. */
 	const BREAKPOINTS = array( 'desktop', 'widescreen', 'laptop', 'tablet_extra', 'tablet', 'mobile_extra', 'mobile' );
@@ -94,7 +94,10 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'label'      => array( 'type' => 'string', 'description' => __( 'Human-readable class name, e.g. "card-base".', 'emcp-tools' ) ),
+						'label'      => array(
+							'type'        => 'string',
+							'description' => __( 'Human-readable class name, e.g. "card-base".', 'emcp-tools' ),
+						),
 						'styles'     => $styles_schema,
 						'props'      => $props_schema,
 						'breakpoint' => $bp_schema,
@@ -102,7 +105,13 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 					),
 					'required'   => array( 'label' ),
 				),
-				'meta'                => array( 'annotations' => array( 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 
@@ -117,17 +126,32 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'              => array( 'type' => 'string', 'description' => __( 'The g- class id to update.', 'emcp-tools' ) ),
-						'label'           => array( 'type' => 'string', 'description' => __( 'New label (optional).', 'emcp-tools' ) ),
+						'id'              => array(
+							'type'        => 'string',
+							'description' => __( 'The g- class id to update.', 'emcp-tools' ),
+						),
+						'label'           => array(
+							'type'        => 'string',
+							'description' => __( 'New label (optional).', 'emcp-tools' ),
+						),
 						'styles'          => $styles_schema,
 						'props'           => $props_schema,
 						'breakpoint'      => $bp_schema,
 						'state'           => $state_schema,
-						'replace_variant' => array( 'type' => 'boolean', 'description' => __( 'Replace the target variant\'s props instead of merging into them.', 'emcp-tools' ) ),
+						'replace_variant' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Replace the target variant\'s props instead of merging into them.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id' ),
 				),
-				'meta'                => array( 'annotations' => array( 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 
@@ -142,12 +166,24 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'      => array( 'type' => 'string', 'description' => __( 'The g- class id to delete.', 'emcp-tools' ) ),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to delete.', 'emcp-tools' ) ),
+						'id'      => array(
+							'type'        => 'string',
+							'description' => __( 'The g- class id to delete.', 'emcp-tools' ),
+						),
+						'confirm' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to delete.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id' ),
 				),
-				'meta'                => array( 'annotations' => array( 'destructive' => true, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'destructive' => true,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 
@@ -170,7 +206,13 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 					),
 					'required'   => array( 'order' ),
 				),
-				'meta'                => array( 'annotations' => array( 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -205,7 +247,7 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 			return $props;
 		}
 
-		$id = $this->mint_id( $items );
+		$id           = $this->mint_id( $items );
 		$items[ $id ] = array(
 			'id'       => $id,
 			'type'     => 'class',
@@ -217,13 +259,16 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 				),
 			),
 		);
-		$order[] = $id;
+		$order[]      = $id;
 
 		$saved = $this->write_state( $items, $order );
 		if ( is_wp_error( $saved ) ) {
 			return $saved;
 		}
-		return array( 'id' => $id, 'label' => $label );
+		return array(
+			'id'    => $id,
+			'label' => $label,
+		);
 	}
 
 	/**
@@ -254,7 +299,7 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 
 		$has_styles = ( isset( $input['styles'] ) && is_array( $input['styles'] ) ) || ( isset( $input['props'] ) && is_array( $input['props'] ) );
 		if ( $has_styles ) {
-			$meta     = $this->variant_meta( $input );
+			$meta      = $this->variant_meta( $input );
 			$new_props = $this->build_variant_props( $input );
 			if ( is_wp_error( $new_props ) ) {
 				return $new_props;
@@ -263,11 +308,14 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 			$idx      = $this->find_variant_index( $variants, $meta );
 			$replace  = ! empty( $input['replace_variant'] );
 			if ( null === $idx ) {
-				$variants[] = array( 'meta' => $meta, 'props' => $new_props );
+				$variants[] = array(
+					'meta'  => $meta,
+					'props' => $new_props,
+				);
 			} elseif ( $replace ) {
 				$variants[ $idx ]['props'] = $new_props;
 			} else {
-				$existing = isset( $variants[ $idx ]['props'] ) ? (array) $variants[ $idx ]['props'] : array();
+				$existing                  = isset( $variants[ $idx ]['props'] ) ? (array) $variants[ $idx ]['props'] : array();
 				$variants[ $idx ]['props'] = array_merge( $existing, $new_props );
 			}
 			$item['variants'] = array_values( $variants );
@@ -278,7 +326,11 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 		if ( is_wp_error( $saved ) ) {
 			return $saved;
 		}
-		return array( 'id' => $id, 'label' => (string) ( $item['label'] ?? '' ), 'variants' => count( (array) ( $item['variants'] ?? array() ) ) );
+		return array(
+			'id'       => $id,
+			'label'    => (string) ( $item['label'] ?? '' ),
+			'variants' => count( (array) ( $item['variants'] ?? array() ) ),
+		);
 	}
 
 	/**
@@ -305,9 +357,14 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 			return new \WP_Error( 'not_found', sprintf( /* translators: %s: global class ID. */ __( 'Global class not found: %s', 'emcp-tools' ), $id ), array( 'status' => 404 ) );
 		}
 		unset( $items[ $id ] );
-		$order = array_values( array_filter( $order, static function ( $oid ) use ( $id ) {
-			return $oid !== $id;
-		} ) );
+		$order = array_values(
+			array_filter(
+				$order,
+				static function ( $oid ) use ( $id ) {
+					return $oid !== $id;
+				}
+			)
+		);
 
 		$saved = $this->write_state( $items, $order );
 		if ( is_wp_error( $saved ) ) {
@@ -620,7 +677,10 @@ class EMCP_Tools_Global_Classes_Write_Abilities {
 			$state = preg_replace( '/[^a-z-]/', '', strtolower( (string) $input['state'] ) );
 			$state = '' !== $state ? $state : null;
 		}
-		return array( 'breakpoint' => $bp, 'state' => $state );
+		return array(
+			'breakpoint' => $bp,
+			'state'      => $state,
+		);
 	}
 
 	/**

@@ -44,40 +44,108 @@ class EMCP_Tools_Cloud_Abilities {
 	 * @return void
 	 */
 	public function register(): void {
-		emcp_tools_register_ability( 'emcp-tools/cloud-safe-updates', array(
-			'label' => __( 'Cloud safe updates', 'emcp-tools' ),
-			'description' => __( 'Inspect available updates or prepare an explicitly approved maintenance and recovery job. Never accepts arbitrary download URLs.', 'emcp-tools' ),
-			'category' => 'emcp-tools', 'execute_callback' => array( $this, 'execute_safe_updates' ),
-			'permission_callback' => array( $this, 'check_permission' ),
-			'input_schema' => array( 'type' => 'object', 'required' => array( 'action' ), 'additionalProperties' => false, 'properties' => array(
-				'action' => array( 'type' => 'string', 'enum' => array( 'inspect', 'prepare' ) ),
-				'job' => array( 'type' => array( 'string', 'null' ) ), 'token' => array( 'type' => array( 'string', 'null' ) ),
-				'site_uuid' => array( 'type' => array( 'string', 'null' ) ), 'fingerprint' => array( 'type' => array( 'string', 'null' ) ),
-				'groups' => array( 'type' => array( 'array', 'null' ), 'items' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ),
-				'paths' => array( 'type' => array( 'array', 'null' ), 'items' => array( 'type' => 'string' ) ), 'maintenance_accepted' => array( 'type' => 'boolean' ),
-			) ), 'output_schema' => array( 'type' => 'object' ),
-			'meta' => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
-		) );
-		emcp_tools_register_ability( 'emcp-tools/cloud-config-deploy', array(
-			'label' => __( 'Deploy managed Cloud settings', 'emcp-tools' ),
-			'description' => __( 'Apply an explicitly approved managed revision with a current fingerprint, inspect its durable receipt, or restore its before-image if changed keys still match. Cannot disable the Cloud recovery channel.', 'emcp-tools' ),
-			'category' => 'emcp-tools', 'execute_callback' => array( $this, 'execute_config_deploy' ),
-			'permission_callback' => array( $this, 'check_permission' ),
-			'input_schema' => array('type'=>'object','required'=>array('action','operation_id','site_uuid'),'additionalProperties'=>false,'properties'=>array(
-				'action'=>array('type'=>'string','enum'=>array('apply','rollback','status')),'operation_id'=>array('type'=>'string'),'site_uuid'=>array('type'=>'string'),
-				'expected'=>array('type'=>array('string','null')),'settings'=>array('type'=>array('object','null')),'confirm'=>array('type'=>'boolean'),
-			)),
-			'output_schema' => array('type'=>'object'), 'meta'=>array('annotations'=>array('readonly'=>false,'destructive'=>true),'show_in_rest'=>true),
-		));
-		emcp_tools_register_ability( 'emcp-tools/cloud-config-inspect', array(
-			'label' => __( 'Inspect managed Cloud settings', 'emcp-tools' ),
-			'description' => __( 'Read a versioned, fixed allowlist of stored EMCP settings for configuration previews. No settings are changed; secrets and free-text context are excluded.', 'emcp-tools' ),
-			'category' => 'emcp-tools', 'execute_callback' => array( $this, 'execute_config_inspect' ),
-			'permission_callback' => array( $this, 'check_permission' ),
-			'input_schema' => array( 'type' => 'object', 'properties' => new stdClass(), 'additionalProperties' => false ),
-			'output_schema' => array( 'type' => 'object' ),
-			'meta' => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
-		) );
+		emcp_tools_register_ability(
+			'emcp-tools/cloud-safe-updates',
+			array(
+				'label'               => __( 'Cloud safe updates', 'emcp-tools' ),
+				'description'         => __( 'Inspect available updates or prepare an explicitly approved maintenance and recovery job. Never accepts arbitrary download URLs.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_safe_updates' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'required'             => array( 'action' ),
+					'additionalProperties' => false,
+					'properties'           => array(
+						'action'               => array(
+							'type' => 'string',
+							'enum' => array( 'inspect', 'prepare' ),
+						),
+						'job'                  => array( 'type' => array( 'string', 'null' ) ),
+						'token'                => array( 'type' => array( 'string', 'null' ) ),
+						'site_uuid'            => array( 'type' => array( 'string', 'null' ) ),
+						'fingerprint'          => array( 'type' => array( 'string', 'null' ) ),
+						'groups'               => array(
+							'type'  => array( 'array', 'null' ),
+							'items' => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'object' ),
+							),
+						),
+						'paths'                => array(
+							'type'  => array( 'array', 'null' ),
+							'items' => array( 'type' => 'string' ),
+						),
+						'maintenance_accepted' => array( 'type' => 'boolean' ),
+					),
+				),
+				'output_schema'       => array( 'type' => 'object' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+		emcp_tools_register_ability(
+			'emcp-tools/cloud-config-deploy',
+			array(
+				'label'               => __( 'Deploy managed Cloud settings', 'emcp-tools' ),
+				'description'         => __( 'Apply an explicitly approved managed revision with a current fingerprint, inspect its durable receipt, or restore its before-image if changed keys still match. Cannot disable the Cloud recovery channel.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_config_deploy' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'required'             => array( 'action', 'operation_id', 'site_uuid' ),
+					'additionalProperties' => false,
+					'properties'           => array(
+						'action'       => array(
+							'type' => 'string',
+							'enum' => array( 'apply', 'rollback', 'status' ),
+						),
+						'operation_id' => array( 'type' => 'string' ),
+						'site_uuid'    => array( 'type' => 'string' ),
+						'expected'     => array( 'type' => array( 'string', 'null' ) ),
+						'settings'     => array( 'type' => array( 'object', 'null' ) ),
+						'confirm'      => array( 'type' => 'boolean' ),
+					),
+				),
+				'output_schema'       => array( 'type' => 'object' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+		emcp_tools_register_ability(
+			'emcp-tools/cloud-config-inspect',
+			array(
+				'label'               => __( 'Inspect managed Cloud settings', 'emcp-tools' ),
+				'description'         => __( 'Read a versioned, fixed allowlist of stored EMCP settings for configuration previews. No settings are changed; secrets and free-text context are excluded.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_config_inspect' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'properties'           => new stdClass(),
+					'additionalProperties' => false,
+				),
+				'output_schema'       => array( 'type' => 'object' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
 		emcp_tools_register_ability(
 			'emcp-tools/cloud-status',
 			array(
@@ -86,9 +154,18 @@ class EMCP_Tools_Cloud_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_status' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array( 'description' => array( 'type' => 'string' ) ) ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array( 'description' => array( 'type' => 'string' ) ),
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -102,13 +179,23 @@ class EMCP_Tools_Cloud_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'kind' => array( 'type' => 'string', 'enum' => array( 'block', 'widget', 'snippet' ) ),
+						'kind' => array(
+							'type' => 'string',
+							'enum' => array( 'block', 'widget', 'snippet' ),
+						),
 						'id'   => array( 'type' => 'integer' ),
 					),
 					'required'   => array( 'kind', 'id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -119,9 +206,18 @@ class EMCP_Tools_Cloud_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array( 'kind' => array( 'type' => 'string' ) ) ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array( 'kind' => array( 'type' => 'string' ) ),
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -141,7 +237,13 @@ class EMCP_Tools_Cloud_Abilities {
 					'required'   => array( 'artifact_uuid' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -155,14 +257,26 @@ class EMCP_Tools_Cloud_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'type'      => array( 'type' => 'string', 'enum' => array( 'settings', 'brand_kit', 'tool_toggles' ) ),
-						'direction' => array( 'type' => 'string', 'enum' => array( 'push', 'pull' ) ),
+						'type'      => array(
+							'type' => 'string',
+							'enum' => array( 'settings', 'brand_kit', 'tool_toggles' ),
+						),
+						'direction' => array(
+							'type' => 'string',
+							'enum' => array( 'push', 'pull' ),
+						),
 						'data'      => array( 'type' => 'object' ),
 					),
 					'required'   => array( 'type', 'direction' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -173,9 +287,18 @@ class EMCP_Tools_Cloud_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_marketplace_list' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array( 'category' => array( 'type' => 'string' ) ) ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array( 'category' => array( 'type' => 'string' ) ),
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 		emcp_tools_register_ability(
@@ -192,13 +315,20 @@ class EMCP_Tools_Cloud_Abilities {
 					'required'   => array( 'slug' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
 
 	public function execute_config_inspect( $input ) {
-		if ( ! empty( (array) $input ) ) { return new WP_Error( 'invalid_input', 'This read accepts no settings or actions.' ); }
+		if ( ! empty( (array) $input ) ) {
+			return new WP_Error( 'invalid_input', 'This read accepts no settings or actions.' ); }
 		return EMCP_Tools_Settings_Sync::managed_snapshot();
 	}
 	public function execute_safe_updates( $input ) {
@@ -208,7 +338,10 @@ class EMCP_Tools_Cloud_Abilities {
 	public function execute_config_deploy( $input ) {
 		require_once __DIR__ . '/../cloud/class-config-deployment.php';
 		$result = EMCP_Tools_Config_Deployment::execute( $input );
-		return is_wp_error($result) ? array('status'=>'rejected','code'=>$result->get_error_code()) : $result;
+		return is_wp_error( $result ) ? array(
+			'status' => 'rejected',
+			'code'   => $result->get_error_code(),
+		) : $result;
 	}
 
 	/**

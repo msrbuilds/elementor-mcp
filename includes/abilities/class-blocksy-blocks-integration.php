@@ -25,7 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration {
 
 	protected function capabilities(): array {
-		return array( 'supports_patterns' => false, 'supports_preview' => false, 'styles_model' => 'none' );
+		return array(
+			'supports_patterns' => false,
+			'supports_preview'  => false,
+			'styles_model'      => 'none',
+		);
 	}
 
 
@@ -79,7 +83,10 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		$category = isset( $input['category'] ) ? (string) $input['category'] : '';
 		$search   = isset( $input['search'] ) ? (string) $input['search'] : '';
 		$blocks   = EMCP_Tools_Blocksy_Blocks_Catalog::blocks_index( $category, $search );
-		return array( 'count' => count( $blocks ), 'blocks' => $blocks );
+		return array(
+			'count'  => count( $blocks ),
+			'blocks' => $blocks,
+		);
 	}
 
 	/**
@@ -114,7 +121,7 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		if ( ! $this->is_available() || ! current_user_can( 'edit_post', $post_id ) ) {
 			return new WP_Error( 'forbidden', __( 'You cannot edit this post with Blocksy.', 'emcp-tools' ) );
 		}
-		$name    = $this->normalize( (string) ( $input['block'] ?? '' ) );
+		$name = $this->normalize( (string) ( $input['block'] ?? '' ) );
 
 		$post = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post ) {
@@ -124,7 +131,7 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 			/* translators: %s: block name. */
 			return new WP_Error( 'unknown_block', sprintf( __( 'Unknown or unavailable Blocksy block: %s', 'emcp-tools' ), $name ), array( 'status' => 404 ) );
 		}
-		$attrs    = ( isset( $input['attributes'] ) && is_array( $input['attributes'] ) ) ? $input['attributes'] : array();
+		$attrs = ( isset( $input['attributes'] ) && is_array( $input['attributes'] ) ) ? $input['attributes'] : array();
 		if ( $name === 'blocksy/content-block' ) {
 			$target = get_post( absint( $attrs['content_block'] ?? 0 ) );
 			if ( ! $target || $target->post_type !== 'ct_content_block' || ! current_user_can( 'edit_post', $target->ID ) ) {
@@ -133,8 +140,8 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		}
 		$position = ( isset( $input['position'] ) && is_array( $input['position'] ) ) ? $input['position'] : array( 'mode' => 'append' );
 
-		$block  = $this->build_block( $name, $attrs );
-		$tree   = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
+		$block = $this->build_block( $name, $attrs );
+		$tree  = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
 		// An unresolvable path makes insert() a silent no-op, which would report
 		// success while dropping the block. Fail loudly instead.
 		if ( ! EMCP_Tools_Block_Tree::position_is_valid( $tree, $position ) ) {
@@ -143,11 +150,20 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		$tree   = EMCP_Tools_Block_Tree::insert( $tree, array( $block ), $position );
 		$markup = EMCP_Tools_Block_Tree::to_markup( $tree );
 
-		$result = wp_update_post( array( 'ID' => $post_id, 'post_content' => wp_slash( $markup ) ), true );
+		$result = wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => wp_slash( $markup ),
+			),
+			true
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		$out = array( 'added' => $name, 'post_id' => $post_id );
+		$out = array(
+			'added'   => $name,
+			'post_id' => $post_id,
+		);
 		if ( isset( $block['attrs']['uniqueId'] ) ) {
 			$out['unique_id'] = $block['attrs']['uniqueId'];
 		}
@@ -168,7 +184,10 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 	private function schema_for( string $name, bool $full ): array {
 		$meta = EMCP_Tools_Blocksy_Blocks_Catalog::meta( $name );
 		if ( null === $meta ) {
-			return array( 'name' => $name, 'error' => 'unknown_block' );
+			return array(
+				'name'  => $name,
+				'error' => 'unknown_block',
+			);
 		}
 		$real  = EMCP_Tools_Blocksy_Blocks_Catalog::real_attributes( $name );
 		$entry = array(
@@ -208,7 +227,13 @@ class EMCP_Tools_Blocksy_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		// Native editor save() emits this placeholder despite server-side rendering.
 		if ( 'blocksy/content-block' === $name ) {
 			$html = '<div>Blocksy: Content Block Filter</div>';
-			return array( 'blockName' => $name, 'attrs' => $attrs, 'innerBlocks' => array(), 'innerHTML' => $html, 'innerContent' => array( $html ) );
+			return array(
+				'blockName'    => $name,
+				'attrs'        => $attrs,
+				'innerBlocks'  => array(),
+				'innerHTML'    => $html,
+				'innerContent' => array( $html ),
+			);
 		}
 		if ( EMCP_Tools_Blocksy_Blocks_Catalog::has_unique_id( $name ) && empty( $attrs['uniqueId'] ) ) {
 			$attrs['uniqueId'] = substr( bin2hex( random_bytes( 4 ) ), 0, 6 );

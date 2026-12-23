@@ -152,7 +152,10 @@ class EMCP_Tools_SlimSEO_Integration extends EMCP_Tools_SEO_Integration {
 			return $this->missing_or_not_found( 'post_id', $id, 'post' );
 		}
 		$data = get_post_meta( $id, self::META_KEY, true );
-		return array( 'post_id' => $id, 'seo' => $this->read_view( is_array( $data ) ? $data : array() ) );
+		return array(
+			'post_id' => $id,
+			'seo'     => $this->read_view( is_array( $data ) ? $data : array() ),
+		);
 	}
 
 	/**
@@ -165,7 +168,10 @@ class EMCP_Tools_SlimSEO_Integration extends EMCP_Tools_SEO_Integration {
 			return $this->missing_or_not_found( 'term_id', $id, 'term' );
 		}
 		$data = get_term_meta( $id, self::META_KEY, true );
-		return array( 'term_id' => $id, 'seo' => $this->read_view( is_array( $data ) ? $data : array() ) );
+		return array(
+			'term_id' => $id,
+			'seo'     => $this->read_view( is_array( $data ) ? $data : array() ),
+		);
 	}
 
 	/**
@@ -189,7 +195,11 @@ class EMCP_Tools_SlimSEO_Integration extends EMCP_Tools_SEO_Integration {
 		$current = get_post_meta( $id, self::META_KEY, true );
 		$merged  = $this->apply( is_array( $current ) ? $current : array(), $args );
 		update_post_meta( $id, self::META_KEY, wp_slash( $merged ) );
-		return array( 'updated' => true, 'post_id' => $id, 'seo' => $this->read_view( $merged ) );
+		return array(
+			'updated' => true,
+			'post_id' => $id,
+			'seo'     => $this->read_view( $merged ),
+		);
 	}
 
 	/**
@@ -204,7 +214,11 @@ class EMCP_Tools_SlimSEO_Integration extends EMCP_Tools_SEO_Integration {
 		$current = get_term_meta( $id, self::META_KEY, true );
 		$merged  = $this->apply( is_array( $current ) ? $current : array(), $args );
 		update_term_meta( $id, self::META_KEY, wp_slash( $merged ) );
-		return array( 'updated' => true, 'term_id' => $id, 'seo' => $this->read_view( $merged ) );
+		return array(
+			'updated' => true,
+			'term_id' => $id,
+			'seo'     => $this->read_view( $merged ),
+		);
 	}
 
 	/**

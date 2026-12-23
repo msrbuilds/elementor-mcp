@@ -29,7 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration {
 
 	protected function capabilities(): array {
-		return array( 'supports_patterns' => true, 'supports_preview' => true, 'styles_model' => 'uniqueid' );
+		return array(
+			'supports_patterns' => true,
+			'supports_preview'  => true,
+			'styles_model'      => 'uniqueid',
+		);
 	}
 
 
@@ -144,8 +148,8 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		$attrs    = ( isset( $input['attributes'] ) && is_array( $input['attributes'] ) ) ? $input['attributes'] : array();
 		$position = ( isset( $input['position'] ) && is_array( $input['position'] ) ) ? $input['position'] : array( 'mode' => 'append' );
 
-		$block  = $this->build_block( $name, $attrs );
-		$tree   = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
+		$block = $this->build_block( $name, $attrs );
+		$tree  = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
 		// An unresolvable path makes insert() a silent no-op, which would report
 		// success while dropping the block. Fail loudly instead.
 		if ( ! EMCP_Tools_Block_Tree::position_is_valid( $tree, $position ) ) {
@@ -154,7 +158,13 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		$tree   = EMCP_Tools_Block_Tree::insert( $tree, array( $block ), $position );
 		$markup = EMCP_Tools_Block_Tree::to_markup( $tree );
 
-		$result = wp_update_post( array( 'ID' => $post_id, 'post_content' => wp_slash( $markup ) ), true );
+		$result = wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => wp_slash( $markup ),
+			),
+			true
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -221,9 +231,14 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 			return $markup;
 		}
 
-		$new_blocks = array_values( array_filter( parse_blocks( (string) $markup ), static function ( $b ) {
-			return ! empty( $b['blockName'] );
-		} ) );
+		$new_blocks = array_values(
+			array_filter(
+				parse_blocks( (string) $markup ),
+				static function ( $b ) {
+					return ! empty( $b['blockName'] );
+				}
+			)
+		);
 		if ( empty( $new_blocks ) ) {
 			return new WP_Error( 'empty_pattern', __( 'The pattern produced no blocks.', 'emcp-tools' ), array( 'status' => 422 ) );
 		}
@@ -235,10 +250,16 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 		if ( ! EMCP_Tools_Block_Tree::position_is_valid( $tree, $position ) ) {
 			return new WP_Error( 'invalid_position', __( 'position.path does not resolve to a block in this post. List the blocks in this post first and use a real index path.', 'emcp-tools' ), array( 'status' => 400 ) );
 		}
-		$tree     = EMCP_Tools_Block_Tree::insert( $tree, $new_blocks, $position );
-		$out      = EMCP_Tools_Block_Tree::to_markup( $tree );
+		$tree = EMCP_Tools_Block_Tree::insert( $tree, $new_blocks, $position );
+		$out  = EMCP_Tools_Block_Tree::to_markup( $tree );
 
-		$result = wp_update_post( array( 'ID' => $post_id, 'post_content' => wp_slash( $out ) ), true );
+		$result = wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => wp_slash( $out ),
+			),
+			true
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -290,7 +311,10 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 	 */
 	private function schema_for( string $name, bool $full ): array {
 		if ( ! EMCP_Tools_Kadence_Blocks_Catalog::is_known( $name ) ) {
-			return array( 'name' => $name, 'error' => 'unknown_block' );
+			return array(
+				'name'  => $name,
+				'error' => 'unknown_block',
+			);
 		}
 		$slug  = substr( $name, 8 );
 		$title = EMCP_Tools_Kadence_Blocks_Catalog::TITLES[ $slug ]['title'] ?? $name;
@@ -311,7 +335,10 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 
 		$params = array();
 		foreach ( $keys as $k ) {
-			$params[] = array( 'name' => $k, 'default' => $real[ $k ] );
+			$params[] = array(
+				'name'    => $k,
+				'default' => $real[ $k ],
+			);
 		}
 		$entry['attributes']       = $params;
 		$entry['total_attributes'] = count( $real );
@@ -440,9 +467,9 @@ class EMCP_Tools_Kadence_Blocks_Integration extends EMCP_Tools_Theme_Integration
 			if ( ! array_key_exists( $key, $attrs ) ) {
 				continue; // only caller-provided fields.
 			}
-			$value            = (string) $attrs[ $key ];
+			$value             = (string) $attrs[ $key ];
 			list( $tag, $cls ) = $this->selector_element( (string) ( $def['selector'] ?? '' ), $attrs, $slug, $uid );
-			$html            .= sprintf(
+			$html             .= sprintf(
 				'<%1$s%2$s>%3$s</%1$s>',
 				$tag,
 				'' !== $cls ? ' class="' . esc_attr( $cls ) . '"' : '',

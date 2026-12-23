@@ -55,12 +55,19 @@ class EMCP_Tools_Themer_Dynamic_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'sources' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'sources' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 						'count'   => array( 'type' => 'integer' ),
 					),
 				),
 				'meta'                => array(
-					'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -123,6 +130,9 @@ class EMCP_Tools_Themer_Dynamic_Abilities {
 				'surfaces' => $surfaces,
 			);
 		}
-		return array( 'sources' => $out, 'count' => count( $out ) );
+		return array(
+			'sources' => $out,
+			'count'   => count( $out ),
+		);
 	}
 }

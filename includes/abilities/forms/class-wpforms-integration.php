@@ -133,7 +133,10 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			}
 			$out[] = $row;
 		}
-		return array( 'forms' => $out, 'entries_available' => $has_pro );
+		return array(
+			'forms'             => $out,
+			'entries_available' => $has_pro,
+		);
 	}
 
 	/**
@@ -146,7 +149,7 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			return $data;
 		}
 		list( $id, $decoded ) = $data;
-		$fields = array();
+		$fields               = array();
 		foreach ( (array) ( $decoded['fields'] ?? array() ) as $field ) {
 			$fields[] = array(
 				'id'       => isset( $field['id'] ) ? (int) $field['id'] : 0,
@@ -172,7 +175,7 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			return $data;
 		}
 		list( , $decoded ) = $data;
-		$out = array();
+		$out               = array();
 		foreach ( (array) ( $decoded['settings']['notifications'] ?? array() ) as $nid => $n ) {
 			$out[] = array(
 				'id'      => (string) $nid,
@@ -194,8 +197,8 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			return $data;
 		}
 		list( $id, $decoded ) = $data;
-		$nid   = isset( $args['notification_id'] ) ? (string) $args['notification_id'] : '';
-		$patch = ( isset( $args['fields'] ) && is_array( $args['fields'] ) ) ? $args['fields'] : array();
+		$nid                  = isset( $args['notification_id'] ) ? (string) $args['notification_id'] : '';
+		$patch                = ( isset( $args['fields'] ) && is_array( $args['fields'] ) ) ? $args['fields'] : array();
 		if ( '' === $nid || ! isset( $decoded['settings']['notifications'][ $nid ] ) ) {
 			return new WP_Error( 'not_found', __( 'No notification with that id on this form.', 'emcp-tools' ), array( 'status' => 404 ) );
 		}
@@ -209,7 +212,10 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		$decoded['settings']['notifications'][ $nid ] = array_merge( $decoded['settings']['notifications'][ $nid ], $patch );
 		wpforms()->form->update( $id, $decoded );
 		$fresh = wpforms_decode( wpforms()->form->get( $id )->post_content );
-		return array( 'updated' => true, 'notification' => $fresh['settings']['notifications'][ $nid ] ?? array() );
+		return array(
+			'updated'      => true,
+			'notification' => $fresh['settings']['notifications'][ $nid ] ?? array(),
+		);
 	}
 
 	/**
@@ -229,7 +235,12 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 		}
 		$limit   = isset( $args['limit'] ) ? absint( $args['limit'] ) : 50;
 		$limit   = $limit > 0 ? min( $limit, 200 ) : 50;
-		$entries = wpforms()->entry->get_entries( array( 'form_id' => $id, 'number' => $limit ) );
+		$entries = wpforms()->entry->get_entries(
+			array(
+				'form_id' => $id,
+				'number'  => $limit,
+			)
+		);
 		$out     = array();
 		foreach ( (array) $entries as $e ) {
 			$out[] = array(
@@ -239,7 +250,10 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 				'values'     => json_decode( (string) ( $e->fields ?? '' ), true ),
 			);
 		}
-		return array( 'entries' => $out, 'count' => count( $out ) );
+		return array(
+			'entries' => $out,
+			'count'   => count( $out ),
+		);
 	}
 
 	/**
@@ -294,7 +308,11 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			return self::forbidden();
 		}
 		wpforms()->entry->update( $id, array( 'status' => $status ) );
-		return array( 'updated' => true, 'entry_id' => $id, 'status' => $status );
+		return array(
+			'updated'  => true,
+			'entry_id' => $id,
+			'status'   => $status,
+		);
 	}
 
 	/**
@@ -317,7 +335,10 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 			return self::forbidden();
 		}
 		$ok = wpforms()->entry->delete( $id );
-		return array( 'deleted' => (bool) $ok, 'entry_id' => $id );
+		return array(
+			'deleted'  => (bool) $ok,
+			'entry_id' => $id,
+		);
 	}
 
 	/**
@@ -394,7 +415,14 @@ class EMCP_Tools_WPForms_Integration extends EMCP_Tools_Form_Integration {
 				continue;
 			}
 			if ( ! is_string( $value ) ) {
-				return new WP_Error( 'invalid_notification_value', __( 'Notification values must be text.', 'emcp-tools' ), array( 'status' => 400, 'key' => $key ) );
+				return new WP_Error(
+					'invalid_notification_value',
+					__( 'Notification values must be text.', 'emcp-tools' ),
+					array(
+						'status' => 400,
+						'key'    => $key,
+					)
+				);
 			}
 			$out[ $key ] = $unfiltered ? $value : wp_kses_post( $value );
 		}

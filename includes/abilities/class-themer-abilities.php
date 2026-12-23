@@ -134,11 +134,29 @@ class EMCP_Tools_Themer_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'type' => array( 'type' => 'string', 'description' => __( 'Only this template type.', 'emcp-tools' ) ),
+						'type' => array(
+							'type'        => 'string',
+							'description' => __( 'Only this template type.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'templates' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'templates' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -183,7 +201,14 @@ class EMCP_Tools_Themer_Abilities {
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -228,9 +253,19 @@ class EMCP_Tools_Themer_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_condition_targets' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array() ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(),
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -239,11 +274,18 @@ class EMCP_Tools_Themer_Abilities {
 	public function execute_list_condition_targets( $input ): array {
 		$post_types = array();
 		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
-			$post_types[] = array( 'slug' => $pt->name, 'label' => $pt->label );
+			$post_types[] = array(
+				'slug'  => $pt->name,
+				'label' => $pt->label,
+			);
 		}
 		$taxes = array();
 		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tx ) {
-			$taxes[] = array( 'slug' => $tx->name, 'label' => $tx->label, 'object_types' => (array) $tx->object_type );
+			$taxes[] = array(
+				'slug'         => $tx->name,
+				'label'        => $tx->label,
+				'object_types' => (array) $tx->object_type,
+			);
 		}
 		return array(
 			'selectors'  => array_values( $this->valid_selectors() ),
@@ -267,24 +309,49 @@ class EMCP_Tools_Themer_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'type'    => array( 'type' => 'string', 'enum' => EMCP_Tools_Themer_CPT::TYPES ),
+						'type'    => array(
+							'type' => 'string',
+							'enum' => EMCP_Tools_Themer_CPT::TYPES,
+						),
 						'title'   => array( 'type' => 'string' ),
-						'content' => array( 'type' => 'string', 'description' => __( 'Optional initial content (block or classic markup).', 'emcp-tools' ) ),
-						'scope'   => array( 'type' => 'string', 'description' => __( 'A broad selector key (e.g. entire-site, all-singular, post-type:page).', 'emcp-tools' ) ),
+						'content' => array(
+							'type'        => 'string',
+							'description' => __( 'Optional initial content (block or classic markup).', 'emcp-tools' ),
+						),
+						'scope'   => array(
+							'type'        => 'string',
+							'description' => __( 'A broad selector key (e.g. entire-site, all-singular, post-type:page).', 'emcp-tools' ),
+						),
 						'preview' => array(
 							'type'        => 'object',
 							'description' => __( 'Loop Items only: the sample post the editor previews the card with.', 'emcp-tools' ),
 							'properties'  => array(
-								'post_type' => array( 'type' => 'string', 'description' => __( 'Public post type (default post).', 'emcp-tools' ) ),
-								'post_id'   => array( 'type' => 'integer', 'description' => __( 'A specific published post, 0 = latest of the type.', 'emcp-tools' ) ),
-								'width'     => array( 'type' => 'integer', 'description' => __( 'Editor canvas width in px, 200 to 1200 (default 400).', 'emcp-tools' ) ),
+								'post_type' => array(
+									'type'        => 'string',
+									'description' => __( 'Public post type (default post).', 'emcp-tools' ),
+								),
+								'post_id'   => array(
+									'type'        => 'integer',
+									'description' => __( 'A specific published post, 0 = latest of the type.', 'emcp-tools' ),
+								),
+								'width'     => array(
+									'type'        => 'integer',
+									'description' => __( 'Editor canvas width in px, 200 to 1200 (default 400).', 'emcp-tools' ),
+								),
 							),
 						),
 					),
 					'required'   => array( 'type' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -309,16 +376,32 @@ class EMCP_Tools_Themer_Abilities {
 							'type'        => 'object',
 							'description' => __( 'Loop Items only: the sample post the editor previews the card with.', 'emcp-tools' ),
 							'properties'  => array(
-								'post_type' => array( 'type' => 'string', 'description' => __( 'Public post type (default post).', 'emcp-tools' ) ),
-								'post_id'   => array( 'type' => 'integer', 'description' => __( 'A specific published post, 0 = latest of the type.', 'emcp-tools' ) ),
-								'width'     => array( 'type' => 'integer', 'description' => __( 'Editor canvas width in px, 200 to 1200 (default 400).', 'emcp-tools' ) ),
+								'post_type' => array(
+									'type'        => 'string',
+									'description' => __( 'Public post type (default post).', 'emcp-tools' ),
+								),
+								'post_id'   => array(
+									'type'        => 'integer',
+									'description' => __( 'A specific published post, 0 = latest of the type.', 'emcp-tools' ),
+								),
+								'width'     => array(
+									'type'        => 'integer',
+									'description' => __( 'Editor canvas width in px, 200 to 1200 (default 400).', 'emcp-tools' ),
+								),
 							),
 						),
 					),
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -337,14 +420,27 @@ class EMCP_Tools_Themer_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'template_id' => array( 'type' => 'integer' ),
-						'include'     => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-						'exclude'     => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'include'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'exclude'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 						'priority'    => array( 'type' => 'integer' ),
 					),
 					'required'   => array( 'template_id', 'include' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -368,7 +464,14 @@ class EMCP_Tools_Themer_Abilities {
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -386,12 +489,26 @@ class EMCP_Tools_Themer_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Resolve as if viewing this singular post.', 'emcp-tools' ) ),
-						'context' => array( 'type' => 'string', 'enum' => array( 'front-page', 'search', '404' ), 'description' => __( 'Resolve a non-singular context.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Resolve as if viewing this singular post.', 'emcp-tools' ),
+						),
+						'context' => array(
+							'type'        => 'string',
+							'enum'        => array( 'front-page', 'search', '404' ),
+							'description' => __( 'Resolve a non-singular context.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -456,7 +573,11 @@ class EMCP_Tools_Themer_Abilities {
 		} elseif ( '' === $scope && 'archive' === $type ) {
 			$scope = 'all-archives';
 		}
-		$conditions = array( 'include' => array(), 'exclude' => array(), 'priority' => 0 );
+		$conditions = array(
+			'include'  => array(),
+			'exclude'  => array(),
+			'priority' => 0,
+		);
 		if ( '' !== $scope ) {
 			$err = $this->validate_selector( $scope );
 			if ( ! $err ) {
@@ -511,7 +632,10 @@ class EMCP_Tools_Themer_Abilities {
 			update_post_meta( $id, EMCP_Tools_Themer_CPT::META_LOOP_PREVIEW, EMCP_Tools_Themer_CPT::sanitize_loop_preview( array_merge( $current, $input['preview'] ) ) );
 		}
 		wp_update_post( $data, true );
-		return array( 'success' => true, 'template_id' => $id );
+		return array(
+			'success'     => true,
+			'template_id' => $id,
+		);
 	}
 
 	// ---- set-conditions ----------------------------------------------------
@@ -559,7 +683,11 @@ class EMCP_Tools_Themer_Abilities {
 		update_post_meta( $id, '_emcp_themer_conditions', $conditions );
 		EMCP_Tools_Themer_Index::rebuild();
 
-		return array( 'success' => true, 'template_id' => $id, 'conditions' => $conditions );
+		return array(
+			'success'     => true,
+			'template_id' => $id,
+			'conditions'  => $conditions,
+		);
 	}
 
 	/**
@@ -586,23 +714,30 @@ class EMCP_Tools_Themer_Abilities {
 			return array( 'error' => __( 'Delete failed.', 'emcp-tools' ) );
 		}
 		EMCP_Tools_Themer_Index::rebuild();
-		return array( 'success' => true, 'template_id' => $id, 'forced' => $force );
+		return array(
+			'success'     => true,
+			'template_id' => $id,
+			'forced'      => $force,
+		);
 	}
 
 	// ---- resolve -----------------------------------------------------------
 
 	/** @param array $input @return array */
 	public function execute_resolve( $input ): array {
-		$ctx  = $this->resolve_context( $input );
-		$reg  = EMCP_Tools_Themer_Matcher_Registry::fresh();
-		$rank = apply_filters(
+		$ctx   = $this->resolve_context( $input );
+		$reg   = EMCP_Tools_Themer_Matcher_Registry::fresh();
+		$rank  = apply_filters(
 			'emcp_themer_rank',
 			static function ( array $row ): int {
 				return 0;
 			}
 		);
 		$slots = EMCP_Tools_Themer_Resolver::resolve( EMCP_Tools_Themer_Index::get(), $ctx, $reg, $rank );
-		return array( 'slots' => $slots, 'context' => $ctx );
+		return array(
+			'slots'   => $slots,
+			'context' => $ctx,
+		);
 	}
 
 	/**
@@ -615,7 +750,10 @@ class EMCP_Tools_Themer_Abilities {
 		if ( ! empty( $input['post_id'] ) ) {
 			$id    = absint( $input['post_id'] );
 			$post  = get_post( $id );
-			$parts = array( 'is_singular' => true, 'post_id' => $id );
+			$parts = array(
+				'is_singular' => true,
+				'post_id'     => $id,
+			);
 			if ( $post ) {
 				$parts['post_type'] = $post->post_type;
 				$parts['author_id'] = (int) $post->post_author;
@@ -624,13 +762,23 @@ class EMCP_Tools_Themer_Abilities {
 		}
 		$context = isset( $input['context'] ) ? (string) $input['context'] : '';
 		if ( 'search' === $context ) {
-			return EMCP_Tools_Themer_Context::from_parts( array( 'is_search' => true, 'is_archive' => true ) );
+			return EMCP_Tools_Themer_Context::from_parts(
+				array(
+					'is_search'  => true,
+					'is_archive' => true,
+				)
+			);
 		}
 		if ( '404' === $context ) {
 			return EMCP_Tools_Themer_Context::from_parts( array( 'is_404' => true ) );
 		}
 		if ( 'front-page' === $context ) {
-			return EMCP_Tools_Themer_Context::from_parts( array( 'is_front_page' => true, 'is_singular' => true ) );
+			return EMCP_Tools_Themer_Context::from_parts(
+				array(
+					'is_front_page' => true,
+					'is_singular'   => true,
+				)
+			);
 		}
 		return EMCP_Tools_Themer_Context::from_parts( array() );
 	}

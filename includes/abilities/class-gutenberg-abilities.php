@@ -76,8 +76,14 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'type'        => 'object',
 			'description' => __( 'Where to place the block(s). mode: append (top end) | prepend (top start) | before | after | inside. before/after/inside need "path".', 'emcp-tools' ),
 			'properties'  => array(
-				'mode' => array( 'type' => 'string', 'enum' => array( 'append', 'prepend', 'before', 'after', 'inside' ) ),
-				'path' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
+				'mode' => array(
+					'type' => 'string',
+					'enum' => array( 'append', 'prepend', 'before', 'after', 'inside' ),
+				),
+				'path' => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'integer' ),
+				),
 			),
 		);
 	}
@@ -97,12 +103,33 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'category' => array( 'type' => 'string', 'description' => __( 'Only blocks in this category (e.g. text, media, design).', 'emcp-tools' ) ),
-						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on block name or title.', 'emcp-tools' ) ),
+						'category' => array(
+							'type'        => 'string',
+							'description' => __( 'Only blocks in this category (e.g. text, media, design).', 'emcp-tools' ),
+						),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Substring match on block name or title.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'blocks' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'blocks' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -124,7 +151,11 @@ class EMCP_Tools_Gutenberg_Abilities {
 			if ( '' !== $search && false === strpos( strtolower( $name . ' ' . $title ), $search ) ) {
 				continue;
 			}
-			$rows[] = array( 'name' => (string) $name, 'title' => $title, 'category' => $cat );
+			$rows[] = array(
+				'name'     => (string) $name,
+				'title'    => $title,
+				'category' => $cat,
+			);
 		}
 		return array( 'blocks' => $rows );
 	}
@@ -144,12 +175,34 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'name'  => array( 'type' => 'string', 'description' => __( 'Block type name, e.g. core/heading.', 'emcp-tools' ) ),
-						'names' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Batch of block type names.', 'emcp-tools' ) ),
+						'name'  => array(
+							'type'        => 'string',
+							'description' => __( 'Block type name, e.g. core/heading.', 'emcp-tools' ),
+						),
+						'names' => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => __( 'Batch of block type names.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'blocks' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'blocks' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -170,7 +223,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		foreach ( $names as $name ) {
 			$type = $registry->get_registered( $name );
 			if ( ! $type ) {
-				$rows[] = array( 'name' => $name, 'error' => __( 'Block type not registered.', 'emcp-tools' ) );
+				$rows[] = array(
+					'name'  => $name,
+					'error' => __( 'Block type not registered.', 'emcp-tools' ),
+				);
 				continue;
 			}
 			$short  = ( 0 === strpos( $name, 'core/' ) ) ? substr( $name, 5 ) : $name;
@@ -201,13 +257,34 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'depth'   => array( 'type' => 'integer', 'description' => __( 'Max nesting depth to return. Omit for full tree.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'depth'   => array(
+							'type'        => 'integer',
+							'description' => __( 'Max nesting depth to return. Omit for full tree.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'blocks' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'blocks' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -222,8 +299,8 @@ class EMCP_Tools_Gutenberg_Abilities {
 		if ( ! $post ) {
 			return array( 'error' => __( 'Post not found.', 'emcp-tools' ) );
 		}
-		$depth  = isset( $input['depth'] ) ? max( 1, (int) $input['depth'] ) : null;
-		$tree   = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
+		$depth = isset( $input['depth'] ) ? max( 1, (int) $input['depth'] ) : null;
+		$tree  = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
 		return array( 'blocks' => EMCP_Tools_Block_Tree::summarize( $tree, $depth ) );
 	}
 
@@ -242,12 +319,33 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Substring match on pattern name or title.', 'emcp-tools' ) ),
-						'category' => array( 'type' => 'string', 'description' => __( 'Only patterns in this category.', 'emcp-tools' ) ),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Substring match on pattern name or title.', 'emcp-tools' ),
+						),
+						'category' => array(
+							'type'        => 'string',
+							'description' => __( 'Only patterns in this category.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'patterns' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'patterns' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -324,7 +422,11 @@ class EMCP_Tools_Gutenberg_Abilities {
 			$post_id = (int) $post->ID;
 			EMCP_Tools_Change_Recorder::record_post_fields(
 				$post_id,
-				array( 'fields' => array( 'post_content' => $before_content ), 'meta' => array(), 'terms' => array() ),
+				array(
+					'fields' => array( 'post_content' => $before_content ),
+					'meta'   => array(),
+					'terms'  => array(),
+				),
 				sprintf( 'Edited blocks on post #%d', $post_id ),
 				trim( (string) get_the_title( $post_id ) . ' (#' . $post_id . ')' ),
 				'gutenberg',
@@ -343,7 +445,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		$pos  = isset( $input['position'] ) && is_array( $input['position'] ) ? $input['position'] : array();
 		$mode = isset( $pos['mode'] ) ? (string) $pos['mode'] : 'append';
 		$path = isset( $pos['path'] ) && is_array( $pos['path'] ) ? array_map( 'intval', $pos['path'] ) : array();
-		return array( 'mode' => $mode, 'path' => $path );
+		return array(
+			'mode' => $mode,
+			'path' => $path,
+		);
 	}
 
 	// ---- add-block ---------------------------------------------------------
@@ -361,15 +466,38 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'markup'   => array( 'type' => 'string', 'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'post_id'  => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'markup'   => array(
+							'type'        => 'string',
+							'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'emcp-tools' ),
+						),
+						'bindings' => array(
+							'type'        => 'object',
+							'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ),
+						),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'markup' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'added' => array( 'type' => 'integer' ), 'path' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'added'   => array( 'type' => 'integer' ),
+						'path'    => array( 'type' => 'array' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -438,14 +566,18 @@ class EMCP_Tools_Gutenberg_Abilities {
 		$bind_err = $this->bind_first_block( $new, is_array( $input['bindings'] ?? null ) ? $input['bindings'] : array() );
 		if ( null !== $bind_err ) {
 			return $bind_err;
-		}		$position = $this->position_from_input( $input );
-		$tree     = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
+		}       $position = $this->position_from_input( $input );
+		$tree             = EMCP_Tools_Block_Tree::from_markup( (string) $post->post_content );
 		if ( in_array( $position['mode'], array( 'before', 'after', 'inside' ), true ) && null === EMCP_Tools_Block_Tree::at( $tree, $position['path'] ) ) {
 			return array( 'error' => __( 'position.path does not resolve to a block. Call get-post-blocks first.', 'emcp-tools' ) );
 		}
 		$tree = EMCP_Tools_Block_Tree::insert( $tree, $new, $position );
 		$this->save_tree( $post, $tree );
-		return array( 'post_id' => (int) $post->ID, 'added' => count( $new ), 'path' => $position['path'] );
+		return array(
+			'post_id' => (int) $post->ID,
+			'added'   => count( $new ),
+			'path'    => $position['path'],
+		);
 	}
 
 	// ---- update-block ------------------------------------------------------
@@ -463,15 +595,41 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'emcp-tools' ) ),
-						'markup'  => array( 'type' => 'string', 'description' => __( 'Replacement block markup.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'post_id'  => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'path'     => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+							'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'emcp-tools' ),
+						),
+						'markup'   => array(
+							'type'        => 'string',
+							'description' => __( 'Replacement block markup.', 'emcp-tools' ),
+						),
+						'bindings' => array(
+							'type'        => 'object',
+							'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id', 'path', 'markup' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'path' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'path'    => array( 'type' => 'array' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -497,9 +655,12 @@ class EMCP_Tools_Gutenberg_Abilities {
 		$bind_err = $this->bind_first_block( $new, is_array( $input['bindings'] ?? null ) ? $input['bindings'] : array() );
 		if ( null !== $bind_err ) {
 			return $bind_err;
-		}		$tree = EMCP_Tools_Block_Tree::replace( $tree, $path, $new );
+		}       $tree = EMCP_Tools_Block_Tree::replace( $tree, $path, $new );
 		$this->save_tree( $post, $tree );
-		return array( 'post_id' => (int) $post->ID, 'path' => $path );
+		return array(
+			'post_id' => (int) $post->ID,
+			'path'    => $path,
+		);
 	}
 
 	// ---- remove-block ------------------------------------------------------
@@ -517,13 +678,33 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to remove.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'path'    => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+							'description' => __( 'Index path of the block to remove.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id', 'path' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'removed' => array( 'type' => 'boolean' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'removed' => array( 'type' => 'boolean' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -544,7 +725,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		}
 		$tree = EMCP_Tools_Block_Tree::remove( $tree, $path );
 		$this->save_tree( $post, $tree );
-		return array( 'post_id' => (int) $post->ID, 'removed' => true );
+		return array(
+			'post_id' => (int) $post->ID,
+			'removed' => true,
+		);
 	}
 
 	// ---- move-block --------------------------------------------------------
@@ -562,14 +746,34 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'path'     => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to move.', 'emcp-tools' ) ),
+						'post_id'  => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'path'     => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+							'description' => __( 'Index path of the block to move.', 'emcp-tools' ),
+						),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'path', 'position' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'path' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'path'    => array( 'type' => 'array' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -594,7 +798,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		}
 		$tree = EMCP_Tools_Block_Tree::move( $tree, $from, $position );
 		$this->save_tree( $post, $tree );
-		return array( 'post_id' => (int) $post->ID, 'path' => $position['path'] );
+		return array(
+			'post_id' => (int) $post->ID,
+			'path'    => $position['path'],
+		);
 	}
 
 	// ---- duplicate-block ---------------------------------------------------
@@ -612,13 +819,33 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to duplicate.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'path'    => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+							'description' => __( 'Index path of the block to duplicate.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id', 'path' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'path' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'path'    => array( 'type' => 'array' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -641,7 +868,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		$this->save_tree( $post, $tree );
 		$copy_path                            = $path;
 		$copy_path[ count( $copy_path ) - 1 ] = (int) end( $path ) + 1;
-		return array( 'post_id' => (int) $post->ID, 'path' => $copy_path );
+		return array(
+			'post_id' => (int) $post->ID,
+			'path'    => $copy_path,
+		);
 	}
 
 	// ---- insert-pattern ----------------------------------------------------
@@ -659,14 +889,34 @@ class EMCP_Tools_Gutenberg_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'      => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'pattern_name' => array( 'type' => 'string', 'description' => __( 'Pattern name from list-patterns, e.g. core/two-columns.', 'emcp-tools' ) ),
+						'post_id'      => array(
+							'type'        => 'integer',
+							'description' => __( 'Post ID.', 'emcp-tools' ),
+						),
+						'pattern_name' => array(
+							'type'        => 'string',
+							'description' => __( 'Pattern name from list-patterns, e.g. core/two-columns.', 'emcp-tools' ),
+						),
 						'position'     => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'pattern_name' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'post_id' => array( 'type' => 'integer' ), 'added' => array( 'type' => 'integer' ), 'path' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id' => array( 'type' => 'integer' ),
+						'added'   => array( 'type' => 'integer' ),
+						'path'    => array( 'type' => 'array' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -696,6 +946,10 @@ class EMCP_Tools_Gutenberg_Abilities {
 		}
 		$tree = EMCP_Tools_Block_Tree::insert( $tree, $new, $position );
 		$this->save_tree( $post, $tree );
-		return array( 'post_id' => (int) $post->ID, 'added' => count( $new ), 'path' => $position['path'] );
+		return array(
+			'post_id' => (int) $post->ID,
+			'added'   => count( $new ),
+			'path'    => $position['path'],
+		);
 	}
 }

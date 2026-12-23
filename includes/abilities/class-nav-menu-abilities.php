@@ -55,19 +55,71 @@ class EMCP_Tools_Nav_Menu_Abilities {
 	 */
 	private function operations(): array {
 		return array(
-			'list-menus'        => array( 'mode' => 'read',  'run' => 'op_list_menus',       'desc' => __( 'List all nav menus with id, name, slug, item count, and assigned theme locations. arguments: {}.', 'emcp-tools' ) ),
-			'get-menu'          => array( 'mode' => 'read',  'run' => 'op_get_menu',         'desc' => __( 'Get one menu and its nested item tree. arguments: { menu: id|slug|name }.', 'emcp-tools' ) ),
-			'list-locations'    => array( 'mode' => 'read',  'run' => 'op_list_locations',   'desc' => __( 'List the theme\'s registered menu locations and which menu (if any) is assigned. arguments: {}.', 'emcp-tools' ) ),
-			'render'            => array( 'mode' => 'read',  'run' => 'op_render',           'desc' => __( 'Render a menu to HTML via wp_nav_menu, for embedding in a custom header. arguments: { menu | location, depth?, container?, container_class?, menu_class?, menu_id? }.', 'emcp-tools' ) ),
-			'create-menu'       => array( 'mode' => 'write', 'run' => 'op_create_menu',      'desc' => __( 'Create a nav menu. arguments: { name }.', 'emcp-tools' ) ),
-			'rename-menu'       => array( 'mode' => 'write', 'run' => 'op_rename_menu',       'desc' => __( 'Rename a menu. arguments: { menu, name }.', 'emcp-tools' ) ),
-			'delete-menu'       => array( 'mode' => 'write', 'run' => 'op_delete_menu',       'desc' => __( 'Delete a menu. arguments: { menu }.', 'emcp-tools' ) ),
-			'assign-location'   => array( 'mode' => 'write', 'run' => 'op_assign_location',   'desc' => __( 'Assign a menu to a registered theme location. arguments: { menu, location }.', 'emcp-tools' ) ),
-			'unassign-location' => array( 'mode' => 'write', 'run' => 'op_unassign_location', 'desc' => __( 'Clear a theme location assignment. arguments: { location }.', 'emcp-tools' ) ),
-			'add-item'          => array( 'mode' => 'write', 'run' => 'op_add_item',          'desc' => __( 'Add a menu item. arguments: { menu, type: custom|page|post|<cpt>|category|taxonomy, object_id?, object?, url?, title?, parent?, position?, target?, classes?, description?, xfn? }.', 'emcp-tools' ) ),
-			'update-item'       => array( 'mode' => 'write', 'run' => 'op_update_item',       'desc' => __( 'Update a menu item; unspecified fields are preserved. arguments: { item, title?, url?, parent?, position?, target?, classes?, description?, xfn? }.', 'emcp-tools' ) ),
-			'delete-item'       => array( 'mode' => 'write', 'run' => 'op_delete_item',       'desc' => __( 'Delete a menu item. arguments: { item }.', 'emcp-tools' ) ),
-			'reorder-items'     => array( 'mode' => 'write', 'run' => 'op_reorder_items',     'desc' => __( 'Reorder / re-parent items in one call; other fields preserved. arguments: { menu, items: [ { id, parent?, position } ] }.', 'emcp-tools' ) ),
+			'list-menus'        => array(
+				'mode' => 'read',
+				'run'  => 'op_list_menus',
+				'desc' => __( 'List all nav menus with id, name, slug, item count, and assigned theme locations. arguments: {}.', 'emcp-tools' ),
+			),
+			'get-menu'          => array(
+				'mode' => 'read',
+				'run'  => 'op_get_menu',
+				'desc' => __( 'Get one menu and its nested item tree. arguments: { menu: id|slug|name }.', 'emcp-tools' ),
+			),
+			'list-locations'    => array(
+				'mode' => 'read',
+				'run'  => 'op_list_locations',
+				'desc' => __( 'List the theme\'s registered menu locations and which menu (if any) is assigned. arguments: {}.', 'emcp-tools' ),
+			),
+			'render'            => array(
+				'mode' => 'read',
+				'run'  => 'op_render',
+				'desc' => __( 'Render a menu to HTML via wp_nav_menu, for embedding in a custom header. arguments: { menu | location, depth?, container?, container_class?, menu_class?, menu_id? }.', 'emcp-tools' ),
+			),
+			'create-menu'       => array(
+				'mode' => 'write',
+				'run'  => 'op_create_menu',
+				'desc' => __( 'Create a nav menu. arguments: { name }.', 'emcp-tools' ),
+			),
+			'rename-menu'       => array(
+				'mode' => 'write',
+				'run'  => 'op_rename_menu',
+				'desc' => __( 'Rename a menu. arguments: { menu, name }.', 'emcp-tools' ),
+			),
+			'delete-menu'       => array(
+				'mode' => 'write',
+				'run'  => 'op_delete_menu',
+				'desc' => __( 'Delete a menu. arguments: { menu }.', 'emcp-tools' ),
+			),
+			'assign-location'   => array(
+				'mode' => 'write',
+				'run'  => 'op_assign_location',
+				'desc' => __( 'Assign a menu to a registered theme location. arguments: { menu, location }.', 'emcp-tools' ),
+			),
+			'unassign-location' => array(
+				'mode' => 'write',
+				'run'  => 'op_unassign_location',
+				'desc' => __( 'Clear a theme location assignment. arguments: { location }.', 'emcp-tools' ),
+			),
+			'add-item'          => array(
+				'mode' => 'write',
+				'run'  => 'op_add_item',
+				'desc' => __( 'Add a menu item. arguments: { menu, type: custom|page|post|<cpt>|category|taxonomy, object_id?, object?, url?, title?, parent?, position?, target?, classes?, description?, xfn? }.', 'emcp-tools' ),
+			),
+			'update-item'       => array(
+				'mode' => 'write',
+				'run'  => 'op_update_item',
+				'desc' => __( 'Update a menu item; unspecified fields are preserved. arguments: { item, title?, url?, parent?, position?, target?, classes?, description?, xfn? }.', 'emcp-tools' ),
+			),
+			'delete-item'       => array(
+				'mode' => 'write',
+				'run'  => 'op_delete_item',
+				'desc' => __( 'Delete a menu item. arguments: { item }.', 'emcp-tools' ),
+			),
+			'reorder-items'     => array(
+				'mode' => 'write',
+				'run'  => 'op_reorder_items',
+				'desc' => __( 'Reorder / re-parent items in one call; other fields preserved. arguments: { menu, items: [ { id, parent?, position } ] }.', 'emcp-tools' ),
+			),
 		);
 	}
 
@@ -89,12 +141,22 @@ class EMCP_Tools_Nav_Menu_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'operation' => array( 'type' => 'string', 'description' => __( 'The read operation to run. Omit to list operations. One of: list-menus, get-menu, list-locations, render.', 'emcp-tools' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ) ),
+						'operation' => array(
+							'type'        => 'string',
+							'description' => __( 'The read operation to run. Omit to list operations. One of: list-menus, get-menu, list-locations, render.', 'emcp-tools' ),
+						),
+						'arguments' => array(
+							'type'        => 'object',
+							'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -119,12 +181,22 @@ class EMCP_Tools_Nav_Menu_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'operation' => array( 'type' => 'string', 'description' => __( 'The write operation to run. Omit to list operations. One of: create-menu, rename-menu, delete-menu, assign-location, unassign-location, add-item, update-item, delete-item, reorder-items.', 'emcp-tools' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ) ),
+						'operation' => array(
+							'type'        => 'string',
+							'description' => __( 'The write operation to run. Omit to list operations. One of: create-menu, rename-menu, delete-menu, assign-location, unassign-location, add-item, update-item, delete-item, reorder-items.', 'emcp-tools' ),
+						),
+						'arguments' => array(
+							'type'        => 'object',
+							'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -393,7 +465,11 @@ class EMCP_Tools_Nav_Menu_Abilities {
 		$type = isset( $args['type'] ) ? sanitize_key( (string) $args['type'] ) : 'custom';
 
 		if ( 'custom' === $type ) {
-			return array( 'type' => 'custom', 'object' => 'custom', 'object_id' => 0 );
+			return array(
+				'type'      => 'custom',
+				'object'    => 'custom',
+				'object_id' => 0,
+			);
 		}
 
 		$object_id = isset( $args['object_id'] ) ? absint( $args['object_id'] ) : 0;
@@ -412,7 +488,11 @@ class EMCP_Tools_Nav_Menu_Abilities {
 			if ( ! $object_id || ! get_term( $object_id, $taxonomy ) instanceof \WP_Term ) {
 				return new \WP_Error( 'invalid_object', __( 'A valid "object_id" (existing term) is required.', 'emcp-tools' ) );
 			}
-			return array( 'type' => 'taxonomy', 'object' => $taxonomy, 'object_id' => $object_id );
+			return array(
+				'type'      => 'taxonomy',
+				'object'    => $taxonomy,
+				'object_id' => $object_id,
+			);
 		}
 
 		$post_type = $type;
@@ -429,7 +509,11 @@ class EMCP_Tools_Nav_Menu_Abilities {
 		if ( (string) $post->post_type !== $post_type ) {
 			return new \WP_Error( 'type_mismatch', __( 'The "object_id" does not match the requested "type".', 'emcp-tools' ) );
 		}
-		return array( 'type' => 'post_type', 'object' => $post_type, 'object_id' => (int) $object_id );
+		return array(
+			'type'      => 'post_type',
+			'object'    => $post_type,
+			'object_id' => (int) $object_id,
+		);
 	}
 
 	/**
@@ -665,7 +749,10 @@ class EMCP_Tools_Nav_Menu_Abilities {
 		if ( false === $result ) {
 			return new \WP_Error( 'delete_failed', __( 'The menu could not be deleted.', 'emcp-tools' ) );
 		}
-		return array( 'deleted' => true, 'menu_id' => $menu_id );
+		return array(
+			'deleted' => true,
+			'menu_id' => $menu_id,
+		);
 	}
 
 	/**
@@ -699,7 +786,10 @@ class EMCP_Tools_Nav_Menu_Abilities {
 		$locations              = get_nav_menu_locations();
 		$locations[ $location ] = (int) $menu->term_id;
 		set_theme_mod( 'nav_menu_locations', $locations );
-		return array( 'location' => $location, 'menu_id' => (int) $menu->term_id );
+		return array(
+			'location' => $location,
+			'menu_id'  => (int) $menu->term_id,
+		);
 	}
 
 	/**
@@ -717,7 +807,10 @@ class EMCP_Tools_Nav_Menu_Abilities {
 			unset( $locations[ $location ] );
 			set_theme_mod( 'nav_menu_locations', $locations );
 		}
-		return array( 'location' => $location, 'menu_id' => null );
+		return array(
+			'location' => $location,
+			'menu_id'  => null,
+		);
 	}
 
 	/**
@@ -811,20 +904,20 @@ class EMCP_Tools_Nav_Menu_Abilities {
 	 */
 	private function merge_existing_item( $existing, $item_id, array $args ) {
 		return array(
-			'menu-item-db-id'      => (int) $item_id,
-			'menu-item-object-id'  => (int) $existing->object_id,
-			'menu-item-object'     => (string) $existing->object,
-			'menu-item-type'       => (string) $existing->type,
-			'menu-item-status'     => 'publish',
-			'menu-item-attr-title' => (string) $existing->attr_title,
-			'menu-item-parent-id'  => isset( $args['parent'] ) ? absint( $args['parent'] ) : (int) $existing->menu_item_parent,
-			'menu-item-position'   => isset( $args['position'] ) ? (int) $args['position'] : (int) $existing->menu_order,
-			'menu-item-title'      => isset( $args['title'] ) ? sanitize_text_field( (string) $args['title'] ) : (string) $existing->post_title,
-			'menu-item-url'        => isset( $args['url'] ) ? esc_url_raw( (string) $args['url'] ) : (string) $existing->url,
+			'menu-item-db-id'       => (int) $item_id,
+			'menu-item-object-id'   => (int) $existing->object_id,
+			'menu-item-object'      => (string) $existing->object,
+			'menu-item-type'        => (string) $existing->type,
+			'menu-item-status'      => 'publish',
+			'menu-item-attr-title'  => (string) $existing->attr_title,
+			'menu-item-parent-id'   => isset( $args['parent'] ) ? absint( $args['parent'] ) : (int) $existing->menu_item_parent,
+			'menu-item-position'    => isset( $args['position'] ) ? (int) $args['position'] : (int) $existing->menu_order,
+			'menu-item-title'       => isset( $args['title'] ) ? sanitize_text_field( (string) $args['title'] ) : (string) $existing->post_title,
+			'menu-item-url'         => isset( $args['url'] ) ? esc_url_raw( (string) $args['url'] ) : (string) $existing->url,
 			'menu-item-description' => isset( $args['description'] ) ? sanitize_text_field( (string) $args['description'] ) : (string) $existing->description,
-			'menu-item-target'     => isset( $args['target'] ) ? ( '_blank' === (string) $args['target'] ? '_blank' : '' ) : (string) $existing->target,
-			'menu-item-classes'    => isset( $args['classes'] ) ? $this->sanitize_class_list( is_array( $args['classes'] ) ? implode( ' ', $args['classes'] ) : (string) $args['classes'] ) : implode( ' ', (array) $existing->classes ),
-			'menu-item-xfn'        => isset( $args['xfn'] ) ? sanitize_text_field( (string) $args['xfn'] ) : (string) $existing->xfn,
+			'menu-item-target'      => isset( $args['target'] ) ? ( '_blank' === (string) $args['target'] ? '_blank' : '' ) : (string) $existing->target,
+			'menu-item-classes'     => isset( $args['classes'] ) ? $this->sanitize_class_list( is_array( $args['classes'] ) ? implode( ' ', $args['classes'] ) : (string) $args['classes'] ) : implode( ' ', (array) $existing->classes ),
+			'menu-item-xfn'         => isset( $args['xfn'] ) ? sanitize_text_field( (string) $args['xfn'] ) : (string) $existing->xfn,
 		);
 	}
 
@@ -842,7 +935,10 @@ class EMCP_Tools_Nav_Menu_Abilities {
 		if ( ! $deleted ) {
 			return new \WP_Error( 'delete_failed', __( 'The menu item could not be deleted.', 'emcp-tools' ) );
 		}
-		return array( 'deleted' => true, 'item_id' => $item_id );
+		return array(
+			'deleted' => true,
+			'item_id' => $item_id,
+		);
 	}
 
 	/**
@@ -892,6 +988,9 @@ class EMCP_Tools_Nav_Menu_Abilities {
 				++$updated;
 			}
 		}
-		return array( 'menu_id' => $menu_id, 'updated' => $updated );
+		return array(
+			'menu_id' => $menu_id,
+			'updated' => $updated,
+		);
 	}
 }

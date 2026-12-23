@@ -40,15 +40,34 @@ class EMCP_Tools_Image_Resize_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'attachment_id' => array( 'type' => 'integer', 'description' => __( 'Media Library attachment ID.', 'emcp-tools' ) ),
-						'width'         => array( 'type' => 'integer', 'description' => __( 'Target width in px. Omit to scale by height only.', 'emcp-tools' ) ),
-						'height'        => array( 'type' => 'integer', 'description' => __( 'Target height in px. Omit to scale by width only.', 'emcp-tools' ) ),
-						'crop'          => array( 'type' => 'boolean', 'description' => __( 'Hard-crop to exactly width×height (requires both). Default false = scale to fit.', 'emcp-tools' ) ),
+						'attachment_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Media Library attachment ID.', 'emcp-tools' ),
+						),
+						'width'         => array(
+							'type'        => 'integer',
+							'description' => __( 'Target width in px. Omit to scale by height only.', 'emcp-tools' ),
+						),
+						'height'        => array(
+							'type'        => 'integer',
+							'description' => __( 'Target height in px. Omit to scale by width only.', 'emcp-tools' ),
+						),
+						'crop'          => array(
+							'type'        => 'boolean',
+							'description' => __( 'Hard-crop to exactly width×height (requires both). Default false = scale to fit.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'attachment_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}

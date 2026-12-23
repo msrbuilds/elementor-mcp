@@ -432,7 +432,11 @@ class EMCP_Tools_Template_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -518,7 +522,11 @@ class EMCP_Tools_Template_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -629,12 +637,19 @@ class EMCP_Tools_Template_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'tags'  => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'tags'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 						'count' => array( 'type' => 'integer' ),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -690,19 +705,19 @@ class EMCP_Tools_Template_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'     => array(
+						'post_id'      => array(
 							'type'        => 'integer',
 							'description' => __( 'The page/post ID.', 'emcp-tools' ),
 						),
-						'element_id'  => array(
+						'element_id'   => array(
 							'type'        => 'string',
 							'description' => __( 'The element ID to modify.', 'emcp-tools' ),
 						),
-						'setting_key' => array(
+						'setting_key'  => array(
 							'type'        => 'string',
 							'description' => __( 'The setting key to make dynamic (e.g., "title", "url", "image").', 'emcp-tools' ),
 						),
-						'tag_name'    => array(
+						'tag_name'     => array(
 							'type'        => 'string',
 							'description' => __( 'The dynamic tag name (e.g., "post-title", "site-title", "post-featured-image").', 'emcp-tools' ),
 						),
@@ -720,7 +735,11 @@ class EMCP_Tools_Template_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -754,7 +773,7 @@ class EMCP_Tools_Template_Abilities {
 		$encoded = '[elementor-tag id="' . $tag_id . '" name="' . $tag_name . '" settings="' . urlencode( wp_json_encode( $tag_settings, JSON_FORCE_OBJECT ) ) . '"]';
 
 		// Merge with existing __dynamic__ settings.
-		$dynamic = $element['settings']['__dynamic__'] ?? array();
+		$dynamic                 = $element['settings']['__dynamic__'] ?? array();
 		$dynamic[ $setting_key ] = $encoded;
 
 		// Use update_element_settings to write back (operates by reference on $page_data).
@@ -801,7 +820,11 @@ class EMCP_Tools_Template_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -809,7 +832,7 @@ class EMCP_Tools_Template_Abilities {
 	}
 
 	public function execute_create_popup( $input ) {
-		$title = sanitize_text_field( $input['title'] ?? '' );
+		$title         = sanitize_text_field( $input['title'] ?? '' );
 		$authorization = $this->authorize_sitewide_template();
 		if ( is_wp_error( $authorization ) ) {
 			return $authorization;
@@ -873,7 +896,10 @@ class EMCP_Tools_Template_Abilities {
 						'conditions' => array(
 							'type'        => 'array',
 							'description' => __( 'Display conditions, same format as set-elementor-template-conditions.', 'emcp-tools' ),
-							'items'       => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+							'items'       => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'string' ),
+							),
 						),
 						'timing'     => array(
 							'type'        => 'object',
@@ -889,7 +915,11 @@ class EMCP_Tools_Template_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)

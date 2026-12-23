@@ -167,19 +167,19 @@ class EMCP_Tools_Custom_Code_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'    => array(
+						'post_id'     => array(
 							'type'        => 'integer',
 							'description' => __( 'The post/page ID.', 'emcp-tools' ),
 						),
-						'element_id' => array(
+						'element_id'  => array(
 							'type'        => 'string',
 							'description' => __( 'Optional element ID to apply CSS to. If omitted, CSS is applied at the page level.', 'emcp-tools' ),
 						),
-						'css'        => array(
+						'css'         => array(
 							'type'        => 'string',
 							'description' => __( 'CSS rules to add. Use "selector" as the element wrapper placeholder for element-level CSS.', 'emcp-tools' ),
 						),
-						'replace'    => array(
+						'replace'     => array(
 							'type'        => 'boolean',
 							'description' => __( 'If true, replaces existing custom CSS instead of appending. Default: false.', 'emcp-tools' ),
 						),
@@ -276,11 +276,14 @@ class EMCP_Tools_Custom_Code_Abilities {
 				return $result;
 			}
 
-			return self::with_cache( $input, array(
-				'success' => true,
-				'target'  => 'element:' . $element_id,
-				'css'     => $new_css,
-			) );
+			return self::with_cache(
+				$input,
+				array(
+					'success' => true,
+					'target'  => 'element:' . $element_id,
+					'css'     => $new_css,
+				)
+			);
 		}
 
 		// Page-level custom CSS.
@@ -302,11 +305,14 @@ class EMCP_Tools_Custom_Code_Abilities {
 			return $result;
 		}
 
-		return self::with_cache( $input, array(
-			'success' => true,
-			'target'  => 'page:' . $post_id,
-			'css'     => $new_css,
-		) );
+		return self::with_cache(
+			$input,
+			array(
+				'success' => true,
+				'target'  => 'page:' . $post_id,
+				'css'     => $new_css,
+			)
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -352,7 +358,7 @@ class EMCP_Tools_Custom_Code_Abilities {
 							'type'        => 'boolean',
 							'description' => __( 'Wrap the code in a DOMContentLoaded listener. Default: false.', 'emcp-tools' ),
 						),
-						'clear_cache' => self::cache_flag(),
+						'clear_cache'    => self::cache_flag(),
 					),
 					'required'   => array( 'post_id', 'parent_id', 'js' ),
 				),
@@ -431,10 +437,13 @@ class EMCP_Tools_Custom_Code_Abilities {
 			return $result;
 		}
 
-		return self::with_cache( $input, array(
-			'element_id' => $widget['id'],
-			'post_id'    => $post_id,
-		) );
+		return self::with_cache(
+			$input,
+			array(
+				'element_id' => $widget['id'],
+				'post_id'    => $post_id,
+			)
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -486,7 +495,7 @@ class EMCP_Tools_Custom_Code_Abilities {
 							'type'        => 'boolean',
 							'description' => __( 'If true, ensures jQuery is loaded before this snippet runs. Default: false.', 'emcp-tools' ),
 						),
-						'clear_cache' => self::cache_flag(),
+						'clear_cache'   => self::cache_flag(),
 					),
 					'required'   => array( 'title', 'code' ),
 				),
@@ -578,21 +587,29 @@ class EMCP_Tools_Custom_Code_Abilities {
 
 		if ( is_wp_error( $stored ) ) {
 			// Never leave a site-wide snippet live with code other than what was sent.
-			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+			wp_update_post(
+				array(
+					'ID'          => $post_id,
+					'post_status' => 'draft',
+				)
+			);
 			$stored->add_data( array( 'snippet_id' => $post_id ) );
 			return $stored;
 		}
 
 		$edit_url = admin_url( 'post.php?post=' . $post_id . '&action=edit' );
 
-		return self::with_cache( $input, array(
-			'snippet_id' => $post_id,
-			'title'      => $title,
-			'location'   => $location_key,
-			'priority'   => $priority,
-			'status'     => $status,
-			'edit_url'   => $edit_url,
-		) );
+		return self::with_cache(
+			$input,
+			array(
+				'snippet_id' => $post_id,
+				'title'      => $title,
+				'location'   => $location_key,
+				'priority'   => $priority,
+				'status'     => $status,
+				'edit_url'   => $edit_url,
+			)
+		);
 	}
 
 	/**
@@ -832,14 +849,30 @@ class EMCP_Tools_Custom_Code_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'snippet_id'    => array( 'type' => 'integer', 'description' => __( 'Snippet id from list-code-snippets.', 'emcp-tools' ) ),
+						'snippet_id'    => array(
+							'type'        => 'integer',
+							'description' => __( 'Snippet id from list-code-snippets.', 'emcp-tools' ),
+						),
 						'title'         => array( 'type' => 'string' ),
-						'code'          => array( 'type' => 'string', 'description' => __( 'The full code. Include <script>, <style> or <meta> tags as needed.', 'emcp-tools' ) ),
-						'location'      => array( 'type' => 'string', 'enum' => array( 'head', 'body_start', 'body_end' ) ),
-						'priority'      => array( 'type' => 'integer', 'description' => __( '1-10, lower runs earlier.', 'emcp-tools' ) ),
-						'status'        => array( 'type' => 'string', 'enum' => array( 'publish', 'draft' ), 'description' => __( 'publish = active on the site, draft = inactive.', 'emcp-tools' ) ),
+						'code'          => array(
+							'type'        => 'string',
+							'description' => __( 'The full code. Include <script>, <style> or <meta> tags as needed.', 'emcp-tools' ),
+						),
+						'location'      => array(
+							'type' => 'string',
+							'enum' => array( 'head', 'body_start', 'body_end' ),
+						),
+						'priority'      => array(
+							'type'        => 'integer',
+							'description' => __( '1-10, lower runs earlier.', 'emcp-tools' ),
+						),
+						'status'        => array(
+							'type'        => 'string',
+							'enum'        => array( 'publish', 'draft' ),
+							'description' => __( 'publish = active on the site, draft = inactive.', 'emcp-tools' ),
+						),
 						'ensure_jquery' => array( 'type' => 'boolean' ),
-						'clear_cache' => self::cache_flag(),
+						'clear_cache'   => self::cache_flag(),
 					),
 					'required'   => array( 'snippet_id' ),
 				),
@@ -912,7 +945,10 @@ class EMCP_Tools_Custom_Code_Abilities {
 			return new \WP_Error( 'nothing_to_update', __( 'Send at least one of title, code, location, priority, status or ensure_jquery.', 'emcp-tools' ) );
 		}
 
-		$before = array( 'fields' => array(), 'meta' => array() );
+		$before = array(
+			'fields' => array(),
+			'meta'   => array(),
+		);
 		foreach ( $fields as $key => $unused ) {
 			$before['fields'][ $key ] = (string) $post->$key;
 		}
@@ -948,16 +984,19 @@ class EMCP_Tools_Custom_Code_Abilities {
 
 		$fresh     = get_post( $id );
 		$locations = array_flip( self::SNIPPET_LOCATIONS );
-		return self::with_cache( $input, array(
-			'snippet_id'    => $id,
-			'title'         => (string) $fresh->post_title,
-			'status'        => (string) $fresh->post_status,
-			'location'      => $locations[ (string) get_post_meta( $id, '_elementor_location', true ) ] ?? 'head',
-			'priority'      => max( 1, absint( get_post_meta( $id, '_elementor_priority', true ) ) ),
-			'ensure_jquery' => in_array( 'ensure_jquery', (array) get_post_meta( $id, '_elementor_extra_options', true ), true ),
-			'updated'       => array_values( array_merge( array_keys( $fields ), array_keys( $meta ) ) ),
-			'change_id'     => (string) $change_id,
-		) );
+		return self::with_cache(
+			$input,
+			array(
+				'snippet_id'    => $id,
+				'title'         => (string) $fresh->post_title,
+				'status'        => (string) $fresh->post_status,
+				'location'      => $locations[ (string) get_post_meta( $id, '_elementor_location', true ) ] ?? 'head',
+				'priority'      => max( 1, absint( get_post_meta( $id, '_elementor_priority', true ) ) ),
+				'ensure_jquery' => in_array( 'ensure_jquery', (array) get_post_meta( $id, '_elementor_extra_options', true ), true ),
+				'updated'       => array_values( array_merge( array_keys( $fields ), array_keys( $meta ) ) ),
+				'change_id'     => (string) $change_id,
+			)
+		);
 	}
 
 	/**
@@ -998,8 +1037,14 @@ class EMCP_Tools_Custom_Code_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'snippet_id' => array( 'type' => 'integer', 'description' => __( 'Snippet id from list-code-snippets.', 'emcp-tools' ) ),
-						'permanent'  => array( 'type' => 'boolean', 'description' => __( 'Delete permanently instead of trashing. Needs confirm: true.', 'emcp-tools' ) ),
+						'snippet_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Snippet id from list-code-snippets.', 'emcp-tools' ),
+						),
+						'permanent'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Delete permanently instead of trashing. Needs confirm: true.', 'emcp-tools' ),
+						),
 						'confirm'    => array( 'type' => 'boolean' ),
 					),
 					'required'   => array( 'snippet_id' ),
@@ -1046,7 +1091,12 @@ class EMCP_Tools_Custom_Code_Abilities {
 			self::refresh_snippet_conditions();
 			/* translators: %s: snippet title. */
 			$change_id = $recorder ? EMCP_Tools_Change_Recorder::record_post_delete( $id, $snapshot, true, sprintf( __( 'Deleted code snippet "%s"', 'emcp-tools' ), $title ), $title ) : '';
-			return array( 'snippet_id' => $id, 'deleted' => true, 'trashed' => false, 'change_id' => (string) $change_id );
+			return array(
+				'snippet_id' => $id,
+				'deleted'    => true,
+				'trashed'    => false,
+				'change_id'  => (string) $change_id,
+			);
 		}
 
 		if ( 'trash' === $post->post_status ) {
@@ -1058,6 +1108,11 @@ class EMCP_Tools_Custom_Code_Abilities {
 		self::refresh_snippet_conditions();
 		/* translators: %s: snippet title. */
 		$change_id = $recorder ? EMCP_Tools_Change_Recorder::record_post_delete( $id, array(), false, sprintf( __( 'Trashed code snippet "%s"', 'emcp-tools' ), $title ), $title ) : '';
-		return array( 'snippet_id' => $id, 'deleted' => false, 'trashed' => true, 'change_id' => (string) $change_id );
+		return array(
+			'snippet_id' => $id,
+			'deleted'    => false,
+			'trashed'    => true,
+			'change_id'  => (string) $change_id,
+		);
 	}
 }

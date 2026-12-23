@@ -144,11 +144,31 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'url'             => array( 'type' => 'string', 'format' => 'uri', 'description' => __( 'Public page URL on this site\'s exact origin. Takes precedence over post_id.', 'emcp-tools' ) ),
-						'post_id'         => array( 'type' => 'integer', 'description' => __( 'Published post/page ID. Used when url is omitted.', 'emcp-tools' ) ),
-						'offset'          => array( 'type' => 'integer', 'minimum' => 0, 'description' => __( 'Byte offset into the fetched UTF-8 document. Default: 0. Use next_offset for continuation.', 'emcp-tools' ) ),
-						'max_bytes'       => array( 'type' => 'integer', 'minimum' => 1024, 'maximum' => 262144, 'description' => __( 'Maximum bytes returned in this chunk. Default: 65536; hard maximum: 262144.', 'emcp-tools' ) ),
-						'expected_sha256' => array( 'type' => 'string', 'pattern' => '^[a-fA-F0-9]{64}$', 'description' => __( 'Checksum from the first response. Later chunks fail if the page changed between calls.', 'emcp-tools' ) ),
+						'url'             => array(
+							'type'        => 'string',
+							'format'      => 'uri',
+							'description' => __( 'Public page URL on this site\'s exact origin. Takes precedence over post_id.', 'emcp-tools' ),
+						),
+						'post_id'         => array(
+							'type'        => 'integer',
+							'description' => __( 'Published post/page ID. Used when url is omitted.', 'emcp-tools' ),
+						),
+						'offset'          => array(
+							'type'        => 'integer',
+							'minimum'     => 0,
+							'description' => __( 'Byte offset into the fetched UTF-8 document. Default: 0. Use next_offset for continuation.', 'emcp-tools' ),
+						),
+						'max_bytes'       => array(
+							'type'        => 'integer',
+							'minimum'     => 1024,
+							'maximum'     => 262144,
+							'description' => __( 'Maximum bytes returned in this chunk. Default: 65536; hard maximum: 262144.', 'emcp-tools' ),
+						),
+						'expected_sha256' => array(
+							'type'        => 'string',
+							'pattern'     => '^[a-fA-F0-9]{64}$',
+							'description' => __( 'Checksum from the first response. Later chunks fail if the page changed between calls.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -157,11 +177,18 @@ class EMCP_Tools_Content_Abilities {
 						'target'      => array( 'type' => 'object' ),
 						'response'    => array( 'type' => 'object' ),
 						'chunk'       => array( 'type' => 'object' ),
-						'render_mode' => array( 'type' => 'string', 'enum' => array( 'source' ) ),
+						'render_mode' => array(
+							'type' => 'string',
+							'enum' => array( 'source' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -193,17 +220,27 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'public_only' => array( 'type' => 'boolean', 'description' => __( 'Only public, non-internal types. Default: true.', 'emcp-tools' ) ),
+						'public_only' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Only public, non-internal types. Default: true.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_types' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'post_types' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -254,19 +291,35 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type'     => array( 'type' => 'string', 'description' => __( 'Only taxonomies attached to this post type.', 'emcp-tools' ) ),
-						'include_terms' => array( 'type' => 'boolean', 'description' => __( 'Embed each taxonomy\'s terms (capped). Default: false.', 'emcp-tools' ) ),
-						'terms_limit'   => array( 'type' => 'integer', 'description' => __( 'Max terms per taxonomy when include_terms. Default: 100.', 'emcp-tools' ) ),
+						'post_type'     => array(
+							'type'        => 'string',
+							'description' => __( 'Only taxonomies attached to this post type.', 'emcp-tools' ),
+						),
+						'include_terms' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Embed each taxonomy\'s terms (capped). Default: false.', 'emcp-tools' ),
+						),
+						'terms_limit'   => array(
+							'type'        => 'integer',
+							'description' => __( 'Max terms per taxonomy when include_terms. Default: 100.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'taxonomies' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'taxonomies' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -295,7 +348,13 @@ class EMCP_Tools_Content_Abilities {
 				'object_types' => array_values( (array) ( $obj->object_type ?? array() ) ),
 			);
 			if ( $include_terms ) {
-				$terms        = get_terms( array( 'taxonomy' => $name, 'hide_empty' => false, 'number' => $limit ) );
+				$terms        = get_terms(
+					array(
+						'taxonomy'   => $name,
+						'hide_empty' => false,
+						'number'     => $limit,
+					)
+				);
 				$row['terms'] = array();
 				foreach ( (array) $terms as $t ) {
 					if ( is_object( $t ) ) {
@@ -473,13 +532,16 @@ class EMCP_Tools_Content_Abilities {
 					if ( is_wp_error( $tmp_file ) ) {
 						$warnings[] = 'featured_image: URL rejected or download failed (' . $tmp_file->get_error_message() . ').';
 					} else {
-						$url_path  = wp_parse_url( $fi_url, PHP_URL_PATH );
-						$fi_name   = $url_path ? basename( $url_path ) : 'image.jpg';
+						$url_path = wp_parse_url( $fi_url, PHP_URL_PATH );
+						$fi_name  = $url_path ? basename( $url_path ) : 'image.jpg';
 						if ( ! preg_match( '/\.\w+$/', $fi_name ) ) {
 							$fi_name .= '.jpg';
 						}
 						$att = media_handle_sideload(
-							array( 'name' => sanitize_file_name( $fi_name ), 'tmp_name' => $tmp_file ),
+							array(
+								'name'     => sanitize_file_name( $fi_name ),
+								'tmp_name' => $tmp_file,
+							),
 							$post_id
 						);
 						if ( is_wp_error( $att ) ) {
@@ -583,20 +645,54 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type'      => array( 'type' => 'string', 'description' => __( 'Target type (post, page, or a CPT from list-post-types). Default: post.', 'emcp-tools' ) ),
-						'title'          => array( 'type' => 'string', 'description' => __( 'Post title.', 'emcp-tools' ) ),
-						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or Gutenberg block markup, stored verbatim.', 'emcp-tools' ) ),
+						'post_type'      => array(
+							'type'        => 'string',
+							'description' => __( 'Target type (post, page, or a CPT from list-post-types). Default: post.', 'emcp-tools' ),
+						),
+						'title'          => array(
+							'type'        => 'string',
+							'description' => __( 'Post title.', 'emcp-tools' ),
+						),
+						'content'        => array(
+							'type'        => 'string',
+							'description' => __( 'post_content, classic HTML or Gutenberg block markup, stored verbatim.', 'emcp-tools' ),
+						),
 						'excerpt'        => array( 'type' => 'string' ),
-						'status'         => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ), 'description' => __( 'Default: draft.', 'emcp-tools' ) ),
+						'status'         => array(
+							'type'        => 'string',
+							'enum'        => array( 'draft', 'publish', 'pending', 'private', 'future' ),
+							'description' => __( 'Default: draft.', 'emcp-tools' ),
+						),
 						'slug'           => array( 'type' => 'string' ),
-						'author'         => array( 'type' => 'integer', 'description' => __( 'User ID. Default: current user.', 'emcp-tools' ) ),
-						'date'           => array( 'type' => 'string', 'description' => __( 'Y-m-d H:i:s. Required for status=future.', 'emcp-tools' ) ),
-						'parent'         => array( 'type' => 'integer', 'description' => __( 'Parent ID (hierarchical types).', 'emcp-tools' ) ),
+						'author'         => array(
+							'type'        => 'integer',
+							'description' => __( 'User ID. Default: current user.', 'emcp-tools' ),
+						),
+						'date'           => array(
+							'type'        => 'string',
+							'description' => __( 'Y-m-d H:i:s. Required for status=future.', 'emcp-tools' ),
+						),
+						'parent'         => array(
+							'type'        => 'integer',
+							'description' => __( 'Parent ID (hierarchical types).', 'emcp-tools' ),
+						),
 						'menu_order'     => array( 'type' => 'integer' ),
-						'comment_status' => array( 'type' => 'string', 'enum' => array( 'open', 'closed' ) ),
-						'terms'          => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or names. Names are created if missing.', 'emcp-tools' ) ),
-						'meta'           => array( 'type' => 'object', 'description' => __( 'Custom fields. Protected/underscore-prefixed keys are rejected.', 'emcp-tools' ) ),
-						'featured_image' => array( 'type' => 'object', 'description' => __( 'Featured image: { id } (attachment) or { url } (sideloaded). null clears.', 'emcp-tools' ) ),
+						'comment_status' => array(
+							'type' => 'string',
+							'enum' => array( 'open', 'closed' ),
+						),
+						'terms'          => array(
+							'type'        => 'object',
+							'description' => __( 'Map of taxonomy → array of term IDs or names. Names are created if missing.', 'emcp-tools' ),
+						),
+						'meta'           => array(
+							'type'        => 'object',
+							'description' => __( 'Custom fields. Protected/underscore-prefixed keys are rejected.', 'emcp-tools' ),
+						),
+						'featured_image' => array(
+							'type'        => 'object',
+							'description' => __( 'Featured image: { id } (attachment) or { url } (sideloaded). null clears.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -606,11 +702,18 @@ class EMCP_Tools_Content_Abilities {
 						'status'    => array( 'type' => 'string' ),
 						'permalink' => array( 'type' => 'string' ),
 						'edit_link' => array( 'type' => 'string' ),
-						'warnings'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -650,7 +753,7 @@ class EMCP_Tools_Content_Abilities {
 			return $terms_guard;
 		}
 
-		$author = absint( $input['author'] ?? 0 );
+		$author        = absint( $input['author'] ?? 0 );
 		$authorization = EMCP_Tools_Post_Authorization::authorize_author( $post_type, $author );
 		if ( is_wp_error( $authorization ) ) {
 			return $authorization;
@@ -735,25 +838,45 @@ class EMCP_Tools_Content_Abilities {
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'The post ID.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'post_id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'post_id' => array( 'type' => 'integer' ), 'post_type' => array( 'type' => 'string' ),
-					'title' => array( 'type' => 'string' ), 'slug' => array( 'type' => 'string' ),
-					'status' => array( 'type' => 'string' ), 'content' => array( 'type' => 'string' ),
-					'excerpt' => array( 'type' => 'string' ), 'date' => array( 'type' => 'string' ),
-					'modified' => array( 'type' => 'string' ), 'parent' => array( 'type' => 'integer' ),
-					'menu_order' => array( 'type' => 'integer' ), 'comment_status' => array( 'type' => 'string' ),
-					'permalink' => array( 'type' => 'string' ),
-					'edit_link' => array( 'type' => 'string' ), 'author' => array( 'type' => 'object' ),
-					'terms' => array( 'type' => 'object' ), 'meta' => array( 'type' => 'object' ),
-					'featured_image' => array( 'type' => array( 'object', 'null' ) ),
-					'is_elementor' => array( 'type' => 'boolean' ),
-					'builder' => array( 'type' => 'string' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id'        => array( 'type' => 'integer' ),
+						'post_type'      => array( 'type' => 'string' ),
+						'title'          => array( 'type' => 'string' ),
+						'slug'           => array( 'type' => 'string' ),
+						'status'         => array( 'type' => 'string' ),
+						'content'        => array( 'type' => 'string' ),
+						'excerpt'        => array( 'type' => 'string' ),
+						'date'           => array( 'type' => 'string' ),
+						'modified'       => array( 'type' => 'string' ),
+						'parent'         => array( 'type' => 'integer' ),
+						'menu_order'     => array( 'type' => 'integer' ),
+						'comment_status' => array( 'type' => 'string' ),
+						'permalink'      => array( 'type' => 'string' ),
+						'edit_link'      => array( 'type' => 'string' ),
+						'author'         => array( 'type' => 'object' ),
+						'terms'          => array( 'type' => 'object' ),
+						'meta'           => array( 'type' => 'object' ),
+						'featured_image' => array( 'type' => array( 'object', 'null' ) ),
+						'is_elementor'   => array( 'type' => 'boolean' ),
+						'builder'        => array( 'type' => 'string' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -791,7 +914,11 @@ class EMCP_Tools_Content_Abilities {
 			if ( is_array( $tobjs ) ) {
 				$terms[ $tax ] = array();
 				foreach ( $tobjs as $t ) {
-					$terms[ $tax ][] = array( 'term_id' => (int) $t->term_id, 'name' => (string) $t->name, 'slug' => (string) $t->slug );
+					$terms[ $tax ][] = array(
+						'term_id' => (int) $t->term_id,
+						'name'    => (string) $t->name,
+						'slug'    => (string) $t->slug,
+					);
 				}
 			}
 		}
@@ -834,7 +961,10 @@ class EMCP_Tools_Content_Abilities {
 			'comment_status' => (string) ( $post->comment_status ?? '' ),
 			'permalink'      => (string) get_permalink( $post_id ),
 			'edit_link'      => admin_url( 'post.php?post=' . $post_id . '&action=edit' ),
-			'author'         => array( 'id' => $author_id, 'name' => $author_obj ? (string) $author_obj->display_name : '' ),
+			'author'         => array(
+				'id'   => $author_id,
+				'name' => $author_obj ? (string) $author_obj->display_name : '',
+			),
 			// The output schema declares both as objects. json_encode writes an
 			// empty PHP array as [] (and a list-like one as a list), which MCP
 			// clients reject, so both always go out as JSON objects (#185).
@@ -885,31 +1015,58 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'emcp-tools' ) ),
+						'post_id'        => array(
+							'type'        => 'integer',
+							'description' => __( 'The post ID.', 'emcp-tools' ),
+						),
 						'title'          => array( 'type' => 'string' ),
-						'content'        => array( 'type' => 'string', 'description' => __( 'post_content, classic HTML or block markup.', 'emcp-tools' ) ),
+						'content'        => array(
+							'type'        => 'string',
+							'description' => __( 'post_content, classic HTML or block markup.', 'emcp-tools' ),
+						),
 						'excerpt'        => array( 'type' => 'string' ),
-						'status'         => array( 'type' => 'string', 'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ) ),
+						'status'         => array(
+							'type' => 'string',
+							'enum' => array( 'draft', 'publish', 'pending', 'private', 'future' ),
+						),
 						'slug'           => array( 'type' => 'string' ),
 						'author'         => array( 'type' => 'integer' ),
 						'date'           => array( 'type' => 'string' ),
 						'parent'         => array( 'type' => 'integer' ),
 						'menu_order'     => array( 'type' => 'integer' ),
-						'comment_status' => array( 'type' => 'string', 'enum' => array( 'open', 'closed' ) ),
+						'comment_status' => array(
+							'type' => 'string',
+							'enum' => array( 'open', 'closed' ),
+						),
 						'terms'          => array( 'type' => 'object' ),
-						'terms_mode'     => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => __( 'Default: replace.', 'emcp-tools' ) ),
+						'terms_mode'     => array(
+							'type'        => 'string',
+							'enum'        => array( 'replace', 'append' ),
+							'description' => __( 'Default: replace.', 'emcp-tools' ),
+						),
 						'meta'           => array( 'type' => 'object' ),
 						'featured_image' => array( 'type' => array( 'object', 'null' ) ),
 					),
 					'required'   => array( 'post_id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'post_id' => array( 'type' => 'integer' ), 'status' => array( 'type' => 'string' ),
-					'permalink' => array( 'type' => 'string' ),
-					'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id'   => array( 'type' => 'integer' ),
+						'status'    => array( 'type' => 'string' ),
+						'permalink' => array( 'type' => 'string' ),
+						'warnings'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -948,13 +1105,20 @@ class EMCP_Tools_Content_Abilities {
 		}
 
 		$postarr = array( 'ID' => $post_id );
-		if ( array_key_exists( 'title', $input ) )          { $postarr['post_title'] = sanitize_text_field( (string) $input['title'] ); }
-		if ( array_key_exists( 'content', $input ) )        { $postarr['post_content'] = (string) $input['content']; }
-		if ( array_key_exists( 'excerpt', $input ) )        { $postarr['post_excerpt'] = (string) $input['excerpt']; }
-		if ( ! empty( $input['slug'] ) )                    { $postarr['post_name'] = sanitize_title( $input['slug'] ); }
-		if ( isset( $input['parent'] ) )                    { $postarr['post_parent'] = absint( $input['parent'] ); }
-		if ( isset( $input['menu_order'] ) )                { $postarr['menu_order'] = (int) $input['menu_order']; }
-		if ( ! empty( $input['comment_status'] ) )          { $postarr['comment_status'] = ( 'open' === $input['comment_status'] ) ? 'open' : 'closed'; }
+		if ( array_key_exists( 'title', $input ) ) {
+			$postarr['post_title'] = sanitize_text_field( (string) $input['title'] ); }
+		if ( array_key_exists( 'content', $input ) ) {
+			$postarr['post_content'] = (string) $input['content']; }
+		if ( array_key_exists( 'excerpt', $input ) ) {
+			$postarr['post_excerpt'] = (string) $input['excerpt']; }
+		if ( ! empty( $input['slug'] ) ) {
+			$postarr['post_name'] = sanitize_title( $input['slug'] ); }
+		if ( isset( $input['parent'] ) ) {
+			$postarr['post_parent'] = absint( $input['parent'] ); }
+		if ( isset( $input['menu_order'] ) ) {
+			$postarr['menu_order'] = (int) $input['menu_order']; }
+		if ( ! empty( $input['comment_status'] ) ) {
+			$postarr['comment_status'] = ( 'open' === $input['comment_status'] ) ? 'open' : 'closed'; }
 
 		if ( ! empty( $input['status'] ) ) {
 			$status = sanitize_key( $input['status'] );
@@ -973,7 +1137,7 @@ class EMCP_Tools_Content_Abilities {
 		}
 		$postarr = array_merge( $postarr, $date_fields );
 		if ( ! empty( $input['author'] ) ) {
-			$author = absint( $input['author'] );
+			$author        = absint( $input['author'] );
 			$authorization = EMCP_Tools_Post_Authorization::authorize_author( (string) $post->post_type, $author );
 			if ( is_wp_error( $authorization ) ) {
 				return $authorization;
@@ -994,20 +1158,24 @@ class EMCP_Tools_Content_Abilities {
 			$emcp_bm = array();
 			if ( isset( $input['meta'] ) && is_array( $input['meta'] ) ) {
 				foreach ( array_keys( $input['meta'] ) as $emcp_mk ) {
-					$emcp_mk   = (string) $emcp_mk; // The exact key checked_meta() returned.
-					$emcp_cur  = get_post_meta( $post_id, $emcp_mk, true );
+					$emcp_mk             = (string) $emcp_mk; // The exact key checked_meta() returned.
+					$emcp_cur            = get_post_meta( $post_id, $emcp_mk, true );
 					$emcp_bm[ $emcp_mk ] = ( '' === $emcp_cur || array() === $emcp_cur ) ? '__DELETE__' : $emcp_cur;
 				}
 			}
 			$emcp_bt = array();
 			if ( isset( $input['terms'] ) && is_array( $input['terms'] ) ) {
 				foreach ( array_keys( $input['terms'] ) as $emcp_tax ) {
-					$emcp_tax  = sanitize_key( $emcp_tax );
-					$emcp_ids  = wp_get_object_terms( $post_id, $emcp_tax, array( 'fields' => 'ids' ) );
+					$emcp_tax             = sanitize_key( $emcp_tax );
+					$emcp_ids             = wp_get_object_terms( $post_id, $emcp_tax, array( 'fields' => 'ids' ) );
 					$emcp_bt[ $emcp_tax ] = is_wp_error( $emcp_ids ) ? array() : array_map( 'intval', $emcp_ids );
 				}
 			}
-			$emcp_before = array( 'fields' => $emcp_bf, 'meta' => $emcp_bm, 'terms' => $emcp_bt );
+			$emcp_before = array(
+				'fields' => $emcp_bf,
+				'meta'   => $emcp_bm,
+				'terms'  => $emcp_bt,
+			);
 		}
 
 		// A slug change on a published post kills its old permalink — capture it
@@ -1074,17 +1242,31 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'emcp-tools' ) ),
-						'force'   => array( 'type' => 'boolean', 'description' => __( 'Permanently delete instead of trashing. Default: false.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'The post ID.', 'emcp-tools' ),
+						),
+						'force'   => array(
+							'type'        => 'boolean',
+							'description' => __( 'Permanently delete instead of trashing. Default: false.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'success' => array( 'type' => 'boolean' ), 'post_id' => array( 'type' => 'integer' ),
-					'deleted' => array( 'type' => 'string' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success' => array( 'type' => 'boolean' ),
+						'post_id' => array( 'type' => 'integer' ),
+						'deleted' => array( 'type' => 'string' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -1117,14 +1299,22 @@ class EMCP_Tools_Content_Abilities {
 			if ( $has_rec && $res ) {
 				EMCP_Tools_Change_Recorder::record_post_delete( $post_id, $snapshot, true, sprintf( 'Deleted post #%d', $post_id ), $target );
 			}
-			$out = array( 'success' => (bool) $res, 'post_id' => $post_id, 'deleted' => 'deleted' );
+			$out = array(
+				'success' => (bool) $res,
+				'post_id' => $post_id,
+				'deleted' => 'deleted',
+			);
 			return $res ? $this->with_redirect_suggestion( $out, $old_url, 'post-deleted', $post_id ) : $out;
 		}
 		$res = wp_trash_post( $post_id );
 		if ( $has_rec && $res ) {
 			EMCP_Tools_Change_Recorder::record_post_delete( $post_id, array(), false, sprintf( 'Trashed post #%d', $post_id ), $target );
 		}
-		$out = array( 'success' => (bool) $res, 'post_id' => $post_id, 'deleted' => 'trashed' );
+		$out = array(
+			'success' => (bool) $res,
+			'post_id' => $post_id,
+			'deleted' => 'trashed',
+		);
 		return $res ? $this->with_redirect_suggestion( $out, $old_url, 'post-deleted', $post_id ) : $out;
 	}
 
@@ -1172,25 +1362,57 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_type' => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Type(s) to query. Default: post.', 'emcp-tools' ) ),
-						'status'    => array( 'type' => array( 'string', 'array' ), 'description' => __( 'Status(es). Default: any.', 'emcp-tools' ) ),
+						'post_type' => array(
+							'type'        => array( 'string', 'array' ),
+							'description' => __( 'Type(s) to query. Default: post.', 'emcp-tools' ),
+						),
+						'status'    => array(
+							'type'        => array( 'string', 'array' ),
+							'description' => __( 'Status(es). Default: any.', 'emcp-tools' ),
+						),
 						'search'    => array( 'type' => 'string' ),
-						'taxonomy'  => array( 'type' => 'object', 'description' => __( 'Map of taxonomy → array of term IDs or slugs (AND).', 'emcp-tools' ) ),
+						'taxonomy'  => array(
+							'type'        => 'object',
+							'description' => __( 'Map of taxonomy → array of term IDs or slugs (AND).', 'emcp-tools' ),
+						),
 						'author'    => array( 'type' => 'integer' ),
 						'parent'    => array( 'type' => 'integer' ),
-						'per_page'  => array( 'type' => 'integer', 'description' => __( '1-100. Default: 20.', 'emcp-tools' ) ),
-						'page'      => array( 'type' => 'integer', 'description' => __( 'Default: 1.', 'emcp-tools' ) ),
-						'orderby'   => array( 'type' => 'string', 'enum' => array( 'date', 'modified', 'title', 'menu_order', 'ID' ) ),
-						'order'     => array( 'type' => 'string', 'enum' => array( 'ASC', 'DESC' ) ),
+						'per_page'  => array(
+							'type'        => 'integer',
+							'description' => __( '1-100. Default: 20.', 'emcp-tools' ),
+						),
+						'page'      => array(
+							'type'        => 'integer',
+							'description' => __( 'Default: 1.', 'emcp-tools' ),
+						),
+						'orderby'   => array(
+							'type' => 'string',
+							'enum' => array( 'date', 'modified', 'title', 'menu_order', 'ID' ),
+						),
+						'order'     => array(
+							'type' => 'string',
+							'enum' => array( 'ASC', 'DESC' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'posts' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'total' => array( 'type' => 'integer' ), 'pages' => array( 'type' => 'integer' ),
-					'page' => array( 'type' => 'integer' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'posts' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'total' => array( 'type' => 'integer' ),
+						'pages' => array( 'type' => 'integer' ),
+						'page'  => array( 'type' => 'integer' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -1247,7 +1469,11 @@ class EMCP_Tools_Content_Abilities {
 			foreach ( $input['taxonomy'] as $tax => $terms ) {
 				$terms       = array_values( (array) $terms );
 				$field       = ( ! empty( $terms ) && is_numeric( $terms[0] ) ) ? 'term_id' : 'slug';
-				$tax_query[] = array( 'taxonomy' => sanitize_key( $tax ), 'field' => $field, 'terms' => $terms );
+				$tax_query[] = array(
+					'taxonomy' => sanitize_key( $tax ),
+					'field'    => $field,
+					'terms'    => $terms,
+				);
 			}
 			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 		}
@@ -1294,21 +1520,52 @@ class EMCP_Tools_Content_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'        => array( 'type' => 'integer', 'description' => __( 'The post ID.', 'emcp-tools' ) ),
-						'taxonomy'       => array( 'type' => 'string', 'description' => __( 'Taxonomy name (e.g. category, post_tag).', 'emcp-tools' ) ),
-						'terms'          => array( 'type' => 'array', 'items' => array( 'type' => array( 'integer', 'string' ) ), 'description' => __( 'Term IDs or names.', 'emcp-tools' ) ),
-						'mode'           => array( 'type' => 'string', 'enum' => array( 'replace', 'append', 'remove' ), 'description' => __( 'Default: replace.', 'emcp-tools' ) ),
-						'create_missing' => array( 'type' => 'boolean', 'description' => __( 'Create term names that do not exist. Default: true.', 'emcp-tools' ) ),
+						'post_id'        => array(
+							'type'        => 'integer',
+							'description' => __( 'The post ID.', 'emcp-tools' ),
+						),
+						'taxonomy'       => array(
+							'type'        => 'string',
+							'description' => __( 'Taxonomy name (e.g. category, post_tag).', 'emcp-tools' ),
+						),
+						'terms'          => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => array( 'integer', 'string' ) ),
+							'description' => __( 'Term IDs or names.', 'emcp-tools' ),
+						),
+						'mode'           => array(
+							'type'        => 'string',
+							'enum'        => array( 'replace', 'append', 'remove' ),
+							'description' => __( 'Default: replace.', 'emcp-tools' ),
+						),
+						'create_missing' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Create term names that do not exist. Default: true.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id', 'taxonomy', 'terms' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'post_id' => array( 'type' => 'integer' ), 'taxonomy' => array( 'type' => 'string' ),
-					'terms' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'created' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'post_id'  => array( 'type' => 'integer' ),
+						'taxonomy' => array( 'type' => 'string' ),
+						'terms'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'created'  => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -1373,7 +1630,11 @@ class EMCP_Tools_Content_Abilities {
 		$tobjs   = get_the_terms( $post, $taxonomy );
 		if ( is_array( $tobjs ) ) {
 			foreach ( $tobjs as $t ) {
-				$current[] = array( 'term_id' => (int) $t->term_id, 'name' => (string) $t->name, 'slug' => (string) $t->slug );
+				$current[] = array(
+					'term_id' => (int) $t->term_id,
+					'name'    => (string) $t->name,
+					'slug'    => (string) $t->slug,
+				);
 			}
 		}
 		return array(

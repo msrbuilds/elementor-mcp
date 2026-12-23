@@ -184,8 +184,14 @@ class EMCP_Tools_CF7_Integration extends EMCP_Tools_Form_Integration {
 		}
 		return array(
 			'notifications' => array(
-				array( 'id' => 'mail', 'mail' => $form->prop( 'mail' ) ),
-				array( 'id' => 'mail_2', 'mail' => $form->prop( 'mail_2' ) ),
+				array(
+					'id'   => 'mail',
+					'mail' => $form->prop( 'mail' ),
+				),
+				array(
+					'id'   => 'mail_2',
+					'mail' => $form->prop( 'mail_2' ),
+				),
 			),
 		);
 	}
@@ -227,7 +233,11 @@ class EMCP_Tools_CF7_Integration extends EMCP_Tools_Form_Integration {
 		$merged  = array_merge( $current, $patch );
 		$form->set_properties( array( $which => $merged ) );
 		$form->save();
-		return array( 'updated' => true, 'notification' => $which, 'mail' => \WPCF7_ContactForm::get_instance( $form->id() )->prop( $which ) );
+		return array(
+			'updated'      => true,
+			'notification' => $which,
+			'mail'         => \WPCF7_ContactForm::get_instance( $form->id() )->prop( $which ),
+		);
 	}
 
 	/**
@@ -248,7 +258,10 @@ class EMCP_Tools_CF7_Integration extends EMCP_Tools_Form_Integration {
 		$merged  = array_merge( $current, array_map( 'strval', $patch ) );
 		$form->set_properties( array( 'messages' => $merged ) );
 		$form->save();
-		return array( 'updated' => true, 'messages' => \WPCF7_ContactForm::get_instance( $form->id() )->prop( 'messages' ) );
+		return array(
+			'updated'  => true,
+			'messages' => \WPCF7_ContactForm::get_instance( $form->id() )->prop( 'messages' ),
+		);
 	}
 
 	/**
@@ -265,7 +278,10 @@ class EMCP_Tools_CF7_Integration extends EMCP_Tools_Form_Integration {
 		}
 		$form->set_properties( array( 'additional_settings' => (string) $args['additional_settings'] ) );
 		$form->save();
-		return array( 'updated' => true, 'additional_settings' => \WPCF7_ContactForm::get_instance( $form->id() )->prop( 'additional_settings' ) );
+		return array(
+			'updated'             => true,
+			'additional_settings' => \WPCF7_ContactForm::get_instance( $form->id() )->prop( 'additional_settings' ),
+		);
 	}
 
 	/**

@@ -47,10 +47,23 @@ class EMCP_Tools_Performance_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'url'                => array( 'type' => 'string', 'format' => 'uri', 'description' => __( 'A page on THIS site to analyze. External hosts are rejected. Defaults to the frontpage.', 'emcp-tools' ) ),
-						'post_id'            => array( 'type' => 'integer', 'description' => __( 'Analyze the permalink of this post/page. Ignored when url is set.', 'emcp-tools' ) ),
-						'include_page_fetch' => array( 'type' => 'boolean', 'description' => __( 'Set false to skip the loopback page fetch and run the server/database audit only. Default true.', 'emcp-tools' ) ),
-						'deep_assets'        => array( 'type' => 'boolean', 'description' => __( 'Reserved: when true, sample same-host asset sizes for an estimated page weight. Default false.', 'emcp-tools' ) ),
+						'url'                => array(
+							'type'        => 'string',
+							'format'      => 'uri',
+							'description' => __( 'A page on THIS site to analyze. External hosts are rejected. Defaults to the frontpage.', 'emcp-tools' ),
+						),
+						'post_id'            => array(
+							'type'        => 'integer',
+							'description' => __( 'Analyze the permalink of this post/page. Ignored when url is set.', 'emcp-tools' ),
+						),
+						'include_page_fetch' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Set false to skip the loopback page fetch and run the server/database audit only. Default true.', 'emcp-tools' ),
+						),
+						'deep_assets'        => array(
+							'type'        => 'boolean',
+							'description' => __( 'Reserved: when true, sample same-host asset sizes for an estimated page weight. Default false.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -60,11 +73,18 @@ class EMCP_Tools_Performance_Abilities {
 						'summary'             => array( 'type' => 'object' ),
 						'sections'            => array( 'type' => 'object' ),
 						'page_fetch'          => array( 'type' => 'object' ),
-						'top_recommendations' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'top_recommendations' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)

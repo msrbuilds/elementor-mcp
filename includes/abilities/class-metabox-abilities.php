@@ -67,10 +67,30 @@ class EMCP_Tools_Meta_Box_Abilities {
 	 */
 	private function operations(): array {
 		return array(
-			'list-field-groups' => array( 'mode' => 'read', 'run' => 'execute_list_field_groups', 'perm' => 'check_read_permission', 'desc' => __( 'List registered Meta Box field groups (id, title, object type, post types, field count). arguments: { search?, object_type? }.', 'emcp-tools' ) ),
-			'get-field-group'   => array( 'mode' => 'read', 'run' => 'execute_get_field_group', 'perm' => 'check_read_permission', 'desc' => __( 'Get one Meta Box field group and its fields (id, label, type, settings). arguments: { id }.', 'emcp-tools' ) ),
-			'get-fields'        => array( 'mode' => 'read', 'run' => 'execute_get_fields', 'perm' => 'check_fields_permission', 'desc' => __( 'Read Meta Box field values from a post or object. arguments: { post_id } or { object_type, object_id }; optional { fields, include_field_settings }.', 'emcp-tools' ) ),
-			'update-fields'     => array( 'mode' => 'write', 'run' => 'execute_update_fields', 'perm' => 'check_fields_permission', 'desc' => __( 'Write Meta Box field values on a post or object. arguments: { post_id | object_type + object_id, fields: { id: value } }.', 'emcp-tools' ) ),
+			'list-field-groups' => array(
+				'mode' => 'read',
+				'run'  => 'execute_list_field_groups',
+				'perm' => 'check_read_permission',
+				'desc' => __( 'List registered Meta Box field groups (id, title, object type, post types, field count). arguments: { search?, object_type? }.', 'emcp-tools' ),
+			),
+			'get-field-group'   => array(
+				'mode' => 'read',
+				'run'  => 'execute_get_field_group',
+				'perm' => 'check_read_permission',
+				'desc' => __( 'Get one Meta Box field group and its fields (id, label, type, settings). arguments: { id }.', 'emcp-tools' ),
+			),
+			'get-fields'        => array(
+				'mode' => 'read',
+				'run'  => 'execute_get_fields',
+				'perm' => 'check_fields_permission',
+				'desc' => __( 'Read Meta Box field values from a post or object. arguments: { post_id } or { object_type, object_id }; optional { fields, include_field_settings }.', 'emcp-tools' ),
+			),
+			'update-fields'     => array(
+				'mode' => 'write',
+				'run'  => 'execute_update_fields',
+				'perm' => 'check_fields_permission',
+				'desc' => __( 'Write Meta Box field values on a post or object. arguments: { post_id | object_type + object_id, fields: { id: value } }.', 'emcp-tools' ),
+			),
 		);
 	}
 
@@ -87,12 +107,22 @@ class EMCP_Tools_Meta_Box_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'operation' => array( 'type' => 'string', 'description' => __( 'The read operation to run. Omit to list operations. One of: list-field-groups, get-field-group, get-fields.', 'emcp-tools' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ) ),
+						'operation' => array(
+							'type'        => 'string',
+							'description' => __( 'The read operation to run. Omit to list operations. One of: list-field-groups, get-field-group, get-fields.', 'emcp-tools' ),
+						),
+						'arguments' => array(
+							'type'        => 'object',
+							'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -112,12 +142,22 @@ class EMCP_Tools_Meta_Box_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'operation' => array( 'type' => 'string', 'description' => __( 'The write operation to run. Omit to list operations. One of: update-fields.', 'emcp-tools' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ) ),
+						'operation' => array(
+							'type'        => 'string',
+							'description' => __( 'The write operation to run. Omit to list operations. One of: update-fields.', 'emcp-tools' ),
+						),
+						'arguments' => array(
+							'type'        => 'object',
+							'description' => __( 'Arguments for the chosen operation (see the catalog returned when operation is omitted).', 'emcp-tools' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -182,7 +222,10 @@ class EMCP_Tools_Meta_Box_Abilities {
 			if ( $op['mode'] !== $mode ) {
 				continue;
 			}
-			$list[] = array( 'operation' => $name, 'description' => $op['desc'] );
+			$list[] = array(
+				'operation'   => $name,
+				'description' => $op['desc'],
+			);
 		}
 		return array(
 			'mode'       => $mode,
@@ -228,7 +271,10 @@ class EMCP_Tools_Meta_Box_Abilities {
 			);
 		}
 
-		return array( 'field_groups' => $rows, 'total' => count( $rows ) );
+		return array(
+			'field_groups' => $rows,
+			'total'        => count( $rows ),
+		);
 	}
 
 	// ---------------------------------------------------------------
@@ -350,7 +396,10 @@ class EMCP_Tools_Meta_Box_Abilities {
 			}
 		}
 
-		return array( 'target' => $target, 'fields' => $out );
+		return array(
+			'target' => $target,
+			'fields' => $out,
+		);
 	}
 
 	/**
@@ -378,14 +427,20 @@ class EMCP_Tools_Meta_Box_Abilities {
 			if ( ! get_post( $post_id ) ) {
 				return new \WP_Error( 'post_not_found', __( 'Post not found.', 'emcp-tools' ) );
 			}
-			return array( 'object_type' => 'post', 'object_id' => $post_id );
+			return array(
+				'object_type' => 'post',
+				'object_id'   => $post_id,
+			);
 		}
 		if ( '' !== $object_type ) {
 			if ( null === $object_id || '' === $object_id ) {
 				return new \WP_Error( 'invalid_target', __( 'An "object_id" is required with "object_type".', 'emcp-tools' ) );
 			}
 			$object_id = is_numeric( $object_id ) ? absint( $object_id ) : sanitize_text_field( (string) $object_id );
-			return array( 'object_type' => $object_type, 'object_id' => $object_id );
+			return array(
+				'object_type' => $object_type,
+				'object_id'   => $object_id,
+			);
 		}
 		return new \WP_Error( 'invalid_target', __( 'A target is required: pass "post_id" or "object_type"+"object_id".', 'emcp-tools' ) );
 	}
@@ -451,13 +506,24 @@ class EMCP_Tools_Meta_Box_Abilities {
 			return is_scalar( $value ) || null === $value ? $value : '[max depth reached]';
 		}
 		if ( $value instanceof \WP_Post ) {
-			return array( 'id' => (int) $value->ID, 'title' => (string) $value->post_title, 'post_type' => (string) $value->post_type );
+			return array(
+				'id'        => (int) $value->ID,
+				'title'     => (string) $value->post_title,
+				'post_type' => (string) $value->post_type,
+			);
 		}
 		if ( class_exists( '\WP_Term' ) && $value instanceof \WP_Term ) {
-			return array( 'id' => (int) $value->term_id, 'name' => (string) $value->name, 'taxonomy' => (string) $value->taxonomy );
+			return array(
+				'id'       => (int) $value->term_id,
+				'name'     => (string) $value->name,
+				'taxonomy' => (string) $value->taxonomy,
+			);
 		}
 		if ( class_exists( '\WP_User' ) && $value instanceof \WP_User ) {
-			return array( 'id' => (int) $value->ID, 'display_name' => (string) $value->display_name );
+			return array(
+				'id'           => (int) $value->ID,
+				'display_name' => (string) $value->display_name,
+			);
 		}
 		if ( is_object( $value ) ) {
 			$value = get_object_vars( $value );
@@ -508,15 +574,18 @@ class EMCP_Tools_Meta_Box_Abilities {
 		foreach ( $fields as $id => $value ) {
 			$id = (string) $id;
 			if ( ! isset( $known[ $id ] ) ) {
-				$skipped[] = array( 'field' => $id, 'reason' => 'field_not_found' );
+				$skipped[] = array(
+					'field'  => $id,
+					'reason' => 'field_not_found',
+				);
 				continue;
 			}
 			if ( function_exists( 'rwmb_set_meta' ) ) {
 				rwmb_set_meta( $target['object_id'], $id, $value, array( 'object_type' => $target['object_type'] ) );
 			}
 			// rwmb_set_meta() returns void, so confirm by re-reading.
-			$updated[]      = $id;
-			$values[ $id ]  = $this->normalize_value(
+			$updated[]     = $id;
+			$values[ $id ] = $this->normalize_value(
 				function_exists( 'rwmb_meta' ) ? rwmb_meta( $id, array( 'object_type' => $target['object_type'] ), $target['object_id'] ) : null
 			);
 		}

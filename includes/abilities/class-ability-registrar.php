@@ -263,31 +263,38 @@ class EMCP_Tools_Ability_Registrar {
 		$this->ability_names = array_merge( $this->ability_names, $nav_menus->get_ability_names() );
 
 		if ( class_exists( 'EMCP_Tools_Sitekit_Integration' ) && EMCP_Tools_Sitekit_Api::licensed() && EMCP_Tools_Sitekit_Api::active() ) {
-			$sitekit = new EMCP_Tools_Sitekit_Integration(); $sitekit->register();
+			$sitekit = new EMCP_Tools_Sitekit_Integration();
+			$sitekit->register();
 			$this->ability_names = array_merge( $this->ability_names, $sitekit->get_ability_names() );
 			if ( class_exists( 'EMCP_Tools_Sitekit_Search_Console' ) ) {
-				$search_console = new EMCP_Tools_Sitekit_Search_Console(); $search_console->register();
+				$search_console = new EMCP_Tools_Sitekit_Search_Console();
+				$search_console->register();
 				$this->ability_names = array_merge( $this->ability_names, $search_console->get_ability_names() );
 			}
 		}
 		if ( class_exists( 'EMCP_Tools_Ultimate_Member_Integration' ) && EMCP_Tools_Ultimate_Member_Api::licensed() && EMCP_Tools_Ultimate_Member_Api::active() ) {
-			$um = new EMCP_Tools_Ultimate_Member_Integration(); $um->register();
+			$um = new EMCP_Tools_Ultimate_Member_Integration();
+			$um->register();
 			$this->ability_names = array_merge( $this->ability_names, $um->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Wordfence_Integration' ) && EMCP_Tools_Wordfence_Api::active() ) {
-			$wordfence = new EMCP_Tools_Wordfence_Integration(); $wordfence->register();
+			$wordfence = new EMCP_Tools_Wordfence_Integration();
+			$wordfence->register();
 			$this->ability_names = array_merge( $this->ability_names, $wordfence->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Litespeed_Integration' ) && EMCP_Tools_Litespeed_Api::active() ) {
-			$litespeed = new EMCP_Tools_Litespeed_Integration(); $litespeed->register();
+			$litespeed = new EMCP_Tools_Litespeed_Integration();
+			$litespeed->register();
 			$this->ability_names = array_merge( $this->ability_names, $litespeed->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Flamingo_Integration' ) && EMCP_Tools_Flamingo_Api::active() ) {
-			$flamingo = new EMCP_Tools_Flamingo_Integration(); $flamingo->register();
+			$flamingo = new EMCP_Tools_Flamingo_Integration();
+			$flamingo->register();
 			$this->ability_names = array_merge( $this->ability_names, $flamingo->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Fluentsmtp_Integration' ) && EMCP_Tools_Fluentsmtp_Api::active() ) {
-			$fluentsmtp = new EMCP_Tools_Fluentsmtp_Integration(); $fluentsmtp->register();
+			$fluentsmtp = new EMCP_Tools_Fluentsmtp_Integration();
+			$fluentsmtp->register();
 			$this->ability_names = array_merge( $this->ability_names, $fluentsmtp->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Wp_Mail_Smtp_Integration' ) && EMCP_Tools_Wp_Mail_Smtp_Api::active() ) {
@@ -559,86 +566,117 @@ class EMCP_Tools_Ability_Registrar {
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'thrive' ) ) {
-			$thrive = new EMCP_Tools_Thrive_Integration();
+			$thrive                                = new EMCP_Tools_Thrive_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'thrive';
-			try { $thrive->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$thrive->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $thrive->get_ability_names() );
 		}
 		if ( EMCP_Tools_Page_Builders::enabled( 'divi' ) ) {
-			$divi = new EMCP_Tools_Divi_Integration();
+			$divi                                  = new EMCP_Tools_Divi_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'divi';
-			try { $divi->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$divi->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $divi->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'avada' ) ) {
-			$avada = new EMCP_Tools_Avada_Integration();
+			$avada                                 = new EMCP_Tools_Avada_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'avada';
-			try { $avada->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$avada->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $avada->get_ability_names() );
 		}
 		if ( EMCP_Tools_Page_Builders::enabled( 'flatsome' ) ) {
-			$flatsome = new EMCP_Tools_Flatsome_Integration();
+			$flatsome                              = new EMCP_Tools_Flatsome_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'flatsome';
-			try { $flatsome->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$flatsome->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $flatsome->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'enfold' ) ) {
-			$enfold = new EMCP_Tools_Enfold_Integration();
+			$enfold                                = new EMCP_Tools_Enfold_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'enfold';
-			try { $enfold->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$enfold->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $enfold->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'beaver' ) ) {
-			$beaver = new EMCP_Tools_Beaver_Integration();
+			$beaver                                = new EMCP_Tools_Beaver_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'beaver';
-			try { $beaver->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$beaver->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $beaver->get_ability_names() );
 		}
 
-
 		if ( EMCP_Tools_Page_Builders::enabled( 'wpbakery' ) ) {
-			$wpbakery = new EMCP_Tools_WPBakery_Integration();
+			$wpbakery                              = new EMCP_Tools_WPBakery_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'wpbakery';
-			try { $wpbakery->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$wpbakery->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $wpbakery->get_ability_names() );
 		}
 
-
 		if ( EMCP_Tools_Page_Builders::enabled( 'kirki' ) ) {
-			$kirki = new EMCP_Tools_Kirki_Integration();
+			$kirki                                 = new EMCP_Tools_Kirki_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'kirki';
-			try { $kirki->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$kirki->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $kirki->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'oxygen' ) ) {
-			$oxygen = new EMCP_Tools_Oxygen_Integration();
+			$oxygen                                = new EMCP_Tools_Oxygen_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'oxygen';
-			try { $oxygen->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$oxygen->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $oxygen->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'breakdance' ) ) {
-			$breakdance = new EMCP_Tools_Breakdance_Integration();
+			$breakdance                            = new EMCP_Tools_Breakdance_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'breakdance';
-			try { $breakdance->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$breakdance->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $breakdance->get_ability_names() );
 		}
 
 		if ( EMCP_Tools_Page_Builders::enabled( 'bricks' ) ) {
-			$bricks = new EMCP_Tools_Bricks_Integration();
+			$bricks                                = new EMCP_Tools_Bricks_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'bricks';
-			try { $bricks->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$bricks->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $bricks->get_ability_names() );
 		}
 
 		// Independently enabled Gutenberg extension integrations.
 		foreach ( EMCP_Tools_Page_Builders::block_packs() as $pack_id => $pack ) {
 			if ( EMCP_Tools_Page_Builders::enabled( $pack_id ) ) {
-				$integration = !empty($pack['native_tools']) ? new $pack['class']() : new EMCP_Tools_Block_Pack_Integration( $pack_id );
+				$integration = ! empty( $pack['native_tools'] ) ? new $pack['class']() : new EMCP_Tools_Block_Pack_Integration( $pack_id );
 				$integration->register();
 				$this->ability_names = array_merge( $this->ability_names, $integration->get_ability_names() );
 			}
@@ -647,7 +685,8 @@ class EMCP_Tools_Ability_Registrar {
 		// Themes-tab integrations — the framework-agnostic active-theme pack always,
 		// per-framework packs only when that framework is the active theme.
 		$theme_integrations = array();
-		if ( class_exists( 'EMCP_Tools_Flatsome_Theme_Integration' ) ) { $theme_integrations[] = new EMCP_Tools_Flatsome_Theme_Integration(); }
+		if ( class_exists( 'EMCP_Tools_Flatsome_Theme_Integration' ) ) {
+			$theme_integrations[] = new EMCP_Tools_Flatsome_Theme_Integration(); }
 		if ( class_exists( 'EMCP_Tools_Active_Theme_Integration' ) ) {
 			$theme_integrations[] = new EMCP_Tools_Active_Theme_Integration();
 		}
@@ -679,9 +718,12 @@ class EMCP_Tools_Ability_Registrar {
 			$theme_integrations[] = new EMCP_Tools_Blocksy_Theme_Integration();
 		}
 		if ( EMCP_Tools_Page_Builders::enabled( 'visual-composer' ) ) {
-			$visual_composer = new EMCP_Tools_Visual_Composer_Integration();
+			$visual_composer                       = new EMCP_Tools_Visual_Composer_Integration();
 			EMCP_Tools_Page_Builders::$registering = 'visual-composer';
-			try { $visual_composer->register(); } finally { EMCP_Tools_Page_Builders::$registering = ''; }
+			try {
+				$visual_composer->register();
+			} finally {
+				EMCP_Tools_Page_Builders::$registering = ''; }
 			$this->ability_names = array_merge( $this->ability_names, $visual_composer->get_ability_names() );
 		}
 		if ( class_exists( 'EMCP_Tools_Blocksy_Content_Integration' ) ) {
@@ -719,7 +761,7 @@ class EMCP_Tools_Ability_Registrar {
 				EMCP_Tools_Page_Builders::$registering = 'elementor';
 				$addon_pack->register();
 				EMCP_Tools_Page_Builders::$registering = '';
-				$this->ability_names = array_merge( $this->ability_names, $addon_pack->get_ability_names() );
+				$this->ability_names                   = array_merge( $this->ability_names, $addon_pack->get_ability_names() );
 			}
 		}
 
@@ -733,7 +775,7 @@ class EMCP_Tools_Ability_Registrar {
 				EMCP_Tools_Page_Builders::$registering = 'elementor';
 				$emcp_uae->register();
 				EMCP_Tools_Page_Builders::$registering = '';
-				$this->ability_names = array_merge( $this->ability_names, $emcp_uae->get_ability_names() );
+				$this->ability_names                   = array_merge( $this->ability_names, $emcp_uae->get_ability_names() );
 			}
 		}
 

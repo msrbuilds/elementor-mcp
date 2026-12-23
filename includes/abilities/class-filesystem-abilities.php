@@ -60,14 +60,29 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'path'   => array( 'type' => 'string', 'description' => __( 'Path relative to the WordPress root (e.g. wp-content/themes/x/style.css).', 'emcp-tools' ) ),
-						'offset' => array( 'type' => 'integer', 'description' => __( '1-based start line.', 'emcp-tools' ) ),
-						'limit'  => array( 'type' => 'integer', 'description' => __( 'Number of lines to return from offset.', 'emcp-tools' ) ),
+						'path'   => array(
+							'type'        => 'string',
+							'description' => __( 'Path relative to the WordPress root (e.g. wp-content/themes/x/style.css).', 'emcp-tools' ),
+						),
+						'offset' => array(
+							'type'        => 'integer',
+							'description' => __( '1-based start line.', 'emcp-tools' ),
+						),
+						'limit'  => array(
+							'type'        => 'integer',
+							'description' => __( 'Number of lines to return from offset.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'path' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -94,7 +109,12 @@ class EMCP_Tools_Filesystem_Abilities {
 		$content = (string) file_get_contents( $abs );
 		$rel     = EMCP_Tools_Filesystem_Guard::to_relative( $abs );
 		if ( ! EMCP_Tools_Filesystem_Guard::is_utf8( $content ) ) {
-			return array( 'path' => $rel, 'size' => $size, 'binary' => true, 'message' => __( 'Binary file, not returned as text.', 'emcp-tools' ) );
+			return array(
+				'path'    => $rel,
+				'size'    => $size,
+				'binary'  => true,
+				'message' => __( 'Binary file, not returned as text.', 'emcp-tools' ),
+			);
 		}
 		$offset = isset( $input['offset'] ) ? max( 1, (int) $input['offset'] ) : 0;
 		$limit  = isset( $input['limit'] ) ? max( 0, (int) $input['limit'] ) : 0;
@@ -126,12 +146,24 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'path'      => array( 'type' => 'string', 'description' => __( 'Directory path relative to the WP root. Defaults to the root.', 'emcp-tools' ) ),
-						'recursive' => array( 'type' => 'boolean', 'description' => __( 'Recurse up to 5 levels.', 'emcp-tools' ) ),
+						'path'      => array(
+							'type'        => 'string',
+							'description' => __( 'Directory path relative to the WP root. Defaults to the root.', 'emcp-tools' ),
+						),
+						'recursive' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Recurse up to 5 levels.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -170,7 +202,10 @@ class EMCP_Tools_Filesystem_Abilities {
 				$entries[] = $this->entry( $abs . DIRECTORY_SEPARATOR . $name );
 			}
 		}
-		return array( 'path' => EMCP_Tools_Filesystem_Guard::to_relative( $abs ), 'entries' => $entries );
+		return array(
+			'path'    => EMCP_Tools_Filesystem_Guard::to_relative( $abs ),
+			'entries' => $entries,
+		);
 	}
 
 	private function entry( string $abs ): array {
@@ -208,15 +243,34 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'query'       => array( 'type' => 'string', 'description' => __( 'Substring to search for (case-sensitive).', 'emcp-tools' ) ),
-						'path'        => array( 'type' => 'string', 'description' => __( 'Directory root, relative to the WP root. Defaults to the root.', 'emcp-tools' ) ),
-						'extensions'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Limit to these extensions, e.g. ["php","js"].', 'emcp-tools' ) ),
-						'max_results' => array( 'type' => 'integer', 'description' => __( 'Cap on matches (default 200, max 500).', 'emcp-tools' ) ),
+						'query'       => array(
+							'type'        => 'string',
+							'description' => __( 'Substring to search for (case-sensitive).', 'emcp-tools' ),
+						),
+						'path'        => array(
+							'type'        => 'string',
+							'description' => __( 'Directory root, relative to the WP root. Defaults to the root.', 'emcp-tools' ),
+						),
+						'extensions'  => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => __( 'Limit to these extensions, e.g. ["php","js"].', 'emcp-tools' ),
+						),
+						'max_results' => array(
+							'type'        => 'integer',
+							'description' => __( 'Cap on matches (default 200, max 500).', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'query' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -277,16 +331,26 @@ class EMCP_Tools_Filesystem_Abilities {
 			$rel = EMCP_Tools_Filesystem_Guard::to_relative( $f->getPathname() );
 			$ln  = 0;
 			foreach ( explode( "\n", $content ) as $line ) {
-				$ln++;
+				++$ln;
 				if ( false !== strpos( $line, $query ) ) {
-					$matches[] = array( 'file' => $rel, 'line' => $ln, 'text' => substr( trim( $line ), 0, 300 ) );
+					$matches[] = array(
+						'file' => $rel,
+						'line' => $ln,
+						'text' => substr( trim( $line ), 0, 300 ),
+					);
 					if ( count( $matches ) >= $cap ) {
-						return array( 'matches' => $matches, 'truncated' => true );
+						return array(
+							'matches'   => $matches,
+							'truncated' => true,
+						);
 					}
 				}
 			}
 		}
-		return array( 'matches' => $matches, 'truncated' => false );
+		return array(
+			'matches'   => $matches,
+			'truncated' => false,
+		);
 	}
 
 	// ---- write-file ----------------------------------------------------
@@ -315,7 +379,13 @@ class EMCP_Tools_Filesystem_Abilities {
 					'required'   => array( 'path', 'content' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -393,11 +463,11 @@ class EMCP_Tools_Filesystem_Abilities {
 	private static function canonical_base64( string $text ): ?string {
 		// Linear checks only: a regex over a multi-megabyte payload can hit
 		// PCRE's backtrack limit and refuse valid input.
-		$text = str_replace( array( ' ', "\t", "\r", "\n", "\f", "\v" ), '', $text );
-		$data = rtrim( $text, '=' );
-		$pad  = strlen( $text ) - strlen( $data );
-		$len  = strlen( $data );
-		$rest = $len % 4;
+		$text     = str_replace( array( ' ', "\t", "\r", "\n", "\f", "\v" ), '', $text );
+		$data     = rtrim( $text, '=' );
+		$pad      = strlen( $text ) - strlen( $data );
+		$len      = strlen( $data );
+		$rest     = $len % 4;
 		$alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 		if ( strspn( $data, $alphabet ) !== $len || 1 === $rest || $pad > 2 ) {
 			return null;
@@ -469,7 +539,13 @@ class EMCP_Tools_Filesystem_Abilities {
 					'required'   => array( 'path', 'old_string', 'new_string' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -552,12 +628,21 @@ class EMCP_Tools_Filesystem_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'path'    => array( 'type' => 'string' ),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to delete.', 'emcp-tools' ) ),
+						'confirm' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to delete.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'path' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -615,11 +700,21 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'status' => array( 'type' => 'string', 'enum' => array( 'quarantined', 'restored' ), 'description' => __( 'Only entries in this state. Default: all.', 'emcp-tools' ) ),
+						'status' => array(
+							'type'        => 'string',
+							'enum'        => array( 'quarantined', 'restored' ),
+							'description' => __( 'Only entries in this state. Default: all.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -632,7 +727,10 @@ class EMCP_Tools_Filesystem_Abilities {
 		$status  = (string) ( $input['status'] ?? '' );
 		$status  = in_array( $status, array( 'quarantined', 'restored' ), true ) ? $status : '';
 		$entries = EMCP_Tools_File_Quarantine::entries( $status );
-		return array( 'entries' => $entries, 'count' => count( $entries ) );
+		return array(
+			'entries' => $entries,
+			'count'   => count( $entries ),
+		);
 	}
 
 	// ---- list-fs-backups / purge-fs-backups (#196) -----------------------
@@ -647,9 +745,18 @@ class EMCP_Tools_Filesystem_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_fs_backups' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array() ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(),
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -687,15 +794,37 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'older_than_days' => array( 'type' => 'integer', 'description' => __( 'Remove copies older than this many days.', 'emcp-tools' ) ),
-						'max_mb'          => array( 'type' => 'integer', 'description' => __( 'Remove the oldest copies until the rest fit in this many MB.', 'emcp-tools' ) ),
-						'names'           => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Remove these copies by name (from list-fs-backups).', 'emcp-tools' ) ),
-						'dry_run'         => array( 'type' => 'boolean', 'description' => __( 'List what would be removed without deleting. Default false.', 'emcp-tools' ) ),
-						'confirm'         => array( 'type' => 'boolean', 'description' => __( 'Must be true to delete.', 'emcp-tools' ) ),
+						'older_than_days' => array(
+							'type'        => 'integer',
+							'description' => __( 'Remove copies older than this many days.', 'emcp-tools' ),
+						),
+						'max_mb'          => array(
+							'type'        => 'integer',
+							'description' => __( 'Remove the oldest copies until the rest fit in this many MB.', 'emcp-tools' ),
+						),
+						'names'           => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => __( 'Remove these copies by name (from list-fs-backups).', 'emcp-tools' ),
+						),
+						'dry_run'         => array(
+							'type'        => 'boolean',
+							'description' => __( 'List what would be removed without deleting. Default false.', 'emcp-tools' ),
+						),
+						'confirm'         => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to delete.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -773,14 +902,29 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'path'    => array( 'type' => 'string', 'description' => __( 'File or folder relative to the WordPress root, e.g. wp-content/plugins/x/prompts/prompts/index.php.', 'emcp-tools' ) ),
-						'reason'  => array( 'type' => 'string', 'description' => __( 'Why it is being quarantined (kept in the manifest).', 'emcp-tools' ) ),
-						'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true to quarantine.', 'emcp-tools' ) ),
+						'path'    => array(
+							'type'        => 'string',
+							'description' => __( 'File or folder relative to the WordPress root, e.g. wp-content/plugins/x/prompts/prompts/index.php.', 'emcp-tools' ),
+						),
+						'reason'  => array(
+							'type'        => 'string',
+							'description' => __( 'Why it is being quarantined (kept in the manifest).', 'emcp-tools' ),
+						),
+						'confirm' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to quarantine.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'path' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -849,14 +993,29 @@ class EMCP_Tools_Filesystem_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'        => array( 'type' => 'string', 'description' => __( 'Quarantine id from list-quarantine.', 'emcp-tools' ) ),
-						'overwrite' => array( 'type' => 'boolean', 'description' => __( 'Restore even if the original path exists now (the current item is quarantined, not deleted).', 'emcp-tools' ) ),
-						'confirm'   => array( 'type' => 'boolean', 'description' => __( 'Must be true to restore.', 'emcp-tools' ) ),
+						'id'        => array(
+							'type'        => 'string',
+							'description' => __( 'Quarantine id from list-quarantine.', 'emcp-tools' ),
+						),
+						'overwrite' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Restore even if the original path exists now (the current item is quarantined, not deleted).', 'emcp-tools' ),
+						),
+						'confirm'   => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true to restore.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -899,20 +1058,31 @@ class EMCP_Tools_Filesystem_Abilities {
 	/**
 	 * Record a filesystem mutation to the unified change ledger.
 	 *
-	 * @param string        $action write-file | edit-file | delete-file.
-	 * @param string        $abs    Absolute target path.
-	 * @param string|mixed  $backup Backup path ('' when the write created a new file).
+	 * @param string       $action write-file | edit-file | delete-file.
+	 * @param string       $abs    Absolute target path.
+	 * @param string|mixed $backup Backup path ('' when the write created a new file).
 	 */
 	private static function record_fs_change( string $action, string $abs, $backup ): void {
 		if ( ! class_exists( 'EMCP_Tools_Change_Log' ) ) {
 			return;
 		}
-		$rel     = EMCP_Tools_Filesystem_Guard::to_relative( $abs );
+		$rel      = EMCP_Tools_Filesystem_Guard::to_relative( $abs );
 		$rollback = ( '' === $backup )
-			? array( 'type' => 'file-create', 'target_path' => $abs )
-			: array( 'type' => 'file-backup', 'target_path' => $abs, 'backup_path' => (string) $backup );
-		$verbs   = array( 'write-file' => 'Wrote', 'edit-file' => 'Edited', 'delete-file' => 'Deleted' );
-		$entry   = array(
+			? array(
+				'type'        => 'file-create',
+				'target_path' => $abs,
+			)
+			: array(
+				'type'        => 'file-backup',
+				'target_path' => $abs,
+				'backup_path' => (string) $backup,
+			);
+		$verbs    = array(
+			'write-file'  => 'Wrote',
+			'edit-file'   => 'Edited',
+			'delete-file' => 'Deleted',
+		);
+		$entry    = array(
 			'domain'   => 'filesystem',
 			'action'   => $action,
 			'target'   => $rel,

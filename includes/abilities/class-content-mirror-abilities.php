@@ -65,7 +65,10 @@ class EMCP_Tools_Content_Mirror_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Export just this page/template. Omit to export all.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Export just this page/template. Omit to export all.', 'emcp-tools' ),
+						),
 					),
 				),
 			)
@@ -82,7 +85,10 @@ class EMCP_Tools_Content_Mirror_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id' => array( 'type' => 'integer', 'description' => __( 'Page/template to restore from its mirror file.', 'emcp-tools' ) ),
+						'post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Page/template to restore from its mirror file.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'post_id' ),
 				),
@@ -97,7 +103,10 @@ class EMCP_Tools_Content_Mirror_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list' ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => array() ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(),
+				),
 			)
 		);
 	}

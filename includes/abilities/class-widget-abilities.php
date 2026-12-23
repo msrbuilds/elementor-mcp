@@ -133,12 +133,30 @@ class EMCP_Tools_Widget_Abilities {
 		return array(
 			'type'       => 'object',
 			'properties' => array(
-				'post_id'     => array( 'type' => 'integer', 'description' => __( 'The post/page ID.', 'emcp-tools' ) ),
-				'parent_id'   => array( 'type' => 'string', 'description' => __( 'Parent container element ID.', 'emcp-tools' ) ),
-				'position'    => array( 'type' => 'integer', 'description' => __( 'Insert position. -1 = append.', 'emcp-tools' ) ),
-				'widget_type' => array( 'type' => 'string', 'description' => __( 'Widget type from list-widgets. Use get-widget-schema for its curated params.', 'emcp-tools' ) ),
-				'settings'    => array( 'type' => 'object', 'description' => __( 'Widget settings (see get-widget-schema). Any valid Elementor control passes through.', 'emcp-tools' ) ),
-				'dynamic'     => array( 'type' => 'object', 'description' => __( 'Bind settings to live data: { field: { source, args } }. Call list-dynamic-sources for the source keys. The matching value in settings is kept as the fallback.', 'emcp-tools' ) ),
+				'post_id'     => array(
+					'type'        => 'integer',
+					'description' => __( 'The post/page ID.', 'emcp-tools' ),
+				),
+				'parent_id'   => array(
+					'type'        => 'string',
+					'description' => __( 'Parent container element ID.', 'emcp-tools' ),
+				),
+				'position'    => array(
+					'type'        => 'integer',
+					'description' => __( 'Insert position. -1 = append.', 'emcp-tools' ),
+				),
+				'widget_type' => array(
+					'type'        => 'string',
+					'description' => __( 'Widget type from list-widgets. Use get-widget-schema for its curated params.', 'emcp-tools' ),
+				),
+				'settings'    => array(
+					'type'        => 'object',
+					'description' => __( 'Widget settings (see get-widget-schema). Any valid Elementor control passes through.', 'emcp-tools' ),
+				),
+				'dynamic'     => array(
+					'type'        => 'object',
+					'description' => __( 'Bind settings to live data: { field: { source, args } }. Call list-dynamic-sources for the source keys. The matching value in settings is kept as the fallback.', 'emcp-tools' ),
+				),
 			),
 			'required'   => array( 'post_id', 'parent_id', 'widget_type' ),
 		);
@@ -165,11 +183,18 @@ class EMCP_Tools_Widget_Abilities {
 					'properties' => array(
 						'element_id'  => array( 'type' => 'string' ),
 						'widget_type' => array( 'type' => 'string' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -197,11 +222,18 @@ class EMCP_Tools_Widget_Abilities {
 					'properties' => array(
 						'element_id'  => array( 'type' => 'string' ),
 						'widget_type' => array( 'type' => 'string' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -402,7 +434,14 @@ class EMCP_Tools_Widget_Abilities {
 		}
 
 		// Partial classic dimensions are left out of a new element (#151).
-		$guard    = EMCP_Tools_Element_Factory::guard_settings( (array) $settings, null, array( 'elType' => 'widget', 'widgetType' => $widget_type ) );
+		$guard    = EMCP_Tools_Element_Factory::guard_settings(
+			(array) $settings,
+			null,
+			array(
+				'elType'     => 'widget',
+				'widgetType' => $widget_type,
+			)
+		);
 		$settings = $guard['settings'];
 
 		// Validate settings if provided.
@@ -482,7 +521,10 @@ class EMCP_Tools_Widget_Abilities {
 					'properties' => array(
 						'success'    => array( 'type' => 'boolean' ),
 						'element_id' => array( 'type' => 'string' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -554,5 +596,4 @@ class EMCP_Tools_Widget_Abilities {
 			'warnings'   => array_merge( $guard['warnings'], EMCP_Tools_Widget_Setting_Keys::for_element( $element, (array) $settings ) ),
 		);
 	}
-
 }

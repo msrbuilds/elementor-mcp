@@ -76,28 +76,51 @@ class EMCP_Tools_Page_Abilities {
 	}
 
 	private function register_regenerate_css(): void {
-		emcp_tools_register_ability( 'emcp-tools/regenerate-css', array(
-			'label' => __( 'Regenerate CSS & Data', 'emcp-tools' ),
-			'description' => __( 'Clears generated Elementor CSS and render/asset caches. scope=page (the default) requires post_id and permission to edit that post, and writes the page stylesheet again at once: regeneration is "immediate", or "on_next_frontend_request" when the page holds a widget that only exists on page views. scope=site requires manage_options and confirm:true, and every page rebuilds on its next frontend request. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
-			'category' => 'emcp-tools',
-			'execute_callback' => array( $this, 'execute_regenerate_css' ),
-			'permission_callback' => array( $this, 'check_regenerate_permission' ),
-			'input_schema' => array(
-				'type' => 'object',
-				'properties' => array(
-					'scope' => array( 'type' => 'string', 'enum' => array( 'page', 'site' ), 'default' => 'page' ),
-					'post_id' => array( 'type' => 'integer', 'minimum' => 1 ),
-					'confirm' => array( 'type' => 'boolean', 'default' => false ),
+		emcp_tools_register_ability(
+			'emcp-tools/regenerate-css',
+			array(
+				'label'               => __( 'Regenerate CSS & Data', 'emcp-tools' ),
+				'description'         => __( 'Clears generated Elementor CSS and render/asset caches. scope=page (the default) requires post_id and permission to edit that post, and writes the page stylesheet again at once: regeneration is "immediate", or "on_next_frontend_request" when the page holds a widget that only exists on page views. scope=site requires manage_options and confirm:true, and every page rebuilds on its next frontend request. Does not change page content or clear third-party/CDN caches.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_regenerate_css' ),
+				'permission_callback' => array( $this, 'check_regenerate_permission' ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'scope'   => array(
+							'type'    => 'string',
+							'enum'    => array( 'page', 'site' ),
+							'default' => 'page',
+						),
+						'post_id' => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+						'confirm' => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+					),
 				),
-			),
-			'output_schema' => array( 'type' => 'object', 'properties' => array(
-				'success' => array( 'type' => 'boolean' ),
-				'scope' => array( 'type' => 'string' ),
-				'post_id' => array( 'type' => 'integer' ),
-				'regeneration' => array( 'type' => 'string' ),
-			) ),
-			'meta' => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
-		) );
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success'      => array( 'type' => 'boolean' ),
+						'scope'        => array( 'type' => 'string' ),
+						'post_id'      => array( 'type' => 'integer' ),
+						'regeneration' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
 	}
 
 	public function check_regenerate_permission( $input = null ): bool {
@@ -109,7 +132,7 @@ class EMCP_Tools_Page_Abilities {
 	}
 
 	public function execute_regenerate_css( $input ) {
-		$scope = $input['scope'] ?? 'page';
+		$scope   = $input['scope'] ?? 'page';
 		$post_id = $input['post_id'] ?? 0;
 		if ( ! in_array( $scope, array( 'page', 'site' ), true ) || ( 'page' === $scope && ( ! is_int( $post_id ) || $post_id < 1 ) ) || ( 'site' === $scope && isset( $input['post_id'] ) ) ) {
 			return new \WP_Error( 'invalid_scope', __( 'Use scope=page with a positive post_id, or scope=site without post_id.', 'emcp-tools' ) );
@@ -132,7 +155,12 @@ class EMCP_Tools_Page_Abilities {
 			return $result;
 		}
 		$regeneration = EMCP_Tools_Elementor_Cache::CSS_WRITTEN === $result ? 'immediate' : 'on_next_frontend_request';
-		return array( 'success' => true, 'scope' => $scope, 'post_id' => 'page' === $scope ? $post_id : 0, 'regeneration' => $regeneration );
+		return array(
+			'success'      => true,
+			'scope'        => $scope,
+			'post_id'      => 'page' === $scope ? $post_id : 0,
+			'regeneration' => $regeneration,
+		);
 	}
 
 	/**
@@ -273,7 +301,10 @@ class EMCP_Tools_Page_Abilities {
 						'edit_url'    => array( 'type' => 'string' ),
 						'preview_url' => array( 'type' => 'string' ),
 						'change_id'   => array( 'type' => 'string' ),
-						'warnings'    => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -339,7 +370,7 @@ class EMCP_Tools_Page_Abilities {
 
 		// Initialization belongs to the creation event; it is not a separate
 		// page edit whose undo would merely empty the newly created page.
-		$has_history = class_exists( 'EMCP_Tools_Change_Recorder' );
+		$has_history    = class_exists( 'EMCP_Tools_Change_Recorder' );
 		$was_suppressed = $has_history && EMCP_Tools_Change_Log::$suppress;
 		if ( $has_history ) {
 			EMCP_Tools_Change_Log::$suppress = true;
@@ -368,7 +399,14 @@ class EMCP_Tools_Page_Abilities {
 			return $save_result;
 		}
 		if ( true !== $save_result ) {
-			return new \WP_Error( 'initialization_failed', __( 'The page was created, but Elementor initialization failed.', 'emcp-tools' ), array( 'post_id' => $post_id, 'change_id' => $change_id ) );
+			return new \WP_Error(
+				'initialization_failed',
+				__( 'The page was created, but Elementor initialization failed.', 'emcp-tools' ),
+				array(
+					'post_id'   => $post_id,
+					'change_id' => $change_id,
+				)
+			);
 		}
 
 		$edit_url    = admin_url( 'post.php?post=' . $post_id . '&action=elementor' );
@@ -416,7 +454,10 @@ class EMCP_Tools_Page_Abilities {
 					'properties' => array(
 						'success'  => array( 'type' => 'boolean' ),
 						'post_id'  => array( 'type' => 'integer' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -553,7 +594,10 @@ class EMCP_Tools_Page_Abilities {
 					'properties' => array(
 						'success'        => array( 'type' => 'boolean' ),
 						'elements_count' => array( 'type' => 'integer' ),
-						'warnings'       => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'       => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -641,7 +685,10 @@ class EMCP_Tools_Page_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'json' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'json' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -671,5 +718,4 @@ class EMCP_Tools_Page_Abilities {
 
 		return array( 'json' => $data );
 	}
-
 }

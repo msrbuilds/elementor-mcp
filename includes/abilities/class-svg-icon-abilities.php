@@ -233,10 +233,12 @@ class EMCP_Tools_Svg_Icon_Abilities {
 
 		// Set the title.
 		if ( ! empty( $title ) ) {
-			wp_update_post( array(
-				'ID'         => $attachment_id,
-				'post_title' => $title,
-			) );
+			wp_update_post(
+				array(
+					'ID'         => $attachment_id,
+					'post_title' => $title,
+				)
+			);
 		}
 
 		// Build the Elementor icon object.

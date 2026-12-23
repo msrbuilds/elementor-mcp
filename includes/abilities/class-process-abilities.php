@@ -56,12 +56,19 @@ class EMCP_Tools_Process_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'suspicious_only' => array( 'type' => 'boolean', 'description' => __( 'Return only flagged processes. Default false.', 'emcp-tools' ) ),
+						'suspicious_only' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Return only flagged processes. Default false.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -83,7 +90,7 @@ class EMCP_Tools_Process_Abilities {
 					}
 				)
 			);
-			$out['count'] = count( $out['processes'] );
+			$out['count']     = count( $out['processes'] );
 		}
 		return $out;
 	}
@@ -103,16 +110,33 @@ class EMCP_Tools_Process_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'pid'        => array( 'type' => 'integer', 'description' => __( 'Process id from list-processes.', 'emcp-tools' ) ),
-						'start_time' => array( 'type' => 'string', 'description' => __( 'start_time of that process from list-processes, to guard against pid reuse.', 'emcp-tools' ) ),
-						'signal'     => array( 'type' => 'string', 'enum' => array( 'TERM', 'KILL' ), 'description' => __( 'TERM (default) asks the process to stop; KILL stops it at once.', 'emcp-tools' ) ),
-						'confirm'    => array( 'type' => 'boolean', 'description' => __( 'Must be true. Stopping a process cannot be undone.', 'emcp-tools' ) ),
+						'pid'        => array(
+							'type'        => 'integer',
+							'description' => __( 'Process id from list-processes.', 'emcp-tools' ),
+						),
+						'start_time' => array(
+							'type'        => 'string',
+							'description' => __( 'start_time of that process from list-processes, to guard against pid reuse.', 'emcp-tools' ),
+						),
+						'signal'     => array(
+							'type'        => 'string',
+							'enum'        => array( 'TERM', 'KILL' ),
+							'description' => __( 'TERM (default) asks the process to stop; KILL stops it at once.', 'emcp-tools' ),
+						),
+						'confirm'    => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true. Stopping a process cannot be undone.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'pid', 'start_time', 'confirm' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)

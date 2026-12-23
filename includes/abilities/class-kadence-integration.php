@@ -40,28 +40,113 @@ class EMCP_Tools_Kadence_Integration extends EMCP_Tools_Theme_Integration {
 	 */
 	const ALLOWLIST = array(
 		// palette (the design's color source; colors elsewhere reference palette1..9)
-		'global_palette'         => array( 'type' => 'palette', 'label' => 'Global color palette', 'group' => 'palette', 'shape' => 'Kadence\'s kadence_global_palette option: { palette: [ { color, slug, name }, ... ], "second-palette": [...], "third-palette": [...], active: "palette" | "second-palette" | "third-palette" }. Each palette lists 9 to 15 slots in order, slug "palette1".."palette15", color as hex, rgb() or rgba(). Send only the palettes you change; the rest are kept. Slots are referenced elsewhere as "palette1".."palette9".' ),
+		'global_palette'         => array(
+			'type'  => 'palette',
+			'label' => 'Global color palette',
+			'group' => 'palette',
+			'shape' => 'Kadence\'s kadence_global_palette option: { palette: [ { color, slug, name }, ... ], "second-palette": [...], "third-palette": [...], active: "palette" | "second-palette" | "third-palette" }. Each palette lists 9 to 15 slots in order, slug "palette1".."palette15", color as hex, rgb() or rgba(). Send only the palettes you change; the rest are kept. Slots are referenced elsewhere as "palette1".."palette9".',
+		),
 		// colors
-		'link_color'             => array( 'type' => 'object', 'label' => 'Link colors', 'group' => 'colors', 'shape' => '{ highlight: "palette1", "highlight-alt": "palette2", "highlight-alt2": "palette9", style: "standard" } — values are palette slugs or CSS colors.' ),
+		'link_color'             => array(
+			'type'  => 'object',
+			'label' => 'Link colors',
+			'group' => 'colors',
+			'shape' => '{ highlight: "palette1", "highlight-alt": "palette2", "highlight-alt2": "palette9", style: "standard" } — values are palette slugs or CSS colors.',
+		),
 		// typography
-		'base_font'              => array( 'type' => 'object', 'label' => 'Body font', 'group' => 'typography', 'shape' => '{ size:{desktop,tablet?,mobile?}, sizeType:"px", lineHeight:{desktop}, family, google:bool, weight, variant, color:"palette4" }' ),
-		'heading_font'           => array( 'type' => 'object', 'label' => 'Headings font (global family)', 'group' => 'typography', 'shape' => '{ family:"inherit"|"Font Name", google:bool }' ),
-		'h1_font'                => array( 'type' => 'object', 'label' => 'H1 font', 'group' => 'typography', 'shape' => '{ size:{desktop}, lineHeight:{desktop}, family, weight, variant, color:"palette3" }' ),
-		'h2_font'                => array( 'type' => 'object', 'label' => 'H2 font', 'group' => 'typography', 'shape' => 'as h1_font' ),
-		'h3_font'                => array( 'type' => 'object', 'label' => 'H3 font', 'group' => 'typography', 'shape' => 'as h1_font' ),
-		'h4_font'                => array( 'type' => 'object', 'label' => 'H4 font', 'group' => 'typography', 'shape' => 'as h1_font' ),
-		'h5_font'                => array( 'type' => 'object', 'label' => 'H5 font', 'group' => 'typography', 'shape' => 'as h1_font' ),
-		'h6_font'                => array( 'type' => 'object', 'label' => 'H6 font', 'group' => 'typography', 'shape' => 'as h1_font' ),
+		'base_font'              => array(
+			'type'  => 'object',
+			'label' => 'Body font',
+			'group' => 'typography',
+			'shape' => '{ size:{desktop,tablet?,mobile?}, sizeType:"px", lineHeight:{desktop}, family, google:bool, weight, variant, color:"palette4" }',
+		),
+		'heading_font'           => array(
+			'type'  => 'object',
+			'label' => 'Headings font (global family)',
+			'group' => 'typography',
+			'shape' => '{ family:"inherit"|"Font Name", google:bool }',
+		),
+		'h1_font'                => array(
+			'type'  => 'object',
+			'label' => 'H1 font',
+			'group' => 'typography',
+			'shape' => '{ size:{desktop}, lineHeight:{desktop}, family, weight, variant, color:"palette3" }',
+		),
+		'h2_font'                => array(
+			'type'  => 'object',
+			'label' => 'H2 font',
+			'group' => 'typography',
+			'shape' => 'as h1_font',
+		),
+		'h3_font'                => array(
+			'type'  => 'object',
+			'label' => 'H3 font',
+			'group' => 'typography',
+			'shape' => 'as h1_font',
+		),
+		'h4_font'                => array(
+			'type'  => 'object',
+			'label' => 'H4 font',
+			'group' => 'typography',
+			'shape' => 'as h1_font',
+		),
+		'h5_font'                => array(
+			'type'  => 'object',
+			'label' => 'H5 font',
+			'group' => 'typography',
+			'shape' => 'as h1_font',
+		),
+		'h6_font'                => array(
+			'type'  => 'object',
+			'label' => 'H6 font',
+			'group' => 'typography',
+			'shape' => 'as h1_font',
+		),
 		// layout
-		'content_width'          => array( 'type' => 'object', 'label' => 'Content width', 'group' => 'layout', 'shape' => '{ size:1290, unit:"px" }' ),
-		'page_layout'            => array( 'type' => 'string', 'label' => 'Default page layout', 'group' => 'layout', 'shape' => '"normal" | "fullwidth" | "left-sidebar" | "right-sidebar"' ),
+		'content_width'          => array(
+			'type'  => 'object',
+			'label' => 'Content width',
+			'group' => 'layout',
+			'shape' => '{ size:1290, unit:"px" }',
+		),
+		'page_layout'            => array(
+			'type'  => 'string',
+			'label' => 'Default page layout',
+			'group' => 'layout',
+			'shape' => '"normal" | "fullwidth" | "left-sidebar" | "right-sidebar"',
+		),
 		// buttons
-		'buttons_background'     => array( 'type' => 'object', 'label' => 'Button colors', 'group' => 'buttons', 'shape' => '{ color:"palette1", hover:"palette2" } — palette slugs or CSS colors.' ),
-		'buttons_typography'     => array( 'type' => 'object', 'label' => 'Button typography', 'group' => 'buttons', 'shape' => '{ size:{desktop}, family, weight, variant }' ),
-		'buttons_border_radius'  => array( 'type' => 'object', 'label' => 'Button border radius', 'group' => 'buttons', 'shape' => '{ size:{desktop,tablet,mobile}, unit:{desktop:"px",...} }' ),
+		'buttons_background'     => array(
+			'type'  => 'object',
+			'label' => 'Button colors',
+			'group' => 'buttons',
+			'shape' => '{ color:"palette1", hover:"palette2" } — palette slugs or CSS colors.',
+		),
+		'buttons_typography'     => array(
+			'type'  => 'object',
+			'label' => 'Button typography',
+			'group' => 'buttons',
+			'shape' => '{ size:{desktop}, family, weight, variant }',
+		),
+		'buttons_border_radius'  => array(
+			'type'  => 'object',
+			'label' => 'Button border radius',
+			'group' => 'buttons',
+			'shape' => '{ size:{desktop,tablet,mobile}, unit:{desktop:"px",...} }',
+		),
 		// header / footer
-		'header_main_background' => array( 'type' => 'object', 'label' => 'Header background', 'group' => 'header-footer', 'shape' => '{ desktop:{ color:"palette1" } }' ),
-		'footer_wrap_background' => array( 'type' => 'object', 'label' => 'Footer background', 'group' => 'header-footer', 'shape' => '{ desktop:{ color:"palette9" } }' ),
+		'header_main_background' => array(
+			'type'  => 'object',
+			'label' => 'Header background',
+			'group' => 'header-footer',
+			'shape' => '{ desktop:{ color:"palette1" } }',
+		),
+		'footer_wrap_background' => array(
+			'type'  => 'object',
+			'label' => 'Footer background',
+			'group' => 'header-footer',
+			'shape' => '{ desktop:{ color:"palette9" } }',
+		),
 	);
 
 	public function id(): string {

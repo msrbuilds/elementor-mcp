@@ -55,24 +55,58 @@ class EMCP_Tools_Taxonomy_Abilities {
 			__( 'Lists the terms of a taxonomy (category, post_tag or any custom taxonomy; see list-taxonomies), with search, a parent filter (0 = top level), hide_empty, ordering and paging. Returns each term with its id, slug, parent, post count and archive link.', 'emcp-tools' ),
 			'execute_list_terms',
 			array(
-				'taxonomy'   => array( 'type' => 'string', 'description' => __( 'Taxonomy name, e.g. category, post_tag, product_cat.', 'emcp-tools' ) ),
-				'search'     => array( 'type' => 'string', 'description' => __( 'Match in the name or slug.', 'emcp-tools' ) ),
-				'parent'     => array( 'type' => 'integer', 'description' => __( 'Only direct children of this term; 0 for top-level terms. Omit for all.', 'emcp-tools' ) ),
-				'hide_empty' => array( 'type' => 'boolean', 'description' => __( 'Skip terms with no posts. Default false.', 'emcp-tools' ) ),
-				'orderby'    => array( 'type' => 'string', 'enum' => array( 'name', 'slug', 'count', 'term_id' ) ),
-				'order'      => array( 'type' => 'string', 'enum' => array( 'asc', 'desc' ) ),
-				'per_page'   => array( 'type' => 'integer', 'description' => __( '1 to 100, default 50.', 'emcp-tools' ) ),
-				'page'       => array( 'type' => 'integer', 'description' => __( 'Default 1.', 'emcp-tools' ) ),
+				'taxonomy'   => array(
+					'type'        => 'string',
+					'description' => __( 'Taxonomy name, e.g. category, post_tag, product_cat.', 'emcp-tools' ),
+				),
+				'search'     => array(
+					'type'        => 'string',
+					'description' => __( 'Match in the name or slug.', 'emcp-tools' ),
+				),
+				'parent'     => array(
+					'type'        => 'integer',
+					'description' => __( 'Only direct children of this term; 0 for top-level terms. Omit for all.', 'emcp-tools' ),
+				),
+				'hide_empty' => array(
+					'type'        => 'boolean',
+					'description' => __( 'Skip terms with no posts. Default false.', 'emcp-tools' ),
+				),
+				'orderby'    => array(
+					'type' => 'string',
+					'enum' => array( 'name', 'slug', 'count', 'term_id' ),
+				),
+				'order'      => array(
+					'type' => 'string',
+					'enum' => array( 'asc', 'desc' ),
+				),
+				'per_page'   => array(
+					'type'        => 'integer',
+					'description' => __( '1 to 100, default 50.', 'emcp-tools' ),
+				),
+				'page'       => array(
+					'type'        => 'integer',
+					'description' => __( 'Default 1.', 'emcp-tools' ),
+				),
 			),
 			array( 'taxonomy' ),
 			array(
 				'taxonomy' => array( 'type' => 'object' ),
-				'terms'    => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => $term_props ) ),
+				'terms'    => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => $term_props,
+					),
+				),
 				'total'    => array( 'type' => 'integer' ),
 				'page'     => array( 'type' => 'integer' ),
 				'pages'    => array( 'type' => 'integer' ),
 			),
-			array( 'readonly' => true, 'destructive' => false, 'idempotent' => true )
+			array(
+				'readonly'    => true,
+				'destructive' => false,
+				'idempotent'  => true,
+			)
 		);
 
 		$this->add(
@@ -80,10 +114,25 @@ class EMCP_Tools_Taxonomy_Abilities {
 			__( 'Get Term', 'emcp-tools' ),
 			__( 'Returns one term by id: name, slug, description, parent, post count, archive link, its term meta and its direct children.', 'emcp-tools' ),
 			'execute_get_term',
-			array( 'term_id' => array( 'type' => 'integer', 'description' => __( 'The term id.', 'emcp-tools' ) ) ),
+			array(
+				'term_id' => array(
+					'type'        => 'integer',
+					'description' => __( 'The term id.', 'emcp-tools' ),
+				),
+			),
 			array( 'term_id' ),
-			$term_props + array( 'meta' => array( 'type' => 'object' ), 'children' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ) ),
-			array( 'readonly' => true, 'destructive' => false, 'idempotent' => true )
+			$term_props + array(
+				'meta'     => array( 'type' => 'object' ),
+				'children' => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'integer' ),
+				),
+			),
+			array(
+				'readonly'    => true,
+				'destructive' => false,
+				'idempotent'  => true,
+			)
 		);
 
 		$this->add(
@@ -92,16 +141,38 @@ class EMCP_Tools_Taxonomy_Abilities {
 			__( 'Creates a term in any taxonomy (a category, a tag, a product category, a custom taxonomy term) with an optional slug, description, parent (hierarchical taxonomies only) and term meta. Undo it from History.', 'emcp-tools' ),
 			'execute_create_term',
 			array(
-				'taxonomy'    => array( 'type' => 'string', 'description' => __( 'Taxonomy name.', 'emcp-tools' ) ),
-				'name'        => array( 'type' => 'string', 'description' => __( 'Term name.', 'emcp-tools' ) ),
-				'slug'        => array( 'type' => 'string', 'description' => __( 'URL slug; made from the name when omitted.', 'emcp-tools' ) ),
+				'taxonomy'    => array(
+					'type'        => 'string',
+					'description' => __( 'Taxonomy name.', 'emcp-tools' ),
+				),
+				'name'        => array(
+					'type'        => 'string',
+					'description' => __( 'Term name.', 'emcp-tools' ),
+				),
+				'slug'        => array(
+					'type'        => 'string',
+					'description' => __( 'URL slug; made from the name when omitted.', 'emcp-tools' ),
+				),
 				'description' => array( 'type' => 'string' ),
-				'parent'      => array( 'type' => 'integer', 'description' => __( 'Parent term id in the same taxonomy (hierarchical taxonomies only).', 'emcp-tools' ) ),
+				'parent'      => array(
+					'type'        => 'integer',
+					'description' => __( 'Parent term id in the same taxonomy (hierarchical taxonomies only).', 'emcp-tools' ),
+				),
 				'meta'        => $meta_input,
 			),
 			array( 'taxonomy', 'name' ),
-			array( 'term' => array( 'type' => 'object', 'properties' => $term_props ), 'change_id' => array( 'type' => 'string' ) ),
-			array( 'readonly' => false, 'destructive' => false, 'idempotent' => false )
+			array(
+				'term'      => array(
+					'type'       => 'object',
+					'properties' => $term_props,
+				),
+				'change_id' => array( 'type' => 'string' ),
+			),
+			array(
+				'readonly'    => false,
+				'destructive' => false,
+				'idempotent'  => false,
+			)
 		);
 
 		$this->add(
@@ -110,7 +181,10 @@ class EMCP_Tools_Taxonomy_Abilities {
 			__( 'Updates a term by id. Only the fields you send change: name, slug, description, parent (0 moves it to the top level) and term meta. Undo it from History.', 'emcp-tools' ),
 			'execute_update_term',
 			array(
-				'term_id'     => array( 'type' => 'integer', 'description' => __( 'The term id.', 'emcp-tools' ) ),
+				'term_id'     => array(
+					'type'        => 'integer',
+					'description' => __( 'The term id.', 'emcp-tools' ),
+				),
 				'name'        => array( 'type' => 'string' ),
 				'slug'        => array( 'type' => 'string' ),
 				'description' => array( 'type' => 'string' ),
@@ -118,8 +192,18 @@ class EMCP_Tools_Taxonomy_Abilities {
 				'meta'        => $meta_input,
 			),
 			array( 'term_id' ),
-			array( 'term' => array( 'type' => 'object', 'properties' => $term_props ), 'change_id' => array( 'type' => 'string' ) ),
-			array( 'readonly' => false, 'destructive' => false, 'idempotent' => true )
+			array(
+				'term'      => array(
+					'type'       => 'object',
+					'properties' => $term_props,
+				),
+				'change_id' => array( 'type' => 'string' ),
+			),
+			array(
+				'readonly'    => false,
+				'destructive' => false,
+				'idempotent'  => true,
+			)
 		);
 
 		$this->add(
@@ -128,19 +212,35 @@ class EMCP_Tools_Taxonomy_Abilities {
 			__( 'Permanently deletes a term (terms have no trash). Requires confirm:true. WordPress moves its child terms up a level and gives posts left with no term the default term. The default term, and a term a menu links to, are refused. Undo it from History: the term comes back with its id, meta, posts and children.', 'emcp-tools' ),
 			'execute_delete_term',
 			array(
-				'term_id' => array( 'type' => 'integer', 'description' => __( 'The term id.', 'emcp-tools' ) ),
-				'confirm' => array( 'type' => 'boolean', 'description' => __( 'Must be true.', 'emcp-tools' ) ),
+				'term_id' => array(
+					'type'        => 'integer',
+					'description' => __( 'The term id.', 'emcp-tools' ),
+				),
+				'confirm' => array(
+					'type'        => 'boolean',
+					'description' => __( 'Must be true.', 'emcp-tools' ),
+				),
 			),
 			array( 'term_id', 'confirm' ),
 			array(
 				'deleted'        => array( 'type' => 'boolean' ),
 				'term_id'        => array( 'type' => 'integer' ),
-				'children_moved' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
-				'objects'        => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
+				'children_moved' => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'integer' ),
+				),
+				'objects'        => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'integer' ),
+				),
 				'objects_count'  => array( 'type' => 'integer' ),
 				'change_id'      => array( 'type' => 'string' ),
 			),
-			array( 'readonly' => false, 'destructive' => true, 'idempotent' => false )
+			array(
+				'readonly'    => false,
+				'destructive' => true,
+				'idempotent'  => false,
+			)
 		);
 	}
 
@@ -167,9 +267,19 @@ class EMCP_Tools_Taxonomy_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, $method ),
 				'permission_callback' => array( $this, 'check_permission' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => $props, 'required' => $required ),
-				'output_schema'       => array( 'type' => 'object', 'properties' => $output ),
-				'meta'                => array( 'annotations' => $annotations, 'show_in_rest' => true ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => $props,
+					'required'   => $required,
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => $output,
+				),
+				'meta'                => array(
+					'annotations'  => $annotations,
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -289,7 +399,10 @@ class EMCP_Tools_Taxonomy_Abilities {
 			}
 		}
 		$change = EMCP_Tools_Term_History::record_create( $id );
-		return array( 'term' => $this->shape( (array) $api->term( $id ) ), 'change_id' => $change );
+		return array(
+			'term'      => $this->shape( (array) $api->term( $id ) ),
+			'change_id' => $change,
+		);
 	}
 
 	/**
@@ -358,7 +471,10 @@ class EMCP_Tools_Taxonomy_Abilities {
 			}
 		}
 		$change = EMCP_Tools_Term_History::record_update( $id, $term, $before_meta );
-		return array( 'term' => $this->shape( (array) $api->term( $id ) ), 'change_id' => $change );
+		return array(
+			'term'      => $this->shape( (array) $api->term( $id ) ),
+			'change_id' => $change,
+		);
 	}
 
 	/**
@@ -392,7 +508,10 @@ class EMCP_Tools_Taxonomy_Abilities {
 					__( 'A menu links to this term (%s). WordPress would delete those menu items with it; remove them from the menu first.', 'emcp-tools' ),
 					implode( ', ', array_unique( array_filter( array_column( $menus, 'menu' ) ) ) )
 				),
-				array( 'status' => 409, 'menu_items' => $menus )
+				array(
+					'status'     => 409,
+					'menu_items' => $menus,
+				)
 			);
 		}
 		$snapshot = EMCP_Tools_Term_History::snapshot( $id );

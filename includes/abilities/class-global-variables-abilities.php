@@ -58,7 +58,7 @@ class EMCP_Tools_Global_Variables_Abilities {
 			return;
 		}
 
-		$types = $this->variable_types();
+		$types       = $this->variable_types();
 		$type_schema = array(
 			'type'        => 'string',
 			'description' => __( 'Elementor variable type. Use list-variables to discover the types supported by this Elementor installation.', 'emcp-tools' ),
@@ -69,8 +69,14 @@ class EMCP_Tools_Global_Variables_Abilities {
 
 		$variable_fields = array(
 			'type'  => $type_schema,
-			'label' => array( 'type' => 'string', 'description' => __( 'CSS custom-property label without spaces; maximum 50 characters.', 'emcp-tools' ) ),
-			'value' => array( 'type' => 'string', 'description' => __( 'Variable value; maximum 512 characters.', 'emcp-tools' ) ),
+			'label' => array(
+				'type'        => 'string',
+				'description' => __( 'CSS custom-property label without spaces; maximum 50 characters.', 'emcp-tools' ),
+			),
+			'value' => array(
+				'type'        => 'string',
+				'description' => __( 'Variable value; maximum 512 characters.', 'emcp-tools' ),
+			),
 		);
 
 		$this->register_ability(
@@ -80,7 +86,10 @@ class EMCP_Tools_Global_Variables_Abilities {
 			array(
 				'type'       => 'object',
 				'properties' => array(
-					'include_deleted' => array( 'type' => 'boolean', 'description' => __( 'Include soft-deleted variables that can be restored.', 'emcp-tools' ) ),
+					'include_deleted' => array(
+						'type'        => 'boolean',
+						'description' => __( 'Include soft-deleted variables that can be restored.', 'emcp-tools' ),
+					),
 				),
 			),
 			array( $this, 'execute_list_variables' ),
@@ -94,7 +103,11 @@ class EMCP_Tools_Global_Variables_Abilities {
 			'emcp-tools/create-variable',
 			__( 'Create Global Variable', 'emcp-tools' ),
 			__( 'Create an Elementor Global Variable and return its stable id and watermark.', 'emcp-tools' ),
-			array( 'type' => 'object', 'properties' => $variable_fields, 'required' => array( 'type', 'label', 'value' ) ),
+			array(
+				'type'       => 'object',
+				'properties' => $variable_fields,
+				'required'   => array( 'type', 'label', 'value' ),
+			),
 			array( $this, 'execute_create_variable' ),
 			array( $this, 'check_write_permission' ),
 			false,
@@ -103,15 +116,29 @@ class EMCP_Tools_Global_Variables_Abilities {
 		);
 
 		$update_fields = array_merge(
-			array( 'id' => array( 'type' => 'string', 'description' => __( 'Stable Elementor variable id.', 'emcp-tools' ) ) ),
+			array(
+				'id' => array(
+					'type'        => 'string',
+					'description' => __( 'Stable Elementor variable id.', 'emcp-tools' ),
+				),
+			),
 			$variable_fields,
-			array( 'order' => array( 'type' => 'integer', 'minimum' => 0 ) )
+			array(
+				'order' => array(
+					'type'    => 'integer',
+					'minimum' => 0,
+				),
+			)
 		);
 		$this->register_ability(
 			'emcp-tools/update-variable',
 			__( 'Update Global Variable', 'emcp-tools' ),
 			__( 'Update a Global Variable label/value and optionally its type or order.', 'emcp-tools' ),
-			array( 'type' => 'object', 'properties' => $update_fields, 'required' => array( 'id', 'label', 'value' ) ),
+			array(
+				'type'       => 'object',
+				'properties' => $update_fields,
+				'required'   => array( 'id', 'label', 'value' ),
+			),
 			array( $this, 'execute_update_variable' ),
 			array( $this, 'check_write_permission' ),
 			false,
@@ -138,13 +165,17 @@ class EMCP_Tools_Global_Variables_Abilities {
 			false
 		);
 
-		$restore_fields = $variable_fields;
+		$restore_fields       = $variable_fields;
 		$restore_fields['id'] = array( 'type' => 'string' );
 		$this->register_ability(
 			'emcp-tools/restore-variable',
 			__( 'Restore Global Variable', 'emcp-tools' ),
 			__( 'Restore a soft-deleted Global Variable, optionally overriding its label, value, or compatible type.', 'emcp-tools' ),
-			array( 'type' => 'object', 'properties' => $restore_fields, 'required' => array( 'id' ) ),
+			array(
+				'type'       => 'object',
+				'properties' => $restore_fields,
+				'required'   => array( 'id' ),
+			),
 			array( $this, 'execute_restore_variable' ),
 			array( $this, 'check_write_permission' ),
 			false,
@@ -159,7 +190,10 @@ class EMCP_Tools_Global_Variables_Abilities {
 			array(
 				'type'       => 'object',
 				'properties' => array(
-					'watermark'  => array( 'type' => 'integer', 'minimum' => 0 ),
+					'watermark'  => array(
+						'type'    => 'integer',
+						'minimum' => 0,
+					),
 					'operations' => array(
 						'type'  => 'array',
 						'items' => array( 'type' => 'object' ),
@@ -190,7 +224,11 @@ class EMCP_Tools_Global_Variables_Abilities {
 				'execute_callback'    => $execute,
 				'permission_callback' => $permission,
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => $readonly, 'destructive' => $destructive, 'idempotent' => $idempotent ),
+					'annotations'  => array(
+						'readonly'    => $readonly,
+						'destructive' => $destructive,
+						'idempotent'  => $idempotent,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -229,11 +267,11 @@ class EMCP_Tools_Global_Variables_Abilities {
 		}
 
 		return array(
-			'count'      => count( $variables ),
-			'variables'  => $variables,
-			'types'      => $this->variable_types(),
-			'watermark'  => (int) ( $record['watermark'] ?? 0 ),
-			'version'    => (int) ( $record['version'] ?? 1 ),
+			'count'     => count( $variables ),
+			'variables' => $variables,
+			'types'     => $this->variable_types(),
+			'watermark' => (int) ( $record['watermark'] ?? 0 ),
+			'version'   => (int) ( $record['version'] ?? 1 ),
 		);
 	}
 
@@ -330,7 +368,10 @@ class EMCP_Tools_Global_Variables_Abilities {
 				return new \WP_Error(
 					'stale_watermark',
 					__( 'Global Variables changed since they were listed. List them again and retry with the new watermark.', 'emcp-tools' ),
-					array( 'status' => 409, 'current_watermark' => (int) ( $current['watermark'] ?? 0 ) )
+					array(
+						'status'            => 409,
+						'current_watermark' => (int) ( $current['watermark'] ?? 0 ),
+					)
 				);
 			}
 			$result = $service->process_batch( $operations );
@@ -523,8 +564,8 @@ class EMCP_Tools_Global_Variables_Abilities {
 
 	/** @return \WP_Error */
 	private function exception_error( \Throwable $e ) {
-		$short = ( new \ReflectionClass( $e ) )->getShortName();
-		$map   = array(
+		$short         = ( new \ReflectionClass( $e ) )->getShortName();
+		$map           = array(
 			'VariablesLimitReached' => 'variable_limit_reached',
 			'DuplicatedLabel'       => 'duplicated_label',
 			'RecordNotFound'        => 'variable_not_found',

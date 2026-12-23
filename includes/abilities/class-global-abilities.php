@@ -119,7 +119,7 @@ class EMCP_Tools_Global_Abilities {
 										'description' => __( 'Color value in hex format (e.g. "#FF5733").', 'emcp-tools' ),
 									),
 								),
-								'required' => array( '_id', 'title', 'color' ),
+								'required'   => array( '_id', 'title', 'color' ),
 							),
 						),
 					),
@@ -199,7 +199,10 @@ class EMCP_Tools_Global_Abilities {
 	 */
 	private function snapshot_kit_settings( $kit ): array {
 		$kit_id = (int) $kit->get_id();
-		return array( 'id' => $kit_id, 'before' => get_post_meta( $kit_id, '_elementor_page_settings', true ) );
+		return array(
+			'id'     => $kit_id,
+			'before' => get_post_meta( $kit_id, '_elementor_page_settings', true ),
+		);
 	}
 
 	/**
@@ -267,7 +270,7 @@ class EMCP_Tools_Global_Abilities {
 		}
 
 		// Merge colors: update existing by _id, add new ones.
-		$kit_settings    = $this->stored_kit_settings( $kit );
+		$kit_settings = $this->stored_kit_settings( $kit );
 		// Keep the stored keys: update_settings() merges list entries by key.
 		$existing_colors = is_array( $kit_settings['custom_colors'] ?? null ) ? $kit_settings['custom_colors'] : array();
 		$existing_map    = self::id_positions( $existing_colors );
@@ -341,19 +344,19 @@ class EMCP_Tools_Global_Abilities {
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
-									'_id'                      => array(
+									'_id'                  => array(
 										'type'        => 'string',
 										'description' => __( 'Unique custom typography ID (e.g. "body-copy"). primary, secondary, text and accent are reserved system slots and are refused.', 'emcp-tools' ),
 									),
-									'title'                    => array(
+									'title'                => array(
 										'type'        => 'string',
 										'description' => __( 'Human-readable title.', 'emcp-tools' ),
 									),
-									'typography_font_family'   => array(
+									'typography_font_family' => array(
 										'type'        => 'string',
 										'description' => __( 'Font family name.', 'emcp-tools' ),
 									),
-									'typography_font_size'     => array(
+									'typography_font_size' => array(
 										...$responsive_size_schema,
 										'description' => __( 'Font size with size and unit.', 'emcp-tools' ),
 									),
@@ -365,11 +368,11 @@ class EMCP_Tools_Global_Abilities {
 										...$responsive_size_schema,
 										'description' => __( 'Mobile font size with size and unit.', 'emcp-tools' ),
 									),
-									'typography_font_weight'   => array(
+									'typography_font_weight' => array(
 										'type'        => 'string',
 										'description' => __( 'Font weight (100-900, normal, bold).', 'emcp-tools' ),
 									),
-									'typography_line_height'   => array(
+									'typography_line_height' => array(
 										...$responsive_size_schema,
 										'description' => __( 'Line height with size and unit.', 'emcp-tools' ),
 									),
@@ -406,7 +409,7 @@ class EMCP_Tools_Global_Abilities {
 										'description' => __( 'Mobile word spacing with size and unit.', 'emcp-tools' ),
 									),
 								),
-								'required' => array( '_id', 'title' ),
+								'required'   => array( '_id', 'title' ),
 							),
 						),
 					),
@@ -502,14 +505,26 @@ class EMCP_Tools_Global_Abilities {
 		$added         = array();
 
 		$allowed_keys = array(
-			'_id', 'title', 'typography_typography',
-			'typography_font_family', 'typography_font_size',
-			'typography_font_size_tablet', 'typography_font_size_mobile',
-			'typography_font_weight', 'typography_text_transform',
-			'typography_font_style', 'typography_text_decoration',
-			'typography_line_height', 'typography_line_height_tablet', 'typography_line_height_mobile',
-			'typography_letter_spacing', 'typography_letter_spacing_tablet', 'typography_letter_spacing_mobile',
-			'typography_word_spacing', 'typography_word_spacing_tablet', 'typography_word_spacing_mobile',
+			'_id',
+			'title',
+			'typography_typography',
+			'typography_font_family',
+			'typography_font_size',
+			'typography_font_size_tablet',
+			'typography_font_size_mobile',
+			'typography_font_weight',
+			'typography_text_transform',
+			'typography_font_style',
+			'typography_text_decoration',
+			'typography_line_height',
+			'typography_line_height_tablet',
+			'typography_line_height_mobile',
+			'typography_letter_spacing',
+			'typography_letter_spacing_tablet',
+			'typography_letter_spacing_mobile',
+			'typography_word_spacing',
+			'typography_word_spacing_tablet',
+			'typography_word_spacing_mobile',
 		);
 
 		foreach ( $typography as $typo ) {

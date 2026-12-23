@@ -57,9 +57,19 @@ class EMCP_Tools_Database_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, $exec ),
 				'permission_callback' => array( $this, $permission ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => $props, 'required' => $required ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => $props,
+					'required'   => $required,
+				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => $readonly, 'destructive' => ! $readonly ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => $readonly,
+						'destructive' => ! $readonly,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -78,9 +88,13 @@ class EMCP_Tools_Database_Abilities {
 			),
 			ARRAY_A
 		);
-		$out = array();
+		$out  = array();
 		foreach ( (array) $rows as $row ) {
-			$out[] = array( 'table' => (string) $row['n'], 'rows' => (int) $row['r'], 'size_bytes' => (int) $row['sz'] );
+			$out[] = array(
+				'table'      => (string) $row['n'],
+				'rows'       => (int) $row['r'],
+				'size_bytes' => (int) $row['sz'],
+			);
 		}
 		return array( 'tables' => $out );
 	}
@@ -95,11 +109,25 @@ class EMCP_Tools_Database_Abilities {
 		}
 		global $wpdb;
 		$cols = $wpdb->get_results( 'DESCRIBE `' . str_replace( '`', '', $table ) . '`', ARRAY_A );
-		return array( 'table' => $table, 'columns' => is_array( $cols ) ? $cols : array() );
+		return array(
+			'table'   => $table,
+			'columns' => is_array( $cols ) ? $cols : array(),
+		);
 	}
 
 	private function register_query(): void {
-		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
+		$this->ability(
+			'emcp-tools/query',
+			__( 'Query (read-only)', 'emcp-tools' ),
+			__( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ),
+			'execute_query',
+			array(
+				'sql'   => array( 'type' => 'string' ),
+				'limit' => array( 'type' => 'integer' ),
+			),
+			array( 'sql' ),
+			true
+		);
 	}
 	public function execute_query( $input ) {
 		$sql = (string) ( $input['sql'] ?? '' );
@@ -157,14 +185,29 @@ class EMCP_Tools_Database_Abilities {
 		if ( $truncated ) {
 			$rows = array_slice( $rows, 0, $limit );
 		}
-		$out = array( 'rows' => $rows, 'row_count' => count( $rows ), 'truncated' => $truncated );
+		$out = array(
+			'rows'      => $rows,
+			'row_count' => count( $rows ),
+			'truncated' => $truncated,
+		);
 		return $filtered === $bounded ? $out : $out + array( 'note' => EMCP_Tools_Own_Options_Filter::note() );
 	}
 
 	// ---- writes (disabled by default) ---------------------------------
 
 	private function register_insert_row(): void {
-		$this->ability( 'emcp-tools/insert-row', __( 'Insert Row', 'emcp-tools' ), __( 'Insert a row into a table (parameterized). Refuses protected tables. Undoable from History when the table has a primary key and is InnoDB (the answer says undoable, or why not). Disabled by default.', 'emcp-tools' ), 'execute_insert_row', array( 'table' => array( 'type' => 'string' ), 'data' => array( 'type' => 'object' ) ), array( 'table', 'data' ), false );
+		$this->ability(
+			'emcp-tools/insert-row',
+			__( 'Insert Row', 'emcp-tools' ),
+			__( 'Insert a row into a table (parameterized). Refuses protected tables. Undoable from History when the table has a primary key and is InnoDB (the answer says undoable, or why not). Disabled by default.', 'emcp-tools' ),
+			'execute_insert_row',
+			array(
+				'table' => array( 'type' => 'string' ),
+				'data'  => array( 'type' => 'object' ),
+			),
+			array( 'table', 'data' ),
+			false
+		);
 	}
 	public function execute_insert_row( $input ) {
 		$data = (array) ( $input['data'] ?? array() );
@@ -202,7 +245,11 @@ class EMCP_Tools_Database_Abilities {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return array( 'table' => $table, 'insert_id' => (int) ( $out['insert_id'] ?? 0 ), 'affected' => (int) $out['result'] ) + self::undo_fields( $out );
+		return array(
+			'table'     => $table,
+			'insert_id' => (int) ( $out['insert_id'] ?? 0 ),
+			'affected'  => (int) $out['result'],
+		) + self::undo_fields( $out );
 	}
 
 	/**
@@ -212,7 +259,10 @@ class EMCP_Tools_Database_Abilities {
 	 * @return array
 	 */
 	private static function undo_fields( array $out ): array {
-		$fields = array( 'undoable' => (bool) $out['undoable'], 'change_id' => (string) $out['change_id'] );
+		$fields = array(
+			'undoable'  => (bool) $out['undoable'],
+			'change_id' => (string) $out['change_id'],
+		);
 		if ( ! $out['undoable'] ) {
 			$fields['not_undoable'] = (string) $out['not_undoable'];
 		}
@@ -220,7 +270,46 @@ class EMCP_Tools_Database_Abilities {
 	}
 
 	private function register_update_rows(): void {
-		$this->ability( 'emcp-tools/update-rows', __( 'Update Rows', 'emcp-tools' ), __( 'Update rows matching an equality WHERE (required, non-empty). Parameterized; refuses protected tables. Undoable from History when the table has a primary key, is InnoDB and the update leaves primary key values alone (the answer says undoable, or why not). Refused with too_many_rows when it would change more than 500 rows. To change part of a large text value without sending it back, pass edits instead of (or beside) data: { column: [ { find, replace, expect } ] } applies in order to each matched row\'s current value; the call is refused unless find occurs exactly expect times (default 1), and if_md5 { column: md5 } refuses a value that changed since you read it. The answer lists each edited value\'s length and MD5 before and after. Disabled by default.', 'emcp-tools' ), 'execute_update_rows', array( 'table' => array( 'type' => 'string' ), 'data' => array( 'type' => 'object', 'description' => __( 'New column values. Optional when edits is given.', 'emcp-tools' ) ), 'where' => array( 'type' => 'object' ), 'edits' => array( 'type' => 'object', 'description' => __( 'Find-and-replace edits per column, applied in order to the current value: { "column": [ { "find": "old", "replace": "new", "expect": 1 } ] }.', 'emcp-tools' ), 'additionalProperties' => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'find' => array( 'type' => 'string' ), 'replace' => array( 'type' => 'string' ), 'expect' => array( 'type' => 'integer', 'minimum' => 1 ) ), 'required' => array( 'find', 'replace' ) ) ) ), 'if_md5' => array( 'type' => 'object', 'description' => __( 'Optional { "column": "md5 of the value you read" }; refuses the write if that value changed.', 'emcp-tools' ), 'additionalProperties' => array( 'type' => 'string' ) ) ), array( 'table', 'where' ), false );
+		$this->ability(
+			'emcp-tools/update-rows',
+			__( 'Update Rows', 'emcp-tools' ),
+			__( 'Update rows matching an equality WHERE (required, non-empty). Parameterized; refuses protected tables. Undoable from History when the table has a primary key, is InnoDB and the update leaves primary key values alone (the answer says undoable, or why not). Refused with too_many_rows when it would change more than 500 rows. To change part of a large text value without sending it back, pass edits instead of (or beside) data: { column: [ { find, replace, expect } ] } applies in order to each matched row\'s current value; the call is refused unless find occurs exactly expect times (default 1), and if_md5 { column: md5 } refuses a value that changed since you read it. The answer lists each edited value\'s length and MD5 before and after. Disabled by default.', 'emcp-tools' ),
+			'execute_update_rows',
+			array(
+				'table'  => array( 'type' => 'string' ),
+				'data'   => array(
+					'type'        => 'object',
+					'description' => __( 'New column values. Optional when edits is given.', 'emcp-tools' ),
+				),
+				'where'  => array( 'type' => 'object' ),
+				'edits'  => array(
+					'type'                 => 'object',
+					'description'          => __( 'Find-and-replace edits per column, applied in order to the current value: { "column": [ { "find": "old", "replace": "new", "expect": 1 } ] }.', 'emcp-tools' ),
+					'additionalProperties' => array(
+						'type'  => 'array',
+						'items' => array(
+							'type'       => 'object',
+							'properties' => array(
+								'find'    => array( 'type' => 'string' ),
+								'replace' => array( 'type' => 'string' ),
+								'expect'  => array(
+									'type'    => 'integer',
+									'minimum' => 1,
+								),
+							),
+							'required'   => array( 'find', 'replace' ),
+						),
+					),
+				),
+				'if_md5' => array(
+					'type'                 => 'object',
+					'description'          => __( 'Optional { "column": "md5 of the value you read" }; refuses the write if that value changed.', 'emcp-tools' ),
+					'additionalProperties' => array( 'type' => 'string' ),
+				),
+			),
+			array( 'table', 'where' ),
+			false
+		);
 	}
 	public function execute_update_rows( $input ) {
 		$data  = (array) ( $input['data'] ?? array() );
@@ -275,7 +364,11 @@ class EMCP_Tools_Database_Abilities {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return array( 'table' => $table, 'affected' => (int) $out['result'], 'before_image_rows' => (int) $out['rows'] ) + self::undo_fields( $out );
+		return array(
+			'table'             => $table,
+			'affected'          => (int) $out['result'],
+			'before_image_rows' => (int) $out['rows'],
+		) + self::undo_fields( $out );
 	}
 
 	/**
@@ -287,7 +380,10 @@ class EMCP_Tools_Database_Abilities {
 	 * @return array|\WP_Error
 	 */
 	private static function parse_edits( $raw_edits, $raw_md5 ) {
-		$out = array( 'columns' => array(), 'md5' => array() );
+		$out = array(
+			'columns' => array(),
+			'md5'     => array(),
+		);
 		if ( null === $raw_edits || array() === $raw_edits ) {
 			return $out;
 		}
@@ -306,7 +402,11 @@ class EMCP_Tools_Database_Abilities {
 				if ( ! is_string( $find ) || '' === $find || ! is_string( $replace ) || ! is_int( $expect ) || $expect < 1 ) {
 					return $bad( __( 'Each edit needs a non-empty find string, a replace string, and an optional expect count of at least 1.', 'emcp-tools' ) );
 				}
-				$out['columns'][ $col ][] = array( 'find' => $find, 'replace' => $replace, 'expect' => $expect );
+				$out['columns'][ $col ][] = array(
+					'find'    => $find,
+					'replace' => $replace,
+					'expect'  => $expect,
+				);
 			}
 		}
 		foreach ( (array) ( $raw_md5 ?? array() ) as $col => $md5 ) {
@@ -360,23 +460,56 @@ class EMCP_Tools_Database_Abilities {
 						foreach ( $edits['columns'] as $col => $list ) {
 							$value = $row[ $col ] ?? null;
 							if ( ! is_string( $value ) ) {
-								/* translators: %s: column name. */
-								return new \WP_Error( 'not_text', sprintf( __( 'Column %s holds no text in a matched row, so edits cannot apply.', 'emcp-tools' ), $col ), array( 'status' => 400, 'key' => $key ) );
+								return new \WP_Error(
+									'not_text',
+									/* translators: %s: column name. */
+									sprintf( __( 'Column %s holds no text in a matched row, so edits cannot apply.', 'emcp-tools' ), $col ),
+									array(
+										'status' => 400,
+										'key'    => $key,
+									)
+								);
 							}
 							if ( is_serialized( $value ) ) {
-								/* translators: %s: column name. */
-								return new \WP_Error( 'serialized_value', sprintf( __( 'Column %s holds PHP-serialized data; a text edit would break its stored lengths. Send the whole new value in data instead.', 'emcp-tools' ), $col ), array( 'status' => 400, 'key' => $key ) );
+								return new \WP_Error(
+									'serialized_value',
+									/* translators: %s: column name. */
+									sprintf( __( 'Column %s holds PHP-serialized data; a text edit would break its stored lengths. Send the whole new value in data instead.', 'emcp-tools' ), $col ),
+									array(
+										'status' => 400,
+										'key'    => $key,
+									)
+								);
 							}
 							if ( isset( $edits['md5'][ $col ] ) && md5( $value ) !== $edits['md5'][ $col ] ) {
-								/* translators: %s: column name. */
-								return new \WP_Error( 'value_changed', sprintf( __( 'Column %s changed since it was read (its MD5 no longer matches if_md5); nothing was written.', 'emcp-tools' ), $col ), array( 'status' => 409, 'key' => $key, 'md5' => md5( $value ) ) );
+								return new \WP_Error(
+									'value_changed',
+									/* translators: %s: column name. */
+									sprintf( __( 'Column %s changed since it was read (its MD5 no longer matches if_md5); nothing was written.', 'emcp-tools' ), $col ),
+									array(
+										'status' => 409,
+										'key'    => $key,
+										'md5'    => md5( $value ),
+									)
+								);
 							}
 							$new = $value;
 							foreach ( $list as $i => $edit ) {
 								$found = substr_count( $new, $edit['find'] );
 								if ( $found !== $edit['expect'] ) {
-									/* translators: 1: edit number, 2: column, 3: times found, 4: times expected. */
-									return new \WP_Error( 'edit_count_mismatch', sprintf( __( 'Edit %1$d on column %2$s: find occurs %3$d time(s), expected %4$d. Nothing was written.', 'emcp-tools' ), $i + 1, $col, $found, $edit['expect'] ), array( 'status' => 409, 'key' => $key, 'column' => $col, 'edit' => $i, 'found' => $found, 'expect' => $edit['expect'] ) );
+									return new \WP_Error(
+										'edit_count_mismatch',
+										/* translators: 1: edit number, 2: column, 3: times found, 4: times expected. */
+										sprintf( __( 'Edit %1$d on column %2$s: find occurs %3$d time(s), expected %4$d. Nothing was written.', 'emcp-tools' ), $i + 1, $col, $found, $edit['expect'] ),
+										array(
+											'status' => 409,
+											'key'    => $key,
+											'column' => $col,
+											'edit'   => $i,
+											'found'  => $found,
+											'expect' => $edit['expect'],
+										)
+									);
 								}
 								$new = str_replace( $edit['find'], $edit['replace'], $new );
 							}
@@ -384,8 +517,14 @@ class EMCP_Tools_Database_Abilities {
 							$edited[]    = array(
 								'key'    => $key,
 								'column' => $col,
-								'before' => array( 'length' => strlen( $value ), 'md5' => md5( $value ) ),
-								'after'  => array( 'length' => strlen( $new ), 'md5' => md5( $new ) ),
+								'before' => array(
+									'length' => strlen( $value ),
+									'md5'    => md5( $value ),
+								),
+								'after'  => array(
+									'length' => strlen( $new ),
+									'md5'    => md5( $new ),
+								),
 							);
 						}
 						$same = true;
@@ -408,7 +547,14 @@ class EMCP_Tools_Database_Abilities {
 							return false;
 						}
 						if ( 0 === (int) $n ) {
-							return new \WP_Error( 'value_changed', __( 'A row changed after the edits read it, so it was not written. Read it again and retry.', 'emcp-tools' ), array( 'status' => 409, 'key' => array_diff_key( $guard, $edits['columns'] ) ) );
+							return new \WP_Error(
+								'value_changed',
+								__( 'A row changed after the edits read it, so it was not written. Read it again and retry.', 'emcp-tools' ),
+								array(
+									'status' => 409,
+									'key'    => array_diff_key( $guard, $edits['columns'] ),
+								)
+							);
 						}
 						$affected += (int) $n;
 					}
@@ -436,7 +582,19 @@ class EMCP_Tools_Database_Abilities {
 	}
 
 	private function register_delete_rows(): void {
-		$this->ability( 'emcp-tools/delete-rows', __( 'Delete Rows', 'emcp-tools' ), __( 'Delete rows matching an equality WHERE (required). Needs confirm:true; refuses protected tables. Undoable from History when the table has a primary key and is InnoDB (rows come back under their original keys). Refused with too_many_rows when it would delete more than 500 rows. Disabled by default.', 'emcp-tools' ), 'execute_delete_rows', array( 'table' => array( 'type' => 'string' ), 'where' => array( 'type' => 'object' ), 'confirm' => array( 'type' => 'boolean' ) ), array( 'table', 'where' ), false );
+		$this->ability(
+			'emcp-tools/delete-rows',
+			__( 'Delete Rows', 'emcp-tools' ),
+			__( 'Delete rows matching an equality WHERE (required). Needs confirm:true; refuses protected tables. Undoable from History when the table has a primary key and is InnoDB (rows come back under their original keys). Refused with too_many_rows when it would delete more than 500 rows. Disabled by default.', 'emcp-tools' ),
+			'execute_delete_rows',
+			array(
+				'table'   => array( 'type' => 'string' ),
+				'where'   => array( 'type' => 'object' ),
+				'confirm' => array( 'type' => 'boolean' ),
+			),
+			array( 'table', 'where' ),
+			false
+		);
 	}
 	public function execute_delete_rows( $input ) {
 		if ( empty( $input['confirm'] ) || true !== $input['confirm'] ) {
@@ -479,7 +637,11 @@ class EMCP_Tools_Database_Abilities {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return array( 'table' => $table, 'affected' => (int) $out['result'], 'before_image_rows' => (int) $out['rows'] ) + self::undo_fields( $out );
+		return array(
+			'table'             => $table,
+			'affected'          => (int) $out['result'],
+			'before_image_rows' => (int) $out['rows'],
+		) + self::undo_fields( $out );
 	}
 	// ---- options (#233) ------------------------------------------------
 
@@ -517,7 +679,10 @@ class EMCP_Tools_Database_Abilities {
 			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes for patch-option. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
 			'execute_get_option',
 			array(
-				'name' => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),
+				'name' => array(
+					'type'        => 'string',
+					'description' => __( 'The option name exactly as stored.', 'emcp-tools' ),
+				),
 				'path' => self::option_path_schema(),
 			),
 			array( 'name' ),
@@ -538,22 +703,34 @@ class EMCP_Tools_Database_Abilities {
 			__( 'Change keys inside one PHP-serialized array option by path, for plugin settings without an API. changes: [ { op: set | delete | append, path: ["key", 0, ...], value } ]. Without confirm it is a dry run that shows each key before and after. With confirm: true and if_md5 (the md5 from get-option or the dry run) it writes through update_option, keeps autoload, and records an undoable History entry. Refuses WordPress core, EMCP, licence and other protected options, objects, and values over 1 MB. Needs unfiltered_html. Disabled by default.', 'emcp-tools' ),
 			'execute_patch_option',
 			array(
-				'name'    => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),
+				'name'    => array(
+					'type'        => 'string',
+					'description' => __( 'The option name exactly as stored.', 'emcp-tools' ),
+				),
 				'changes' => array(
 					'type'     => 'array',
 					'minItems' => 1,
 					'items'    => array(
 						'type'       => 'object',
 						'properties' => array(
-							'op'    => array( 'type' => 'string', 'enum' => array( 'set', 'delete', 'append' ) ),
+							'op'    => array(
+								'type' => 'string',
+								'enum' => array( 'set', 'delete', 'append' ),
+							),
 							'path'  => self::option_path_schema(),
 							'value' => self::any_value_schema( __( 'The new value for set and append: any JSON value.', 'emcp-tools' ) ),
 						),
 						'required'   => array( 'op', 'path' ),
 					),
 				),
-				'confirm' => array( 'type' => 'boolean', 'description' => __( 'Write the change. Without it the call is a dry run.', 'emcp-tools' ) ),
-				'if_md5'  => array( 'type' => 'string', 'description' => __( 'With confirm: the md5 that get-option or the dry run gave. The write is refused when the stored value changed since.', 'emcp-tools' ) ),
+				'confirm' => array(
+					'type'        => 'boolean',
+					'description' => __( 'Write the change. Without it the call is a dry run.', 'emcp-tools' ),
+				),
+				'if_md5'  => array(
+					'type'        => 'string',
+					'description' => __( 'With confirm: the md5 that get-option or the dry run gave. The write is refused when the stored value changed since.', 'emcp-tools' ),
+				),
 			),
 			array( 'name', 'changes' ),
 			false,

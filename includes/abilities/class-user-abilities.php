@@ -43,9 +43,12 @@ class EMCP_Tools_User_Abilities {
 	// Permission callbacks
 	// -------------------------------------------------------------------
 
-	public function can_list(): bool { return current_user_can( 'list_users' ); }
-	public function can_create(): bool { return current_user_can( 'create_users' ); }
-	public function can_edit(): bool { return current_user_can( 'edit_users' ); }
+	public function can_list(): bool {
+		return current_user_can( 'list_users' ); }
+	public function can_create(): bool {
+		return current_user_can( 'create_users' ); }
+	public function can_edit(): bool {
+		return current_user_can( 'edit_users' ); }
 
 	// -------------------------------------------------------------------
 	// Privilege guard
@@ -114,19 +117,52 @@ class EMCP_Tools_User_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'role'     => array( 'type' => 'string', 'description' => __( 'Filter by role slug (e.g. author).', 'emcp-tools' ) ),
-						'search'   => array( 'type' => 'string', 'description' => __( 'Search login/email/display name.', 'emcp-tools' ) ),
-						'per_page' => array( 'type' => 'integer', 'description' => __( '1-100. Default: 20.', 'emcp-tools' ) ),
-						'page'     => array( 'type' => 'integer', 'description' => __( 'Default: 1.', 'emcp-tools' ) ),
-						'orderby'  => array( 'type' => 'string', 'enum' => array( 'registered', 'display_name', 'ID' ) ),
-						'order'    => array( 'type' => 'string', 'enum' => array( 'ASC', 'DESC' ) ),
+						'role'     => array(
+							'type'        => 'string',
+							'description' => __( 'Filter by role slug (e.g. author).', 'emcp-tools' ),
+						),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Search login/email/display name.', 'emcp-tools' ),
+						),
+						'per_page' => array(
+							'type'        => 'integer',
+							'description' => __( '1-100. Default: 20.', 'emcp-tools' ),
+						),
+						'page'     => array(
+							'type'        => 'integer',
+							'description' => __( 'Default: 1.', 'emcp-tools' ),
+						),
+						'orderby'  => array(
+							'type' => 'string',
+							'enum' => array( 'registered', 'display_name', 'ID' ),
+						),
+						'order'    => array(
+							'type' => 'string',
+							'enum' => array( 'ASC', 'DESC' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'users' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'total' => array( 'type' => 'integer' ), 'pages' => array( 'type' => 'integer' ), 'page' => array( 'type' => 'integer' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'users' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'total' => array( 'type' => 'integer' ),
+						'pages' => array( 'type' => 'integer' ),
+						'page'  => array( 'type' => 'integer' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -203,19 +239,43 @@ class EMCP_Tools_User_Abilities {
 				'permission_callback' => array( $this, 'can_list' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'id' => array( 'type' => 'integer', 'description' => __( 'User ID.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'id' => array(
+							'type'        => 'integer',
+							'description' => __( 'User ID.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'id' => array( 'type' => 'integer' ), 'username' => array( 'type' => 'string' ),
-					'email' => array( 'type' => 'string' ), 'display_name' => array( 'type' => 'string' ),
-					'first_name' => array( 'type' => 'string' ), 'last_name' => array( 'type' => 'string' ),
-					'nickname' => array( 'type' => 'string' ), 'url' => array( 'type' => 'string' ),
-					'description' => array( 'type' => 'string' ), 'roles' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-					'registered' => array( 'type' => 'string' ), 'post_count' => array( 'type' => 'integer' ),
-					'is_admin' => array( 'type' => 'boolean' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'           => array( 'type' => 'integer' ),
+						'username'     => array( 'type' => 'string' ),
+						'email'        => array( 'type' => 'string' ),
+						'display_name' => array( 'type' => 'string' ),
+						'first_name'   => array( 'type' => 'string' ),
+						'last_name'    => array( 'type' => 'string' ),
+						'nickname'     => array( 'type' => 'string' ),
+						'url'          => array( 'type' => 'string' ),
+						'description'  => array( 'type' => 'string' ),
+						'roles'        => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'registered'   => array( 'type' => 'string' ),
+						'post_count'   => array( 'type' => 'integer' ),
+						'is_admin'     => array( 'type' => 'boolean' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -267,9 +327,18 @@ class EMCP_Tools_User_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'username'     => array( 'type' => 'string', 'description' => __( 'The login username.', 'emcp-tools' ) ),
-						'email'        => array( 'type' => 'string', 'description' => __( 'Email address (must be unique).', 'emcp-tools' ) ),
-						'role'         => array( 'type' => 'string', 'description' => __( 'Role slug (non-admin). Default: subscriber.', 'emcp-tools' ) ),
+						'username'     => array(
+							'type'        => 'string',
+							'description' => __( 'The login username.', 'emcp-tools' ),
+						),
+						'email'        => array(
+							'type'        => 'string',
+							'description' => __( 'Email address (must be unique).', 'emcp-tools' ),
+						),
+						'role'         => array(
+							'type'        => 'string',
+							'description' => __( 'Role slug (non-admin). Default: subscriber.', 'emcp-tools' ),
+						),
 						'first_name'   => array( 'type' => 'string' ),
 						'last_name'    => array( 'type' => 'string' ),
 						'display_name' => array( 'type' => 'string' ),
@@ -278,12 +347,24 @@ class EMCP_Tools_User_Abilities {
 					),
 					'required'   => array( 'username', 'email' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'id' => array( 'type' => 'integer' ), 'username' => array( 'type' => 'string' ),
-					'email' => array( 'type' => 'string' ), 'role' => array( 'type' => 'string' ),
-					'edit_link' => array( 'type' => 'string' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'        => array( 'type' => 'integer' ),
+						'username'  => array( 'type' => 'string' ),
+						'email'     => array( 'type' => 'string' ),
+						'role'      => array( 'type' => 'string' ),
+						'edit_link' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -319,7 +400,12 @@ class EMCP_Tools_User_Abilities {
 			'user_pass'  => wp_generate_password( 24, true, true ),
 			'role'       => $role,
 		);
-		foreach ( array( 'first_name' => 'first_name', 'last_name' => 'last_name', 'display_name' => 'display_name', 'description' => 'description' ) as $in => $key ) {
+		foreach ( array(
+			'first_name'   => 'first_name',
+			'last_name'    => 'last_name',
+			'display_name' => 'display_name',
+			'description'  => 'description',
+		) as $in => $key ) {
 			if ( array_key_exists( $in, $input ) ) {
 				$userdata[ $key ] = sanitize_text_field( (string) $input[ $in ] );
 			}
@@ -379,7 +465,10 @@ class EMCP_Tools_User_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'           => array( 'type' => 'integer', 'description' => __( 'User ID.', 'emcp-tools' ) ),
+						'id'           => array(
+							'type'        => 'integer',
+							'description' => __( 'User ID.', 'emcp-tools' ),
+						),
 						'email'        => array( 'type' => 'string' ),
 						'first_name'   => array( 'type' => 'string' ),
 						'last_name'    => array( 'type' => 'string' ),
@@ -390,11 +479,26 @@ class EMCP_Tools_User_Abilities {
 					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'id' => array( 'type' => 'integer' ), 'updated' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-					'email' => array( 'type' => 'string' ), 'display_name' => array( 'type' => 'string' ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'           => array( 'type' => 'integer' ),
+						'updated'      => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'email'        => array( 'type' => 'string' ),
+						'display_name' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -420,7 +524,12 @@ class EMCP_Tools_User_Abilities {
 		// deliberately never read, so they can never be changed here.
 		$userdata = array( 'ID' => $id );
 		$updated  = array();
-		foreach ( array( 'first_name' => 'first_name', 'last_name' => 'last_name', 'display_name' => 'display_name', 'nickname' => 'nickname' ) as $in => $key ) {
+		foreach ( array(
+			'first_name'   => 'first_name',
+			'last_name'    => 'last_name',
+			'display_name' => 'display_name',
+			'nickname'     => 'nickname',
+		) as $in => $key ) {
 			if ( array_key_exists( $in, $input ) ) {
 				$userdata[ $key ] = sanitize_text_field( (string) $input[ $in ] );
 				$updated[]        = $in;

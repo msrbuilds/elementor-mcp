@@ -32,26 +32,94 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 	 */
 	const ALLOWLIST = array(
 		// colors
-		'theme-color'        => array( 'type' => 'color',  'label' => 'Theme (primary) color', 'group' => 'colors' ),
-		'text-color'         => array( 'type' => 'color',  'label' => 'Body text color',        'group' => 'colors' ),
-		'link-color'         => array( 'type' => 'color',  'label' => 'Link color',             'group' => 'colors' ),
-		'link-h-color'       => array( 'type' => 'color',  'label' => 'Link hover color',       'group' => 'colors' ),
+		'theme-color'        => array(
+			'type'  => 'color',
+			'label' => 'Theme (primary) color',
+			'group' => 'colors',
+		),
+		'text-color'         => array(
+			'type'  => 'color',
+			'label' => 'Body text color',
+			'group' => 'colors',
+		),
+		'link-color'         => array(
+			'type'  => 'color',
+			'label' => 'Link color',
+			'group' => 'colors',
+		),
+		'link-h-color'       => array(
+			'type'  => 'color',
+			'label' => 'Link hover color',
+			'group' => 'colors',
+		),
 		// typography
-		'body-font-family'   => array( 'type' => 'string', 'label' => 'Body font family',       'group' => 'typography' ),
-		'font-size-body'     => array( 'type' => 'array',  'label' => 'Body font size',         'group' => 'typography' ),
-		'font-family-h1'     => array( 'type' => 'string', 'label' => 'H1 font family',         'group' => 'typography' ),
-		'font-family-h2'     => array( 'type' => 'string', 'label' => 'H2 font family',         'group' => 'typography' ),
-		'font-family-h3'     => array( 'type' => 'string', 'label' => 'H3 font family',         'group' => 'typography' ),
-		'font-family-h4'     => array( 'type' => 'string', 'label' => 'H4 font family',         'group' => 'typography' ),
-		'font-family-h5'     => array( 'type' => 'string', 'label' => 'H5 font family',         'group' => 'typography' ),
-		'font-family-h6'     => array( 'type' => 'string', 'label' => 'H6 font family',         'group' => 'typography' ),
+		'body-font-family'   => array(
+			'type'  => 'string',
+			'label' => 'Body font family',
+			'group' => 'typography',
+		),
+		'font-size-body'     => array(
+			'type'  => 'array',
+			'label' => 'Body font size',
+			'group' => 'typography',
+		),
+		'font-family-h1'     => array(
+			'type'  => 'string',
+			'label' => 'H1 font family',
+			'group' => 'typography',
+		),
+		'font-family-h2'     => array(
+			'type'  => 'string',
+			'label' => 'H2 font family',
+			'group' => 'typography',
+		),
+		'font-family-h3'     => array(
+			'type'  => 'string',
+			'label' => 'H3 font family',
+			'group' => 'typography',
+		),
+		'font-family-h4'     => array(
+			'type'  => 'string',
+			'label' => 'H4 font family',
+			'group' => 'typography',
+		),
+		'font-family-h5'     => array(
+			'type'  => 'string',
+			'label' => 'H5 font family',
+			'group' => 'typography',
+		),
+		'font-family-h6'     => array(
+			'type'  => 'string',
+			'label' => 'H6 font family',
+			'group' => 'typography',
+		),
 		// layout
-		'site-content-width' => array( 'type' => 'number', 'label' => 'Site content width (px)','group' => 'layout' ),
-		'site-layout'        => array( 'type' => 'select', 'label' => 'Site layout',            'group' => 'layout' ),
+		'site-content-width' => array(
+			'type'  => 'number',
+			'label' => 'Site content width (px)',
+			'group' => 'layout',
+		),
+		'site-layout'        => array(
+			'type'  => 'select',
+			'label' => 'Site layout',
+			'group' => 'layout',
+		),
 		// header / footer
-		'header-layouts'     => array( 'type' => 'select', 'label' => 'Header layout',          'group' => 'header-footer' ),
-		'footer-adv'         => array( 'type' => 'select', 'label' => 'Advanced footer layout', 'group' => 'header-footer' ),
-		'footer-sml-layout'  => array( 'type' => 'select', 'label' => 'Footer bar layout',      'group' => 'header-footer' ),
+		'header-layouts'     => array(
+			'type'  => 'select',
+			'label' => 'Header layout',
+			'group' => 'header-footer',
+		),
+		'footer-adv'         => array(
+			'type'  => 'select',
+			'label' => 'Advanced footer layout',
+			'group' => 'header-footer',
+		),
+		'footer-sml-layout'  => array(
+			'type'  => 'select',
+			'label' => 'Footer bar layout',
+			'group' => 'header-footer',
+		),
 	);
 
 	public function id(): string {

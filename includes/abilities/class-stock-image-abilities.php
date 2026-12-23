@@ -331,33 +331,33 @@ class EMCP_Tools_Stock_Image_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'url'         => array(
+						'url'          => array(
 							'type'        => 'string',
 							'description' => __( 'The external URL to download (an image or any other allowed media file).', 'emcp-tools' ),
 						),
-						'filename'    => array(
+						'filename'     => array(
 							'type'        => 'string',
 							'description' => __( 'Optional file name, with or without an extension. Without one, the extension comes from the file\'s real type.', 'emcp-tools' ),
 						),
-						'timeout'     => array(
+						'timeout'      => array(
 							'type'        => 'integer',
 							'minimum'     => 5,
 							'maximum'     => 300,
 							'description' => __( 'Download timeout in seconds (default 30). Raise it for large files or slow hosts.', 'emcp-tools' ),
 						),
-						'title'       => array(
+						'title'        => array(
 							'type'        => 'string',
 							'description' => __( 'Attachment title. Falls back to the filename.', 'emcp-tools' ),
 						),
-						'alt_text'    => array(
+						'alt_text'     => array(
 							'type'        => 'string',
 							'description' => __( 'Alt text for the image.', 'emcp-tools' ),
 						),
-						'caption'     => array(
+						'caption'      => array(
 							'type'        => 'string',
 							'description' => __( 'Image caption.', 'emcp-tools' ),
 						),
-						'attribution' => array(
+						'attribution'  => array(
 							'type'        => 'string',
 							'description' => __( 'Attribution text for Creative Commons images. Stored as the attachment caption/excerpt.', 'emcp-tools' ),
 						),
@@ -558,10 +558,12 @@ class EMCP_Tools_Stock_Image_Abilities {
 		// Set title if provided.
 		$title = sanitize_text_field( $input['title'] ?? '' );
 		if ( ! empty( $title ) ) {
-			wp_update_post( array(
-				'ID'         => $attachment_id,
-				'post_title' => $title,
-			) );
+			wp_update_post(
+				array(
+					'ID'         => $attachment_id,
+					'post_title' => $title,
+				)
+			);
 		} else {
 			$title = get_the_title( $attachment_id );
 		}
@@ -578,10 +580,12 @@ class EMCP_Tools_Stock_Image_Abilities {
 		$excerpt     = ! empty( $caption ) ? $caption : $attribution;
 
 		if ( ! empty( $excerpt ) ) {
-			wp_update_post( array(
-				'ID'           => $attachment_id,
-				'post_excerpt' => $excerpt,
-			) );
+			wp_update_post(
+				array(
+					'ID'           => $attachment_id,
+					'post_excerpt' => $excerpt,
+				)
+			);
 		}
 
 		$local_url = wp_get_attachment_url( $attachment_id );
@@ -609,42 +613,42 @@ class EMCP_Tools_Stock_Image_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'    => array(
+						'post_id'      => array(
 							'type'        => 'integer',
 							'description' => __( 'The post/page ID.', 'emcp-tools' ),
 						),
-						'parent_id'  => array(
+						'parent_id'    => array(
 							'type'        => 'string',
 							'description' => __( 'Parent container element ID.', 'emcp-tools' ),
 						),
-						'query'      => array(
+						'query'        => array(
 							'type'        => 'string',
 							'description' => __( 'Image search keywords (e.g. "hero banner technology", "team photo office").', 'emcp-tools' ),
 						),
-						'provider'   => array(
+						'provider'     => array(
 							'type'        => 'string',
 							'enum'        => array( 'unsplash', 'pexels', 'pixabay' ),
 							'description' => __( 'Which stock provider to use. Omit to use the first one you have connected.', 'emcp-tools' ),
 						),
-						'index'      => array(
+						'index'        => array(
 							'type'        => 'integer',
 							'description' => __( 'Which search result to use (0 = best match). Default: 0.', 'emcp-tools' ),
 						),
-						'position'   => array(
+						'position'     => array(
 							'type'        => 'integer',
 							'description' => __( 'Insert position within parent. -1 = append (default).', 'emcp-tools' ),
 						),
-						'image_size' => array(
+						'image_size'   => array(
 							'type'        => 'string',
 							'enum'        => array( 'thumbnail', 'medium', 'medium_large', 'large', 'full' ),
 							'description' => __( 'Image size preset. Default: full.', 'emcp-tools' ),
 						),
-						'align'      => array(
+						'align'        => array(
 							'type'        => 'string',
 							'enum'        => array( 'left', 'center', 'right' ),
 							'description' => __( 'Image alignment.', 'emcp-tools' ),
 						),
-						'caption'    => array(
+						'caption'      => array(
 							'type'        => 'string',
 							'description' => __( 'Caption override. Defaults to the Unsplash photographer attribution.', 'emcp-tools' ),
 						),
@@ -653,11 +657,11 @@ class EMCP_Tools_Stock_Image_Abilities {
 							'enum'        => array( 'wide', 'tall', 'square', 'any' ),
 							'description' => __( 'Image aspect ratio filter. Default: wide (landscape). Use "wide" for hero banners and card images, "tall" for sidebar/portrait, "square" for thumbnails, "any" for no filter.', 'emcp-tools' ),
 						),
-						'alt_text'   => array(
+						'alt_text'     => array(
 							'type'        => 'string',
 							'description' => __( 'Alt text override. Defaults to the image title.', 'emcp-tools' ),
 						),
-						'link_to'    => array(
+						'link_to'      => array(
 							'type'        => 'string',
 							'enum'        => array( 'none', 'file', 'custom' ),
 							'description' => __( 'Link behavior. Default: none.', 'emcp-tools' ),

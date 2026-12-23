@@ -180,7 +180,11 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 				),
 				'output_schema'       => $this->validation_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -216,7 +220,11 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 				),
 				'output_schema'       => $this->snippet_output_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -248,14 +256,23 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array_merge(
-						array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'emcp-tools' ) ) ),
+						array(
+							'snippet_id' => array(
+								'type'        => 'integer',
+								'description' => __( 'The snippet ID.', 'emcp-tools' ),
+							),
+						),
 						$this->snippet_input_props()
 					),
 					'required'   => array( 'snippet_id' ),
 				),
 				'output_schema'       => $this->snippet_output_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -290,12 +307,21 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 				'permission_callback' => array( $this, 'check_read_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'snippet_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'The snippet ID.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'snippet_id' ),
 				),
 				'output_schema'       => $this->snippet_output_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -341,11 +367,18 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'count'    => array( 'type' => 'integer' ),
-						'snippets' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'snippets' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -380,7 +413,12 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 				'permission_callback' => array( $this, 'check_edit_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'snippet_id' => array( 'type' => 'integer', 'description' => __( 'The snippet ID.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'snippet_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'The snippet ID.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'snippet_id' ),
 				),
 				'output_schema'       => array(
@@ -391,7 +429,11 @@ class EMCP_Tools_PHP_Snippet_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)

@@ -50,13 +50,22 @@ class EMCP_Tools_Search_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'query' => array( 'type' => 'string', 'description' => __( 'Natural-language query, e.g. "pricing table" or "team testimonials".', 'emcp-tools' ) ),
+						'query' => array(
+							'type'        => 'string',
+							'description' => __( 'Natural-language query, e.g. "pricing table" or "team testimonials".', 'emcp-tools' ),
+						),
 						'types' => array(
 							'type'        => 'array',
-							'items'       => array( 'type' => 'string', 'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ) ),
+							'items'       => array(
+								'type' => 'string',
+								'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ),
+							),
 							'description' => __( 'Restrict to these object types. Default: all.', 'emcp-tools' ),
 						),
-						'limit' => array( 'type' => 'integer', 'description' => __( 'Max results (default 20).', 'emcp-tools' ) ),
+						'limit' => array(
+							'type'        => 'integer',
+							'description' => __( 'Max results (default 20).', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'query' ),
 				),
@@ -76,7 +85,10 @@ class EMCP_Tools_Search_Abilities {
 					'properties' => array(
 						'types' => array(
 							'type'        => 'array',
-							'items'       => array( 'type' => 'string', 'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ) ),
+							'items'       => array(
+								'type' => 'string',
+								'enum' => array( 'page', 'template', 'widget', 'global_color', 'global_font', 'global_class' ),
+							),
 							'description' => __( 'Restrict the rebuild to these types. Default: all.', 'emcp-tools' ),
 						),
 					),

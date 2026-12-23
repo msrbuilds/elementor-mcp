@@ -69,24 +69,41 @@ class EMCP_Tools_Themer_PHP_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'title' => array( 'type' => 'string' ),
-						'code'  => array( 'type' => 'string', 'description' => __( 'PHP body. echo markup; no closing tag; the WordPress loop + template tags are available.', 'emcp-tools' ) ),
-						'type'  => array( 'type' => 'string', 'enum' => array( 'header', 'footer', 'single', 'archive', 'any' ) ),
+						'code'  => array(
+							'type'        => 'string',
+							'description' => __( 'PHP body. echo markup; no closing tag; the WordPress loop + template tags are available.', 'emcp-tools' ),
+						),
+						'type'  => array(
+							'type' => 'string',
+							'enum' => array( 'header', 'footer', 'single', 'archive', 'any' ),
+						),
 					),
 					'required'   => array( 'code', 'type' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
 
 	/** @param array $input @return array */
 	public function execute_create( $input ): array {
-		return $this->payload( EMCP_Tools_Themer_PHP_Store::create_draft( array(
-			'title' => isset( $input['title'] ) ? (string) $input['title'] : '',
-			'code'  => isset( $input['code'] ) ? (string) $input['code'] : '',
-			'type'  => isset( $input['type'] ) ? (string) $input['type'] : 'any',
-		) ) );
+		return $this->payload(
+			EMCP_Tools_Themer_PHP_Store::create_draft(
+				array(
+					'title' => isset( $input['title'] ) ? (string) $input['title'] : '',
+					'code'  => isset( $input['code'] ) ? (string) $input['code'] : '',
+					'type'  => isset( $input['type'] ) ? (string) $input['type'] : 'any',
+				)
+			)
+		);
 	}
 
 	// ---- list --------------------------------------------------------------
@@ -105,8 +122,18 @@ class EMCP_Tools_Themer_PHP_Abilities {
 					'type'       => 'object',
 					'properties' => array( 'type' => array( 'type' => 'string' ) ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'templates' => array( 'type' => 'array' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array( 'templates' => array( 'type' => 'array' ) ),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -135,7 +162,14 @@ class EMCP_Tools_Themer_PHP_Abilities {
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -163,12 +197,22 @@ class EMCP_Tools_Themer_PHP_Abilities {
 						'template_id' => array( 'type' => 'integer' ),
 						'title'       => array( 'type' => 'string' ),
 						'code'        => array( 'type' => 'string' ),
-						'type'        => array( 'type' => 'string', 'enum' => array( 'header', 'footer', 'single', 'archive', 'any' ) ),
+						'type'        => array(
+							'type' => 'string',
+							'enum' => array( 'header', 'footer', 'single', 'archive', 'any' ),
+						),
 					),
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -203,7 +247,14 @@ class EMCP_Tools_Themer_PHP_Abilities {
 					'required'   => array( 'template_id' ),
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}

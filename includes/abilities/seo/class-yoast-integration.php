@@ -84,11 +84,36 @@ class EMCP_Tools_Yoast_Integration extends EMCP_Tools_SEO_Integration {
 		};
 
 		return array(
-			'get-post-seo'    => array( 'mode' => 'read', 'run' => array( $this, 'op_get_post_seo' ), 'perm' => $edit, 'desc' => 'Get a post\'s Yoast SEO metadata by { post_id }.' ),
-			'get-term-seo'    => array( 'mode' => 'read', 'run' => array( $this, 'op_get_term_seo' ), 'perm' => $edit, 'desc' => 'Get a term\'s Yoast SEO metadata by { term_id }.' ),
-			'get-settings'    => array( 'mode' => 'read', 'run' => array( $this, 'op_get_settings' ), 'perm' => $manage, 'desc' => 'Get Yoast title/meta settings (the wpseo_titles option).' ),
-			'update-post-seo' => array( 'mode' => 'write', 'run' => array( $this, 'op_update_post_seo' ), 'perm' => $edit, 'desc' => 'Update a post\'s Yoast SEO metadata: { post_id, title?, description?, canonical?, noindex?, focus_keyword?, og_title?, og_description?, og_image?, twitter_title?, twitter_description?, twitter_image? }.' ),
-			'update-term-seo' => array( 'mode' => 'write', 'run' => array( $this, 'op_update_term_seo' ), 'perm' => $edit, 'desc' => 'Update a term\'s Yoast SEO metadata: { term_id, title?, description?, canonical?, noindex?, focus_keyword? }.' ),
+			'get-post-seo'    => array(
+				'mode' => 'read',
+				'run'  => array( $this, 'op_get_post_seo' ),
+				'perm' => $edit,
+				'desc' => 'Get a post\'s Yoast SEO metadata by { post_id }.',
+			),
+			'get-term-seo'    => array(
+				'mode' => 'read',
+				'run'  => array( $this, 'op_get_term_seo' ),
+				'perm' => $edit,
+				'desc' => 'Get a term\'s Yoast SEO metadata by { term_id }.',
+			),
+			'get-settings'    => array(
+				'mode' => 'read',
+				'run'  => array( $this, 'op_get_settings' ),
+				'perm' => $manage,
+				'desc' => 'Get Yoast title/meta settings (the wpseo_titles option).',
+			),
+			'update-post-seo' => array(
+				'mode' => 'write',
+				'run'  => array( $this, 'op_update_post_seo' ),
+				'perm' => $edit,
+				'desc' => 'Update a post\'s Yoast SEO metadata: { post_id, title?, description?, canonical?, noindex?, focus_keyword?, og_title?, og_description?, og_image?, twitter_title?, twitter_description?, twitter_image? }.',
+			),
+			'update-term-seo' => array(
+				'mode' => 'write',
+				'run'  => array( $this, 'op_update_term_seo' ),
+				'perm' => $edit,
+				'desc' => 'Update a term\'s Yoast SEO metadata: { term_id, title?, description?, canonical?, noindex?, focus_keyword? }.',
+			),
 		);
 	}
 
@@ -106,7 +131,10 @@ class EMCP_Tools_Yoast_Integration extends EMCP_Tools_SEO_Integration {
 			$seo[ $field ] = (string) get_post_meta( $id, $key, true );
 		}
 		$seo['noindex'] = '1' === (string) get_post_meta( $id, '_yoast_wpseo_meta-robots-noindex', true );
-		return array( 'post_id' => $id, 'seo' => $seo );
+		return array(
+			'post_id' => $id,
+			'seo'     => $seo,
+		);
 	}
 
 	/**
@@ -146,7 +174,11 @@ class EMCP_Tools_Yoast_Integration extends EMCP_Tools_SEO_Integration {
 			$seo[ $field ] = (string) ( $meta[ $key ] ?? '' );
 		}
 		$seo['noindex'] = 'noindex' === ( $meta['wpseo_noindex'] ?? '' );
-		return array( 'term_id' => $id, 'taxonomy' => $term->taxonomy, 'seo' => $seo );
+		return array(
+			'term_id'  => $id,
+			'taxonomy' => $term->taxonomy,
+			'seo'      => $seo,
+		);
 	}
 
 	/**
@@ -180,7 +212,7 @@ class EMCP_Tools_Yoast_Integration extends EMCP_Tools_SEO_Integration {
 	 * @return array
 	 */
 	public function op_get_settings( array $args ): array {
-		$opt = (array) get_option( 'wpseo_titles', array() );
+		$opt  = (array) get_option( 'wpseo_titles', array() );
 		$keys = array( 'separator', 'title-home-wpseo', 'metadesc-home-wpseo', 'company_name', 'website_name' );
 		$out  = array();
 		foreach ( $keys as $k ) {

@@ -159,7 +159,10 @@ class EMCP_Tools_Dispatcher_Abilities {
 			);
 		}
 
-		return array( 'schemas' => $schemas, 'unavailable' => $unavailable );
+		return array(
+			'schemas'     => $schemas,
+			'unavailable' => $unavailable,
+		);
 	}
 
 	/**
@@ -212,11 +215,24 @@ class EMCP_Tools_Dispatcher_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Filter by substring of the tool name or description.', 'emcp-tools' ) ),
-						'category' => array( 'type' => 'string', 'description' => __( 'Filter by tool category.', 'emcp-tools' ) ),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Filter by substring of the tool name or description.', 'emcp-tools' ),
+						),
+						'category' => array(
+							'type'        => 'string',
+							'description' => __( 'Filter by tool category.', 'emcp-tools' ),
+						),
 					),
 				),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 
@@ -239,7 +255,14 @@ class EMCP_Tools_Dispatcher_Abilities {
 						),
 					),
 				),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 
@@ -255,11 +278,23 @@ class EMCP_Tools_Dispatcher_Abilities {
 					'type'       => 'object',
 					'required'   => array( 'name' ),
 					'properties' => array(
-						'name'      => array( 'type' => 'string', 'description' => __( 'The tool name to run (from list-tools).', 'emcp-tools' ) ),
-						'arguments' => array( 'type' => 'object', 'description' => __( 'The arguments object for the tool (shape from get-tool-schema).', 'emcp-tools' ) ),
+						'name'      => array(
+							'type'        => 'string',
+							'description' => __( 'The tool name to run (from list-tools).', 'emcp-tools' ),
+						),
+						'arguments' => array(
+							'type'        => 'object',
+							'description' => __( 'The arguments object for the tool (shape from get-tool-schema).', 'emcp-tools' ),
+						),
 					),
 				),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}

@@ -108,7 +108,11 @@ abstract class EMCP_Tools_SEO_Integration {
 				'permission_callback' => array( $this, 'can_read' ),
 				'input_schema'        => $this->dispatch_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -123,7 +127,11 @@ abstract class EMCP_Tools_SEO_Integration {
 				'permission_callback' => array( $this, 'can_write' ),
 				'input_schema'        => $this->dispatch_schema(),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -271,7 +279,12 @@ abstract class EMCP_Tools_SEO_Integration {
 						$object,
 						$obj_id
 					),
-					'rollback' => array( 'type' => 'meta-before-image', 'object' => $object, 'id' => $obj_id, 'before' => $before ),
+					'rollback' => array(
+						'type'   => 'meta-before-image',
+						'object' => $object,
+						'id'     => $obj_id,
+						'before' => $before,
+					),
 				)
 			);
 		}

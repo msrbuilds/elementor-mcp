@@ -85,18 +85,40 @@ class EMCP_Tools_Redirect_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'enabled'  => array( 'type' => 'boolean', 'description' => __( 'Filter by enabled state. Omit for all.', 'emcp-tools' ) ),
-						'search'   => array( 'type' => 'string', 'description' => __( 'Match source or target.', 'emcp-tools' ) ),
-						'per_page' => array( 'type' => 'integer', 'description' => __( '1-500. Default 100.', 'emcp-tools' ) ),
-						'page'     => array( 'type' => 'integer', 'description' => __( 'Default 1.', 'emcp-tools' ) ),
+						'enabled'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Filter by enabled state. Omit for all.', 'emcp-tools' ),
+						),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Match source or target.', 'emcp-tools' ),
+						),
+						'per_page' => array(
+							'type'        => 'integer',
+							'description' => __( '1-500. Default 100.', 'emcp-tools' ),
+						),
+						'page'     => array(
+							'type'        => 'integer',
+							'description' => __( 'Default 1.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'redirects' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'total'     => array( 'type' => 'integer' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'redirects' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'total'     => array( 'type' => 'integer' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -113,7 +135,10 @@ class EMCP_Tools_Redirect_Abilities {
 		}
 		$per_page = max( 1, min( 500, absint( $input['per_page'] ?? 100 ) ) );
 		$page     = max( 1, absint( $input['page'] ?? 1 ) );
-		$filters  = array( 'limit' => $per_page, 'offset' => ( $page - 1 ) * $per_page );
+		$filters  = array(
+			'limit'  => $per_page,
+			'offset' => ( $page - 1 ) * $per_page,
+		);
 		if ( array_key_exists( 'enabled', $input ) ) {
 			$filters['enabled'] = (bool) $input['enabled'];
 		}
@@ -143,19 +168,43 @@ class EMCP_Tools_Redirect_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'source'         => array( 'type' => 'string', 'description' => __( 'The old path to redirect from, e.g. /old-page.', 'emcp-tools' ) ),
-						'target'         => array( 'type' => 'string', 'description' => __( 'Destination URL (absolute or site-relative). Provide this OR target_post_id.', 'emcp-tools' ) ),
-						'target_post_id' => array( 'type' => 'integer', 'description' => __( 'Destination post ID (its permalink is resolved live). Provide this OR target.', 'emcp-tools' ) ),
-						'status_code'    => array( 'type' => 'integer', 'enum' => array( 301, 302 ), 'description' => __( 'Default 301 (permanent).', 'emcp-tools' ) ),
-						'ignore_query'   => array( 'type' => 'boolean', 'description' => __( 'Match regardless of query string. Default true. False matches only the query string given in source (for example /page?ref=ad).', 'emcp-tools' ) ),
+						'source'         => array(
+							'type'        => 'string',
+							'description' => __( 'The old path to redirect from, e.g. /old-page.', 'emcp-tools' ),
+						),
+						'target'         => array(
+							'type'        => 'string',
+							'description' => __( 'Destination URL (absolute or site-relative). Provide this OR target_post_id.', 'emcp-tools' ),
+						),
+						'target_post_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Destination post ID (its permalink is resolved live). Provide this OR target.', 'emcp-tools' ),
+						),
+						'status_code'    => array(
+							'type'        => 'integer',
+							'enum'        => array( 301, 302 ),
+							'description' => __( 'Default 301 (permanent).', 'emcp-tools' ),
+						),
+						'ignore_query'   => array(
+							'type'        => 'boolean',
+							'description' => __( 'Match regardless of query string. Default true. False matches only the query string given in source (for example /page?ref=ad).', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'source' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'redirect' => array( 'type' => 'object' ), 'warning' => array( 'type' => 'string' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'redirect' => array( 'type' => 'object' ),
+						'warning'  => array( 'type' => 'string' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -170,13 +219,15 @@ class EMCP_Tools_Redirect_Abilities {
 		if ( ! class_exists( 'EMCP_Tools_Redirect_Store' ) ) {
 			return new \WP_Error( 'unavailable', __( 'Redirect store unavailable.', 'emcp-tools' ) );
 		}
-		$row = EMCP_Tools_Redirect_Store::create( array(
-			'source'         => (string) ( $input['source'] ?? '' ),
-			'target'         => isset( $input['target'] ) ? (string) $input['target'] : null,
-			'target_post_id' => isset( $input['target_post_id'] ) ? absint( $input['target_post_id'] ) : null,
-			'status_code'    => (int) ( $input['status_code'] ?? 301 ),
-			'ignore_query'   => array_key_exists( 'ignore_query', $input ) ? (bool) $input['ignore_query'] : true,
-		) );
+		$row = EMCP_Tools_Redirect_Store::create(
+			array(
+				'source'         => (string) ( $input['source'] ?? '' ),
+				'target'         => isset( $input['target'] ) ? (string) $input['target'] : null,
+				'target_post_id' => isset( $input['target_post_id'] ) ? absint( $input['target_post_id'] ) : null,
+				'status_code'    => (int) ( $input['status_code'] ?? 301 ),
+				'ignore_query'   => array_key_exists( 'ignore_query', $input ) ? (bool) $input['ignore_query'] : true,
+			)
+		);
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
@@ -216,19 +267,32 @@ class EMCP_Tools_Redirect_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'             => array( 'type' => 'integer', 'description' => __( 'Redirect id.', 'emcp-tools' ) ),
+						'id'             => array(
+							'type'        => 'integer',
+							'description' => __( 'Redirect id.', 'emcp-tools' ),
+						),
 						'source'         => array( 'type' => 'string' ),
 						'target'         => array( 'type' => 'string' ),
 						'target_post_id' => array( 'type' => 'integer' ),
-						'status_code'    => array( 'type' => 'integer', 'enum' => array( 301, 302 ) ),
+						'status_code'    => array(
+							'type' => 'integer',
+							'enum' => array( 301, 302 ),
+						),
 						'ignore_query'   => array( 'type' => 'boolean' ),
 						'enabled'        => array( 'type' => 'boolean' ),
 					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'redirect' => array( 'type' => 'object' ) ) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array( 'redirect' => array( 'type' => 'object' ) ),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -285,14 +349,27 @@ class EMCP_Tools_Redirect_Abilities {
 				'permission_callback' => array( $this, 'check_manage_permission' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'id' => array( 'type' => 'integer', 'description' => __( 'Redirect id.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Redirect id.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'id' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'success' => array( 'type' => 'boolean' ), 'id' => array( 'type' => 'integer' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success' => array( 'type' => 'boolean' ),
+						'id'      => array( 'type' => 'integer' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -321,7 +398,10 @@ class EMCP_Tools_Redirect_Abilities {
 				(string) $prior['source_path']
 			);
 		}
-		return array( 'success' => (bool) $ok, 'id' => $id );
+		return array(
+			'success' => (bool) $ok,
+			'id'      => $id,
+		);
 	}
 
 	// ---------------------------------------------------------------------
@@ -341,19 +421,38 @@ class EMCP_Tools_Redirect_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'max_posts'   => array( 'type' => 'integer', 'description' => __( '1-2000. Default 200.', 'emcp-tools' ) ),
-						'max_seconds' => array( 'type' => 'integer', 'description' => __( '1-60. Default 10.', 'emcp-tools' ) ),
+						'max_posts'   => array(
+							'type'        => 'integer',
+							'description' => __( '1-2000. Default 200.', 'emcp-tools' ),
+						),
+						'max_seconds' => array(
+							'type'        => 'integer',
+							'description' => __( '1-60. Default 10.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'scanned'          => array( 'type' => 'integer' ),
-					'findings'         => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'unverified'       => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'unverified_count' => array( 'type' => 'integer' ),
-					'partial'          => array( 'type' => 'boolean' ),
-				) ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'scanned'          => array( 'type' => 'integer' ),
+						'findings'         => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'unverified'       => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'unverified_count' => array( 'type' => 'integer' ),
+						'partial'          => array( 'type' => 'boolean' ),
+					),
+				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -383,7 +482,12 @@ class EMCP_Tools_Redirect_Abilities {
 
 		$sources = array();
 		if ( class_exists( 'EMCP_Tools_Redirect_Store' ) ) {
-			foreach ( EMCP_Tools_Redirect_Store::all( array( 'enabled' => true, 'limit' => 500 ) ) as $r ) {
+			foreach ( EMCP_Tools_Redirect_Store::all(
+				array(
+					'enabled' => true,
+					'limit'   => 500,
+				)
+			) as $r ) {
 				if ( '' === (string) ( $r['source_query'] ?? '' ) ) { // A rule with a query does not answer the plain path.
 					$sources[] = (string) $r['source_path'];
 				}
@@ -391,13 +495,15 @@ class EMCP_Tools_Redirect_Abilities {
 		}
 
 		$types = array_values( get_post_types( array( 'public' => true ), 'names' ) );
-		$query = new WP_Query( array(
-			'post_type'      => $types,
-			'post_status'    => 'publish',
-			'posts_per_page' => $max_posts,
-			'no_found_rows'  => true,
-			'fields'         => 'ids',
-		) );
+		$query = new WP_Query(
+			array(
+				'post_type'      => $types,
+				'post_status'    => 'publish',
+				'posts_per_page' => $max_posts,
+				'no_found_rows'  => true,
+				'fields'         => 'ids',
+			)
+		);
 
 		// First everything the site knows by itself, then the requests, so that
 		// slow answers never keep later posts from being read.
@@ -486,9 +592,14 @@ class EMCP_Tools_Redirect_Abilities {
 				$queue = array();
 			}
 			// De-dupe: drop any existing entry for this path.
-			$queue = array_values( array_filter( $queue, static function ( $s ) use ( $old_path ) {
-				return ! ( is_array( $s ) && ( $s['old_path'] ?? '' ) === $old_path );
-			} ) );
+			$queue   = array_values(
+				array_filter(
+					$queue,
+					static function ( $s ) use ( $old_path ) {
+						return ! ( is_array( $s ) && ( $s['old_path'] ?? '' ) === $old_path );
+					}
+				)
+			);
 			$queue[] = array(
 				'old_path'       => $old_path,
 				'reason'         => $reason,

@@ -40,11 +40,16 @@ class EMCP_Tools_Theme_Abilities {
 		$this->register_delete_theme();
 	}
 
-	public function can_list(): bool { return current_user_can( 'switch_themes' ); }
-	public function can_install(): bool { return current_user_can( 'install_themes' ); }
-	public function can_switch(): bool { return current_user_can( 'switch_themes' ); }
-	public function can_update(): bool { return current_user_can( 'update_themes' ); }
-	public function can_delete(): bool { return current_user_can( 'delete_themes' ); }
+	public function can_list(): bool {
+		return current_user_can( 'switch_themes' ); }
+	public function can_install(): bool {
+		return current_user_can( 'install_themes' ); }
+	public function can_switch(): bool {
+		return current_user_can( 'switch_themes' ); }
+	public function can_update(): bool {
+		return current_user_can( 'update_themes' ); }
+	public function can_delete(): bool {
+		return current_user_can( 'delete_themes' ); }
 
 	// -------------------------------------------------------------------
 	// list-themes
@@ -60,9 +65,27 @@ class EMCP_Tools_Theme_Abilities {
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_themes' ),
 				'permission_callback' => array( $this, 'can_list' ),
-				'input_schema'        => array( 'type' => 'object', 'properties' => new \stdClass() ),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'themes' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => new \stdClass(),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'themes' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -112,13 +135,34 @@ class EMCP_Tools_Theme_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'search'   => array( 'type' => 'string', 'description' => __( 'Keyword(s) to search the .org directory.', 'emcp-tools' ) ),
-						'per_page' => array( 'type' => 'integer', 'description' => __( '1-50. Default: 10.', 'emcp-tools' ) ),
+						'search'   => array(
+							'type'        => 'string',
+							'description' => __( 'Keyword(s) to search the .org directory.', 'emcp-tools' ),
+						),
+						'per_page' => array(
+							'type'        => 'integer',
+							'description' => __( '1-50. Default: 10.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'search' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'results' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'results' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -134,7 +178,14 @@ class EMCP_Tools_Theme_Abilities {
 		}
 		EMCP_Tools_Package_Guard::load_upgrader_deps();
 		$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
-		$api      = themes_api( 'query_themes', array( 'search' => $search, 'per_page' => $per_page, 'fields' => array( 'description' => false ) ) );
+		$api      = themes_api(
+			'query_themes',
+			array(
+				'search'   => $search,
+				'per_page' => $per_page,
+				'fields'   => array( 'description' => false ),
+			)
+		);
 		if ( is_wp_error( $api ) ) {
 			return $api;
 		}
@@ -169,19 +220,52 @@ class EMCP_Tools_Theme_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'slug'                     => array( 'type' => 'string', 'description' => __( 'wordpress.org theme slug. Pass exactly one of slug or zip_attachment_id.', 'emcp-tools' ) ),
-						'zip_attachment_id'        => array( 'type' => 'integer', 'description' => __( 'Media attachment ID of a theme ZIP uploaded with upload-media.', 'emcp-tools' ) ),
-						'expected_sha256'          => array( 'type' => 'string', 'description' => __( 'Required SHA-256 for an uploaded ZIP.', 'emcp-tools' ) ),
-						'confirm'                  => array( 'type' => 'boolean', 'description' => __( 'Must be true for an uploaded ZIP because it installs executable code.', 'emcp-tools' ) ),
-						'activate'                 => array( 'type' => 'boolean', 'description' => __( 'Activate after install. Default: false.', 'emcp-tools' ) ),
-						'delete_zip_after_install' => array( 'type' => 'boolean', 'description' => __( 'Delete the media attachment after a successful install. Default: false.', 'emcp-tools' ) ),
+						'slug'                     => array(
+							'type'        => 'string',
+							'description' => __( 'wordpress.org theme slug. Pass exactly one of slug or zip_attachment_id.', 'emcp-tools' ),
+						),
+						'zip_attachment_id'        => array(
+							'type'        => 'integer',
+							'description' => __( 'Media attachment ID of a theme ZIP uploaded with upload-media.', 'emcp-tools' ),
+						),
+						'expected_sha256'          => array(
+							'type'        => 'string',
+							'description' => __( 'Required SHA-256 for an uploaded ZIP.', 'emcp-tools' ),
+						),
+						'confirm'                  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Must be true for an uploaded ZIP because it installs executable code.', 'emcp-tools' ),
+						),
+						'activate'                 => array(
+							'type'        => 'boolean',
+							'description' => __( 'Activate after install. Default: false.', 'emcp-tools' ),
+						),
+						'delete_zip_after_install' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Delete the media attachment after a successful install. Default: false.', 'emcp-tools' ),
+						),
 					),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'installed' => array( 'type' => 'boolean' ), 'activated' => array( 'type' => 'boolean' ),
-					'stylesheet' => array( 'type' => 'string' ), 'messages' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'installed'  => array( 'type' => 'boolean' ),
+						'activated'  => array( 'type' => 'boolean' ),
+						'stylesheet' => array( 'type' => 'string' ),
+						'messages'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -191,7 +275,7 @@ class EMCP_Tools_Theme_Abilities {
 	 * @return array|\WP_Error
 	 */
 	public function execute_install_theme( $input ) {
-		$slug = sanitize_key( $input['slug'] ?? '' );
+		$slug              = sanitize_key( $input['slug'] ?? '' );
 		$zip_attachment_id = absint( $input['zip_attachment_id'] ?? 0 );
 		if ( '' === $slug && ! $zip_attachment_id ) {
 			return new \WP_Error( 'missing_params', __( 'A theme slug or zip_attachment_id is required.', 'emcp-tools' ) );
@@ -213,12 +297,20 @@ class EMCP_Tools_Theme_Abilities {
 		$package = null;
 		if ( $zip_attachment_id ) {
 			$package = EMCP_Tools_Package_Guard::prepare_uploaded_zip( $zip_attachment_id, (string) ( $input['expected_sha256'] ?? '' ), 'theme' );
-			if ( is_wp_error( $package ) ) { return $package; }
+			if ( is_wp_error( $package ) ) {
+				return $package; }
 			$source = $package['path'];
 			$slug   = $package['root'];
 		} else {
-			$api = themes_api( 'theme_information', array( 'slug' => $slug, 'fields' => array( 'sections' => false ) ) );
-			if ( is_wp_error( $api ) ) { return $api; }
+			$api = themes_api(
+				'theme_information',
+				array(
+					'slug'   => $slug,
+					'fields' => array( 'sections' => false ),
+				)
+			);
+			if ( is_wp_error( $api ) ) {
+				return $api; }
 			$source = $api->download_link;
 		}
 		$skin     = EMCP_Tools_Package_Guard::make_skin();
@@ -239,7 +331,8 @@ class EMCP_Tools_Theme_Abilities {
 			switch_theme( $slug );
 			$activated = true;
 		}
-		if ( $package && ! empty( $input['delete_zip_after_install'] ) && function_exists( 'wp_delete_attachment' ) ) { wp_delete_attachment( $zip_attachment_id, true ); }
+		if ( $package && ! empty( $input['delete_zip_after_install'] ) && function_exists( 'wp_delete_attachment' ) ) {
+			wp_delete_attachment( $zip_attachment_id, true ); }
 		return array(
 			'installed'  => true,
 			'activated'  => $activated,
@@ -266,11 +359,29 @@ class EMCP_Tools_Theme_Abilities {
 				'permission_callback' => array( $this, 'can_switch' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'stylesheet' => array( 'type' => 'string', 'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'stylesheet' => array(
+							'type'        => 'string',
+							'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'stylesheet' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'success' => array( 'type' => 'boolean' ), 'stylesheet' => array( 'type' => 'string' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success'    => array( 'type' => 'boolean' ),
+						'stylesheet' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -289,7 +400,10 @@ class EMCP_Tools_Theme_Abilities {
 			return new \WP_Error( 'theme_broken', __( 'That theme has load errors and cannot be activated.', 'emcp-tools' ) );
 		}
 		switch_theme( $stylesheet );
-		return array( 'success' => true, 'stylesheet' => $stylesheet );
+		return array(
+			'success'    => true,
+			'stylesheet' => $stylesheet,
+		);
 	}
 
 	// -------------------------------------------------------------------
@@ -308,15 +422,36 @@ class EMCP_Tools_Theme_Abilities {
 				'permission_callback' => array( $this, 'can_update' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'stylesheet' => array( 'type' => 'string', 'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'stylesheet' => array(
+							'type'        => 'string',
+							'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'stylesheet' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array(
-					'success' => array( 'type' => 'boolean' ), 'up_to_date' => array( 'type' => 'boolean' ),
-					'stylesheet' => array( 'type' => 'string' ), 'old_version' => array( 'type' => 'string' ),
-					'new_version' => array( 'type' => 'string' ), 'messages' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
-				) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'success'     => array( 'type' => 'boolean' ),
+						'up_to_date'  => array( 'type' => 'boolean' ),
+						'stylesheet'  => array( 'type' => 'string' ),
+						'old_version' => array( 'type' => 'string' ),
+						'new_version' => array( 'type' => 'string' ),
+						'messages'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -342,7 +477,14 @@ class EMCP_Tools_Theme_Abilities {
 		$resp    = ( is_object( $updates ) && isset( $updates->response ) && is_array( $updates->response ) ) ? $updates->response : array();
 		$old     = (string) $theme->get( 'Version' );
 		if ( ! isset( $resp[ $stylesheet ] ) ) {
-			return array( 'success' => true, 'up_to_date' => true, 'stylesheet' => $stylesheet, 'old_version' => $old, 'new_version' => $old, 'messages' => array() );
+			return array(
+				'success'     => true,
+				'up_to_date'  => true,
+				'stylesheet'  => $stylesheet,
+				'old_version' => $old,
+				'new_version' => $old,
+				'messages'    => array(),
+			);
 		}
 		$skin     = EMCP_Tools_Package_Guard::make_skin();
 		$upgrader = new \Theme_Upgrader( $skin );
@@ -379,11 +521,29 @@ class EMCP_Tools_Theme_Abilities {
 				'permission_callback' => array( $this, 'can_delete' ),
 				'input_schema'        => array(
 					'type'       => 'object',
-					'properties' => array( 'stylesheet' => array( 'type' => 'string', 'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ) ) ),
+					'properties' => array(
+						'stylesheet' => array(
+							'type'        => 'string',
+							'description' => __( 'Theme stylesheet/folder name.', 'emcp-tools' ),
+						),
+					),
 					'required'   => array( 'stylesheet' ),
 				),
-				'output_schema'       => array( 'type' => 'object', 'properties' => array( 'deleted' => array( 'type' => 'boolean' ), 'stylesheet' => array( 'type' => 'string' ) ) ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ), 'show_in_rest' => true ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'deleted'    => array( 'type' => 'boolean' ),
+						'stylesheet' => array( 'type' => 'string' ),
+					),
+				),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
+						'idempotent'  => false,
+					),
+					'show_in_rest' => true,
+				),
 			)
 		);
 	}
@@ -412,7 +572,10 @@ class EMCP_Tools_Theme_Abilities {
 		if ( ! $res ) {
 			return new \WP_Error( 'delete_failed', __( 'Theme deletion failed.', 'emcp-tools' ) );
 		}
-		return array( 'deleted' => (bool) $res, 'stylesheet' => $stylesheet );
+		return array(
+			'deleted'    => (bool) $res,
+			'stylesheet' => $stylesheet,
+		);
 	}
 
 	// -------------------------------------------------------------------

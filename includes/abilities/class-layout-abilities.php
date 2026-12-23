@@ -130,19 +130,19 @@ class EMCP_Tools_Layout_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'   => array(
+						'post_id'    => array(
 							'type'        => 'integer',
 							'description' => __( 'The post/page ID.', 'emcp-tools' ),
 						),
-						'parent_id' => array(
+						'parent_id'  => array(
 							'type'        => 'string',
 							'description' => __( 'Parent container ID for nesting. Omit for top-level.', 'emcp-tools' ),
 						),
-						'position'  => array(
+						'position'   => array(
 							'type'        => 'integer',
 							'description' => __( 'Insert position. -1 = append (default).', 'emcp-tools' ),
 						),
-						'settings'  => array(
+						'settings'   => array(
 							'type'        => 'object',
 							'description' => __( 'Container settings: flex_direction, flex_wrap, flex_justify_content, flex_align_items, gap, content_width, padding, margin, background, border, etc. (Unprefixed justify_content / align_items / align_content are accepted and remapped to the flex_-prefixed keys.)', 'emcp-tools' ),
 						),
@@ -158,7 +158,10 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'element_id' => array( 'type' => 'string' ),
 						'post_id'    => array( 'type' => 'integer' ),
-						'warnings'   => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -276,10 +279,30 @@ class EMCP_Tools_Layout_Abilities {
 			'content_width'    => 'full',
 			'flex_direction'   => 'column',
 			'flex_align_items' => 'stretch',
-			'width'            => array( 'unit' => '%', 'size' => 100 ),
-			'padding'          => array( 'unit' => 'px', 'top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => true ),
-			'gap'              => array( 'unit' => 'px', 'size' => 0, 'column' => '0', 'row' => '0' ),
-			'flex_gap'         => array( 'unit' => 'px', 'size' => 0, 'column' => '0', 'row' => '0' ),
+			'width'            => array(
+				'unit' => '%',
+				'size' => 100,
+			),
+			'padding'          => array(
+				'unit'     => 'px',
+				'top'      => '0',
+				'right'    => '0',
+				'bottom'   => '0',
+				'left'     => '0',
+				'isLinked' => true,
+			),
+			'gap'              => array(
+				'unit'   => 'px',
+				'size'   => 0,
+				'column' => '0',
+				'row'    => '0',
+			),
+			'flex_gap'         => array(
+				'unit'   => 'px',
+				'size'   => 0,
+				'column' => '0',
+				'row'    => '0',
+			),
 		);
 	}
 
@@ -317,8 +340,11 @@ class EMCP_Tools_Layout_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'success' => array( 'type' => 'boolean' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'success'  => array( 'type' => 'boolean' ),
+						'warnings' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -382,7 +408,10 @@ class EMCP_Tools_Layout_Abilities {
 			return $result;
 		}
 
-		return array( 'success' => true, 'warnings' => $guard['warnings'] );
+		return array(
+			'success'  => true,
+			'warnings' => $guard['warnings'],
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -419,10 +448,13 @@ class EMCP_Tools_Layout_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'success'     => array( 'type' => 'boolean' ),
-						'element_id'  => array( 'type' => 'string' ),
+						'success'      => array( 'type' => 'boolean' ),
+						'element_id'   => array( 'type' => 'string' ),
 						'element_type' => array( 'type' => 'string' ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'warnings'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -509,8 +541,14 @@ class EMCP_Tools_Layout_Abilities {
 							'items'       => array(
 								'type'       => 'object',
 								'properties' => array(
-									'element_id' => array( 'type' => 'string', 'description' => __( 'Element ID to update.', 'emcp-tools' ) ),
-									'settings'   => array( 'type' => 'object', 'description' => __( 'Settings to merge.', 'emcp-tools' ) ),
+									'element_id' => array(
+										'type'        => 'string',
+										'description' => __( 'Element ID to update.', 'emcp-tools' ),
+									),
+									'settings'   => array(
+										'type'        => 'object',
+										'description' => __( 'Settings to merge.', 'emcp-tools' ),
+									),
 								),
 								'required'   => array( 'element_id', 'settings' ),
 							),
@@ -523,8 +561,14 @@ class EMCP_Tools_Layout_Abilities {
 					'properties' => array(
 						'success'  => array( 'type' => 'boolean' ),
 						'updated'  => array( 'type' => 'integer' ),
-						'failed'   => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-						'warnings' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'failed'   => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'warnings' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -562,14 +606,20 @@ class EMCP_Tools_Layout_Abilities {
 			$settings = $op['settings'] ?? array();
 
 			if ( empty( $eid ) || empty( $settings ) ) {
-				$failed[] = array( 'element_id' => $eid, 'reason' => 'missing element_id or settings' );
+				$failed[] = array(
+					'element_id' => $eid,
+					'reason'     => 'missing element_id or settings',
+				);
 				continue;
 			}
 
 			$element = $this->data->find_element_by_id( $page_data, $eid );
 
 			if ( null === $element ) {
-				$failed[] = array( 'element_id' => $eid, 'reason' => 'element not found' );
+				$failed[] = array(
+					'element_id' => $eid,
+					'reason'     => 'element not found',
+				);
 				continue;
 			}
 
@@ -580,13 +630,16 @@ class EMCP_Tools_Layout_Abilities {
 			$ok = $this->data->update_element_settings( $page_data, $eid, $settings );
 
 			if ( $ok ) {
-				$updated_count++;
+				++$updated_count;
 				// Widget keys that are not controls are saved but likely ignored (#152).
 				foreach ( array_merge( $guard['warnings'], EMCP_Tools_Widget_Setting_Keys::for_element( $element, (array) $settings ) ) as $warning ) {
 					$warnings[] = $eid . ': ' . $warning;
 				}
 			} else {
-				$failed[] = array( 'element_id' => $eid, 'reason' => 'update failed' );
+				$failed[] = array(
+					'element_id' => $eid,
+					'reason'     => 'update failed',
+				);
 			}
 		}
 
@@ -597,9 +650,9 @@ class EMCP_Tools_Layout_Abilities {
 		}
 
 		return array(
-			'success' => empty( $failed ),
-			'updated' => $updated_count,
-			'failed'  => $failed,
+			'success'  => empty( $failed ),
+			'updated'  => $updated_count,
+			'failed'   => $failed,
 			'warnings' => $warnings,
 		);
 	}
@@ -695,7 +748,7 @@ class EMCP_Tools_Layout_Abilities {
 		if ( is_wp_error( $saved ) ) {
 			return $saved;
 		}
-		$element = $this->data->find_element_by_id( $saved, $element_id );
+		$element      = $this->data->find_element_by_id( $saved, $element_id );
 		$stored_title = $element && EMCP_Tools_Data::is_atomic_element( $element )
 			? ( $element['editor_settings']['title'] ?? null )
 			: ( $element['settings']['_title'] ?? null );

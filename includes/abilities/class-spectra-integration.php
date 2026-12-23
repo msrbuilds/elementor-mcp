@@ -24,7 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class EMCP_Tools_Spectra_Integration extends EMCP_Tools_Theme_Integration {
 
 	protected function capabilities(): array {
-		return array( 'supports_patterns' => false, 'supports_preview' => false, 'styles_model' => 'attributes' );
+		return array(
+			'supports_patterns' => false,
+			'supports_preview'  => false,
+			'styles_model'      => 'attributes',
+		);
 	}
 
 
@@ -133,10 +137,16 @@ class EMCP_Tools_Spectra_Integration extends EMCP_Tools_Theme_Integration {
 		if ( ! EMCP_Tools_Block_Tree::position_is_valid( $tree, $position ) ) {
 			return new WP_Error( 'invalid_position', __( 'position.path does not resolve to a block in this post. List the blocks in this post first and use a real index path.', 'emcp-tools' ), array( 'status' => 400 ) );
 		}
-		$tree  = EMCP_Tools_Block_Tree::insert( $tree, array( $block ), $position );
+		$tree   = EMCP_Tools_Block_Tree::insert( $tree, array( $block ), $position );
 		$markup = EMCP_Tools_Block_Tree::to_markup( $tree );
 
-		$result = wp_update_post( array( 'ID' => $post_id, 'post_content' => wp_slash( $markup ) ), true );
+		$result = wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => wp_slash( $markup ),
+			),
+			true
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -163,7 +173,10 @@ class EMCP_Tools_Spectra_Integration extends EMCP_Tools_Theme_Integration {
 	private function schema_for( string $name, bool $full ): array {
 		$meta = EMCP_Tools_Spectra_Catalog::block_meta( $name );
 		if ( null === $meta ) {
-			return array( 'name' => $name, 'error' => 'unknown_block' );
+			return array(
+				'name'  => $name,
+				'error' => 'unknown_block',
+			);
 		}
 		$cats  = isset( $meta['admin_categories'] ) ? (array) $meta['admin_categories'] : array();
 		$entry = array(
@@ -181,9 +194,12 @@ class EMCP_Tools_Spectra_Integration extends EMCP_Tools_Theme_Integration {
 			$keys      = ! empty( $highlight )
 				? array_values( array_intersect( $highlight, array_keys( $real ) ) )
 				: array_slice( array_keys( $real ), 0, EMCP_Tools_Spectra_Catalog::DEFAULT_CAP );
-			$params = array();
+			$params    = array();
 			foreach ( $keys as $k ) {
-				$params[] = array( 'name' => $k, 'default' => $real[ $k ] );
+				$params[] = array(
+					'name'    => $k,
+					'default' => $real[ $k ],
+				);
 			}
 			$entry['attributes']       = $params;
 			$entry['total_attributes'] = count( $real );

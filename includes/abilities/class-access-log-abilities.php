@@ -56,23 +56,59 @@ class EMCP_Tools_Access_Log_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'contains'      => array( 'type' => 'string', 'description' => __( 'Plain text the line must contain (case-insensitive), for example a file name such as index.php. Required unless list_files is true.', 'emcp-tools' ) ),
-						'ip'            => array( 'type' => 'string', 'description' => __( 'Only requests from this client IP.', 'emcp-tools' ) ),
-						'method'        => array( 'type' => 'string', 'description' => __( 'Only this HTTP method, for example POST.', 'emcp-tools' ) ),
-						'status'        => array( 'type' => 'string', 'description' => __( 'Only this status code (200) or class (4xx).', 'emcp-tools' ) ),
-						'path_contains' => array( 'type' => 'string', 'description' => __( 'Text the requested path must contain.', 'emcp-tools' ) ),
-						'since'         => array( 'type' => 'string', 'description' => __( 'Earliest request time: ISO 8601 (2026-10-17T10:00:00Z), unix seconds, or the log format.', 'emcp-tools' ) ),
-						'until'         => array( 'type' => 'string', 'description' => __( 'Latest request time, same formats as since.', 'emcp-tools' ) ),
-						'limit'         => array( 'type' => 'integer', 'description' => __( 'Most matches to return (default 100, max 500).', 'emcp-tools' ) ),
+						'contains'      => array(
+							'type'        => 'string',
+							'description' => __( 'Plain text the line must contain (case-insensitive), for example a file name such as index.php. Required unless list_files is true.', 'emcp-tools' ),
+						),
+						'ip'            => array(
+							'type'        => 'string',
+							'description' => __( 'Only requests from this client IP.', 'emcp-tools' ),
+						),
+						'method'        => array(
+							'type'        => 'string',
+							'description' => __( 'Only this HTTP method, for example POST.', 'emcp-tools' ),
+						),
+						'status'        => array(
+							'type'        => 'string',
+							'description' => __( 'Only this status code (200) or class (4xx).', 'emcp-tools' ),
+						),
+						'path_contains' => array(
+							'type'        => 'string',
+							'description' => __( 'Text the requested path must contain.', 'emcp-tools' ),
+						),
+						'since'         => array(
+							'type'        => 'string',
+							'description' => __( 'Earliest request time: ISO 8601 (2026-10-17T10:00:00Z), unix seconds, or the log format.', 'emcp-tools' ),
+						),
+						'until'         => array(
+							'type'        => 'string',
+							'description' => __( 'Latest request time, same formats as since.', 'emcp-tools' ),
+						),
+						'limit'         => array(
+							'type'        => 'integer',
+							'description' => __( 'Most matches to return (default 100, max 500).', 'emcp-tools' ),
+						),
 						'files'         => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string' ),
 							'description' => __( 'Detected log names to search (as list_files returns them, or a bare name such as access.log). Omit to search every detected log, newest first.', 'emcp-tools' ),
 						),
-						'list_files'    => array( 'type' => 'boolean', 'description' => __( 'Return the detected log files with size and modified time instead of searching.', 'emcp-tools' ) ),
-						'include_query' => array( 'type' => 'boolean', 'description' => __( 'Keep query strings in returned lines. Default false: they can hold tokens and nonces.', 'emcp-tools' ) ),
-						'max_seconds'   => array( 'type' => 'integer', 'description' => __( 'Time budget in seconds (default 20, max 120).', 'emcp-tools' ) ),
-						'max_mb'        => array( 'type' => 'integer', 'description' => __( 'Most uncompressed megabytes to read (default 256, max 2048).', 'emcp-tools' ) ),
+						'list_files'    => array(
+							'type'        => 'boolean',
+							'description' => __( 'Return the detected log files with size and modified time instead of searching.', 'emcp-tools' ),
+						),
+						'include_query' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Keep query strings in returned lines. Default false: they can hold tokens and nonces.', 'emcp-tools' ),
+						),
+						'max_seconds'   => array(
+							'type'        => 'integer',
+							'description' => __( 'Time budget in seconds (default 20, max 120).', 'emcp-tools' ),
+						),
+						'max_mb'        => array(
+							'type'        => 'integer',
+							'description' => __( 'Most uncompressed megabytes to read (default 256, max 2048).', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -90,7 +126,11 @@ class EMCP_Tools_Access_Log_Abilities {
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)

@@ -54,10 +54,22 @@ class EMCP_Tools_Transaction_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'domain'      => array( 'type' => 'string', 'description' => __( 'Filter by a recorded domain, such as elementor, content, media, settings, globals, acf, users, seo, redirect, filesystem, database or wpcli.', 'emcp-tools' ) ),
-						'rolled_back' => array( 'type' => 'boolean', 'description' => __( 'Only entries with this rolled-back state.', 'emcp-tools' ) ),
-						'reversible'  => array( 'type' => 'boolean', 'description' => __( 'Only entries that are (or are not) reversible.', 'emcp-tools' ) ),
-						'limit'       => array( 'type' => 'integer', 'description' => __( 'Max entries (default 50).', 'emcp-tools' ) ),
+						'domain'      => array(
+							'type'        => 'string',
+							'description' => __( 'Filter by a recorded domain, such as elementor, content, media, settings, globals, acf, users, seo, redirect, filesystem, database or wpcli.', 'emcp-tools' ),
+						),
+						'rolled_back' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Only entries with this rolled-back state.', 'emcp-tools' ),
+						),
+						'reversible'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Only entries that are (or are not) reversible.', 'emcp-tools' ),
+						),
+						'limit'       => array(
+							'type'        => 'integer',
+							'description' => __( 'Max entries (default 50).', 'emcp-tools' ),
+						),
 					),
 				),
 			)
@@ -74,7 +86,10 @@ class EMCP_Tools_Transaction_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id' => array( 'type' => 'string', 'description' => __( 'Change id.', 'emcp-tools' ) ),
+						'id' => array(
+							'type'        => 'string',
+							'description' => __( 'Change id.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id' ),
 				),
@@ -92,8 +107,14 @@ class EMCP_Tools_Transaction_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'id'    => array( 'type' => 'string', 'description' => __( 'Change id to roll back.', 'emcp-tools' ) ),
-						'force' => array( 'type' => 'boolean', 'description' => __( 'Roll back even if the target changed since (overwrites the newer state). Default: false.', 'emcp-tools' ) ),
+						'id'    => array(
+							'type'        => 'string',
+							'description' => __( 'Change id to roll back.', 'emcp-tools' ),
+						),
+						'force' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Roll back even if the target changed since (overwrites the newer state). Default: false.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'id' ),
 				),
@@ -156,17 +177,17 @@ class EMCP_Tools_Transaction_Abilities {
 			return null;
 		}
 		return array(
-			'id'          => $e['id'] ?? '',
-			'ts'          => $e['ts'] ?? 0,
-			'user_login'  => $e['user_login'] ?? '',
-			'domain'      => $e['domain'] ?? '',
-			'action'      => $e['action'] ?? '',
-			'target'      => $e['target'] ?? '',
-			'summary'     => $e['summary'] ?? '',
-			'rolled_back' => ! empty( $e['rolled_back'] ),
-			'reversible'  => $reversible,
+			'id'                          => $e['id'] ?? '',
+			'ts'                          => $e['ts'] ?? 0,
+			'user_login'                  => $e['user_login'] ?? '',
+			'domain'                      => $e['domain'] ?? '',
+			'action'                      => $e['action'] ?? '',
+			'target'                      => $e['target'] ?? '',
+			'summary'                     => $e['summary'] ?? '',
+			'rolled_back'                 => ! empty( $e['rolled_back'] ),
+			'reversible'                  => $reversible,
 			'rollback_unavailable_reason' => is_wp_error( $blocker ) ? $blocker->get_error_message() : '',
-			'rollback'    => self::light_rollback( $e['rollback'] ?? null ),
+			'rollback'                    => self::light_rollback( $e['rollback'] ?? null ),
 		);
 	}
 

@@ -82,47 +82,257 @@ class EMCP_Tools_Settings_Abilities {
 	private static function allowlist(): array {
 		return array(
 			// General.
-			'blogname'                      => array( 'group' => 'general', 'label' => 'Site Title', 'type' => 'string', 'writable' => true ),
-			'blogdescription'               => array( 'group' => 'general', 'label' => 'Tagline', 'type' => 'string', 'writable' => true ),
-			'admin_email'                   => array( 'group' => 'general', 'label' => 'Administration Email', 'type' => 'string', 'writable' => false ),
-			'timezone_string'               => array( 'group' => 'general', 'label' => 'Timezone', 'type' => 'string', 'writable' => true ),
-			'gmt_offset'                    => array( 'group' => 'general', 'label' => 'GMT Offset', 'type' => 'string', 'writable' => true ),
-			'date_format'                   => array( 'group' => 'general', 'label' => 'Date Format', 'type' => 'string', 'writable' => true ),
-			'time_format'                   => array( 'group' => 'general', 'label' => 'Time Format', 'type' => 'string', 'writable' => true ),
-			'start_of_week'                 => array( 'group' => 'general', 'label' => 'Week Starts On', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 6 ),
-			'WPLANG'                        => array( 'group' => 'general', 'label' => 'Site Language', 'type' => 'string', 'writable' => true ),
+			'blogname'                      => array(
+				'group'    => 'general',
+				'label'    => 'Site Title',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'blogdescription'               => array(
+				'group'    => 'general',
+				'label'    => 'Tagline',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'admin_email'                   => array(
+				'group'    => 'general',
+				'label'    => 'Administration Email',
+				'type'     => 'string',
+				'writable' => false,
+			),
+			'timezone_string'               => array(
+				'group'    => 'general',
+				'label'    => 'Timezone',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'gmt_offset'                    => array(
+				'group'    => 'general',
+				'label'    => 'GMT Offset',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'date_format'                   => array(
+				'group'    => 'general',
+				'label'    => 'Date Format',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'time_format'                   => array(
+				'group'    => 'general',
+				'label'    => 'Time Format',
+				'type'     => 'string',
+				'writable' => true,
+			),
+			'start_of_week'                 => array(
+				'group'    => 'general',
+				'label'    => 'Week Starts On',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 6,
+			),
+			'WPLANG'                        => array(
+				'group'    => 'general',
+				'label'    => 'Site Language',
+				'type'     => 'string',
+				'writable' => true,
+			),
 			// Reading.
-			'show_on_front'                 => array( 'group' => 'reading', 'label' => 'Front Page Displays', 'type' => 'enum', 'writable' => true, 'options' => array( 'posts', 'page' ) ),
-			'page_on_front'                 => array( 'group' => 'reading', 'label' => 'Front Page', 'type' => 'int', 'writable' => true, 'min' => 0 ),
-			'page_for_posts'                => array( 'group' => 'reading', 'label' => 'Posts Page', 'type' => 'int', 'writable' => true, 'min' => 0 ),
-			'posts_per_page'                => array( 'group' => 'reading', 'label' => 'Blog Pages Show At Most', 'type' => 'int', 'writable' => true, 'min' => 1, 'max' => 100 ),
-			'posts_per_rss'                 => array( 'group' => 'reading', 'label' => 'Syndication Feeds Show', 'type' => 'int', 'writable' => true, 'min' => 1, 'max' => 100 ),
-			'rss_use_excerpt'               => array( 'group' => 'reading', 'label' => 'Feed Shows Summary', 'type' => 'bool', 'writable' => true ),
-			'blog_public'                   => array( 'group' => 'reading', 'label' => 'Search Engine Visibility', 'type' => 'bool', 'writable' => true ),
+			'show_on_front'                 => array(
+				'group'    => 'reading',
+				'label'    => 'Front Page Displays',
+				'type'     => 'enum',
+				'writable' => true,
+				'options'  => array( 'posts', 'page' ),
+			),
+			'page_on_front'                 => array(
+				'group'    => 'reading',
+				'label'    => 'Front Page',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+			),
+			'page_for_posts'                => array(
+				'group'    => 'reading',
+				'label'    => 'Posts Page',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+			),
+			'posts_per_page'                => array(
+				'group'    => 'reading',
+				'label'    => 'Blog Pages Show At Most',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 1,
+				'max'      => 100,
+			),
+			'posts_per_rss'                 => array(
+				'group'    => 'reading',
+				'label'    => 'Syndication Feeds Show',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 1,
+				'max'      => 100,
+			),
+			'rss_use_excerpt'               => array(
+				'group'    => 'reading',
+				'label'    => 'Feed Shows Summary',
+				'type'     => 'bool',
+				'writable' => true,
+			),
+			'blog_public'                   => array(
+				'group'    => 'reading',
+				'label'    => 'Search Engine Visibility',
+				'type'     => 'bool',
+				'writable' => true,
+			),
 			// Writing.
-			'default_category'              => array( 'group' => 'writing', 'label' => 'Default Post Category', 'type' => 'int', 'writable' => true, 'min' => 0 ),
-			'default_post_format'           => array( 'group' => 'writing', 'label' => 'Default Post Format', 'type' => 'enum', 'writable' => true, 'options' => array( '0', 'aside', 'gallery', 'link', 'image', 'quote', 'status', 'video', 'audio', 'chat' ) ),
+			'default_category'              => array(
+				'group'    => 'writing',
+				'label'    => 'Default Post Category',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+			),
+			'default_post_format'           => array(
+				'group'    => 'writing',
+				'label'    => 'Default Post Format',
+				'type'     => 'enum',
+				'writable' => true,
+				'options'  => array( '0', 'aside', 'gallery', 'link', 'image', 'quote', 'status', 'video', 'audio', 'chat' ),
+			),
 			// Discussion.
-			'default_comment_status'        => array( 'group' => 'discussion', 'label' => 'Allow Comments By Default', 'type' => 'enum', 'writable' => true, 'options' => array( 'open', 'closed' ) ),
-			'default_ping_status'           => array( 'group' => 'discussion', 'label' => 'Allow Pingbacks By Default', 'type' => 'enum', 'writable' => true, 'options' => array( 'open', 'closed' ) ),
-			'comment_registration'          => array( 'group' => 'discussion', 'label' => 'Users Must Register To Comment', 'type' => 'bool', 'writable' => true ),
-			'require_name_email'            => array( 'group' => 'discussion', 'label' => 'Comment Author Must Fill Name/Email', 'type' => 'bool', 'writable' => true ),
-			'comment_moderation'            => array( 'group' => 'discussion', 'label' => 'Hold Comments For Moderation', 'type' => 'bool', 'writable' => true ),
-			'comments_per_page'             => array( 'group' => 'discussion', 'label' => 'Comments Per Page', 'type' => 'int', 'writable' => true, 'min' => 1, 'max' => 200 ),
-			'thread_comments'               => array( 'group' => 'discussion', 'label' => 'Enable Threaded Comments', 'type' => 'bool', 'writable' => true ),
-			'close_comments_for_old_posts'  => array( 'group' => 'discussion', 'label' => 'Auto-Close Comments On Old Posts', 'type' => 'bool', 'writable' => true ),
+			'default_comment_status'        => array(
+				'group'    => 'discussion',
+				'label'    => 'Allow Comments By Default',
+				'type'     => 'enum',
+				'writable' => true,
+				'options'  => array( 'open', 'closed' ),
+			),
+			'default_ping_status'           => array(
+				'group'    => 'discussion',
+				'label'    => 'Allow Pingbacks By Default',
+				'type'     => 'enum',
+				'writable' => true,
+				'options'  => array( 'open', 'closed' ),
+			),
+			'comment_registration'          => array(
+				'group'    => 'discussion',
+				'label'    => 'Users Must Register To Comment',
+				'type'     => 'bool',
+				'writable' => true,
+			),
+			'require_name_email'            => array(
+				'group'    => 'discussion',
+				'label'    => 'Comment Author Must Fill Name/Email',
+				'type'     => 'bool',
+				'writable' => true,
+			),
+			'comment_moderation'            => array(
+				'group'    => 'discussion',
+				'label'    => 'Hold Comments For Moderation',
+				'type'     => 'bool',
+				'writable' => true,
+			),
+			'comments_per_page'             => array(
+				'group'    => 'discussion',
+				'label'    => 'Comments Per Page',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 1,
+				'max'      => 200,
+			),
+			'thread_comments'               => array(
+				'group'    => 'discussion',
+				'label'    => 'Enable Threaded Comments',
+				'type'     => 'bool',
+				'writable' => true,
+			),
+			'close_comments_for_old_posts'  => array(
+				'group'    => 'discussion',
+				'label'    => 'Auto-Close Comments On Old Posts',
+				'type'     => 'bool',
+				'writable' => true,
+			),
 			// Media.
-			'thumbnail_size_w'              => array( 'group' => 'media', 'label' => 'Thumbnail Width', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'thumbnail_size_h'              => array( 'group' => 'media', 'label' => 'Thumbnail Height', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'medium_size_w'                 => array( 'group' => 'media', 'label' => 'Medium Width', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'medium_size_h'                 => array( 'group' => 'media', 'label' => 'Medium Height', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'large_size_w'                  => array( 'group' => 'media', 'label' => 'Large Width', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'large_size_h'                  => array( 'group' => 'media', 'label' => 'Large Height', 'type' => 'int', 'writable' => true, 'min' => 0, 'max' => 9999 ),
-			'uploads_use_yearmonth_folders' => array( 'group' => 'media', 'label' => 'Organize Uploads Into Month/Year Folders', 'type' => 'bool', 'writable' => true ),
+			'thumbnail_size_w'              => array(
+				'group'    => 'media',
+				'label'    => 'Thumbnail Width',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'thumbnail_size_h'              => array(
+				'group'    => 'media',
+				'label'    => 'Thumbnail Height',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'medium_size_w'                 => array(
+				'group'    => 'media',
+				'label'    => 'Medium Width',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'medium_size_h'                 => array(
+				'group'    => 'media',
+				'label'    => 'Medium Height',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'large_size_w'                  => array(
+				'group'    => 'media',
+				'label'    => 'Large Width',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'large_size_h'                  => array(
+				'group'    => 'media',
+				'label'    => 'Large Height',
+				'type'     => 'int',
+				'writable' => true,
+				'min'      => 0,
+				'max'      => 9999,
+			),
+			'uploads_use_yearmonth_folders' => array(
+				'group'    => 'media',
+				'label'    => 'Organize Uploads Into Month/Year Folders',
+				'type'     => 'bool',
+				'writable' => true,
+			),
 			// Permalinks.
-			'permalink_structure'           => array( 'group' => 'permalinks', 'label' => 'Permalink Structure', 'type' => 'string', 'writable' => true, 'pattern' => '#^[A-Za-z0-9%/_.\-]*$#' ),
-			'category_base'                 => array( 'group' => 'permalinks', 'label' => 'Category Base', 'type' => 'string', 'writable' => true, 'pattern' => '#^[A-Za-z0-9%/_.\-]*$#' ),
-			'tag_base'                      => array( 'group' => 'permalinks', 'label' => 'Tag Base', 'type' => 'string', 'writable' => true, 'pattern' => '#^[A-Za-z0-9%/_.\-]*$#' ),
+			'permalink_structure'           => array(
+				'group'    => 'permalinks',
+				'label'    => 'Permalink Structure',
+				'type'     => 'string',
+				'writable' => true,
+				'pattern'  => '#^[A-Za-z0-9%/_.\-]*$#',
+			),
+			'category_base'                 => array(
+				'group'    => 'permalinks',
+				'label'    => 'Category Base',
+				'type'     => 'string',
+				'writable' => true,
+				'pattern'  => '#^[A-Za-z0-9%/_.\-]*$#',
+			),
+			'tag_base'                      => array(
+				'group'    => 'permalinks',
+				'label'    => 'Tag Base',
+				'type'     => 'string',
+				'writable' => true,
+				'pattern'  => '#^[A-Za-z0-9%/_.\-]*$#',
+			),
 		);
 	}
 
@@ -154,18 +364,33 @@ class EMCP_Tools_Settings_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'group' => array( 'type' => 'string', 'enum' => self::groups(), 'description' => __( 'Filter to one Settings screen.', 'emcp-tools' ) ),
-						'keys'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => __( 'Return only these allowlisted keys.', 'emcp-tools' ) ),
+						'group' => array(
+							'type'        => 'string',
+							'enum'        => self::groups(),
+							'description' => __( 'Filter to one Settings screen.', 'emcp-tools' ),
+						),
+						'keys'  => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => __( 'Return only these allowlisted keys.', 'emcp-tools' ),
+						),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'settings' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'settings' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => true, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)
@@ -255,21 +480,30 @@ class EMCP_Tools_Settings_Abilities {
 		foreach ( $settings as $key => $value ) {
 			$key = (string) $key;
 			if ( ! isset( $map[ $key ] ) ) {
-				$skipped[] = array( 'key' => $key, 'reason' => 'not an allowlisted setting' );
+				$skipped[] = array(
+					'key'    => $key,
+					'reason' => 'not an allowlisted setting',
+				);
 				continue;
 			}
 			$entry = $map[ $key ];
 			if ( empty( $entry['writable'] ) ) {
-				$skipped[] = array( 'key' => $key, 'reason' => 'read-only' );
+				$skipped[] = array(
+					'key'    => $key,
+					'reason' => 'read-only',
+				);
 				continue;
 			}
 			$coerced = $this->coerce_write( $entry, $value );
 			if ( is_wp_error( $coerced ) ) {
-				$skipped[] = array( 'key' => $key, 'reason' => $coerced->get_error_message() );
+				$skipped[] = array(
+					'key'    => $key,
+					'reason' => $coerced->get_error_message(),
+				);
 				continue;
 			}
-			$stored = $coerced['store'];
-			$prior  = get_option( $key, '__EMCP_ABSENT__' );
+			$stored             = $coerced['store'];
+			$prior              = get_option( $key, '__EMCP_ABSENT__' );
 			$before_map[ $key ] = ( '__EMCP_ABSENT__' === $prior ) ? '__ABSENT__' : $prior;
 			update_option( $key, $stored );
 			$updated[ $key ] = $coerced['report'];
@@ -325,21 +559,30 @@ class EMCP_Tools_Settings_Abilities {
 				if ( isset( $entry['max'] ) ) {
 					$n = min( (int) $entry['max'], $n );
 				}
-				return array( 'store' => $n, 'report' => $n );
+				return array(
+					'store'  => $n,
+					'report' => $n,
+				);
 
 			case 'bool':
 				$b = (bool) $value;
 				if ( is_string( $value ) ) {
 					$b = ! in_array( strtolower( $value ), array( '', '0', 'false', 'no', 'off' ), true );
 				}
-				return array( 'store' => $b ? '1' : '', 'report' => $b );
+				return array(
+					'store'  => $b ? '1' : '',
+					'report' => $b,
+				);
 
 			case 'enum':
 				$v = (string) $value;
 				if ( ! in_array( $v, (array) ( $entry['options'] ?? array() ), true ) ) {
 					return new \WP_Error( 'invalid', 'invalid value for enum' );
 				}
-				return array( 'store' => $v, 'report' => $v );
+				return array(
+					'store'  => $v,
+					'report' => $v,
+				);
 
 			case 'string':
 			default:
@@ -347,7 +590,10 @@ class EMCP_Tools_Settings_Abilities {
 				if ( isset( $entry['pattern'] ) && '' !== $s && ! preg_match( $entry['pattern'], $s ) ) {
 					return new \WP_Error( 'invalid', 'value contains characters not allowed for this setting' );
 				}
-				return array( 'store' => $s, 'report' => $s );
+				return array(
+					'store'  => $s,
+					'report' => $s,
+				);
 		}
 	}
 
@@ -368,7 +614,10 @@ class EMCP_Tools_Settings_Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'settings' => array( 'type' => 'object', 'description' => __( 'Map of allowlisted setting key → new value.', 'emcp-tools' ) ),
+						'settings' => array(
+							'type'        => 'object',
+							'description' => __( 'Map of allowlisted setting key → new value.', 'emcp-tools' ),
+						),
 					),
 					'required'   => array( 'settings' ),
 				),
@@ -376,12 +625,19 @@ class EMCP_Tools_Settings_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'updated'         => array( 'type' => 'object' ),
-						'skipped'         => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'skipped'         => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 						'rewrite_flushed' => array( 'type' => 'boolean' ),
 					),
 				),
 				'meta'                => array(
-					'annotations'  => array( 'readonly' => false, 'destructive' => false, 'idempotent' => true ),
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 				),
 			)

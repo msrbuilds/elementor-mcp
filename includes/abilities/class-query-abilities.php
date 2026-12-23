@@ -260,10 +260,16 @@ class EMCP_Tools_Query_Abilities {
 						'tier'        => array( 'type' => 'string' ),
 						'use_case'    => array( 'type' => 'string' ),
 						'params'      => array( 'type' => 'object' ),
-						'required'    => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+						'required'    => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 						'defaults'    => array( 'type' => 'object' ),
 						'schema'      => array( 'type' => 'object' ),
-						'widgets'     => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'widgets'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -406,9 +412,9 @@ class EMCP_Tools_Query_Abilities {
 
 		$controls = $element_type->get_controls();
 		$schema   = array(
-			'type'       => 'object',
+			'type'        => 'object',
 			'description' => 'Settings for the Container element. Grid defaults to 2 rows; for a single row set grid_rows_grid: {"unit":"fr","size":1}. Dimension controls such as margin/padding should supply all four sides: one blank side can suppress the entire CSS rule.',
-			'properties' => array(),
+			'properties'  => array(),
 		);
 
 		foreach ( $controls as $control_id => $control ) {
@@ -452,30 +458,30 @@ class EMCP_Tools_Query_Abilities {
 	 */
 	private function map_control_type( string $control_type ): string {
 		$type_map = array(
-			'text'       => 'string',
-			'textarea'   => 'string',
-			'wysiwyg'    => 'string',
-			'code'       => 'string',
-			'url'        => 'object',
-			'media'      => 'object',
-			'color'      => 'string',
-			'select'     => 'string',
-			'select2'    => 'string',
-			'choose'     => 'string',
-			'font'       => 'string',
-			'switcher'   => 'string',
-			'number'     => 'number',
-			'slider'     => 'object',
-			'dimensions' => 'object',
+			'text'             => 'string',
+			'textarea'         => 'string',
+			'wysiwyg'          => 'string',
+			'code'             => 'string',
+			'url'              => 'object',
+			'media'            => 'object',
+			'color'            => 'string',
+			'select'           => 'string',
+			'select2'          => 'string',
+			'choose'           => 'string',
+			'font'             => 'string',
+			'switcher'         => 'string',
+			'number'           => 'number',
+			'slider'           => 'object',
+			'dimensions'       => 'object',
 			'image_dimensions' => 'object',
-			'repeater'   => 'array',
-			'gallery'    => 'array',
-			'icons'      => 'object',
-			'icon'       => 'string',
-			'hidden'     => 'string',
-			'heading'    => 'string',
-			'raw_html'   => 'string',
-			'popover_toggle' => 'string',
+			'repeater'         => 'array',
+			'gallery'          => 'array',
+			'icons'            => 'object',
+			'icon'             => 'string',
+			'hidden'           => 'string',
+			'heading'          => 'string',
+			'raw_html'         => 'string',
+			'popover_toggle'   => 'string',
 		);
 
 		return $type_map[ $control_type ] ?? 'string';
@@ -519,7 +525,10 @@ class EMCP_Tools_Query_Abilities {
 						'post_id'   => array( 'type' => 'integer' ),
 						'title'     => array( 'type' => 'string' ),
 						'type'      => array( 'type' => 'string' ),
-						'structure' => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+						'structure' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
 					),
 				),
 				'meta'                => array(
@@ -807,9 +816,9 @@ class EMCP_Tools_Query_Abilities {
 							'items' => array(
 								'type'       => 'object',
 								'properties' => array(
-									'element_id'  => array( 'type' => 'string' ),
-									'elType'      => array( 'type' => 'string' ),
-									'widgetType'  => array( 'type' => 'string' ),
+									'element_id'       => array( 'type' => 'string' ),
+									'elType'           => array( 'type' => 'string' ),
+									'widgetType'       => array( 'type' => 'string' ),
 									'settings_preview' => array( 'type' => 'object' ),
 								),
 							),
@@ -869,10 +878,10 @@ class EMCP_Tools_Query_Abilities {
 	 */
 	private function search_elements( array $elements, string $widget_type, string $element_type, string $search_text, string $setting_key, $setting_value, array &$matches ): void {
 		foreach ( $elements as $element ) {
-			$el_type    = $element['elType'] ?? '';
-			$wt         = $element['widgetType'] ?? '';
-			$settings   = $element['settings'] ?? array();
-			$is_match   = true;
+			$el_type  = $element['elType'] ?? '';
+			$wt       = $element['widgetType'] ?? '';
+			$settings = $element['settings'] ?? array();
+			$is_match = true;
 
 			// Filter by element type.
 			if ( $element_type && $el_type !== $element_type ) {
@@ -895,7 +904,7 @@ class EMCP_Tools_Query_Abilities {
 
 			// Filter by search text in settings values.
 			if ( $is_match && $search_text ) {
-				$found = false;
+				$found        = false;
 				$search_lower = strtolower( $search_text );
 				foreach ( $settings as $val ) {
 					if ( is_string( $val ) && str_contains( strtolower( $val ), $search_lower ) ) {
@@ -915,7 +924,7 @@ class EMCP_Tools_Query_Abilities {
 				foreach ( $settings as $k => $v ) {
 					if ( is_string( $v ) && '' !== $v && $count < 5 ) {
 						$preview[ $k ] = strlen( $v ) > 100 ? substr( $v, 0, 100 ) . '...' : $v;
-						$count++;
+						++$count;
 					}
 				}
 
@@ -1153,9 +1162,15 @@ class EMCP_Tools_Query_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'colors'      => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-						'typography'  => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-						'settings'    => array( 'type' => 'object' ),
+						'colors'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'typography' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'object' ),
+						),
+						'settings'   => array( 'type' => 'object' ),
 					),
 				),
 				'meta'                => array(
