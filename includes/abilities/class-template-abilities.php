@@ -991,14 +991,17 @@ class EMCP_Tools_Template_Abilities {
 	 * @return array|\WP_Error { triggers, timing }.
 	 */
 	protected function popup_controls( int $post_id ) {
-		$document = class_exists( '\Elementor\Plugin' ) ? \Elementor\Plugin::$instance->documents->get( $post_id, false ) : null;
-		$settings = $document && method_exists( $document, 'get_display_settings' ) ? $document->get_display_settings() : null;
-		if ( ! isset( $settings['triggers'], $settings['timing'] ) ) {
-			return new \WP_Error( 'popup_unavailable', __( 'Elementor Pro did not open this template as a popup.', 'emcp-tools' ) );
-		}
-		return array(
-			'triggers' => (array) $settings['triggers']->get_controls(),
-			'timing'   => (array) $settings['timing']->get_controls(),
+		// Elementor builds these controls while it opens the popup, so all of it runs inside.
+		$controls = EMCP_Tools_Elementor_Popup_Settings::with_options(
+			static function () use ( $post_id ) {
+				$document = class_exists( '\Elementor\Plugin' ) ? \Elementor\Plugin::$instance->documents->get( $post_id, false ) : null;
+				$settings = $document && method_exists( $document, 'get_display_settings' ) ? $document->get_display_settings() : null;
+				return ! isset( $settings['triggers'], $settings['timing'] ) ? null : array(
+					'triggers' => (array) $settings['triggers']->get_controls(),
+					'timing'   => (array) $settings['timing']->get_controls(),
+				);
+			}
 		);
+		return $controls ?? new \WP_Error( 'popup_unavailable', __( 'Elementor Pro did not open this template as a popup.', 'emcp-tools' ) );
 	}
 }

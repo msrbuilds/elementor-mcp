@@ -88,6 +88,55 @@ class EMCP_Tools_Elementor_Popup_Settings {
 		} ) );
 	}
 
+	/**
+	 * Read a popup's controls with their choices. Over WP-CLI Elementor builds controls
+	 * as for a page view and drops the choices, and a wrong one (a device "watch") would
+	 * be stored and keep the popup shut without a word. So the two stacks are built once
+	 * more in editor mode, and Elementor gets its own back.
+	 *
+	 * @param callable $read Opens the popup and reads its controls.
+	 * @return mixed What $read returns.
+	 */
+	public static function with_options( callable $read ) {
+		$performance = 'Elementor\\Core\\Frontend\\Performance';
+		$class       = 'Elementor\\Controls_Manager';
+		$manager     = class_exists( '\\Elementor\\Plugin' ) ? ( \Elementor\Plugin::$instance->controls_manager ?? null ) : null;
+		if ( ! $manager instanceof $class || ! property_exists( $class, 'stacks' ) || ! class_exists( $performance )
+			|| ! property_exists( $performance, 'is_frontend' ) || ! $performance::should_optimize_controls() ) {
+			return $read();
+		}
+		$mode   = Closure::bind(
+			static function ( bool $value ): void {
+				self::$is_frontend = $value;
+			},
+			null,
+			$performance
+		);
+		$stacks = Closure::bind(
+			static function ( $m, ?array $put = null ): array {
+				$old = array();
+				foreach ( array( 'popup_triggers', 'popup_timing' ) as $name ) {
+					if ( isset( $m->stacks[ $name ] ) ) {
+						$old[ $name ] = $m->stacks[ $name ];
+					}
+					unset( $m->stacks[ $name ] );
+				}
+				$m->stacks = array_merge( $m->stacks, $put ?? array() );
+				return $old;
+			},
+			null,
+			$class
+		);
+		$old    = $stacks( $manager );
+		$mode( false );
+		try {
+			return $read();
+		} finally {
+			$mode( true );
+			$stacks( $manager, $old );
+		}
+	}
+
 	/** Documented trigger names to Elementor's. */
 	private static function named_triggers( array $input ) {
 		$out = array();
@@ -208,7 +257,7 @@ class EMCP_Tools_Elementor_Popup_Settings {
 		if ( ! in_array( $type, array( 'number', 'select', 'select2', 'text', 'date_time' ), true ) ) {
 			return new WP_Error( 'unknown', $key );
 		}
-		// Elementor leaves the options out of its controls in some requests (WP-CLI).
+		// See with_options() for WP-CLI, where Elementor leaves them out.
 		$options = array_map( 'strval', array_keys( (array) ( $control['options'] ?? array() ) ) );
 
 		if ( 'number' === $type ) {
