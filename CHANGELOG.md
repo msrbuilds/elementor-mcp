@@ -2,6 +2,11 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.24.3] - Unreleased
+
+- Fixed: **Astra Write reported header and footer changes nobody could see**. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings `header-layouts`, `footer-adv` and `footer-sml-layout`, but the tool still reported them as updated. It now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Astra Read marks them as not in use. Sites that still use Astra's old header and footer work as before.
+- Improved (Pro): **The Astra skill covers the Header/Footer Builder**. It explains how to turn on Astra's own tools (Astra 4.12.6 or later) and use them through EMCP for the header, the footer and the transparent header.
+
 ## [3.24.2] - 2026-12-25
 
 - Fixed: **AI apps got no tools while Mail Mint was active** (#227). Mail Mint applies the rules for its own AI tools to every MCP server on the site. It counted all EMCP tools as switched off, so AI apps connected and saw an empty list, and it limited calls to EMCP to 60 a minute. EMCP's server now leaves those rules out. Mail Mint's own MCP servers and tools keep them, and filters you added yourself still work.
