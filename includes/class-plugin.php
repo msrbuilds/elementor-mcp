@@ -419,6 +419,8 @@ class EMCP_Tools_Plugin {
 		);
 
 		EMCP_Tools_MCP_Registration_Monitor::flush();
+		require_once __DIR__ . '/class-mcp-foreign-policy.php';
+		EMCP_Tools_MCP_Foreign_Policy::register();
 		add_filter( 'mcp_adapter_tools_list', array( 'EMCP_Tools_MCP_Registration_Monitor', 'watch_list' ), PHP_INT_MAX, 2 );
 	}
 
