@@ -119,8 +119,10 @@ class EMCP_Update_Runtime {
 		$lock = null;
 		try {
 			$state = self::read( $dir . '/state.php' );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Runs without WordPress loaded, so wp_unslash() is unavailable.
 			$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
 			if ( ! preg_match( '/^Bearer ([a-f0-9]{64})$/D', $auth, $matches ) || ! hash_equals( $state['token_hash'], hash( 'sha256', $matches[1] ) ) ) { http_response_code( 403 ); echo '{"error":"forbidden"}'; return; }
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Runs without WordPress loaded, so wp_unslash() is unavailable.
 			if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 4096 ) { http_response_code( 400 ); echo '{"error":"invalid_request"}'; return; }
 			$input = json_decode( file_get_contents( 'php://input', false, null, 0, 4097 ), true, 16, JSON_THROW_ON_ERROR );
 			$lock = fopen( $state['root'] . '.emcp-update-lock.php', 'c+' );
@@ -448,6 +450,7 @@ class EMCP_Update_Runtime {
 		} else { throw new RuntimeException( 'database_query_timeout_not_supported' ); }
 		try { return $db->query( $sql, $mode ); }
 		catch ( mysqli_sql_exception $error ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 			if ( in_array( $error->getCode(), array( 1317, 1969, 3024 ), true ) ) { throw new RuntimeException( 'database_inspection_time_limit', 0, $error ); }
 			throw $error;
 		}

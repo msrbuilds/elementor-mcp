@@ -248,7 +248,7 @@ class EMCP_Tools_Uninstaller {
 		// History, redirects, search index and Backup & Migrate (its paired
 		// targets hold connector secrets). OAuth's tables went with its store.
 		foreach ( array( 'emcp_changes', 'emcp_change_blobs', 'emcp_redirects', 'emcp_search_index', 'emcp_migrate_backups', 'emcp_migrate_jobs', 'emcp_migrate_targets', 'emcp_static_pages', 'emcp_static_state', 'emcp_static_invalidations' ) as $table ) {
-			$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . $table ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- fixed plugin table names.
+			$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . $table ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed plugin table names.
 		}
 
 		foreach ( array( 'emcp_tools_', '_transient_emcp_tools_', '_transient_timeout_emcp_tools_', '_site_transient_emcp_tools_', '_site_transient_timeout_emcp_tools_', 'emcp_config_operation_', '_transient_emcp_themer_php_notice_', '_transient_timeout_emcp_themer_php_notice_', '_transient_emcp_sksc_', '_transient_timeout_emcp_sksc_' ) as $prefix ) {

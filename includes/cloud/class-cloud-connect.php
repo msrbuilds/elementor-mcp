@@ -765,7 +765,7 @@ class EMCP_Tools_Cloud_Connect {
 	public static function handle_separate(): void {
 		self::guard_cap();
 		check_admin_referer( self::ACTION_SEPARATE );
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || '1' !== ( $_POST['confirm_separate'] ?? '' ) ) {
+		if ( 'post' !== sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || '1' !== sanitize_key( wp_unslash( $_POST['confirm_separate'] ?? '' ) ) ) {
 			wp_die( esc_html__( 'Confirm that this is a separate site before continuing.', 'emcp-tools' ), '', array( 'response' => 400 ) );
 		}
 		self::back( 'cloud_separated=1' . ( EMCP_Tools_Cloud::separate_identity() ? '' : '&cloud_gateway=still_on' ) );

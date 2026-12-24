@@ -41,21 +41,21 @@ final class EMCP_Tools_Static_Site_Wpdb implements EMCP_Tools_Static_Site_Db {
 
 	public function query( string $sql, array $args = array() ): int {
 		global $wpdb;
-		$wpdb->query( $this->sql( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		$wpdb->query( $this->sql( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $this->sql() prepares every argument.
 		$this->check();
 		return (int) $wpdb->rows_affected;
 	}
 
 	public function value( string $sql, array $args = array() ) {
 		global $wpdb;
-		$v = $wpdb->get_var( $this->sql( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		$v = $wpdb->get_var( $this->sql( $sql, $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $this->sql() prepares every argument.
 		$this->check();
 		return $v;
 	}
 
 	public function rows( string $sql, array $args = array() ): array {
 		global $wpdb;
-		$rows = $wpdb->get_results( $this->sql( $sql, $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		$rows = $wpdb->get_results( $this->sql( $sql, $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $this->sql() prepares every argument.
 		$this->check();
 		return is_array( $rows ) ? $rows : array();
 	}

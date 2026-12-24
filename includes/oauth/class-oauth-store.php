@@ -1011,8 +1011,8 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function uninstall_cleanup(): void {
 		global $wpdb;
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::clients_table() );
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::tokens_table() );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::clients_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed plugin table name.
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::tokens_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed plugin table name.
 		delete_option( self::DB_VERSION_OPTION );
 		delete_transient( self::GC_THROTTLE_OPTION );
 		// Lease rows the lock fallback writes on databases without named locks.
