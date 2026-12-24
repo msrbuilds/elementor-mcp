@@ -41,7 +41,7 @@ final class EMCP_Tools_Flamingo_Writer {
 		if ( true !== $result ) {
 			try { $recovery = self::transition( $id, $before ); } catch ( Throwable $e ) { $recovery = false; }
 			$change = self::record( 'partial-' . $operation, $id, $before, true );
-			return new WP_Error( 'partial_write', 'Native transition did not finish cleanly. Inspect the status and native audit trail before retrying.', array( 'status_recovered' => true === $recovery, 'change_id' => $change ) );
+			return new WP_Error( 'partial_write', __( 'Native transition did not finish cleanly. Inspect the status and native audit trail before retrying.', 'emcp-tools' ), array( 'status_recovered' => true === $recovery, 'change_id' => $change ) );
 		}
 		if ( ! $history ) { return true; }
 		$change = self::record( $operation, $id, $before );

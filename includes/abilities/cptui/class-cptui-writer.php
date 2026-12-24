@@ -62,14 +62,14 @@ final class EMCP_Tools_Cptui_Writer {
 				if ( $current === $before ) { return EMCP_Tools_Cptui_Api::error( 'native_error', 'CPT UI did not change the definition.' ); }
 				if ( null !== $receipt && $current === $receipt && true === self::restore( $kind, $slug, $before ) ) {
 					$change = self::record( 'recovered-' . $operation, $kind, $slug, null, true );
-					return new WP_Error( 'native_error_recovered', 'CPT UI failed after saving. Its previous definition was restored.', array( 'change_id' => $change ) );
+					return new WP_Error( 'native_error_recovered', __( 'CPT UI failed after saving. Its previous definition was restored.', 'emcp-tools' ), array( 'change_id' => $change ) );
 				}
 				$change = self::record( 'partial-' . $operation, $kind, $slug, $before, null === $receipt || $current !== $receipt );
-				return new WP_Error( 'partial_write', 'Inspect the native definition and History before retrying.', array( 'slug' => $slug, 'change_id' => $change ) );
+				return new WP_Error( 'partial_write', __( 'Inspect the native definition and History before retrying.', 'emcp-tools' ), array( 'slug' => $slug, 'change_id' => $change ) );
 			}
 			try { EMCP_Tools_Cptui_Api::refresh( $kind, $slug ); } catch ( Throwable $e ) {
 				$change = self::record( 'partial-refresh', $kind, $slug, $before );
-				return new WP_Error( 'partial_write', 'Saved, but registration or soft rewrite refresh failed.', array( 'change_id' => $change, 'slug' => $slug ) );
+				return new WP_Error( 'partial_write', __( 'Saved, but registration or soft rewrite refresh failed.', 'emcp-tools' ), array( 'change_id' => $change, 'slug' => $slug ) );
 			}
 			$change = self::record( $operation, $kind, $slug, $before );
 			if ( '' === $change ) {
@@ -109,7 +109,7 @@ final class EMCP_Tools_Cptui_Writer {
 			$result = self::restore( $rb['kind'], $rb['slug'], $rb['before'] );
 			if ( true === $result || is_wp_error( $result ) ) { return $result; }
 			$change = self::record( 'partial-undo', $rb['kind'], $rb['slug'], $current );
-			return new WP_Error( 'partial_write', 'Undo failed. Inspect the native definition before retrying.', array( 'change_id' => $change ) );
+			return new WP_Error( 'partial_write', __( 'Undo failed. Inspect the native definition before retrying.', 'emcp-tools' ), array( 'change_id' => $change ) );
 		} );
 	}
 }

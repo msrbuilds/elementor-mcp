@@ -17,8 +17,8 @@ class EMCP_Tools_Settings_Sync {
 
 	/** Fixed v1 managed profile surface. Deliberately separate from the legacy filterable blob. */
 	public static function managed_snapshot() {
-		if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', 'Administrator access required.' ); }
-		if ( EMCP_Tools_Cloud::identity_conflict() ) { return new WP_Error( 'site_identity_conflict', 'Separate this installation before collecting settings.' ); }
+		if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'forbidden', __( 'Administrator access required.', 'emcp-tools' ) ); }
+		if ( EMCP_Tools_Cloud::identity_conflict() ) { return new WP_Error( 'site_identity_conflict', __( 'Separate this installation before collecting settings.', 'emcp-tools' ) ); }
 		$boolean_keys = array(
 			'emcp_tools_dispatcher_mode', 'emcp_tools_strict_schemas', 'emcp_tools_content_mirror_enabled',
 			'emcp_tools_site_context_enabled', 'emcp_tools_module_themer_force_render',
@@ -33,16 +33,16 @@ class EMCP_Tools_Settings_Sync {
 			if ( in_array( $key, $boolean_keys, true ) ) {
 				// WordPress returns a persisted false option as an empty string.
 				if ( ! in_array( $value, array( true, false, 0, 1, '', '0', '1' ), true ) ) {
-					return new WP_Error( 'invalid_managed_setting', 'A managed setting has an unsupported value.' );
+					return new WP_Error( 'invalid_managed_setting', __( 'A managed setting has an unsupported value.', 'emcp-tools' ) );
 				}
 				$settings[ $key ] = in_array( $value, array( true, 1, '1' ), true );
 			} else {
 				if ( ! is_array( $value ) || count( $value ) > 5000 || array_values( $value ) !== $value ) {
-					return new WP_Error( 'invalid_managed_setting', 'A managed setting has an unsupported value.' );
+					return new WP_Error( 'invalid_managed_setting', __( 'A managed setting has an unsupported value.', 'emcp-tools' ) );
 				}
 				foreach ( $value as $item ) {
 					if ( ! is_string( $item ) || strlen( $item ) > 120 || ! preg_match( '~^[a-z][a-z0-9_-]*(/[a-z][a-z0-9_-]*)?$~D', $item ) ) {
-						return new WP_Error( 'invalid_managed_setting', 'A managed setting has an unsupported value.' );
+						return new WP_Error( 'invalid_managed_setting', __( 'A managed setting has an unsupported value.', 'emcp-tools' ) );
 					}
 				}
 				$value = array_values( array_unique( $value ) ); sort( $value, SORT_STRING );

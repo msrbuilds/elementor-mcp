@@ -469,7 +469,7 @@ class EMCP_Tools_Content_Abilities {
 					// 169.254.169.254) and re-validates every redirect hop, which
 					// plain media_sideload_image()/download_url() do not.
 					$fi_url   = esc_url_raw( (string) $fi['url'] );
-					$tmp_file = $fi_url ? EMCP_Tools_Url_Guard::safe_download( $fi_url, 30 ) : new \WP_Error( 'invalid_url', 'empty url' );
+					$tmp_file = $fi_url ? EMCP_Tools_Url_Guard::safe_download( $fi_url, 30 ) : new \WP_Error( 'invalid_url', __( 'empty url', 'emcp-tools' ) );
 					if ( is_wp_error( $tmp_file ) ) {
 						$warnings[] = 'featured_image: URL rejected or download failed (' . $tmp_file->get_error_message() . ').';
 					} else {

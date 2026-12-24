@@ -172,7 +172,7 @@ class EMCP_Tools_OAuth_Store {
 		// Never hand out an id the table does not hold (#209): the app would
 		// cache it and every later sign-in would fail as an unknown app.
 		if ( false === $saved || null === self::get_client( $client_id ) ) {
-			return new WP_Error( 'client_not_saved', 'The client registration could not be saved.' );
+			return new WP_Error( 'client_not_saved', __( 'The client registration could not be saved.', 'emcp-tools' ) );
 		}
 
 		return array(

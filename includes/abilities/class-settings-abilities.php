@@ -316,7 +316,7 @@ class EMCP_Tools_Settings_Abilities {
 		switch ( $entry['type'] ) {
 			case 'int':
 				if ( ! is_numeric( $value ) ) {
-					return new \WP_Error( 'invalid', 'invalid value for int' );
+					return new \WP_Error( 'invalid', __( 'invalid value for int', 'emcp-tools' ) );
 				}
 				$n = (int) $value;
 				if ( isset( $entry['min'] ) ) {
@@ -337,7 +337,7 @@ class EMCP_Tools_Settings_Abilities {
 			case 'enum':
 				$v = (string) $value;
 				if ( ! in_array( $v, (array) ( $entry['options'] ?? array() ), true ) ) {
-					return new \WP_Error( 'invalid', 'invalid value for enum' );
+					return new \WP_Error( 'invalid', __( 'invalid value for enum', 'emcp-tools' ) );
 				}
 				return array( 'store' => $v, 'report' => $v );
 
@@ -345,7 +345,7 @@ class EMCP_Tools_Settings_Abilities {
 			default:
 				$s = sanitize_text_field( (string) $value );
 				if ( isset( $entry['pattern'] ) && '' !== $s && ! preg_match( $entry['pattern'], $s ) ) {
-					return new \WP_Error( 'invalid', 'value contains characters not allowed for this setting' );
+					return new \WP_Error( 'invalid', __( 'value contains characters not allowed for this setting', 'emcp-tools' ) );
 				}
 				return array( 'store' => $s, 'report' => $s );
 		}
