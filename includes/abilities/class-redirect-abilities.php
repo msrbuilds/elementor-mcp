@@ -334,7 +334,7 @@ class EMCP_Tools_Redirect_Abilities {
 			'emcp-tools/find-broken-links',
 			array(
 				'label'               => __( 'Find Broken Links', 'emcp-tools' ),
-				'description'         => __( 'Scans published content for internal links that are dead or already redirected. Knows posts, archives, categories, authors, feeds and uploaded files; any other address is checked with a request to this site. Links it cannot settle are listed under unverified: open those before changing them. Read-only: proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
+				'description'         => __( 'Scans published content for internal links that are dead or already redirected. Knows posts, archives, categories, authors, feeds and uploaded files; any other address is checked with a request to this site. Also finds links Elementor stores as a post ID (the Internal URL tag, atomic element links and Premium Addons "Existing Page" links): those findings name the element_id and setting to change with update-element. Links it cannot settle are listed under unverified: open those before changing them. Read-only: proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_find_broken_links' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),
@@ -404,6 +404,7 @@ class EMCP_Tools_Redirect_Abilities {
 		$checker = new EMCP_Tools_Link_Checker( $sources, $deadline );
 		$known   = array();
 		$links   = array();
+		$by_id   = array();
 		$scanned = 0;
 		$partial = false;
 		foreach ( (array) $query->posts as $pid ) {
@@ -418,9 +419,25 @@ class EMCP_Tools_Redirect_Abilities {
 					$links[] = array( (int) $pid, $href );
 				}
 			}
+			foreach ( class_exists( 'EMCP_Tools_Elementor_Id_Links' ) ? EMCP_Tools_Elementor_Id_Links::of_post( (int) $pid ) : array() as $link ) {
+				$verdict = EMCP_Tools_Link_Checker::check_id( $link['target'] );
+				if ( 'ok' !== $verdict['kind'] ) {
+					$by_id[] = array(
+						'post_id'        => (int) $pid,
+						'post_title'     => get_the_title( $pid ),
+						'href'           => home_url( '/?p=' . $link['target'] ),
+						'kind'           => $verdict['kind'],
+						'suggestion'     => $verdict['suggestion'],
+						'target_post_id' => $link['target'],
+						'element_id'     => $link['element_id'],
+						'widget'         => $link['widget'],
+						'setting'        => $link['setting'],
+					);
+				}
+			}
 		}
 
-		$findings   = array();
+		$findings   = $by_id;
 		$unverified = array();
 		$count      = 0;
 		foreach ( $links as list( $pid, $href ) ) {

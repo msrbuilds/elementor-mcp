@@ -568,6 +568,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-page-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-layout-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-widget-abilities.php';
+		require_once EMCP_TOOLS_DIR . 'includes/class-elementor-popup-settings.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-template-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-global-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-composite-abilities.php';
@@ -585,6 +586,7 @@ class EMCP_Tools_Bootstrap {
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-transaction-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-search-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/redirects/class-link-checker.php';
+		require_once EMCP_TOOLS_DIR . 'includes/redirects/class-elementor-id-links.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-redirect-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-content-mirror-abilities.php';
 		require_once EMCP_TOOLS_DIR . 'includes/abilities/class-content-abilities.php';
