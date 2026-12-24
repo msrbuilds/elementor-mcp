@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.2
+Stable tag: 3.24.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,13 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.3 =
+
+Bug fix release for sites with the Astra theme.
+
+* Fixed: Astra Write reported header and footer layout changes nobody could see. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings. The tool now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Sites with Astra's old header and footer work as before.
+* Improved (Pro): The Astra skill explains how to turn on Astra's own tools and use them through EMCP for the header, the footer and the transparent header.
 
 = 3.24.2 =
 

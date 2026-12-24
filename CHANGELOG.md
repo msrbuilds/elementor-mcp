@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.24.3] - Unreleased
+## [3.24.3] - 2026-12-25
 
 - Fixed: **Astra Write reported header and footer changes nobody could see**. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings `header-layouts`, `footer-adv` and `footer-sml-layout`, but the tool still reported them as updated. It now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Astra Read marks them as not in use. Sites that still use Astra's old header and footer work as before.
 - Improved (Pro): **The Astra skill covers the Header/Footer Builder**. It explains how to turn on Astra's own tools (Astra 4.12.6 or later) and use them through EMCP for the header, the footer and the transparent header.
