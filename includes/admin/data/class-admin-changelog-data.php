@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Release index, release details and search for the Changelog screen.
+ */
 final class EMCP_Tools_Admin_Changelog_Data {
 
 	const SEARCH_MAX = 50;

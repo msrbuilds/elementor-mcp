@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Listings, type counts and paging for the Marketplace screen.
+ */
 final class EMCP_Tools_Admin_Marketplace_Data {
 
 	const PER_PAGE  = 20;

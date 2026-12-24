@@ -2,6 +2,9 @@
 /** Explicit host operations for local management access. @package EMCP_Tools */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * WP-CLI commands for the management access policy.
+ */
 final class EMCP_Tools_Management_Access_CLI {
 	/**
 	 * Show the current policy without credentials.

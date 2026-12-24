@@ -2,6 +2,9 @@
 /** Self-contained recovery engine. Copied outside plugins before any update. No WordPress dependency for restore. */
 // Runs inside WordPress (preparation) or as the copy inside a job folder (recovery), never as a direct request to the plugin.
 if ( ! defined( 'ABSPATH' ) && 0 !== strpos( basename( __DIR__ ), '.emcp-update-' ) ) { exit; }
+/**
+ * Standalone update and recovery engine that runs without WordPress.
+ */
 class EMCP_Update_Runtime {
 	const GUARD = "<?php exit; ?>\n";
 	const TERMINAL = array( 'completed', 'rolled_back', 'failed' );

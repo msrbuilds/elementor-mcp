@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Checks whether a link found in site content still resolves.
+ */
 class EMCP_Tools_Link_Checker {
 
 	/** Longest wait for one request, in seconds. */

@@ -1,6 +1,9 @@
 <?php
 /** Native status transitions and content-free, conflict-aware History. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Changes Flamingo message status and records History without message content.
+ */
 final class EMCP_Tools_Flamingo_Writer {
 	const HISTORY = 'flamingo-status';
 	public static function boot(): void { add_filter( 'emcp_tools_change_current_hash', array( __CLASS__, 'history_hash' ), 10, 2 ); add_filter( 'emcp_tools_change_apply_rollback', array( __CLASS__, 'history_apply' ), 10, 3 ); }

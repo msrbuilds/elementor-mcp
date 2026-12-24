@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Named sections of the discovery context that can be switched off.
+ */
 final class EMCP_Tools_Context_Sections {
 
 	const OPTION         = 'emcp_tools_context_sections';

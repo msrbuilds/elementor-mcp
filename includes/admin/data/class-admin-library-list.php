@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Filters, counts and pages a categorised library for the admin screens.
+ */
 final class EMCP_Tools_Admin_Library_List {
 
 	/**

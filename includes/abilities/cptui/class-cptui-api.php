@@ -1,6 +1,9 @@
 <?php
 /** Native CPT UI schema access. No arbitrary option or executable configuration surface. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads CPT UI post type and taxonomy definitions through its native data.
+ */
 final class EMCP_Tools_Cptui_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '1.19.3';

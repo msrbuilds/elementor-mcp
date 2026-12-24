@@ -1,6 +1,9 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Base store for versioned sandbox artifacts.
+ */
 abstract class EMCP_Tools_Sandbox_Store implements EMCP_Tools_Sandbox_Artifact {
 	const META_UUID       = '_emcp_uuid';
 	const META_ORIGIN     = '_emcp_origin';

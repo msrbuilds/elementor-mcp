@@ -1,6 +1,9 @@
 <?php
 /** CPT UI native writes and conflict-aware, content-aware History. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Writes CPT UI definitions and records undoable History entries.
+ */
 final class EMCP_Tools_Cptui_Writer {
 	const HISTORY = 'cptui-native';
 	const LOCK = 'cptui_native';

@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * MCP abilities for EMCP Cloud: status, backup, list, pull and config sync.
+ */
 class EMCP_Tools_Cloud_Abilities {
 
 	/**

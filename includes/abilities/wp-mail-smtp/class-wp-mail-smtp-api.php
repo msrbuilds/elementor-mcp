@@ -1,6 +1,9 @@
 <?php
 /** Bounded, credential-free native WP Mail SMTP access. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads WP Mail SMTP settings and delivery results without exposing credentials.
+ */
 final class EMCP_Tools_Wp_Mail_Smtp_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '4.10.3';

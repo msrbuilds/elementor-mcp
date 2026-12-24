@@ -2,6 +2,9 @@
 /** Plugin-side enrollment for Cloud safe updates. Recovery runs without WordPress. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Prepares Cloud safe update jobs on the plugin side.
+ */
 class EMCP_Tools_Safe_Updates {
 
 	public static function inventory() {

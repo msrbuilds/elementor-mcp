@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Collects and applies the allowlisted settings synced with EMCP Cloud.
+ */
 class EMCP_Tools_Settings_Sync {
 
 	/** Fixed v1 managed profile surface. Deliberately separate from the legacy filterable blob. */

@@ -17,6 +17,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Loads Pro files only when the private pro/ overlay is present.
+ */
 final class EMCP_Tools_Pro_Loader {
 
 	/** Pro class files, in load order. Relative to the Pro root. */

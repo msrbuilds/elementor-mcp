@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Packages generated files into a ZIP in resumable batches.
+ */
 final class EMCP_Tools_Static_Site_Packager {
 
 	/** @var callable|null Test seam returning a ZipArchive-like object. */

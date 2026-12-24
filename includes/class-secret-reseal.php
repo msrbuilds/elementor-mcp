@@ -9,6 +9,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Re-encrypts stored secrets on sites without security keys in wp-config.php.
+ */
 final class EMCP_Tools_Secret_Reseal {
 
 	/** Parts that are done: options, targets, ai. */

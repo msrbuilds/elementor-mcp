@@ -2,6 +2,9 @@
 /** Free Cptui tools, shared with the separately packaged Lite edition. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the CPT UI read and write tools.
+ */
 final class EMCP_Tools_Cptui_Integration {
 
 	public static function operations(): array {

@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Module that enables EMCP Cloud.
+ */
 class EMCP_Tools_Cloud_Module extends EMCP_Tools_Module {
 	public function id(): string {
 		return 'cloud';

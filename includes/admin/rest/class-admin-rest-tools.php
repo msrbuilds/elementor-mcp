@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST routes for the Tools screen.
+ */
 final class EMCP_Tools_Admin_REST_Tools extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {

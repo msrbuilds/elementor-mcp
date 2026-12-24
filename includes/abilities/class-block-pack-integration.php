@@ -1,6 +1,9 @@
 <?php
 /** Independent Gutenberg extension tools; existing dispatchers remain compatible. */
 if (!defined('ABSPATH')) { exit; }
+/**
+ * Gutenberg block pack tools that sit beside the existing dispatchers.
+ */
 class EMCP_Tools_Block_Pack_Integration {
     private $id;
     private $adapter;

@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Collects the "Needs your attention" items and remembers dismissals.
+ */
 final class EMCP_Tools_Attention {
 
 	const CACHE = 'emcp_tools_attention';

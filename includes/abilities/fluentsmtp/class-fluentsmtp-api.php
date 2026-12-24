@@ -1,6 +1,9 @@
 <?php
 /** Bounded, credential-free native FluentSMTP access. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads FluentSMTP settings and logs without exposing credentials.
+ */
 final class EMCP_Tools_Fluentsmtp_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '2.4.1';

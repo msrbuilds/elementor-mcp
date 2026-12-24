@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST route that feeds the command palette library.
+ */
 final class EMCP_Tools_Admin_REST_Palette extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {

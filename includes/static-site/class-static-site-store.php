@@ -32,6 +32,9 @@ interface EMCP_Tools_Static_Site_Storage {
 	public function current_locked(): ?array;
 }
 
+/**
+ * Stores static pages, run state and invalidations.
+ */
 final class EMCP_Tools_Static_Site_Store implements EMCP_Tools_Static_Site_Storage {
 
 	const UPDATABLE = array( 'status', 'file_path', 'http_code', 'content_type', 'content_hash', 'bytes', 'error' );

@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Finds the first successful request from a Connection setup.
+ */
 final class EMCP_Tools_Connection_First_Call {
 
 	const MAX_FAILURES = 3;

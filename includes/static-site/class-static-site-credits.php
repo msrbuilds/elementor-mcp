@@ -18,6 +18,9 @@ interface EMCP_Tools_Static_Site_Credit_Api {
 	public function void( string $request_id, string $token ): array;
 }
 
+/**
+ * EMCP Cloud credit calls for static site generations.
+ */
 final class EMCP_Tools_Static_Site_Credits implements EMCP_Tools_Static_Site_Credit_Api {
 
 	const BASE            = '/api/cloud/v1/static-sites';

@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST routes for the Page Builders screen.
+ */
 final class EMCP_Tools_Admin_REST_Builders extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {

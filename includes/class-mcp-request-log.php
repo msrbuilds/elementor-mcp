@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Capped log of recent MCP requests.
+ */
 class EMCP_Tools_MCP_Request_Log {
 
 	const OPTION     = 'emcp_tools_mcp_request_log';
