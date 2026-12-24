@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [3.24.2] - Unreleased
+## [3.24.2] - 2026-12-25
 
 - Fixed: **AI apps got no tools while Mail Mint was active** (#227). Mail Mint applies the rules for its own AI tools to every MCP server on the site. It counted all EMCP tools as switched off, so AI apps connected and saw an empty list, and it limited calls to EMCP to 60 a minute. EMCP's server now leaves those rules out. Mail Mint's own MCP servers and tools keep them, and filters you added yourself still work.
 - Fixed: **Set Popup Settings had no effect**. The tool reported success, but saved triggers and timing where Elementor Pro doesn't look, so the popup never opened. It now writes Elementor Pro's own settings, checks every value, keeps the rules you don't name, warns when a popup has no display conditions or no trigger, and can be undone in History. All of Elementor Pro's triggers and timing rules can be set. If you set up a popup with this tool before, run it once more.

@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.1
+Stable tag: 3.24.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,15 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.2 =
+
+Bug fix release: EMCP works beside Mail Mint, and popup settings take effect.
+
+* Fixed: AI apps got no tools while Mail Mint was active. Mail Mint applies the rules for its own AI tools to every MCP server on the site; EMCP's server now leaves them out. Mail Mint's own tools keep them.
+* Fixed: Set Popup Settings reported success, but the popup never opened. It now writes the triggers and timing Elementor Pro uses, checks every value and can be undone in History. If you set up a popup with this tool before, run it once more.
+* Improved: Find Broken Links also checks links Elementor stores as a post ID: Elementor Pro's Internal URL tag, atomic element links and the "Existing Page" links of Premium Addons widgets.
+* Improved: More error messages can be translated. Thanks to miyanialkesh7.
 
 = 3.24.1 =
 
