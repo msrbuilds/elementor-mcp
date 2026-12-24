@@ -868,7 +868,7 @@ class EMCP_Tools_Template_Abilities {
 						),
 						'triggers'   => array(
 							'type'        => 'object',
-							'description' => __( 'Trigger settings: { "on_page_load": {"enabled": true, "delay": 3}, "on_scroll": {"enabled": true, "direction": "down", "offset": 50}, "on_click": {"enabled": true, "times": 1}, "on_exit_intent": {"enabled": true}, "on_inactivity": {"enabled": true, "time": 30} }.', 'emcp-tools' ),
+							'description' => __( 'What opens the popup. Triggers you leave out stay as they are; {"enabled": false} switches one off. { "on_page_load": {"delay": 3}, "on_scroll": {"direction": "down", "offset": 50}, "on_scroll_to": {"selector": ".my-class"}, "on_click": {"times": 1}, "on_inactivity": {"time": 30}, "on_exit_intent": true, "adblock_detection": {"delay": 0} }. Delay and time are seconds, offset is a percentage.', 'emcp-tools' ),
 						),
 						'conditions' => array(
 							'type'        => 'array',
@@ -877,7 +877,7 @@ class EMCP_Tools_Template_Abilities {
 						),
 						'timing'     => array(
 							'type'        => 'object',
-							'description' => __( 'Timing rules: { "devices": ["desktop","tablet","mobile"], "show_after_x_page_views": 0, "show_after_x_sessions": 0, "show_up_to_x_times": 0, "url_contains": "", "url_not_contains": "" }.', 'emcp-tools' ),
+							'description' => __( 'Rules that must also match. Rules you leave out stay as they are. { "devices": ["desktop","tablet","mobile"], "show_after_x_page_views": 3, "show_after_x_sessions": 2, "show_up_to_x_times": 3, "url_contains": "google.com" }; 0, "" or [] switches a rule off. url_contains and url_not_contains look at the address the visitor came from, not the page they are on. Elementor\'s other rules go in by name: "times": {"times": 3, "period": "day"}, "sources": {"sources": ["search","external","internal"]}, "logged_in": {"users": "all"}, "browsers": {"browsers": "custom", "browsers_options": ["chrome"]}, "schedule": {"start_date": "2027-01-01 09:00", "end_date": "2027-01-31 18:00"}.', 'emcp-tools' ),
 						),
 					),
 					'required'   => array( 'post_id' ),
@@ -885,7 +885,11 @@ class EMCP_Tools_Template_Abilities {
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'success' => array( 'type' => 'boolean' ),
+						'success'   => array( 'type' => 'boolean' ),
+						'triggers'  => array( 'type' => 'object' ),
+						'timing'    => array( 'type' => 'object' ),
+						'change_id' => array( 'type' => 'string' ),
+						'warning'   => array( 'type' => 'string' ),
 					),
 				),
 				'meta'                => array(
@@ -913,13 +917,30 @@ class EMCP_Tools_Template_Abilities {
 		if ( ! $post || 'elementor_library' !== $post->post_type || 'popup' !== get_post_meta( $post_id, '_elementor_template_type', true ) ) {
 			return new \WP_Error( 'invalid_popup', __( 'post_id must reference an Elementor popup.', 'emcp-tools' ) );
 		}
-
-		// Elementor Pro stores popup settings in post meta.
-		if ( null !== $triggers ) {
-			update_post_meta( $post_id, '_elementor_popup_triggers', $triggers );
+		foreach ( array( 'triggers' => $triggers, 'conditions' => $conditions, 'timing' => $timing ) as $name => $value ) {
+			if ( null !== $value && ! is_array( $value ) ) {
+				/* translators: %s: name of the input. */
+				return new \WP_Error( 'invalid_popup_setting', sprintf( __( '%s must be an object or a list.', 'emcp-tools' ), $name ) );
+			}
 		}
 
-		if ( null !== $conditions && is_array( $conditions ) ) {
+		$controls = $this->popup_controls( $post_id );
+		if ( is_wp_error( $controls ) ) {
+			return $controls;
+		}
+		$key    = EMCP_Tools_Elementor_Popup_Settings::META;
+		$before = get_post_meta( $post_id, $key, false );
+		$stored = isset( $before[0] ) && is_array( $before[0] ) ? $before[0] : array();
+		$after  = EMCP_Tools_Elementor_Popup_Settings::merge( $stored, $triggers, $timing, $controls );
+		if ( is_wp_error( $after ) ) {
+			return $after;
+		}
+		$open_editor = EMCP_Tools_Elementor_Editor_Sync::guard( $post_id );
+		if ( $open_editor ) {
+			return $open_editor;
+		}
+
+		if ( null !== $conditions ) {
 			// Same conditions-cache-safe path as set-elementor-template-conditions (#38).
 			$result = $this->save_elementor_conditions( $post_id, $conditions );
 			if ( is_wp_error( $result ) ) {
@@ -927,10 +948,57 @@ class EMCP_Tools_Template_Abilities {
 			}
 		}
 
-		if ( null !== $timing ) {
-			update_post_meta( $post_id, '_elementor_popup_timing', $timing );
+		$change_id = '';
+		if ( ( null !== $triggers || null !== $timing ) && $after !== $stored ) {
+			update_post_meta( $post_id, $key, wp_slash( $after ) );
+			wp_cache_delete( $post_id, 'post_meta' );
+			if ( get_post_meta( $post_id, $key, true ) !== $after ) {
+				return new \WP_Error( 'save_failed', __( 'WordPress did not store the popup settings.', 'emcp-tools' ) );
+			}
+			if ( class_exists( 'EMCP_Tools_Change_Recorder' ) ) {
+				$change_id = EMCP_Tools_Change_Recorder::record_post_fields(
+					$post_id,
+					array( 'meta_rows' => array( $key => $before ) ),
+					sprintf( 'Updated popup settings #%d', $post_id ),
+					'Elementor popup #' . $post_id,
+					'elementor',
+					'popup-settings'
+				);
+			}
+			EMCP_Tools_Elementor_Editor_Sync::mark_changed( $post_id );
 		}
 
-		return array( 'success' => true );
+		$out = array(
+			'success'  => true,
+			'triggers' => (object) $after['triggers'],
+			'timing'   => (object) $after['timing'],
+		);
+		if ( '' !== $change_id ) {
+			$out['change_id'] = $change_id;
+		}
+		if ( ! get_post_meta( $post_id, '_elementor_conditions', true ) ) {
+			$out['warning'] = __( 'This popup has no display conditions, so Elementor shows it nowhere. Send conditions, for example [["include","general"]] for the whole site.', 'emcp-tools' );
+		} elseif ( ! EMCP_Tools_Elementor_Popup_Settings::active( $after['triggers'], $controls['triggers'] ) ) {
+			$out['warning'] = __( 'No trigger is on, so this popup does not open by itself.', 'emcp-tools' );
+		}
+		return $out;
+	}
+
+	/**
+	 * Elementor Pro's own controls for a popup's triggers and timing.
+	 *
+	 * @param int $post_id Popup post ID.
+	 * @return array|\WP_Error { triggers, timing }.
+	 */
+	protected function popup_controls( int $post_id ) {
+		$document = class_exists( '\Elementor\Plugin' ) ? \Elementor\Plugin::$instance->documents->get( $post_id, false ) : null;
+		$settings = $document && method_exists( $document, 'get_display_settings' ) ? $document->get_display_settings() : null;
+		if ( ! isset( $settings['triggers'], $settings['timing'] ) ) {
+			return new \WP_Error( 'popup_unavailable', __( 'Elementor Pro did not open this template as a popup.', 'emcp-tools' ) );
+		}
+		return array(
+			'triggers' => (array) $settings['triggers']->get_controls(),
+			'timing'   => (array) $settings['timing']->get_controls(),
+		);
 	}
 }

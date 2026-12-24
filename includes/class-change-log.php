@@ -936,6 +936,7 @@ class EMCP_Tools_Change_Log {
 			$type = sanitize_key( (string) $meta_one( '_elementor_template_type' ) );
 			if ( in_array( $type, EMCP_Tools_Post_Authorization::SITEWIDE_ELEMENTOR_TYPES, true )
 				|| ! empty( $meta_one( '_elementor_conditions' ) )
+				|| ! empty( $meta_one( '_elementor_popup_display_settings' ) )
 				|| ! empty( $meta_one( '_elementor_popup_triggers' ) )
 				|| ! empty( $meta_one( '_elementor_popup_timing' ) ) ) {
 				return current_user_can( 'edit_theme_options' )

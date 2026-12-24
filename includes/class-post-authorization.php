@@ -114,6 +114,7 @@ class EMCP_Tools_Post_Authorization {
 		}
 
 		return ! empty( get_post_meta( $post_id, '_elementor_conditions', true ) )
+			|| ! empty( get_post_meta( $post_id, '_elementor_popup_display_settings', true ) )
 			|| ! empty( get_post_meta( $post_id, '_elementor_popup_triggers', true ) )
 			|| ! empty( get_post_meta( $post_id, '_elementor_popup_timing', true ) );
 	}

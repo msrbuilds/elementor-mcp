@@ -2,6 +2,13 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.24.2] - Unreleased
+
+- Fixed: **AI apps got no tools while Mail Mint was active** (#227). Mail Mint applies the rules for its own AI tools to every MCP server on the site. It counted all EMCP tools as switched off, so AI apps connected and saw an empty list, and it limited calls to EMCP to 60 a minute. EMCP's server now leaves those rules out. Mail Mint's own MCP servers and tools keep them, and filters you added yourself still work.
+- Fixed: **Set Popup Settings had no effect**. The tool reported success, but saved triggers and timing where Elementor Pro doesn't look, so the popup never opened. It now writes Elementor Pro's own settings, checks every value, keeps the rules you don't name, warns when a popup has no display conditions or no trigger, and can be undone in History. All of Elementor Pro's triggers and timing rules can be set. If you set up a popup with this tool before, run it once more.
+- Improved: **Find Broken Links checks links Elementor stores as a post ID**. An Elementor link can point at a post by its number instead of an address, and the scan missed it when that post was unpublished or deleted. It now checks Elementor Pro's Internal URL tag, links of atomic elements and the "Existing Page" links of Premium Addons widgets. The result names the element and setting to change.
+- Improved: **More error messages can be translated** (#238). Thanks to miyanialkesh7, also for input clean-ups (#237) and code documentation (#239).
+
 ## [3.24.1] - 2026-12-22
 
 - New: **The Dashboard says when your AI app gets too few tools** (#227, #236). A plugin that changes tool definitions or filters the tool list could leave an AI app connected with no tools, and nothing showed why. "Needs your attention" on the Dashboard now names the tools that were left out and the reason, or says that the list arrived empty. The note goes away by itself once the tools are back. Thanks to miyanialkesh7 for the idea and the first version.
