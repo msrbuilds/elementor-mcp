@@ -154,6 +154,8 @@ The public suite needs no private submodule:
 ```bash
 composer install
 vendor/bin/phpunit -c tests/phpunit.xml
+# the same suite in several processes at once, for a quicker full run:
+php tests/support/run-parallel.php tests/phpunit.xml
 ```
 
 Put new tests in `tests/`, named `SomethingTest.php`. Test the pure logic, validators, schema mapping, dispatcher routing, permission delegation, rather than trying to boot WordPress.
