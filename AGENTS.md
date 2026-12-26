@@ -32,6 +32,7 @@ Full wording and background: [docs/agents/working-rules.md](docs/agents/working-
 ## Commands
 
 - `phpunit`: Pro suite (`pro/tests`). `phpunit -c tests/phpunit.xml`: public suite. In a git worktree set `EMCP_WP_ROOT` if about 40 block tests fail.
+- `php tests/support/run-parallel.php all`: both suites at once in several processes, about 9 seconds. Use it for full runs; name a config (`tests/phpunit.xml`) for one suite.
 - `npm run build` (commit its output), `npm test` (Jest), `npm run test:e2e` (Playwright, setup in [docs/agents/admin-ui.md](docs/agents/admin-ui.md)).
 - `php tests/support/build-class-map.php`: regenerate the class maps; `--check` only verifies them.
 - Release build: `bash pro/tools/build-release.sh` from a clean tree, then `verify-release-zip.sh` on both zips. It overwrites the zips of the current version. Policy and steps: [docs/agents/release.md](docs/agents/release.md).

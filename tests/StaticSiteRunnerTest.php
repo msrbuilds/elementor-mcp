@@ -3,6 +3,8 @@ foreach ( array( 'paths', 'registry', 'files', 'extractor', 'rewriter', 'fetcher
 	require_once dirname( __DIR__ ) . '/includes/static-site/class-static-site-' . $f . '.php';
 }
 require_once dirname( __DIR__ ) . '/includes/class-lease.php';
+require_once dirname( __DIR__ ) . '/includes/modules/class-module.php';
+require_once dirname( __DIR__ ) . '/includes/modules/static-site/class-static-site-module.php';
 require_once __DIR__ . '/support/static-site-memory-store.php';
 require_once __DIR__ . '/support/static-site-fakes.php';
 if ( ! function_exists( 'wp_generate_uuid4' ) ) {
