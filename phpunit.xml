@@ -269,6 +269,21 @@
         <testsuite name="Uncode">
             <directory>pro/tests/unit/uncode</directory>
         </testsuite>
+        <testsuite name="WpCli">
+            <directory>pro/tests/unit/WPCLI</directory>
+        </testsuite>
+        <testsuite name="Acf">
+            <directory>pro/tests/unit/acf</directory>
+        </testsuite>
+        <testsuite name="Import">
+            <directory>pro/tests/unit/import</directory>
+        </testsuite>
+        <testsuite name="Query">
+            <directory>pro/tests/unit/query</directory>
+        </testsuite>
+        <testsuite name="WooCommerce">
+            <directory>pro/tests/unit/woocommerce</directory>
+        </testsuite>
     </testsuites>
 
     <source>
