@@ -27,6 +27,7 @@ Full wording and background: [docs/agents/working-rules.md](docs/agents/working-
 - **Release gate:** before zips or a release, install the exact Free, Pro and Lite builds on fresh sites running the newest WordPress; check activation, admin screens, a real MCP call and a Gateway call. Then set "Tested up to" to that version. A green unit suite is not enough.
 - **Version gates are floors, never ceilings** for builders and block packs. Plugin integrations with History keep their qualified gates; some accept later releases of the same major. See the full rule before adding or changing a gate.
 - **Long-lived MCP processes hold stale code:** after changing plugin PHP, tell the user to reconnect their stdio MCP server instead of debugging a phantom.
+- **Waiting:** poll for the condition with a time limit and a failure exit, never a long fixed `sleep`; run waits over a minute in the background.
 - **Destructive tests** run on disposable sites, never on the local dev sites.
 
 ## Commands
