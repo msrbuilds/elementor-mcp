@@ -81,6 +81,50 @@ final class EMCP_Tools_Context_Sections {
 	}
 
 	/**
+	 * Label of the selected page builder when it is not Elementor and its tools run here, else ''.
+	 *
+	 * Elementor and Gutenberg keep their own wording. A saved builder that cannot run
+	 * (theme switched, no licence) is not named: its tools are not there either.
+	 */
+	public static function builder(): string {
+		if ( ! class_exists( 'EMCP_Tools_Page_Builders' ) ) {
+			return '';
+		}
+		$id = EMCP_Tools_Page_Builders::selected();
+		if ( '' === $id || 'elementor' === $id || ! EMCP_Tools_Page_Builders::enabled( $id ) ) {
+			return '';
+		}
+		return (string) ( EMCP_Tools_Page_Builders::catalog()[ $id ]['label'] ?? '' );
+	}
+
+	/**
+	 * Context lines for a selected builder other than Elementor.
+	 *
+	 * @param string $label     Builder label.
+	 * @param string $elementor Version of an active Elementor, '' when it is not active.
+	 * @return string[]
+	 */
+	public static function builder_lines( string $label, string $elementor ): array {
+		$lines = array( '- Page builder: ' . $label . " (use EMCP's " . $label . ' tools for pages built with it, not the WordPress/Gutenberg block tools)' );
+		if ( '' !== $elementor ) {
+			$lines[] = '- Elementor ' . $elementor . " is active, but EMCP's Elementor tools are off because " . $label . ' is the selected page builder';
+		}
+		return $lines;
+	}
+
+	/**
+	 * Avada's design tokens in one line, '' unless Avada is the selected builder.
+	 *
+	 * Read live, not from the cached summaries, so it follows the builder choice at once.
+	 */
+	private static function avada_styles(): string {
+		if ( ! class_exists( 'EMCP_Tools_Page_Builders' ) || 'avada' !== EMCP_Tools_Page_Builders::selected() || ! EMCP_Tools_Page_Builders::enabled( 'avada' ) ) {
+			return '';
+		}
+		return EMCP_Tools_Avada_Integration::context_summary();
+	}
+
+	/**
 	 * Summaries of the sections added in 3.18.0 (theme, global styles,
 	 * structure, WooCommerce), cached so the MCP request path stays cheap.
 	 *
@@ -91,7 +135,7 @@ final class EMCP_Tools_Context_Sections {
 		if ( ! $refresh ) {
 			$cached = get_transient( self::CACHE_KEY );
 			if ( is_array( $cached ) ) {
-				return $cached;
+				return self::with_builder_styles( $cached );
 			}
 		}
 		$out = array(
@@ -102,7 +146,16 @@ final class EMCP_Tools_Context_Sections {
 			'refreshedAt'   => time(),
 		);
 		set_transient( self::CACHE_KEY, $out, self::CACHE_TTL );
-		return $out;
+		return self::with_builder_styles( $out );
+	}
+
+	/** Put the selected builder's design tokens in place of the Elementor kit summary. */
+	private static function with_builder_styles( array $detected ): array {
+		$avada = self::avada_styles();
+		if ( '' !== $avada ) {
+			$detected['global_styles'] = $avada;
+		}
+		return $detected;
 	}
 
 	public static function flush(): void {
@@ -178,6 +231,11 @@ final class EMCP_Tools_Context_Sections {
 		foreach ( self::available() as $id ) {
 			switch ( $id ) {
 				case 'builder':
+					$builder = self::builder();
+					if ( '' !== $builder ) {
+						$out[ $id ] = $builder;
+						break;
+					}
 					$out[ $id ] = defined( 'ELEMENTOR_VERSION' )
 						? 'Elementor ' . ELEMENTOR_VERSION . ( defined( 'ELEMENTOR_PRO_VERSION' ) ? ' + Pro ' . ELEMENTOR_PRO_VERSION : '' )
 						: __( 'Gutenberg', 'emcp-tools' );

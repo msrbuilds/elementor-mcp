@@ -75,3 +75,10 @@ Official product documentation: https://avada.com/documentation/
 - External MCP transport on the dev site was not exercised: the session's MCP
   connector targets the separate elementor-mcp.test site. Tests used the same
   registered ability execution path locally; no files were copied to that site.
+
+## Design tokens (2026-12-27, unreleased)
+
+`avada-get-design-system` also returns `colors` (from `AWB_Global_Colors`),
+`typography_sets` (from `AWB_Global_Typography`) and `primary_color_resolved`.
+Checked with the 7.16.1 theme classes and saved options, without Avada Builder
+or Avada Core active. A run on a complete Avada site is still open.
