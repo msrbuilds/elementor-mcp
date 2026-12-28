@@ -128,7 +128,9 @@ class EMCP_Tools_Settings_Sync {
 	public static function apply( array $data, bool $keep_shipped_off = false, array &$kept_off = array() ) {
 		$allow = array_flip( self::sync_keys() );
 		$meta  = isset( $data[ self::META_KEY ] ) && is_array( $data[ self::META_KEY ] ) ? $data[ self::META_KEY ] : array();
-		if ( isset( $data['emcp_tools_disabled_tools'] ) && is_array( $data['emcp_tools_disabled_tools'] ) ) {
+		if ( ! is_array( $data['emcp_tools_disabled_tools'] ?? null ) ) {
+			unset( $data['emcp_tools_disabled_tools'] ); // Stored as anything else it would switch every tool on.
+		} else {
 			$data['emcp_tools_disabled_tools'] = self::with_newer_defaults( $data['emcp_tools_disabled_tools'], $meta );
 		}
 		if ( $keep_shipped_off ) {
@@ -169,15 +171,11 @@ class EMCP_Tools_Settings_Sync {
 	private static function without_enables( array $data, array &$kept_off ): array {
 		$kept_off = array();
 		if ( isset( $data['emcp_tools_disabled_tools'] ) ) {
-			if ( is_array( $data['emcp_tools_disabled_tools'] ) ) {
-				require_once __DIR__ . '/class-config-deployment.php';
-				$desired  = array_values( array_filter( $data['emcp_tools_disabled_tools'], 'is_string' ) );
-				$current  = array_filter( (array) get_option( 'emcp_tools_disabled_tools', array() ), 'is_string' );
-				$kept_off = EMCP_Tools_Config_Deployment::refused_enables( $current, $desired, EMCP_Tools_Config_Deployment::default_off() );
-				$data['emcp_tools_disabled_tools'] = array_merge( $desired, $kept_off );
-			} else {
-				unset( $data['emcp_tools_disabled_tools'] );
-			}
+			require_once __DIR__ . '/class-config-deployment.php';
+			$desired  = array_values( array_filter( $data['emcp_tools_disabled_tools'], 'is_string' ) );
+			$current  = array_filter( (array) get_option( 'emcp_tools_disabled_tools', array() ), 'is_string' );
+			$kept_off = EMCP_Tools_Config_Deployment::refused_enables( $current, $desired, EMCP_Tools_Config_Deployment::default_off() );
+			$data['emcp_tools_disabled_tools'] = array_merge( $desired, $kept_off );
 		}
 		$auto = 'emcp_tools_auto_enable_new_tools';
 		if ( ! empty( $data[ $auto ] ) && '1' !== (string) get_option( $auto, '0' ) ) {

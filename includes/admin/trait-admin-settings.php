@@ -523,8 +523,17 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @return string[]
 	 */
 	public function default_disabled_tool_slugs(): array {
+		return array_values( array_intersect( $this->shipped_off_slugs(), $this->get_all_tool_slugs() ) );
+	}
+
+	/**
+	 * Every tool that ships off, also those the catalog leaves out while their module is off.
+	 *
+	 * @return string[]
+	 */
+	public function shipped_off_slugs(): array {
 		$changes = $this->default_disabled_changes( 0 );
-		return array_values( array_intersect( array_diff( $changes['add'], $changes['strip'] ), $this->get_all_tool_slugs() ) );
+		return array_values( array_unique( array_diff( $changes['add'], $changes['strip'] ) ) );
 	}
 
 	/**
@@ -784,9 +793,9 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @return string[] Sanitized array of disabled tool slugs.
 	 */
 	public function sanitize_disabled_tools( $input ): array {
-		// The catalog has the Cloud tools only while the site is connected. Without them here
-		// a save on a disconnected site would forget which of them are off.
-		$all_tools = array_values( array_unique( array_merge( $this->get_all_tool_slugs(), self::cloud_tool_slugs() ) ) );
+		// The catalog leaves tools out while their module is off or the site is not connected
+		// to EMCP Cloud. Without them here a save would forget that they are off.
+		$all_tools = array_values( array_unique( array_merge( $this->get_all_tool_slugs(), self::cloud_tool_slugs(), $this->shipped_off_slugs() ) ) );
 
 		// Only when the Tools settings form is being submitted do we INVERT the
 		// posted "enabled" checkboxes into a disabled list. We read the enabled

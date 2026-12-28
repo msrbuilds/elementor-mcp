@@ -40,7 +40,7 @@ class EMCP_Tools_Config_Deployment {
  public static function default_off():?array {
   try {
    if(!class_exists('EMCP_Tools_Admin')&&class_exists('EMCP_Tools_Bootstrap')) EMCP_Tools_Bootstrap::require_admin_classes();
-   return class_exists('EMCP_Tools_Admin')?(new EMCP_Tools_Admin())->default_disabled_tool_slugs():null;
+   return class_exists('EMCP_Tools_Admin')?(new EMCP_Tools_Admin())->shipped_off_slugs():null;
   } catch(\Throwable $e) { return null; }
  }
  public static function fingerprint($settings) { return hash('sha256',wp_json_encode((object)self::normalize($settings,true),JSON_UNESCAPED_SLASHES)); }

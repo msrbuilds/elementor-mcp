@@ -18,7 +18,7 @@ class EMCP_Tools_Settings_Test {
  public static function cloud_tool_slugs(){return array('emcp-tools/cloud-config-read','emcp-tools/cloud-config-push','emcp-tools/cloud-settings-apply');}
  public function get_all_tool_slugs(){return array('read','write','hidden');}
  public function get_available_tool_slugs(){return array('read','write');}
- public function default_disabled_changes($v){return array('strip'=>array(),'add'=>array('write'));}
+ public function default_disabled_changes($v){return array('strip'=>array('gone'),'add'=>array('write','module-off','gone'));}
 }
 function verify($ok,$why){if(!$ok){fwrite(STDERR,$why."\n");exit(1);}}
 $a=new EMCP_Tools_Settings_Test();$GLOBALS['admin']=$a;
@@ -33,13 +33,13 @@ foreach(array(
  $_POST=array('option_page'=>$a::SETTINGS_GROUP,'disabled'=>array('read','write'));
  if(null!==$nonce)$_POST['_wpnonce']=$nonce;
  $a->maybe_apply_default_disabled_tools();
- verify(get_option('disabled')===array('write'),'Forged POST must not influence pending defaults migration');
+ verify(get_option('disabled')===array('write','module-off'),'Forged POST must not influence pending defaults migration');
 }
 $_POST=array();$cloud=$a::cloud_tool_slugs();
 verify($a->sanitize_disabled_tools(array('write','emcp-tools/cloud-config-push'))===array('write','emcp-tools/cloud-config-push'),'A site without a Cloud connection must not lose which Cloud tools are off');
 $GLOBALS['options']=array('disabled'=>array('emcp-tools/cloud-config-sync'));
 $a->maybe_apply_default_disabled_tools();
-verify(get_option('disabled')===array_merge(array('write'),$cloud),'The old Cloud tool carries over to the three new ones, also while disconnected');
+verify(get_option('disabled')===array_merge(array('write'),$cloud,array('module-off')),'The old Cloud tool carries over to the three new ones, also while disconnected');
 $GLOBALS['manager']=true;$GLOBALS['pagenow']='options.php';$GLOBALS['options']=array('disabled'=>array('hidden'));
 $_POST=array('option_page'=>$a::SETTINGS_GROUP,'_wpnonce'=>'valid','disabled'=>array('read'));
 $expected=array('write','hidden');

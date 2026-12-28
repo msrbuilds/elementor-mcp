@@ -27,7 +27,7 @@ class EMCP_Tools_Change_Recorder {
 class EMCP_Tools_Admin {
 	const DEFAULTS_VERSION = 83;
 	public static $broken = false;
-	public function default_disabled_tool_slugs() {
+	public function shipped_off_slugs(): array {
 		if ( self::$broken ) { throw new Exception( 'no list' ); }
 		return array( 'emcp-tools/write-file', 'emcp-tools/run-wp-cli', 'emcp-tools/cloud-config-push' );
 	}
@@ -129,11 +129,13 @@ $stored  = blob( array( 'emcp_tools_disabled_tools' => array(), 'emcp_tools_auto
 $r       = run( 'cloud-settings-apply', array() );
 check( array() === $options['emcp_tools_disabled_tools'] && array() === $r['kept_off'] && 2 === $r['applied'], 'An empty list applies as empty' );
 
-// A list that is not a list switches nothing on.
-$options = array( 'emcp_tools_disabled_tools' => array( 'emcp-tools/write-file' ) );
-$stored  = blob( array( 'emcp_tools_disabled_tools' => '', 'emcp_tools_dispatcher_mode' => '1' ) );
-run( 'cloud-settings-apply' );
-check( array( 'emcp-tools/write-file' ) === $options['emcp_tools_disabled_tools'], 'A malformed list is left out' );
+// A list that is not a list switches nothing on, from the tool or from the button.
+foreach ( array( '', null, false, 'emcp-tools/x' ) as $broken ) {
+	$options = array( 'emcp_tools_disabled_tools' => array( 'emcp-tools/write-file' ) );
+	$stored  = blob( array( 'emcp_tools_disabled_tools' => $broken, 'emcp_tools_dispatcher_mode' => '1' ) );
+	check( 1 === run( 'cloud-settings-apply' )['applied'] && 1 === EMCP_Tools_Settings_Sync::pull_and_apply()['applied'], 'Only the other setting is applied' );
+	check( array( 'emcp-tools/write-file' ) === $options['emcp_tools_disabled_tools'], 'A malformed list is left out: ' . json_encode( $broken ) );
+}
 
 // Without the list of shipped-off tools, nothing is switched on.
 EMCP_Tools_Admin::$broken = true;
