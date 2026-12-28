@@ -37,7 +37,7 @@ class EMCP_Tools_Config_Deployment {
   sort($out,SORT_STRING); return $out;
  }
  /** The tools that ship switched off, or null when they cannot be listed here. */
- private static function default_off():?array {
+ public static function default_off():?array {
   try {
    if(!class_exists('EMCP_Tools_Admin')&&class_exists('EMCP_Tools_Bootstrap')) EMCP_Tools_Bootstrap::require_admin_classes();
    return class_exists('EMCP_Tools_Admin')?(new EMCP_Tools_Admin())->default_disabled_tool_slugs():null;

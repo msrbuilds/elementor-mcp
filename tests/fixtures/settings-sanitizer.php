@@ -14,6 +14,8 @@ class EMCP_Tools_Settings_Test {
  const OPTION_DISABLED_TOOLS='disabled';
  const OPTION_DEFAULTS_APPLIED='defaults';
  const DEFAULTS_VERSION=1;
+ /** In the catalog only while the site is connected to EMCP Cloud; it is not connected here. */
+ public static function cloud_tool_slugs(){return array('emcp-tools/cloud-config-read','emcp-tools/cloud-config-push','emcp-tools/cloud-settings-apply');}
  public function get_all_tool_slugs(){return array('read','write','hidden');}
  public function get_available_tool_slugs(){return array('read','write');}
  public function default_disabled_changes($v){return array('strip'=>array(),'add'=>array('write'));}
@@ -33,10 +35,18 @@ foreach(array(
  $a->maybe_apply_default_disabled_tools();
  verify(get_option('disabled')===array('write'),'Forged POST must not influence pending defaults migration');
 }
+$_POST=array();$cloud=$a::cloud_tool_slugs();
+verify($a->sanitize_disabled_tools(array('write','emcp-tools/cloud-config-push'))===array('write','emcp-tools/cloud-config-push'),'A site without a Cloud connection must not lose which Cloud tools are off');
+$GLOBALS['options']=array('disabled'=>array('emcp-tools/cloud-config-sync'));
+$a->maybe_apply_default_disabled_tools();
+verify(get_option('disabled')===array_merge(array('write'),$cloud),'The old Cloud tool carries over to the three new ones, also while disconnected');
 $GLOBALS['manager']=true;$GLOBALS['pagenow']='options.php';$GLOBALS['options']=array('disabled'=>array('hidden'));
 $_POST=array('option_page'=>$a::SETTINGS_GROUP,'_wpnonce'=>'valid','disabled'=>array('read'));
 $expected=array('write','hidden');
 verify($a->sanitize_disabled_tools(array())===$expected,'Valid manager settings form must invert visible tools and preserve hidden preferences');
+$GLOBALS['options']=array('disabled'=>array('hidden','emcp-tools/cloud-config-push'));
+verify($a->sanitize_disabled_tools(array())===array('write','hidden','emcp-tools/cloud-config-push'),'The settings form keeps Cloud tools it does not show');
+$GLOBALS['options']=array('disabled'=>array('hidden'));
 verify($a->sanitize_disabled_tools($expected)===$expected,'Double sanitization remains idempotent');
 $_POST=array();
 verify($a->sanitize_disabled_tools(array('write','unknown'))===array('write'),'Programmatic values remain sanitized');

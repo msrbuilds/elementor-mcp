@@ -1,6 +1,6 @@
 <?php
 /**
- * EMCP Cloud MCP abilities — status, backup, list, pull, config sync.
+ * EMCP Cloud MCP abilities — status, backup, list, pull, stored settings.
  *
  * Free tree. Registered only when the site is connected to EMCP Cloud (the
  * Cloud module is active and a token bundle is stored). Each tool delegates to
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * MCP abilities for EMCP Cloud: status, backup, list, pull and config sync.
+ * MCP abilities for EMCP Cloud: status, backup, list, pull and stored settings.
  */
 class EMCP_Tools_Cloud_Abilities {
 
@@ -28,7 +28,9 @@ class EMCP_Tools_Cloud_Abilities {
 			'emcp-tools/cloud-backup',
 			'emcp-tools/cloud-list',
 			'emcp-tools/cloud-pull',
-			'emcp-tools/cloud-config-sync',
+			'emcp-tools/cloud-config-read',
+			'emcp-tools/cloud-config-push',
+			'emcp-tools/cloud-settings-apply',
 			'emcp-tools/cloud-config-inspect',
 			'emcp-tools/cloud-config-deploy',
 			'emcp-tools/cloud-marketplace-list',
@@ -148,24 +150,57 @@ class EMCP_Tools_Cloud_Abilities {
 			)
 		);
 		emcp_tools_register_ability(
-			'emcp-tools/cloud-config-sync',
+			'emcp-tools/cloud-config-read',
 			array(
-				'label'               => __( 'Cloud Config Sync', 'emcp-tools' ),
-				'description'         => __( 'Push or pull a config blob (settings, brand_kit, tool_toggles) to/from EMCP Cloud. For settings, push sends this site\'s EMCP settings (data is ignored) and pull applies the stored settings to this site.', 'emcp-tools' ),
+				'label'               => __( 'Cloud Config Read', 'emcp-tools' ),
+				'description'         => __( 'Read the settings, brand_kit or tool_toggles stored in EMCP Cloud. Settings are shared by all sites of the account and need a paid Cloud plan. Nothing is changed.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
-				'execute_callback'    => array( $this, 'execute_config_sync' ),
+				'execute_callback'    => array( $this, 'execute_config_read' ),
 				'permission_callback' => array( $this, 'check_permission' ),
 				'input_schema'        => array(
-					'type'       => 'object',
-					'properties' => array(
-						'type'      => array( 'type' => 'string', 'enum' => array( 'settings', 'brand_kit', 'tool_toggles' ) ),
-						'direction' => array( 'type' => 'string', 'enum' => array( 'push', 'pull' ) ),
-						'data'      => array( 'type' => 'object' ),
+					'type'                 => 'object',
+					'properties'           => array(
+						'type' => array( 'type' => 'string', 'enum' => array( 'settings', 'brand_kit', 'tool_toggles' ) ),
 					),
-					'required'   => array( 'type', 'direction' ),
+					'required'             => array( 'type' ),
+					'additionalProperties' => false,
 				),
 				'output_schema'       => array( 'type' => 'object' ),
-				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => false ), 'show_in_rest' => true ),
+				'meta'                => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ), 'show_in_rest' => true ),
+			)
+		);
+		emcp_tools_register_ability(
+			'emcp-tools/cloud-config-push',
+			array(
+				'label'               => __( 'Cloud Config Push', 'emcp-tools' ),
+				'description'         => __( 'Store settings, brand_kit or tool_toggles in EMCP Cloud, replacing what is stored there. There is no undo. Type settings stores this site\'s own EMCP settings for all sites of the account, takes no data and needs a paid Cloud plan. The other types store the given data for this site.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_config_push' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'type' => array( 'type' => 'string', 'enum' => array( 'settings', 'brand_kit', 'tool_toggles' ) ),
+						'data' => array( 'type' => array( 'object', 'null' ) ),
+					),
+					'required'             => array( 'type' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'       => array( 'type' => 'object' ),
+				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
+			)
+		);
+		emcp_tools_register_ability(
+			'emcp-tools/cloud-settings-apply',
+			array(
+				'label'               => __( 'Cloud Settings Apply', 'emcp-tools' ),
+				'description'         => __( 'Replace this site\'s EMCP settings with the ones stored in EMCP Cloud. Tools that ship switched off and are off here stay off, and so does turning on new tools after updates; kept_off lists up to 50 of them. Needs a paid Cloud plan. The change can be undone in History.', 'emcp-tools' ),
+				'category'            => 'emcp-tools',
+				'execute_callback'    => array( $this, 'execute_settings_apply' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'input_schema'        => array( 'type' => 'object', 'properties' => new stdClass(), 'additionalProperties' => false ),
+				'output_schema'       => array( 'type' => 'object' ),
+				'meta'                => array( 'annotations' => array( 'readonly' => false, 'destructive' => true ), 'show_in_rest' => true ),
 			)
 		);
 		emcp_tools_register_ability(
@@ -275,24 +310,48 @@ class EMCP_Tools_Cloud_Abilities {
 	}
 
 	/**
-	 * @param array $input { type, direction, data? }.
+	 * @param array $input { type }.
 	 * @return array|WP_Error
 	 */
-	public function execute_config_sync( $input ) {
-		$type      = isset( $input['type'] ) ? sanitize_key( (string) $input['type'] ) : '';
-		$direction = isset( $input['direction'] ) ? sanitize_key( (string) $input['direction'] ) : 'pull';
-		// Settings go through the same path as the Connection screen: a push
-		// sends this site's own settings and a pull applies them, so an agent
-		// cannot overwrite the workspace's shared settings with arbitrary data.
-		if ( 'settings' === $type && class_exists( 'EMCP_Tools_Settings_Sync' ) ) {
-			return 'push' === $direction ? EMCP_Tools_Settings_Sync::push() : EMCP_Tools_Settings_Sync::pull_and_apply();
-		}
-		if ( 'push' === $direction ) {
-			$data = isset( $input['data'] ) && is_array( $input['data'] ) ? $input['data'] : array();
-			$r    = EMCP_Tools_Cloud_Sync::push_config( $type, $data );
-		} else {
-			$r = EMCP_Tools_Cloud_Sync::pull_config( $type );
-		}
+	public function execute_config_read( $input ) {
+		$type = $this->config_type( $input );
+		$r    = 'settings' === $type ? EMCP_Tools_Settings_Sync::stored() : EMCP_Tools_Cloud_Sync::pull_config( $type );
 		return is_wp_error( $r ) ? $r : (array) $r;
+	}
+
+	/**
+	 * Settings are always this site's own, so an agent cannot overwrite the
+	 * workspace's shared settings with arbitrary data.
+	 *
+	 * @param array $input { type, data? }.
+	 * @return array|WP_Error
+	 */
+	public function execute_config_push( $input ) {
+		$type = $this->config_type( $input );
+		// Clients with strict schemas send null or an empty object for an unused argument.
+		$data = (array) ( ( (array) $input )['data'] ?? array() );
+		if ( 'settings' === $type ) {
+			if ( $data ) {
+				return new WP_Error( 'data_not_accepted', __( 'Type settings stores this site\'s own settings and takes no data. Nothing was stored.', 'emcp-tools' ) );
+			}
+			return EMCP_Tools_Settings_Sync::push();
+		}
+		if ( ! $data ) {
+			return new WP_Error( 'data_required', __( 'This type needs data. Nothing was stored.', 'emcp-tools' ) );
+		}
+		$r = EMCP_Tools_Cloud_Sync::push_config( $type, $data );
+		return is_wp_error( $r ) ? $r : (array) $r;
+	}
+
+	/**
+	 * @return array|WP_Error
+	 */
+	public function execute_settings_apply() {
+		return EMCP_Tools_Settings_Sync::pull_and_apply( true );
+	}
+
+	/** The config type of a call. */
+	private function config_type( $input ): string {
+		return sanitize_key( (string) ( ( (array) $input )['type'] ?? '' ) );
 	}
 }

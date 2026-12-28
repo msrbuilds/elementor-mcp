@@ -28,6 +28,9 @@ trait EMCP_Tools_Admin_Settings_Trait {
 			$existing = array();
 		}
 
+		// Not a new default: the owner's choice about cloud-config-sync, under its new names.
+		$existing = self::split_cloud_config_sync( $existing );
+
 		$changes = $this->default_disabled_changes( $applied );
 		// An upgrade on a site that asked for new tools to stay on adds nothing;
 		// stale slugs are still stripped.
@@ -38,6 +41,26 @@ trait EMCP_Tools_Admin_Settings_Trait {
 		$merged   = array_values( array_unique( array_merge( $existing, $changes['add'] ) ) );
 		update_option( self::OPTION_DISABLED_TOOLS, $merged );
 		update_option( self::OPTION_DEFAULTS_APPLIED, (string) self::DEFAULTS_VERSION );
+	}
+
+	/**
+	 * Carry a switched-off cloud-config-sync over to the three tools that replaced it (step 83).
+	 *
+	 * @param array $disabled Disabled tool slugs.
+	 * @return array
+	 */
+	public static function split_cloud_config_sync( array $disabled ): array {
+		if ( ! in_array( 'emcp-tools/cloud-config-sync', $disabled, true ) ) {
+			return $disabled;
+		}
+		return array_values(
+			array_unique(
+				array_merge(
+					array_diff( $disabled, array( 'emcp-tools/cloud-config-sync' ) ),
+					array( 'emcp-tools/cloud-config-read', 'emcp-tools/cloud-config-push', 'emcp-tools/cloud-settings-apply' )
+				)
+			)
+		);
 	}
 
 	/**
@@ -77,6 +100,13 @@ trait EMCP_Tools_Admin_Settings_Trait {
 					}
 				}
 			}
+		}
+
+		// v83: the Cloud settings tools that write ship off on a new site. A site from
+		// before the split keeps its choice (split_cloud_config_sync()).
+		if ( $applied < 1 ) {
+			$add[] = 'emcp-tools/cloud-config-push';
+			$add[] = 'emcp-tools/cloud-settings-apply';
 		}
 
 		// v2 — SEO/A11y Pro MCP tools ship disabled-by-default. Adding only the
@@ -754,7 +784,9 @@ trait EMCP_Tools_Admin_Settings_Trait {
 	 * @return string[] Sanitized array of disabled tool slugs.
 	 */
 	public function sanitize_disabled_tools( $input ): array {
-		$all_tools = $this->get_all_tool_slugs();
+		// The catalog has the Cloud tools only while the site is connected. Without them here
+		// a save on a disconnected site would forget which of them are off.
+		$all_tools = array_values( array_unique( array_merge( $this->get_all_tool_slugs(), self::cloud_tool_slugs() ) ) );
 
 		// Only when the Tools settings form is being submitted do we INVERT the
 		// posted "enabled" checkboxes into a disabled list. We read the enabled

@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ToolDescriptionWordingTest extends TestCase {
 
-	/** Tools a new free site without Elementor lists by default. */
+	/** Tools a new free site without Elementor lists by default, once it is connected to EMCP Cloud. */
 	private const DEFAULT_TOOLS = array(
 		'list-media', 'get-media', 'upload-media', 'update-media', 'list-post-types', 'list-taxonomies',
 		'create-post', 'get-post', 'get-page-html', 'update-post', 'delete-post', 'list-posts', 'set-post-terms',
@@ -26,6 +26,8 @@ final class ToolDescriptionWordingTest extends TestCase {
 		'clear-cache', 'read-file', 'list-directory', 'search-files', 'list-quarantine', 'list-fs-backups',
 		'list-tables', 'describe-table', 'query', 'get-option', 'scan-security', 'get-hardening-status',
 		'export-sandbox-artifact', 'import-sandbox-artifact', 'search-images', 'sideload-image',
+		'cloud-status', 'cloud-list', 'cloud-backup', 'cloud-pull', 'cloud-config-read', 'cloud-config-inspect',
+		'cloud-config-deploy', 'cloud-safe-updates', 'cloud-marketplace-list', 'cloud-marketplace-install',
 	);
 
 	/** Tool name => its label, description and argument texts. */
