@@ -82,3 +82,22 @@ Official product documentation: https://avada.com/documentation/
 `typography_sets` (from `AWB_Global_Typography`) and `primary_color_resolved`.
 Checked with the 7.16.1 theme classes and saved options, without Avada Builder
 or Avada Core active. A run on a complete Avada site is still open.
+
+## Run on a complete Avada site (2026-12-28)
+
+Avada 7.17.3, Builder 3.17.3, Core 5.17.3, EMCP Pro 3.24.3, WordPress 7.2:
+
+- All eight read tools answer. On a test draft, create, set tree, add, update,
+  move and remove worked, a stale hash was refused, and the page with a real
+  slider rendered and opened in the Live Builder.
+- `list-templates` was empty for a user who had created nothing: `WP_Query` with
+  several post types and `perm => editable` checks
+  `edit_others_multiple_post_types`, which nobody has. Leave `perm` out and check
+  `edit_post` per item (`BuilderListQueryTest` guards all builders).
+- Of 42 builder pages, 13 use only supported element types and 14 do not parse
+  at all. One unsupported element makes the whole page read-only. Causes of the
+  parse failures include `[fusion_global id="..."]`, which has no closing tag,
+  broken quotes in demo `fusion_map` attributes, and shortcodes that do not start
+  with `fusion_`.
+- Post Cards start with a column, without container and row, so validation
+  refuses them even when every element is supported.
