@@ -195,9 +195,7 @@ class EMCP_Tools_Settings_Sync {
 	private static function with_newer_defaults( array $disabled, array $meta ) {
 		$source = isset( $meta['defaults_version'] ) ? (int) $meta['defaults_version'] : 0;
 		$local  = self::defaults_version();
-		if ( class_exists( 'EMCP_Tools_Admin' ) ) {
-			$disabled = EMCP_Tools_Admin::split_cloud_config_sync( $disabled );
-		}
+		$disabled = self::current_slugs( $disabled );
 		// A push without _meta has no known defaults version: keep it as sent.
 		if ( $source < 1 || $source >= $local || '1' === (string) get_option( 'emcp_tools_auto_enable_new_tools', '0' ) ) {
 			return $disabled;
@@ -206,6 +204,17 @@ class EMCP_Tools_Settings_Sync {
 		$changes = $admin->default_disabled_changes( $source );
 		$merged  = array_diff( $disabled, $changes['strip'] );
 		return array_values( array_unique( array_merge( $merged, $changes['add'] ) ) );
+	}
+
+	/**
+	 * A disabled list from an older plugin version (pulled, deployed or restored by an undo)
+	 * under today's tool names. The upgrade translates only the list stored at that moment.
+	 *
+	 * @param array $disabled Disabled tool slugs.
+	 * @return array
+	 */
+	public static function current_slugs( array $disabled ): array {
+		return self::defaults_version() > 0 ? EMCP_Tools_Admin::split_cloud_config_sync( $disabled ) : $disabled;
 	}
 
 	/**
