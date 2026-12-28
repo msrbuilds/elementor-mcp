@@ -99,5 +99,25 @@ Avada 7.17.3, Builder 3.17.3, Core 5.17.3, EMCP Pro 3.24.3, WordPress 7.2:
   parse failures include `[fusion_global id="..."]`, which has no closing tag,
   broken quotes in demo `fusion_map` attributes, and shortcodes that do not start
   with `fusion_`.
+- Since the preserved elements below, all of them parse.
 - Post Cards start with a column, without container and row, so validation
   refuses them even when every element is supported.
+
+## Preserved elements (2026-12-29, unreleased)
+
+- `EMCP_Tools_Avada_Tree::parse()` turns anything it cannot author into a `native`
+  node: `{shortcode, ref}`. The original bytes stay on the server in `$source`,
+  looked up by `ref` (a hash of those bytes), so a caller cannot forge or alter
+  them. `validate()` allows each only as often as the page has it.
+- Unchanged supported nodes keep their original tag bytes too, and only changed
+  attributes and content are validated. That lets pages with old, dynamic or
+  unknown attributes be edited.
+- `set-page-tree` refuses a tree that drops a native node (`missing()`).
+- A container, row or column with `fusion_global` is one native node.
+- A closing tag is searched inside the parent only; `[fusion_global id=".."]`
+  has none. Whitespace belongs to the token before it.
+- Accounts without `unfiltered_html` are refused when WordPress's filter would
+  change the page, because it runs over the untouched parts as well.
+- Content without any Avada container, row or column is still refused.
+- Checks: `AvadaPreservedElementsTest`, `scripts/e2e/avada-preserved-smoke.php`,
+  and 46 real pages and templates that round-trip byte for byte.

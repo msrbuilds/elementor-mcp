@@ -40,12 +40,12 @@ function avada_run($slug, $args = array())
 }
 try {
     update_option('emcp_tools_page_builder', 'avada');
-    avada_check(avada_run('get-context')['version'] === '3.16.1', 'native version');
+    avada_check(version_compare(avada_run('get-context')['version'], '3.16.1', '>='), 'native version');
     avada_check(count(avada_run('list-elements')['elements']) > 50, 'native catalog');
     $schema = avada_run('get-element-schema', array('type' => 'fusion_title'));
     avada_check(!empty($schema['fields']), 'native schema');
     avada_check(isset($schema['fields']['font_size']), 'composite typography attributes');
-    avada_check(avada_run('get-context')['core_version'] === '5.16.1', 'Avada Core version');
+    avada_check(version_compare(avada_run('get-context')['core_version'], '5.16.1', '>='), 'Avada Core version');
     foreach (array('fusion_faq', 'fusion_portfolio', 'fusion_fusionslider') as $core_type) {
         $core_schema = avada_run('get-element-schema', array('type' => $core_type));
         avada_check($core_schema['authoring_supported'] && $core_schema['provider'] === 'avada-core', 'Core schema ' . $core_type);
