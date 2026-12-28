@@ -122,5 +122,6 @@ Avada 7.17.3, Builder 3.17.3, Core 5.17.3, EMCP Pro 3.24.3, WordPress 7.2:
 - Checks: `AvadaPreservedElementsTest`, `scripts/e2e/avada-preserved-smoke.php`,
   and 46 real pages and templates that round-trip byte for byte; the smoke edited
   40 of them through the real save (six have no title, text or button).
-- Run locally on theme 7.16.1 with Builder 3.17.3 and Core 5.17.3. Still open: this
-  build on theme 7.17.3, and a browser pass of an edited page in the Live Builder.
+- Run locally on theme 7.16.1, and on a complete site with theme 7.17.3, Builder
+  3.17.3 and Core 5.17.3: 53 of 53 pages and templates read, draft copies of real
+  mixed pages edited, rendered like the originals and opened in the Live Builder.
