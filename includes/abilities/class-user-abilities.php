@@ -197,7 +197,7 @@ class EMCP_Tools_User_Abilities {
 			'emcp-tools/get-user',
 			array(
 				'label'               => __( 'Get User', 'emcp-tools' ),
-				'description'         => __( 'Returns one user\'s detail: username, email, display name, first/last name, URL, description, roles, registration date, post count, and an is_admin flag (true users are off-limits to update-user). Never returns passwords or auth data.', 'emcp-tools' ),
+				'description'         => __( 'Returns one user\'s detail: username, email, display name, first/last name, URL, description, roles, registration date, post count, and an is_admin flag (EMCP does not edit administrator accounts). Never returns passwords or auth data.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_user' ),
 				'permission_callback' => array( $this, 'can_list' ),

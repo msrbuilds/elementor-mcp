@@ -100,10 +100,9 @@ class EMCP_Tools_Performance_Page_Audit {
 	 * Parse a fetched struct into findings + a page_fetch meta block. Pure.
 	 *
 	 * @param array $fetched     Output of fetch().
-	 * @param bool  $deep_assets Reserved for bounded asset-size sampling.
 	 * @return array { findings: Finding[], page_fetch: array }
 	 */
-	public function analyze( array $fetched, bool $deep_assets ): array {
+	public function analyze( array $fetched ): array {
 		$page_fetch = array(
 			'ok'          => ! empty( $fetched['ok'] ),
 			'status_code' => (int) ( $fetched['status_code'] ?? 0 ),

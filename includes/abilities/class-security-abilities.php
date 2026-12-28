@@ -199,7 +199,7 @@ class EMCP_Tools_Security_Abilities {
 			'emcp-tools/get-hardening-status',
 			array(
 				'label'               => __( 'Get Hardening Status', 'emcp-tools' ),
-				'description'         => __( 'Returns the harden-site toggle states plus live checks as an anonymous visitor: whether XML-RPC answers, whether the generator tag is in the home page, whether /wp/v2/users lists users, whether ?author=1 leaks an author slug, and whether readme.html and license.txt exist. Each check is one loopback request to this site. Read-only.', 'emcp-tools' ),
+				'description'         => __( 'Returns the state of EMCP\'s hardening settings plus live checks as an anonymous visitor: whether XML-RPC answers, whether the generator tag is in the home page, whether /wp/v2/users lists users, whether ?author=1 leaks an author slug, and whether readme.html and license.txt exist. Each check is one loopback request to this site. Read-only.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_hardening_status' ),
 				'permission_callback' => array( $this, 'check_permission' ),

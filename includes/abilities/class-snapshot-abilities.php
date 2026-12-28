@@ -59,7 +59,7 @@ class EMCP_Tools_Snapshot_Abilities {
 			'emcp-tools/get-page-snapshot',
 			array(
 				'label'               => __( 'Get Page Snapshot', 'emcp-tools' ),
-				'description'         => __( 'Returns ONE normalized digest of a page: structure tree + counts, global colors/typography/classes actually in use, per-device responsive overrides, content outline, and an SEO-lite summary, so you can reason about a page from a single call instead of chaining get-page-structure/get-global-settings/list-global-classes. Pass include:[performance,a11y,seo] for heavy audit summaries (a11y/seo are Pro). Read-only.', 'emcp-tools' ),
+				'description'         => __( 'Returns ONE normalized digest of a page: structure tree + counts, global colors/typography/classes actually in use, per-device responsive overrides, content outline, and an SEO-lite summary. Pass include:[performance,a11y,seo] to add audit summaries, which take longer; a11y and seo answer available: false on sites without those audits. Read-only.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -76,7 +76,7 @@ class EMCP_Tools_Snapshot_Abilities {
 								'type' => 'string',
 								'enum' => array( 'performance', 'a11y', 'seo' ),
 							),
-							'description' => __( 'Heavy opt-in sections. performance is free (needs manage_options); a11y and seo are Pro.', 'emcp-tools' ),
+							'description' => __( 'Slower audit sections, off by default. performance needs manage_options; a11y and seo answer available: false on sites without those audits.', 'emcp-tools' ),
 						),
 						'sections' => array(
 							'type'        => 'array',

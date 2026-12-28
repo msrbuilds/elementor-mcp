@@ -108,7 +108,7 @@ class EMCP_Tools_Media_Library_Abilities {
 			'emcp-tools/list-media',
 			array(
 				'label'               => __( 'List Media', 'emcp-tools' ),
-				'description'         => __( 'Lists and searches images already in the WordPress Media Library. Use this to find a site\'s own uploaded photos (e.g. a client\'s product or job-site images) before reaching for stock photos. The optional "search" matches the title, alt text, caption, and description. Returns attachment IDs and URLs you can pass straight to add-free-widget.', 'emcp-tools' ),
+				'description'         => __( 'Lists and searches images already in the WordPress Media Library. Finds the site\'s own uploaded photos, such as product or job-site images. The optional "search" matches the title, alt text, caption, and description. Returns attachment IDs and URLs.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_media' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -611,7 +611,7 @@ class EMCP_Tools_Media_Library_Abilities {
 			'emcp-tools/upload-media',
 			array(
 				'label'               => __( 'Upload Media', 'emcp-tools' ),
-				'description'         => __( 'Uploads a file from the CLIENT machine into the WordPress Media Library by passing its raw bytes as base64. This is the companion to sideload-image: sideload-image fetches a URL the SERVER can reach, while upload-media takes a LOCAL file the client reads and base64-encodes. Use this when the user asks to upload an image (or other allowed media) from their own computer. Pass `filename` (with its real extension, e.g. "logo.png") and `data` (base64, with or without a `data:` URI prefix). Optionally set alt/title/caption/description and attach it to a post. Only WordPress-allowed file types are accepted (executable types are refused). Returns the new attachment id and URLs, ready for add-free-widget.', 'emcp-tools' ),
+				'description'         => __( 'Uploads a file from the CLIENT machine into the WordPress Media Library by passing its raw bytes as base64. This is the companion to sideload-image: sideload-image fetches a URL the SERVER can reach, while upload-media takes a LOCAL file the client reads and base64-encodes. Use this when the user asks to upload an image (or other allowed media) from their own computer. Pass `filename` (with its real extension, e.g. "logo.png") and `data` (base64, with or without a `data:` URI prefix). Optionally set alt/title/caption/description and attach it to a post. Only WordPress-allowed file types are accepted (executable types are refused). Returns the new attachment id and URLs.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_upload_media' ),
 				'permission_callback' => array( $this, 'check_upload_permission' ),
