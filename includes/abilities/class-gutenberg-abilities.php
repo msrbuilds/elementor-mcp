@@ -363,7 +363,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 					'properties' => array(
 						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
 						'markup'   => array( 'type' => 'string', 'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. source is the key of a dynamic data source on this site. Applies to the first block in markup.', 'emcp-tools' ) ),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'markup' ),
@@ -466,7 +466,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
 						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'emcp-tools' ) ),
 						'markup'  => array( 'type' => 'string', 'description' => __( 'Replacement block markup.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. source is the key of a dynamic data source on this site. Applies to the first block in markup.', 'emcp-tools' ) ),
 					),
 					'required'   => array( 'post_id', 'path', 'markup' ),
 				),

@@ -1475,6 +1475,9 @@ class EMCP_Tools_Change_Log {
 					return new WP_Error( 'rollback_failed', __( 'Could not remove the created option.', 'emcp-tools' ) );
 				}
 			} else {
+				if ( 'emcp_tools_disabled_tools' === $name && is_array( $value ) ) {
+					$value = EMCP_Tools_Settings_Sync::current_slugs( $value );
+				}
 				update_option( $name, $value );
 				if ( maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( get_option( $name ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( $value ) ) ) {
 					return new WP_Error( 'rollback_failed', __( 'Could not restore the option value.', 'emcp-tools' ) );

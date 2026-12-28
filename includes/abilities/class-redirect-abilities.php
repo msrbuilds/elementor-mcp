@@ -334,7 +334,7 @@ class EMCP_Tools_Redirect_Abilities {
 			'emcp-tools/find-broken-links',
 			array(
 				'label'               => __( 'Find Broken Links', 'emcp-tools' ),
-				'description'         => __( 'Scans published content for internal links that are dead or already redirected. Knows posts, archives, categories, authors, feeds and uploaded files; any other address is checked with a request to this site. Also finds links Elementor stores as a post ID (the Internal URL tag, atomic element links and Premium Addons "Existing Page" links): those findings name the element_id and setting to change with update-element. Links it cannot settle are listed under unverified: open those before changing them. Read-only: proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
+				'description'         => __( 'Scans published content for internal links that are dead or already redirected. Knows posts, archives, categories, authors, feeds and uploaded files; any other address is checked with a request to this site. Also finds links Elementor stores as a post ID (the Internal URL tag, atomic element links and Premium Addons "Existing Page" links): those findings name the element_id and setting that hold the link. Links it cannot settle are listed under unverified and may still work. Read-only: proposes fixes, changes nothing. Bounded by max_posts/max_seconds.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_find_broken_links' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),

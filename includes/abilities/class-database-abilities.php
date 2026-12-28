@@ -100,7 +100,7 @@ class EMCP_Tools_Database_Abilities {
 	}
 
 	private function register_query(): void {
-		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
+		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN) on this site\'s WordPress database (MySQL or MariaDB). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
 	}
 	public function execute_query( $input ) {
 		$sql = (string) ( $input['sql'] ?? '' );
@@ -515,7 +515,7 @@ class EMCP_Tools_Database_Abilities {
 		$this->ability(
 			'emcp-tools/get-option',
 			__( 'Get Option', 'emcp-tools' ),
-			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes for patch-option. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
+			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes, which changes when the value does. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
 			'execute_get_option',
 			array(
 				'name' => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),

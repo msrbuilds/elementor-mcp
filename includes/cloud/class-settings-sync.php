@@ -120,14 +120,21 @@ class EMCP_Tools_Settings_Sync {
 	 * name tools its source did not have yet (unless this site turns new tools
 	 * on after updates).
 	 *
-	 * @param array $data Incoming { key => value }.
+	 * @param array $data             Incoming { key => value }.
+	 * @param bool  $keep_shipped_off Whether tools that ship off and are off here stay off (an agent's pull).
+	 * @param array $kept_off         Set to what $keep_shipped_off left off.
 	 * @return int Count of keys applied.
 	 */
-	public static function apply( array $data ) {
+	public static function apply( array $data, bool $keep_shipped_off = false, array &$kept_off = array() ) {
 		$allow = array_flip( self::sync_keys() );
 		$meta  = isset( $data[ self::META_KEY ] ) && is_array( $data[ self::META_KEY ] ) ? $data[ self::META_KEY ] : array();
-		if ( isset( $data['emcp_tools_disabled_tools'] ) && is_array( $data['emcp_tools_disabled_tools'] ) ) {
+		if ( ! is_array( $data['emcp_tools_disabled_tools'] ?? null ) ) {
+			unset( $data['emcp_tools_disabled_tools'] ); // Stored as anything else it would switch every tool on.
+		} else {
 			$data['emcp_tools_disabled_tools'] = self::with_newer_defaults( $data['emcp_tools_disabled_tools'], $meta );
+		}
+		if ( $keep_shipped_off ) {
+			$data = self::without_enables( $data, $kept_off );
 		}
 		$n      = 0;
 		$before = array();
@@ -154,6 +161,31 @@ class EMCP_Tools_Settings_Sync {
 	}
 
 	/**
+	 * Leave off what only wp-admin may switch on: tools that ship off, and turning on
+	 * new tools after updates. The same rule as a managed deployment.
+	 *
+	 * @param array $data     Incoming { key => value }.
+	 * @param array $kept_off Set to the tools and the setting that stay off.
+	 * @return array
+	 */
+	private static function without_enables( array $data, array &$kept_off ): array {
+		$kept_off = array();
+		if ( isset( $data['emcp_tools_disabled_tools'] ) ) {
+			require_once __DIR__ . '/class-config-deployment.php';
+			$desired  = array_values( array_filter( $data['emcp_tools_disabled_tools'], 'is_string' ) );
+			$current  = array_filter( (array) get_option( 'emcp_tools_disabled_tools', array() ), 'is_string' );
+			$kept_off = EMCP_Tools_Config_Deployment::refused_enables( $current, $desired, EMCP_Tools_Config_Deployment::default_off() );
+			$data['emcp_tools_disabled_tools'] = array_merge( $desired, $kept_off );
+		}
+		$auto = 'emcp_tools_auto_enable_new_tools';
+		if ( ! empty( $data[ $auto ] ) && '1' !== (string) get_option( $auto, '0' ) ) {
+			unset( $data[ $auto ] );
+			array_unshift( $kept_off, $auto );
+		}
+		return $data;
+	}
+
+	/**
 	 * Add the tools this site's newer defaults disable to a pulled disabled list.
 	 *
 	 * @param array $disabled Pulled disabled tool slugs.
@@ -163,6 +195,7 @@ class EMCP_Tools_Settings_Sync {
 	private static function with_newer_defaults( array $disabled, array $meta ) {
 		$source = isset( $meta['defaults_version'] ) ? (int) $meta['defaults_version'] : 0;
 		$local  = self::defaults_version();
+		$disabled = self::current_slugs( $disabled );
 		// A push without _meta has no known defaults version: keep it as sent.
 		if ( $source < 1 || $source >= $local || '1' === (string) get_option( 'emcp_tools_auto_enable_new_tools', '0' ) ) {
 			return $disabled;
@@ -171,6 +204,17 @@ class EMCP_Tools_Settings_Sync {
 		$changes = $admin->default_disabled_changes( $source );
 		$merged  = array_diff( $disabled, $changes['strip'] );
 		return array_values( array_unique( array_merge( $merged, $changes['add'] ) ) );
+	}
+
+	/**
+	 * A disabled list from an older plugin version (pulled, deployed or restored by an undo)
+	 * under today's tool names. The upgrade translates only the list stored at that moment.
+	 *
+	 * @param array $disabled Disabled tool slugs.
+	 * @return array
+	 */
+	public static function current_slugs( array $disabled ): array {
+		return self::defaults_version() > 0 ? EMCP_Tools_Admin::split_cloud_config_sync( $disabled ) : $disabled;
 	}
 
 	/**
@@ -224,48 +268,69 @@ class EMCP_Tools_Settings_Sync {
 	}
 
 	/**
-	 * Pull the settings blob from the cloud and apply it.
+	 * The settings stored in the cloud, as the cloud returns them. Changes nothing.
 	 *
-	 * @return array|\WP_Error { applied: int, source: array } on success.
+	 * @return array|\WP_Error { type, scope, data: string, version } on success.
 	 */
-	public static function pull_and_apply() {
+	public static function stored() {
 		$gate = self::gate();
 		if ( is_wp_error( $gate ) ) {
 			return $gate;
 		}
-		return self::apply_pulled( EMCP_Tools_Cloud_Sync::pull_config( 'settings' ) );
+		$res = EMCP_Tools_Cloud_Sync::pull_config( 'settings' );
+		// The Cloud answers 404 until a site in this workspace pushes.
+		return is_wp_error( $res ) && 'cloud_http_404' === $res->get_error_code() ? self::nothing_pushed() : $res;
+	}
+
+	/**
+	 * Pull the settings blob from the cloud and apply it.
+	 *
+	 * @param bool $keep_shipped_off Whether tools that ship off and are off here stay off.
+	 * @return array|\WP_Error { applied: int, source: array, kept_off?: string[], kept_off_count?: int } on success.
+	 */
+	public static function pull_and_apply( bool $keep_shipped_off = false ) {
+		return self::apply_pulled( self::stored(), $keep_shipped_off );
+	}
+
+	/** The error for a workspace no site has pushed to. */
+	private static function nothing_pushed(): \WP_Error {
+		return new \WP_Error( 'nothing_pushed', __( 'No settings have been pushed to EMCP Cloud yet. Push from the site whose settings you want to copy, then pull here.', 'emcp-tools' ) );
 	}
 
 	/**
 	 * Apply a Cloud answer to a settings pull.
 	 *
-	 * @param array|\WP_Error $res The pull_config() result.
-	 * @return array|\WP_Error { applied: int, source: array } on success.
+	 * @param array|\WP_Error $res              The pull_config() result.
+	 * @param bool             $keep_shipped_off Whether tools that ship off and are off here stay off.
+	 * @return array|\WP_Error { applied: int, source: array, kept_off?: string[], kept_off_count?: int } on success.
 	 */
-	public static function apply_pulled( $res ) {
+	public static function apply_pulled( $res, bool $keep_shipped_off = false ) {
 		if ( is_wp_error( $res ) ) {
-			// The Cloud answers 404 until a site in this workspace pushes.
-			if ( 'cloud_http_404' === $res->get_error_code() ) {
-				return new \WP_Error( 'nothing_pushed', __( 'No settings have been pushed to EMCP Cloud yet. Push from the site whose settings you want to copy, then pull here.', 'emcp-tools' ) );
-			}
-			return $res;
+			return 'cloud_http_404' === $res->get_error_code() ? self::nothing_pushed() : $res;
 		}
 		$data = isset( $res['data'] ) && is_string( $res['data'] ) ? json_decode( $res['data'], true ) : null;
 		if ( ! is_array( $data ) ) {
 			return new \WP_Error( 'invalid_blob', __( 'The settings stored in EMCP Cloud could not be read. Push them again from the source site.', 'emcp-tools' ) );
 		}
-		$applied = self::apply( $data );
+		$kept_off = array();
+		$applied  = self::apply( $data, $keep_shipped_off, $kept_off );
 		if ( 0 === $applied ) {
 			return new \WP_Error( 'nothing_applied', __( 'The settings stored in EMCP Cloud contain nothing this site can apply. Push them again from the source site.', 'emcp-tools' ) );
 		}
 		$meta = isset( $data[ self::META_KEY ] ) && is_array( $data[ self::META_KEY ] ) ? $data[ self::META_KEY ] : array();
-		return array(
+		$result = array(
 			'applied' => $applied,
 			'source'  => array(
 				'site'      => isset( $meta['site'] ) ? esc_url_raw( (string) $meta['site'] ) : '',
 				'pushed_at' => isset( $meta['pushed_at'] ) ? sanitize_text_field( (string) $meta['pushed_at'] ) : '',
 			),
 		);
+		if ( $keep_shipped_off ) {
+			// Hundreds of names when the source site has everything on: enough to act on, and the count.
+			$result['kept_off']       = array_slice( $kept_off, 0, 50 );
+			$result['kept_off_count'] = count( $kept_off );
+		}
+		return $result;
 	}
 
 	/**
