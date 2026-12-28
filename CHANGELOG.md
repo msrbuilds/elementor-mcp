@@ -2,7 +2,7 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [Unreleased]
+## [3.24.4] - 2026-12-29
 
 - Changed: **Cloud Config Sync is now three tools**. `cloud-config-read` shows what is stored in EMCP Cloud, `cloud-config-push` stores this site's settings (or a brand kit or tool toggles), and `cloud-settings-apply` applies the stored settings to this site. The old tool did all three behind one switch. If you had it switched off, all three stay off; if it was on, they stay on. On new sites push and apply start switched off. Reconnect your AI app to see the new names.
 - Changed: **An AI app that applies stored settings leaves some tools off**. Tools that ship switched off and are off on this site stay off, the rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.

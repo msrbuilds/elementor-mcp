@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.3
+Stable tag: 3.24.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,15 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.4 =
+
+Clearer Cloud settings tools for AI apps, and Safe Updates on hosting protected by Imunify.
+
+* Changed: Cloud Config Sync is now three tools: one shows what is stored in EMCP Cloud, one stores this site's settings there, and one applies the stored settings to this site. If you had the old tool switched off, all three stay off; if it was on, they stay on. On new sites, storing and applying start switched off. Reconnect your AI app to see the new names.
+* Changed: When an AI app applies stored settings, tools that ship switched off and are off on this site stay off. The rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.
+* Fixed: Tools you switched off could come back on after a save while a module was off, or while the site wasn't connected to EMCP Cloud.
+* Fixed: Safe Updates refused sites because of the read-only files Imunify keeps in `wp-content/imunify-security`. It now leaves that one folder alone. Every other read-only file still stops an update before it starts.
 
 = 3.24.3 =
 
