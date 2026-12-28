@@ -579,8 +579,8 @@ class EMCP_Update_Runtime {
 	}
 	/**
 	 * Whether a path (relative to the root) is something WordPress updates write: the
-	 * root's own files, wp-admin, wp-includes and wp-content, except uploads, caches and
-	 * EMCP backup archives. Other applications under the root are never read or deleted.
+	 * root's own files, wp-admin, wp-includes and wp-content, except uploads, caches, EMCP
+	 * backup archives and the hosting's Imunify folder. Other applications under the root are never read or deleted.
 	 */
 	public static function in_scope( $relative, $is_dir ) {
 		$relative = trim( str_replace( '\\', '/', $relative ), '/' );
@@ -592,6 +592,10 @@ class EMCP_Update_Runtime {
 		foreach ( array( 'wp-content/uploads', 'wp-content/cache', 'wp-content/emcp-backups' ) as $excluded ) {
 			if ( $relative === $excluded || str_starts_with( $relative, $excluded . '/' ) ) { return false; }
 		}
+		// The hosting's Imunify agent owns this one folder: it keeps the files read-only and puts
+		// them back by itself, and no update writes there. Look-alike names stay in scope.
+		$imunify = 'wp-content/imunify-security';
+		if ( ( $relative === $imunify && $is_dir ) || str_starts_with( $relative, $imunify . '/' ) ) { return false; }
 		// Backups moved to wp-content/emcp-backups-{random} in 3.20.0.
 		if ( 1 === preg_match( '#^wp-content/emcp-backups-[a-f0-9]+(/|$)#', $relative ) ) { return false; }
 		// Filesystem tool backups moved to wp-content/emcp-fs-backups-{hex} in 3.22.1.
