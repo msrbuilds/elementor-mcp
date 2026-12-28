@@ -6,6 +6,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 - Fixed: **AI apps were pointed to the Gutenberg tools on sites built with another page builder**. The context your AI app receives, and the Context screen, only recognised Elementor and called every other site a Gutenberg site. They now name the page builder you selected, such as Avada, Divi or Bricks, and tell the AI app to use that builder's tools.
 - Improved (Pro): **Avada Design System reads the whole palette**. It returns every palette color with its CSS variable and hex value, the color behind the primary color, the global typography sets, and the H4 to H6, menu, button and meta settings. On Avada sites, the context now tells AI apps where to read them.
+- Fixed (Pro): **Template and library lists of seven page builders left out other people's items**. List Avada Templates and the matching lists for Beaver Builder, Breakdance, Divi, Kirki, Oxygen and Thrive showed only items created by the connected user, so an imported demo or a colleague's templates looked like an empty list. They now show every item that user may edit. The page lists of Divi and Thrive had the same fault.
 
 ## [3.24.3] - 2026-12-25
 
