@@ -214,7 +214,10 @@ class EMCP_Tools_Site_Context {
 		$lines[] = sprintf( '- WordPress %s · PHP %s', $wp, $php );
 
 		if ( $on['builder'] ) {
-			if ( defined( 'ELEMENTOR_VERSION' ) ) {
+			$builder = EMCP_Tools_Context_Sections::builder();
+			if ( '' !== $builder ) {
+				$lines = array_merge( $lines, EMCP_Tools_Context_Sections::builder_lines( $builder, defined( 'ELEMENTOR_VERSION' ) ? (string) ELEMENTOR_VERSION : '' ) );
+			} elseif ( defined( 'ELEMENTOR_VERSION' ) ) {
 				$atomic  = version_compare( ELEMENTOR_VERSION, '4.0.0', '>=' ) ? ' (atomic elements supported)' : '';
 				$pro     = defined( 'ELEMENTOR_PRO_VERSION' ) ? ' + Pro ' . ELEMENTOR_PRO_VERSION : '';
 				$lines[] = sprintf( '- Elementor %s%s%s', ELEMENTOR_VERSION, $pro, $atomic );

@@ -223,12 +223,16 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 
 = 3.24.4 =
 
-Clearer Cloud settings tools for AI apps, and Safe Updates on hosting protected by Imunify.
+Clearer Cloud settings tools for AI apps, better Avada support, and Safe Updates on hosting protected by Imunify.
 
 * Changed: Cloud Config Sync is now three tools: one shows what is stored in EMCP Cloud, one stores this site's settings there, and one applies the stored settings to this site. If you had the old tool switched off, all three stay off; if it was on, they stay on. On new sites, storing and applying start switched off. Reconnect your AI app to see the new names.
 * Changed: When an AI app applies stored settings, tools that ship switched off and are off on this site stay off. The rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.
 * Fixed: Tools you switched off could come back on after a save while a module was off, or while the site wasn't connected to EMCP Cloud.
 * Fixed: Safe Updates refused sites because of the read-only files Imunify keeps in `wp-content/imunify-security`. It now leaves that one folder alone. Every other read-only file still stops an update before it starts.
+* Fixed: The context your AI app receives called every site without Elementor a Gutenberg site. It now names the page builder you selected and tells the AI app to use that builder's tools.
+* Improved (Pro): Avada pages that use elements EMCP doesn't know, such as Post Cards or tabs, can now be edited. EMCP changes the supported elements around them and keeps the others exactly as they are.
+* Improved (Pro): Avada Design System returns the whole color palette with hex values and the global typography sets.
+* Fixed (Pro): Template and library lists for Avada, Beaver Builder, Breakdance, Divi, Kirki, Oxygen and Thrive left out items created by other users.
 
 = 3.24.3 =
 

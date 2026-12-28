@@ -75,3 +75,53 @@ Official product documentation: https://avada.com/documentation/
 - External MCP transport on the dev site was not exercised: the session's MCP
   connector targets the separate elementor-mcp.test site. Tests used the same
   registered ability execution path locally; no files were copied to that site.
+
+## Design tokens (2026-12-27, unreleased)
+
+`avada-get-design-system` also returns `colors` (from `AWB_Global_Colors`),
+`typography_sets` (from `AWB_Global_Typography`) and `primary_color_resolved`.
+Checked with the 7.16.1 theme classes and saved options, without Avada Builder
+or Avada Core active. A run on a complete Avada site is still open.
+
+## Run on a complete Avada site (2026-12-28)
+
+Avada 7.17.3, Builder 3.17.3, Core 5.17.3, EMCP Pro 3.24.3, WordPress 7.2:
+
+- All eight read tools answer. On a test draft, create, set tree, add, update,
+  move and remove worked, a stale hash was refused, and the page with a real
+  slider rendered and opened in the Live Builder.
+- `list-templates` was empty for a user who had created nothing: `WP_Query` with
+  several post types and `perm => editable` checks
+  `edit_others_multiple_post_types`, which nobody has. Leave `perm` out and check
+  `edit_post` per item (`BuilderListQueryTest` guards all builders).
+- Of 42 builder pages, 13 use only supported element types and 14 do not parse
+  at all. One unsupported element makes the whole page read-only. Causes of the
+  parse failures include `[fusion_global id="..."]`, which has no closing tag,
+  broken quotes in demo `fusion_map` attributes, and shortcodes that do not start
+  with `fusion_`.
+- Since the preserved elements below, all of them parse.
+- Post Cards start with a column, without container and row, so validation
+  refuses them even when every element is supported.
+
+## Preserved elements (2026-12-29, unreleased)
+
+- `EMCP_Tools_Avada_Tree::parse()` turns anything it cannot author into a `native`
+  node: `{shortcode, ref}`. The original bytes stay on the server in `$source`,
+  looked up by `ref` (a hash of those bytes), so a caller cannot forge or alter
+  them. `validate()` allows each only as often as the page has it.
+- Unchanged supported nodes keep their original tag bytes too, and only changed
+  attributes and content are validated. That lets pages with old, dynamic or
+  unknown attributes be edited.
+- `set-page-tree` refuses a tree that drops a native node (`missing()`).
+- A container, row or column with `fusion_global` is one native node.
+- A closing tag is searched inside the parent only; `[fusion_global id=".."]`
+  has none. Whitespace belongs to the token before it.
+- Accounts without `unfiltered_html` are refused when WordPress's filter would
+  change the page, because it runs over the untouched parts as well.
+- Content without any Avada container, row or column is still refused.
+- Checks: `AvadaPreservedElementsTest`, `scripts/e2e/avada-preserved-smoke.php`,
+  and 46 real pages and templates that round-trip byte for byte; the smoke edited
+  40 of them through the real save (six have no title, text or button).
+- Run locally on theme 7.16.1, and on a complete site with theme 7.17.3, Builder
+  3.17.3 and Core 5.17.3: 53 of 53 pages and templates read, draft copies of real
+  mixed pages edited, rendered like the originals and opened in the Live Builder.
