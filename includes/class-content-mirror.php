@@ -253,7 +253,39 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * The Elementor elements stored for a post.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array|null Null when the stored data is damaged.
+	 */
+	private static function stored_elements( int $post_id ): ?array {
+		$raw = get_post_meta( $post_id, '_elementor_data', true );
+		if ( empty( $raw ) ) {
+			return array();
+		}
+		$elements = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		return is_array( $elements ) ? $elements : null;
+	}
+
+	/**
+	 * Whether a post holds an Elementor design: a template, a page in builder mode
+	 * (even an empty one), or a page that still has its Elementor data. Elementor
+	 * leaves an empty list on a page that was opened in it and switched back.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return bool
+	 */
+	private static function is_elementor_post( $post ): bool {
+		return 'elementor_library' === $post->post_type
+			|| 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true )
+			|| array() !== self::stored_elements( (int) $post->ID );
+	}
+
+	/**
 	 * Export one post to the mirror.
+	 *
+	 * Refuses a post without an Elementor design, and one whose data can't be read:
+	 * an empty file would look like a backup and replace the good one.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string|WP_Error Absolute file path, or error.
@@ -263,19 +295,25 @@ class EMCP_Tools_Content_Mirror {
 		if ( ! $post ) {
 			return new WP_Error( 'not_found', __( 'Post not found.', 'emcp-tools' ) );
 		}
+		if ( ! self::is_elementor_post( $post ) ) {
+			return new WP_Error( 'not_elementor', __( 'This post is not built with Elementor, so there is no Elementor content to export.', 'emcp-tools' ) );
+		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
 
-		$elements = array();
-		if ( class_exists( 'EMCP_Tools_Data' ) ) {
-			try {
-				$data = new EMCP_Tools_Data();
-				$e    = $data->get_page_data( $post_id );
-				if ( is_array( $e ) ) {
-					$elements = $e;
-				}
-			} catch ( \Throwable $ex ) {
-				$elements = array();
+		if ( ! class_exists( 'EMCP_Tools_Data' ) ) {
+			return new WP_Error( 'no_data_layer', __( 'The Elementor data layer is unavailable.', 'emcp-tools' ) );
+		}
+		try {
+			$data     = new EMCP_Tools_Data();
+			$elements = $data->get_page_data( $post_id );
+			if ( array() === $elements && null === self::stored_elements( $post_id ) ) {
+				$elements = new WP_Error( 'read_failed', __( 'The Elementor content of this post could not be read.', 'emcp-tools' ) ); // Damaged data reads as empty.
 			}
+		} catch ( \Throwable $ex ) {
+			$elements = new WP_Error( 'read_failed', __( 'The Elementor content of this post could not be read.', 'emcp-tools' ) );
+		}
+		if ( is_wp_error( $elements ) ) {
+			return $elements;
 		}
 
 		$payload = self::build_export(
