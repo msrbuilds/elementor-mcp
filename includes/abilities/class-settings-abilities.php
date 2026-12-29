@@ -147,7 +147,7 @@ class EMCP_Tools_Settings_Abilities {
 			'emcp-tools/get-settings',
 			array(
 				'label'               => __( 'Get Settings', 'emcp-tools' ),
-				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so this doubles as discovery for update-settings.', 'emcp-tools' ),
+				'description'         => __( 'Reads curated WordPress site settings (General, Reading, Writing, Discussion, Media, Permalinks). With no args returns every allowlisted setting; pass "group" to filter to one screen or "keys" for specific settings. Each row carries the value plus metadata (type, label, writable, enum options) so it shows which settings can be changed and to what.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_settings' ),
 				'permission_callback' => array( $this, 'check_manage_permission' ),

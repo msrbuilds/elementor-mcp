@@ -58,7 +58,7 @@ class EMCP_Tools_Content_Mirror_Abilities {
 			'emcp-tools/export-content',
 			array(
 				'label'               => __( 'Export Content', 'emcp-tools' ),
-				'description'         => __( 'Exports Elementor page/template content to git-trackable JSON files in a private folder under uploads (emcp-content-mirror- followed by 20 characters; list-content-exports gives its path), so an external version-control system can diff and version your designs. Pass post_id to export one page/template, or omit it to export all. (Enable auto-export-on-save in EMCP Tools → Tools to keep the mirror current automatically.)', 'emcp-tools' ),
+				'description'         => __( 'Exports Elementor page/template content to git-trackable JSON files in a private folder under uploads (emcp-content-mirror- followed by 20 characters), so an external version-control system can diff and version your designs. Pass post_id to export one page/template, or omit it to export all. (Enable auto-export-on-save in EMCP Tools → Tools to keep the mirror current automatically.)', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_export' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -75,7 +75,7 @@ class EMCP_Tools_Content_Mirror_Abilities {
 			'emcp-tools/restore-content',
 			array(
 				'label'               => __( 'Restore Content', 'emcp-tools' ),
-				'description'         => __( 'Restores a page/template\'s Elementor content from its mirror file (the JSON previously written by export-content), a file-based undo. Overwrites the current content with the mirrored version.', 'emcp-tools' ),
+				'description'         => __( 'Restores a page/template\'s Elementor content from its mirror file (the JSON written by export-content), a file-based undo. Overwrites the current content with the mirrored version.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_restore' ),
 				'permission_callback' => array( $this, 'check_restore_permission' ),
