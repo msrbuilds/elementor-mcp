@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.4
+Stable tag: 3.24.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,13 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.5 =
+
+Content exports no longer write empty files, and tool descriptions are clearer for AI apps.
+
+* Fixed: Export Content reported success and wrote an empty file for a page that isn't built with Elementor. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page with damaged Elementor data, no longer replaces a good file with an empty one.
+* Improved: The descriptions of the tools that are on by default state what each tool does and no longer tell AI apps which other tool to use. What the tools do has not changed.
 
 = 3.24.4 =
 
