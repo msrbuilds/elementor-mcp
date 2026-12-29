@@ -253,8 +253,24 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * The Elementor elements stored for a post.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array|null Null when the stored data is damaged.
+	 */
+	private static function stored_elements( int $post_id ): ?array {
+		$raw = get_post_meta( $post_id, '_elementor_data', true );
+		if ( empty( $raw ) ) {
+			return array();
+		}
+		$elements = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		return is_array( $elements ) ? $elements : null;
+	}
+
+	/**
 	 * Whether a post holds an Elementor design: a template, a page in builder mode
-	 * (even an empty one), or a page that still has its Elementor data.
+	 * (even an empty one), or a page that still has its Elementor data. Elementor
+	 * leaves an empty list on a page that was opened in it and switched back.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return bool
@@ -262,7 +278,7 @@ class EMCP_Tools_Content_Mirror {
 	private static function is_elementor_post( $post ): bool {
 		return 'elementor_library' === $post->post_type
 			|| 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true )
-			|| ! empty( get_post_meta( $post->ID, '_elementor_data', true ) );
+			|| array() !== self::stored_elements( (int) $post->ID );
 	}
 
 	/**
@@ -290,6 +306,9 @@ class EMCP_Tools_Content_Mirror {
 		try {
 			$data     = new EMCP_Tools_Data();
 			$elements = $data->get_page_data( $post_id );
+			if ( array() === $elements && null === self::stored_elements( $post_id ) ) {
+				$elements = new WP_Error( 'read_failed', __( 'The Elementor content of this post could not be read.', 'emcp-tools' ) ); // Damaged data reads as empty.
+			}
 		} catch ( \Throwable $ex ) {
 			$elements = new WP_Error( 'read_failed', __( 'The Elementor content of this post could not be read.', 'emcp-tools' ) );
 		}

@@ -4,7 +4,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 ## [Unreleased]
 
-- Fixed: **Export Content wrote empty files**. On a page that isn't built with Elementor it reported success, but the file had no content in it. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off no longer replaces a good file with an empty one.
+- Fixed: **Export Content wrote empty files**. On a page that isn't built with Elementor it reported success, but the file had no content in it. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page whose Elementor data is damaged, no longer replaces a good file with an empty one.
 
 ## [3.24.4] - 2026-12-29
 
