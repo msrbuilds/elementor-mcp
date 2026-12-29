@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data, save and preview for the Context screen.
+ */
 final class EMCP_Tools_Admin_Context_Data {
 
 	/** A fixed guide for start-of-session context, never enforced (spec 9.4). */

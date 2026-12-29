@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Filters Elementor data saved by users without the unfiltered_html capability.
+ */
 final class EMCP_Tools_Elementor_Kses {
 
 	/** @var callable|null Test seam: stands in for wp_kses_post(). */

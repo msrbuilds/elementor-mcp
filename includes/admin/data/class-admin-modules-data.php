@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data, activation changes and settings for the Modules screen.
+ */
 final class EMCP_Tools_Admin_Modules_Data {
 
 	/** The screen payload. */

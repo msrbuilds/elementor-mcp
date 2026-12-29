@@ -1096,6 +1096,69 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		$this->assertSame( array(), EMCP_Update_Runtime::$last_unwritable );
 	}
 
+	/** The host's Imunify agent keeps these files read-only and puts the mode back by itself (ticket 230). */
+	private function imunify_folder(): array {
+		mkdir( $this->root . 'wp-content/imunify-security', 0700, true );
+		$files = array( '.htaccess', 'index.html', 'index.php', 'plugin_config.php' );
+		foreach ( $files as $file ) {
+			file_put_contents( $this->root . 'wp-content/imunify-security/' . $file, 'host ' . $file );
+			chmod( $this->root . 'wp-content/imunify-security/' . $file, 0400 );
+		}
+		return $files;
+	}
+	private function assert_imunify_untouched( array $files ): void {
+		foreach ( $files as $file ) {
+			$path = $this->root . 'wp-content/imunify-security/' . $file;
+			clearstatcache();
+			$this->assertSame( 'host ' . $file, file_get_contents( $path ) );
+			$this->assertFalse( is_writable( $path ), $file . ' must stay read-only' );
+		}
+	}
+	private function unlock_imunify(): void {
+		foreach ( glob( $this->root . 'wp-content/imunify-security/{,.}*', GLOB_BRACE ) as $path ) { if ( is_file( $path ) ) { chmod( $path, 0644 ); } }
+	}
+
+	/** Readiness, the snapshot, the sweep of a restore: none of them reads, writes or deletes the folder. */
+	public function test_the_hosts_imunify_folder_is_left_alone(): void {
+		$files = $this->imunify_folder();
+		$plugin = 'wp-content/plugins/imunify-security/plugin.php';
+		mkdir( dirname( $this->root . $plugin ), 0700, true );
+		file_put_contents( $this->root . $plugin, '<?php' );
+		try {
+			EMCP_Update_Runtime::preflight_files( $this->root );
+			$this->assertSame( array(), EMCP_Update_Runtime::$last_unwritable );
+			$scan = new ReflectionMethod( EMCP_Update_Runtime::class, 'scan_snapshot' );
+			$args = array( &$this->state );
+			for ( $i = 0; $i < 10 && ( ! isset( $this->state['files'] ) || isset( $this->state['scan'] ) ); $i++ ) { $scan->invokeArgs( null, $args ); }
+			$this->assertSame( array( $plugin ), array_column( $this->state['files'], 'path' ) );
+			// The agent can add a file after the snapshot; a restore must not remove it.
+			file_put_contents( $this->root . 'wp-content/imunify-security/later.php', 'host later.php' );
+			chmod( $this->root . 'wp-content/imunify-security/later.php', 0400 );
+			file_put_contents( $this->root . 'wp-content/plugins/added.php', '<?php' );
+			( new ReflectionMethod( EMCP_Update_Runtime::class, 'prune' ) )->invoke( null, $this->state );
+			$this->assertFileDoesNotExist( $this->root . 'wp-content/plugins/added.php' );
+			$this->assert_imunify_untouched( array_merge( $files, array( 'later.php' ) ) );
+		} finally { $this->unlock_imunify(); }
+	}
+
+	/** Only that one folder: a read-only file with a similar name or place still stops the job. */
+	public function test_only_the_imunify_folder_itself_is_left_alone(): void {
+		foreach ( array( 'wp-content/imunify-security-old/a.php', 'wp-content/plugins/imunify-security/a.php', 'wp-content/themes/t/imunify-security/a.php', 'wp-content/imunify-security' ) as $path ) {
+			$this->assertTrue( EMCP_Update_Runtime::in_scope( $path, false ), $path );
+		}
+		$this->assertFalse( EMCP_Update_Runtime::in_scope( 'wp-content/imunify-security', true ) );
+		$locked = $this->root . 'wp-content/imunify-security-old/a.php';
+		mkdir( dirname( $locked ), 0700, true );
+		file_put_contents( $locked, 'x' );
+		chmod( $locked, 0400 );
+		try {
+			EMCP_Update_Runtime::preflight_files( $this->root );
+			$this->fail( 'expected files_not_writable' );
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( array( 'wp-content/imunify-security-old/a.php' ), EMCP_Update_Runtime::$last_unwritable );
+		} finally { chmod( $locked, 0644 ); }
+	}
+
 	public function test_host_marker_is_preserved_while_mu_plugins_remain_in_snapshot_and_prune_scope(): void {
 		mkdir( $this->root . 'wp-content/mu-plugins', 0700, true );
 		$mu = 'wp-content/mu-plugins/host.php';
@@ -1230,6 +1293,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			file_put_contents( $mu, $original );
 			file_put_contents( $this->root . '.wp-launcher-ready', 'host-owned' );
 			chmod( $this->root . '.wp-launcher-ready', 0444 );
+			$imunify = $this->imunify_folder();
 			$this->state['db'] = array( 'host' => $host, 'user' => $user, 'password' => $pass, 'name' => $name, 'prefix' => 'wp_' );
 			$this->state['phase'] = 'snapshot';
 			$this->install_gate();
@@ -1266,6 +1330,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$this->assertSame( 'after-first-group', $admin->query( 'SELECT value FROM wp_options' )->fetch_row()[0] );
 			$this->assertSame( 'history-before', $admin->query( 'SELECT option_value FROM wp_hostinger_ai_version_options' )->fetch_row()[0] );
 			$this->assertSame( 'host-owned', file_get_contents( $this->root . '.wp-launcher-ready' ) );
+			$this->assert_imunify_untouched( $imunify );
 			$this->state = EMCP_Update_Runtime::read( $this->state['dir'] . '/state.php' );
 			$this->command( 'release' );
 			$this->assertSame( 'rolled_back', $this->state['phase'] );
@@ -1278,6 +1343,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			} catch ( RuntimeException $error ) { $this->assertSame( 'shared_database_prefix', $error->getMessage() ); }
 		} finally {
 			chmod( $this->root . '.wp-launcher-ready', 0644 );
+			$this->unlock_imunify();
 			$admin->query( 'DROP DATABASE `' . $name . '`' ); $admin->close();
 		}
 	}

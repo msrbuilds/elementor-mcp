@@ -19,6 +19,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Writes static OAuth discovery files for hosts that serve /.well-known/ themselves.
+ */
 final class EMCP_Tools_OAuth_Static_Discovery {
 
 	const OPTION = 'emcp_tools_static_discovery';

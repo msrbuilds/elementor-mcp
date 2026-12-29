@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Collects the "Needs your attention" items and remembers dismissals.
+ */
 final class EMCP_Tools_Attention {
 
 	const CACHE = 'emcp_tools_attention';
@@ -29,6 +32,7 @@ final class EMCP_Tools_Attention {
 			new EMCP_Tools_Attention_History(),
 			new EMCP_Tools_Attention_Sandbox(),
 			new EMCP_Tools_Attention_Tools(),
+			new EMCP_Tools_Attention_Tool_Registration(),
 			new EMCP_Tools_Attention_Updates(),
 			new EMCP_Tools_Attention_Cloud(),
 			new EMCP_Tools_Adapter_Attention(),
@@ -88,7 +92,7 @@ final class EMCP_Tools_Attention {
 
 	/** Recompute when the conditions of the constant-state checks change. */
 	public static function init(): void {
-		foreach ( array( 'emcp_tools_server_enabled', 'emcp_tools_cloud_connection' ) as $option ) {
+		foreach ( array( 'emcp_tools_server_enabled', 'emcp_tools_cloud_connection', 'emcp_tools_registration_failures' ) as $option ) {
 			add_action( 'update_option_' . $option, array( __CLASS__, 'flush' ) );
 			add_action( 'add_option_' . $option, array( __CLASS__, 'flush' ) );
 			add_action( 'delete_option_' . $option, array( __CLASS__, 'flush' ) );

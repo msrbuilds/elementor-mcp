@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Reports widgets switched off in Elementor's Element Manager.
+ */
 class EMCP_Tools_Element_Manager {
 
 	/** Element names switched off in Element Manager. */

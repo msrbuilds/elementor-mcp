@@ -52,7 +52,7 @@ class EMCP_Tools_Taxonomy_Abilities {
 		$this->add(
 			'list-terms',
 			__( 'List Terms', 'emcp-tools' ),
-			__( 'Lists the terms of a taxonomy (category, post_tag or any custom taxonomy; see list-taxonomies), with search, a parent filter (0 = top level), hide_empty, ordering and paging. Returns each term with its id, slug, parent, post count and archive link.', 'emcp-tools' ),
+			__( 'Lists the terms of a taxonomy (category, post_tag or any custom taxonomy), with search, a parent filter (0 = top level), hide_empty, ordering and paging. Returns each term with its id, slug, parent, post count and archive link.', 'emcp-tools' ),
 			'execute_list_terms',
 			array(
 				'taxonomy'   => array( 'type' => 'string', 'description' => __( 'Taxonomy name, e.g. category, post_tag, product_cat.', 'emcp-tools' ) ),

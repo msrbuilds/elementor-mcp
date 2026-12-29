@@ -234,6 +234,7 @@ class EMCP_Tools_OAuth_Authorize {
 			)
 		);
 
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Client redirect URI, checked against its registered list above; it is off-site by design.
 		wp_redirect( self::build_redirect( $redirect_uri, array( 'code' => $code, 'state' => $state ) ) );
 		exit;
 	}
@@ -252,13 +253,13 @@ class EMCP_Tools_OAuth_Authorize {
 	 */
 	public static function validate_params( array $params, ?array $client ) {
 		if ( 'code' !== ( $params['response_type'] ?? '' ) ) {
-			return new WP_Error( 'unsupported_response_type', 'Only response_type=code is supported.' );
+			return new WP_Error( 'unsupported_response_type', __( 'Only response_type=code is supported.', 'emcp-tools' ) );
 		}
 		if ( null === $client ) {
-			return new WP_Error( 'invalid_request', 'Unknown client.' );
+			return new WP_Error( 'invalid_request', __( 'Unknown client.', 'emcp-tools' ) );
 		}
 		if ( 'S256' !== ( $params['code_challenge_method'] ?? '' ) || '' === (string) ( $params['code_challenge'] ?? '' ) ) {
-			return new WP_Error( 'invalid_request', 'PKCE with S256 is required.' );
+			return new WP_Error( 'invalid_request', __( 'PKCE with S256 is required.', 'emcp-tools' ) );
 		}
 		$resource = trim( (string) ( $params['resource'] ?? '' ) );
 		if ( '' === $resource ) {
@@ -267,7 +268,7 @@ class EMCP_Tools_OAuth_Authorize {
 			$resource = EMCP_Tools_OAuth_Metadata::resource();
 		}
 		if ( ! EMCP_Tools_OAuth_Metadata::resource_matches( $resource ) ) {
-			return new WP_Error( 'invalid_target', 'The requested resource is not this MCP server.' );
+			return new WP_Error( 'invalid_target', __( 'The requested resource is not this MCP server.', 'emcp-tools' ) );
 		}
 		return array(
 			'client_id'      => (string) ( $params['client_id'] ?? '' ),
@@ -427,6 +428,7 @@ class EMCP_Tools_OAuth_Authorize {
 	 * @param string $state        Opaque state to echo back.
 	 */
 	private static function redirect_error( string $redirect_uri, string $error, string $state ): void {
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Client redirect URI, checked against its registered list above; it is off-site by design.
 		wp_redirect( self::build_redirect( $redirect_uri, array( 'error' => $error, 'state' => $state ) ) );
 		exit;
 	}

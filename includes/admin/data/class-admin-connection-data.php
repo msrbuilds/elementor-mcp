@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data, settings saves and validation for the Connection screen.
+ */
 final class EMCP_Tools_Admin_Connection_Data {
 
 	/** Clients whose config can run a local `wp mcp-adapter serve`. */

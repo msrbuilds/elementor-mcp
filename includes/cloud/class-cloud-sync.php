@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Backs up and pulls sandbox artifacts and settings through EMCP Cloud.
+ */
 class EMCP_Tools_Cloud_Sync {
 	/**
 	 * @return EMCP_Tools_Sandbox_Cloud_Abilities

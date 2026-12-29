@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Issues and revokes the OAuth credential used by EMCP Gateway.
+ */
 class EMCP_Tools_Gateway_Credential {
 	const CLIENT_NAME  = 'EMCP Gateway';
 	const SCOPE        = 'gateway'; // provenance/revocation label.

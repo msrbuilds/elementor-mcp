@@ -90,7 +90,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/list-blocks',
 			array(
 				'label'               => __( 'List Blocks', 'emcp-tools' ),
-				'description'         => __( 'Lists registered Gutenberg block types (name, title, category). Filter by category or search. Step 1 of build a block page: list-blocks -> get-block-schema -> add-block.', 'emcp-tools' ),
+				'description'         => __( 'Lists registered Gutenberg block types (name, title, category). Filter by category or search. Attributes are not included.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_blocks' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -137,7 +137,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/get-block-schema',
 			array(
 				'label'               => __( 'Get Block Schema', 'emcp-tools' ),
-				'description'         => __( 'Returns a block type\'s attributes, supports, and a minimal markup example. Pass "name" for one or "names" for a batch. Step 2 before add-block.', 'emcp-tools' ),
+				'description'         => __( 'Returns a block type\'s attributes, supports, and a minimal markup example. Pass "name" for one or "names" for a batch.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_block_schema' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -194,7 +194,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/get-post-blocks',
 			array(
 				'label'               => __( 'Get Post Blocks', 'emcp-tools' ),
-				'description'         => __( 'Returns a post\'s parsed block tree with an index PATH per block (e.g. [2,1]). Call this immediately before update-block/remove-block/move-block to get current paths.', 'emcp-tools' ),
+				'description'         => __( 'Returns a post\'s parsed block tree with an index PATH per block (e.g. [2,1]). Paths are positions, so they change when blocks are added, moved or removed.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_post_blocks' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -235,7 +235,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/list-patterns',
 			array(
 				'label'               => __( 'List Patterns', 'emcp-tools' ),
-				'description'         => __( 'Lists registered block patterns (prebuilt block compositions), name, title, categories, description. Use insert-pattern to drop one into a post.', 'emcp-tools' ),
+				'description'         => __( 'Lists registered block patterns (prebuilt block compositions), name, title, categories, description.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_patterns' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -354,7 +354,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/add-block',
 			array(
 				'label'               => __( 'Add Block', 'emcp-tools' ),
-				'description'         => __( 'Inserts raw Gutenberg block markup into a post at a position. markup may contain one or more blocks. position.mode = append|prepend|before|after|inside (before/after/inside need position.path from get-post-blocks).', 'emcp-tools' ),
+				'description'         => __( 'Inserts raw Gutenberg block markup into a post at a position. markup may contain one or more blocks. position.mode = append|prepend|before|after|inside (before/after/inside need position.path, a current path returned by get-post-blocks).', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_add_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -363,7 +363,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 					'properties' => array(
 						'post_id'  => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
 						'markup'   => array( 'type' => 'string', 'description' => __( 'Gutenberg block markup, e.g. <!-- wp:heading --><h2>Hi</h2><!-- /wp:heading -->.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. source is the key of a dynamic data source on this site. Applies to the first block in markup.', 'emcp-tools' ) ),
 						'position' => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'markup' ),
@@ -456,7 +456,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/update-block',
 			array(
 				'label'               => __( 'Update Block', 'emcp-tools' ),
-				'description'         => __( 'Replaces the block at an index path with new block markup. Get the path from get-post-blocks first.', 'emcp-tools' ),
+				'description'         => __( 'Replaces the block at an index path with new block markup. The path is a current one returned by get-post-blocks.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_update_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -466,7 +466,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 						'post_id' => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
 						'path'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => __( 'Index path of the block to replace, e.g. [2,1].', 'emcp-tools' ) ),
 						'markup'  => array( 'type' => 'string', 'description' => __( 'Replacement block markup.', 'emcp-tools' ) ),
-						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. Call list-dynamic-sources for the keys. Applies to the first block in markup.', 'emcp-tools' ) ),
+						'bindings' => array( 'type' => 'object', 'description' => __( 'Bind attributes to live data: { attribute: { source, args } }. source is the key of a dynamic data source on this site. Applies to the first block in markup.', 'emcp-tools' ) ),
 					),
 					'required'   => array( 'post_id', 'path', 'markup' ),
 				),
@@ -510,7 +510,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/remove-block',
 			array(
 				'label'               => __( 'Remove Block', 'emcp-tools' ),
-				'description'         => __( 'Deletes the block at an index path (and its inner blocks). Destructive. Get the path from get-post-blocks first.', 'emcp-tools' ),
+				'description'         => __( 'Deletes the block at an index path (and its inner blocks). Destructive. The path is a current one returned by get-post-blocks.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_remove_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -555,7 +555,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/move-block',
 			array(
 				'label'               => __( 'Move Block', 'emcp-tools' ),
-				'description'         => __( 'Moves the block at "path" to a target position ({mode,path}). Get paths from get-post-blocks first.', 'emcp-tools' ),
+				'description'         => __( 'Moves the block at "path" to a target position ({mode,path}). Both are current paths returned by get-post-blocks.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_move_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -605,7 +605,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/duplicate-block',
 			array(
 				'label'               => __( 'Duplicate Block', 'emcp-tools' ),
-				'description'         => __( 'Clones the block at an index path and inserts the copy immediately after it. Get the path from get-post-blocks first.', 'emcp-tools' ),
+				'description'         => __( 'Clones the block at an index path and inserts the copy immediately after it. The path is a current one returned by get-post-blocks.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_duplicate_block' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -652,7 +652,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 			'emcp-tools/insert-pattern',
 			array(
 				'label'               => __( 'Insert Pattern', 'emcp-tools' ),
-				'description'         => __( 'Inserts a registered block pattern (by name from list-patterns) into a post at a position.', 'emcp-tools' ),
+				'description'         => __( 'Inserts a registered block pattern (by name) into a post at a position.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_insert_pattern' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
@@ -660,7 +660,7 @@ class EMCP_Tools_Gutenberg_Abilities {
 					'type'       => 'object',
 					'properties' => array(
 						'post_id'      => array( 'type' => 'integer', 'description' => __( 'Post ID.', 'emcp-tools' ) ),
-						'pattern_name' => array( 'type' => 'string', 'description' => __( 'Pattern name from list-patterns, e.g. core/two-columns.', 'emcp-tools' ) ),
+						'pattern_name' => array( 'type' => 'string', 'description' => __( 'Pattern name, as listed by list-patterns, e.g. core/two-columns.', 'emcp-tools' ) ),
 						'position'     => $this->position_schema(),
 					),
 					'required'   => array( 'post_id', 'pattern_name' ),

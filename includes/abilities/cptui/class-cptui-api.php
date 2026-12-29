@@ -1,6 +1,9 @@
 <?php
 /** Native CPT UI schema access. No arbitrary option or executable configuration surface. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads CPT UI post type and taxonomy definitions through its native data.
+ */
 final class EMCP_Tools_Cptui_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '1.19.3';
@@ -37,7 +40,7 @@ final class EMCP_Tools_Cptui_Api {
 	}
 	/** Native helpers inspect POST as well as their argument. Restore all transport state. */
 	public static function save( string $kind, array $row, bool $new ) {
-		$old = $_POST;
+		$old = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- snapshot only, restored after the native save; callers check permissions.
 		// These native form fields are unslashed before storage. Other configuration fields are not.
 		foreach ( array( 'label', 'singular_label', 'description', 'labels' ) as $key ) {
 			if ( isset( $row[ $key ] ) ) { $row[ $key ] = wp_slash( $row[ $key ] ); }

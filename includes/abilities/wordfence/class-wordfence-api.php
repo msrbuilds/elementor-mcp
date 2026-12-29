@@ -1,6 +1,9 @@
 <?php
 /** Read-only, credential-free native Wordfence inspection. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Reads Wordfence findings and blocks without exposing credentials.
+ */
 final class EMCP_Tools_Wordfence_Api {
 	/** Oldest qualified release. Later releases in the same major series are accepted (#211). */
 	public const TESTED_VERSION = '9.0.2';

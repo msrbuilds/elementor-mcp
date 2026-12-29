@@ -2,6 +2,9 @@
 /** Leased native writes and dedicated History restoration for Redirection. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Performs leased Redirection writes and restores them from History.
+ */
 final class EMCP_Tools_Redirection_Writer {
 	const HISTORY = 'redirection-native';
 	const LOCK = 'redirection_native';

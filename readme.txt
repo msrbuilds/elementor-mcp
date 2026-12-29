@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.0
+Stable tag: 3.24.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,53 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.24.5 =
+
+Content exports no longer write empty files, and tool descriptions are clearer for AI apps.
+
+* Fixed: Export Content reported success and wrote an empty file for a page that isn't built with Elementor. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page with damaged Elementor data, no longer replaces a good file with an empty one.
+* Improved: The descriptions of the tools that are on by default state what each tool does and no longer tell AI apps which other tool to use. What the tools do has not changed.
+
+= 3.24.4 =
+
+Clearer Cloud settings tools for AI apps, better Avada support, and Safe Updates on hosting protected by Imunify.
+
+* Changed: Cloud Config Sync is now three tools: one shows what is stored in EMCP Cloud, one stores this site's settings there, and one applies the stored settings to this site. If you had the old tool switched off, all three stay off; if it was on, they stay on. On new sites, storing and applying start switched off. Reconnect your AI app to see the new names.
+* Changed: When an AI app applies stored settings, tools that ship switched off and are off on this site stay off. The rest is applied, and the answer names what stayed off. Pull on the Connection screen works as before.
+* Fixed: Tools you switched off could come back on after a save while a module was off, or while the site wasn't connected to EMCP Cloud.
+* Fixed: Safe Updates refused sites because of the read-only files Imunify keeps in `wp-content/imunify-security`. It now leaves that one folder alone. Every other read-only file still stops an update before it starts.
+* Fixed: The context your AI app receives called every site without Elementor a Gutenberg site. It now names the page builder you selected and tells the AI app to use that builder's tools.
+* Improved (Pro): Avada pages that use elements EMCP doesn't know, such as Post Cards or tabs, can now be edited. EMCP changes the supported elements around them and keeps the others exactly as they are.
+* Improved (Pro): Avada Design System returns the whole color palette with hex values and the global typography sets.
+* Fixed (Pro): Template and library lists for Avada, Beaver Builder, Breakdance, Divi, Kirki, Oxygen and Thrive left out items created by other users.
+
+= 3.24.3 =
+
+Bug fix release for sites with the Astra theme.
+
+* Fixed: Astra Write reported header and footer layout changes nobody could see. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings. The tool now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Sites with Astra's old header and footer work as before.
+* Improved (Pro): The Astra skill explains how to turn on Astra's own tools and use them through EMCP for the header, the footer and the transparent header.
+
+= 3.24.2 =
+
+Bug fix release: EMCP works beside Mail Mint, and popup settings take effect.
+
+* Fixed: AI apps got no tools while Mail Mint was active. Mail Mint applies the rules for its own AI tools to every MCP server on the site; EMCP's server now leaves them out. Mail Mint's own tools keep them.
+* Fixed: Set Popup Settings reported success, but the popup never opened. It now writes the triggers and timing Elementor Pro uses, checks every value and can be undone in History. If you set up a popup with this tool before, run it once more.
+* Improved: Find Broken Links also checks links Elementor stores as a post ID: Elementor Pro's Internal URL tag, atomic element links and the "Existing Page" links of Premium Addons widgets.
+* Improved: More error messages can be translated. Thanks to miyanialkesh7.
+
+= 3.24.1 =
+
+Security and bug fix release. We recommend updating.
+
+* Security: Query on sites whose table prefix starts with a digit. With a prefix such as `9x_`, the read-only query tool did not recognise the user tables and could read them, password hashes included. Only connected administrators could run the tool.
+* Security: Query leaves out EMCP's own settings, licence data and stored security keys. EMCP's sign-in, paired-site and backup job tables can no longer be read or written by any database tool. JetEngine SQL queries over the options table can no longer be created, edited or deleted through EMCP (Pro).
+* Security: Saved keys are safe on sites without security keys. If wp-config.php has no AUTH_KEY and SECURE_AUTH_KEY, saved keys are now encrypted with a random key in wp-content/emcp-key.php, outside the database. Existing values are encrypted again the next time an administrator opens wp-admin. Keep that file, or the keys must be entered again.
+* New: The Dashboard says when your AI app gets too few tools, with the reason. Thanks to miyanialkesh7.
+* Fixed: Find Broken Links reported working links as dead, such as uploads, category pages, archives, author pages and feeds.
+* Fixed: Update PHP Snippet could report success and keep the old code on some sites with a database cache. If an active snippet is affected, save it once after updating.
 
 = 3.24.0 =
 

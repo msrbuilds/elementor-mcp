@@ -2,6 +2,9 @@
 /** Free Redirection tools, shared with the separately packaged Lite edition. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the Redirection read and write tools.
+ */
 final class EMCP_Tools_Redirection_Integration {
 
 	public static function operations(): array {

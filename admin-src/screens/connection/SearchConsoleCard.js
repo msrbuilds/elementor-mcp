@@ -324,9 +324,9 @@ function PropertyPicker( { current, busy, onChoose, onCancel, onDead } ) {
 /**
  * Search Console through the site owner's own Google connection (#219).
  *
- * @param {Object}   props
- * @param {Object}   props.initial  State from the server; holds no secret.
- * @param {Function} props.navigate Opens Google; replaced in tests.
+ * @param {Object}                props
+ * @param {Object}                props.initial  State from the server; holds no secret.
+ * @param {(url: string) => void} props.navigate Opens Google during sign-in.
  */
 export function SearchConsoleCard( { initial, navigate = defaultNavigate } ) {
 	const toast = useToast();

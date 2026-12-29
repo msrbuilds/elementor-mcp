@@ -7,6 +7,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Gate that limits EMCP admin screens and actions to allowed administrators.
+ */
 final class EMCP_Tools_Management_Access {
 
 	const CAPABILITY = 'manage_emcp_tools';
@@ -69,6 +72,7 @@ final class EMCP_Tools_Management_Access {
 	public static function guard_admin_request(): void {
 		// AJAX dispatches $_REQUEST; admin-post uses its own GET/POST precedence.
 		// Check every candidate, so conflicting parameters cannot bypass the gate.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended -- Only decides whether the request needs the access check; the handlers verify their own nonce.
 		foreach ( array( $_GET, $_POST, $_REQUEST ) as $source ) {
 			$page   = isset( $source['page'] ) && is_string( $source['page'] ) ? sanitize_key( wp_unslash( $source['page'] ) ) : '';
 			$action = isset( $source['action'] ) && is_string( $source['action'] ) ? sanitize_key( wp_unslash( $source['action'] ) ) : '';

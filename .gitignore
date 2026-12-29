@@ -98,6 +98,8 @@ skills/*
 !/docs/OXYGEN-INTEGRATION.md
 !/docs/KIRKI-INTEGRATION.md
 !/docs/GSAP-INTEGRATION.md
+# Topic files indexed by AGENTS.md (tracked, public).
+!/docs/agents/
 .commandcode/
 
 # Pro overlay lives in the private pro/ submodule (see pro-manifest.txt).

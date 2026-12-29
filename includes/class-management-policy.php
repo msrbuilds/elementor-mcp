@@ -8,6 +8,9 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Stores the management access policy with versioned, atomic updates.
+ */
 final class EMCP_Tools_Management_Policy {
 
 	const OPTION = 'emcp_tools_management_policy';
@@ -87,6 +90,7 @@ final class EMCP_Tools_Management_Policy {
 	 */
 	private static function request_key(): string {
 		$web = self::$web ?? ( ! in_array( PHP_SAPI, array( 'cli', 'phpdbg' ), true ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Server request time, not user input.
 		return $web ? (string) ( $_SERVER['REQUEST_TIME_FLOAT'] ?? '' ) : '';
 	}
 

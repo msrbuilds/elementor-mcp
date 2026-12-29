@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * URL normalisation and URL-to-file mapping for static exports.
+ */
 final class EMCP_Tools_Static_Site_Paths {
 
 	const PAGE_EXT   = array( 'html', 'htm' );

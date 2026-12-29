@@ -1,6 +1,9 @@
 <?php
 /** Native status transitions and content-free, conflict-aware History. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Changes Flamingo message status and records History without message content.
+ */
 final class EMCP_Tools_Flamingo_Writer {
 	const HISTORY = 'flamingo-status';
 	public static function boot(): void { add_filter( 'emcp_tools_change_current_hash', array( __CLASS__, 'history_hash' ), 10, 2 ); add_filter( 'emcp_tools_change_apply_rollback', array( __CLASS__, 'history_apply' ), 10, 3 ); }
@@ -41,7 +44,7 @@ final class EMCP_Tools_Flamingo_Writer {
 		if ( true !== $result ) {
 			try { $recovery = self::transition( $id, $before ); } catch ( Throwable $e ) { $recovery = false; }
 			$change = self::record( 'partial-' . $operation, $id, $before, true );
-			return new WP_Error( 'partial_write', 'Native transition did not finish cleanly. Inspect the status and native audit trail before retrying.', array( 'status_recovered' => true === $recovery, 'change_id' => $change ) );
+			return new WP_Error( 'partial_write', __( 'Native transition did not finish cleanly. Inspect the status and native audit trail before retrying.', 'emcp-tools' ), array( 'status_recovered' => true === $recovery, 'change_id' => $change ) );
 		}
 		if ( ! $history ) { return true; }
 		$change = self::record( $operation, $id, $before );

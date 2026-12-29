@@ -106,7 +106,9 @@ class EMCP_Tools_Change_Blobs {
 			return null;
 		}
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		$json = $wpdb->get_var(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin table name; values are prepared.
 			$wpdb->prepare( 'SELECT data FROM ' . self::table() . ' WHERE blob_id = %s', $id )
 		);
 		if ( null === $json || '' === $json ) {
@@ -137,7 +139,9 @@ class EMCP_Tools_Change_Blobs {
 	 */
 	public static function prune_before( int $ts ): int {
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return (int) $wpdb->query(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin table name; values are prepared.
 			$wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created_at < %d', $ts )
 		);
 	}
@@ -154,9 +158,11 @@ class EMCP_Tools_Change_Blobs {
 		$table = self::table();
 		$ids   = array_values( array_unique( array_filter( array_map( 'strval', $referenced_ids ), 'strlen' ) ) );
 		if ( empty( $ids ) ) {
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 			return (int) $wpdb->query( "DELETE FROM {$table}" );
 		}
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return (int) $wpdb->query(
 			$wpdb->prepare( "DELETE FROM {$table} WHERE blob_id NOT IN ({$placeholders})", ...$ids )
 		);

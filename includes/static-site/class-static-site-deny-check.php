@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Proves the web server refuses direct reads of generated files.
+ */
 final class EMCP_Tools_Static_Site_Deny_Check {
 
 	/** @var callable|null */

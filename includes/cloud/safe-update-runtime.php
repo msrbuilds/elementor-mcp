@@ -2,6 +2,9 @@
 /** Self-contained recovery engine. Copied outside plugins before any update. No WordPress dependency for restore. */
 // Runs inside WordPress (preparation) or as the copy inside a job folder (recovery), never as a direct request to the plugin.
 if ( ! defined( 'ABSPATH' ) && 0 !== strpos( basename( __DIR__ ), '.emcp-update-' ) ) { exit; }
+/**
+ * Standalone update and recovery engine that runs without WordPress.
+ */
 class EMCP_Update_Runtime {
 	const GUARD = "<?php exit; ?>\n";
 	const TERMINAL = array( 'completed', 'rolled_back', 'failed' );
@@ -119,8 +122,10 @@ class EMCP_Update_Runtime {
 		$lock = null;
 		try {
 			$state = self::read( $dir . '/state.php' );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Runs without WordPress loaded, so wp_unslash() is unavailable.
 			$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
 			if ( ! preg_match( '/^Bearer ([a-f0-9]{64})$/D', $auth, $matches ) || ! hash_equals( $state['token_hash'], hash( 'sha256', $matches[1] ) ) ) { http_response_code( 403 ); echo '{"error":"forbidden"}'; return; }
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Runs without WordPress loaded, so wp_unslash() is unavailable.
 			if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 4096 ) { http_response_code( 400 ); echo '{"error":"invalid_request"}'; return; }
 			$input = json_decode( file_get_contents( 'php://input', false, null, 0, 4097 ), true, 16, JSON_THROW_ON_ERROR );
 			$lock = fopen( $state['root'] . '.emcp-update-lock.php', 'c+' );
@@ -448,6 +453,7 @@ class EMCP_Update_Runtime {
 		} else { throw new RuntimeException( 'database_query_timeout_not_supported' ); }
 		try { return $db->query( $sql, $mode ); }
 		catch ( mysqli_sql_exception $error ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 			if ( in_array( $error->getCode(), array( 1317, 1969, 3024 ), true ) ) { throw new RuntimeException( 'database_inspection_time_limit', 0, $error ); }
 			throw $error;
 		}
@@ -573,8 +579,8 @@ class EMCP_Update_Runtime {
 	}
 	/**
 	 * Whether a path (relative to the root) is something WordPress updates write: the
-	 * root's own files, wp-admin, wp-includes and wp-content, except uploads, caches and
-	 * EMCP backup archives. Other applications under the root are never read or deleted.
+	 * root's own files, wp-admin, wp-includes and wp-content, except uploads, caches, EMCP
+	 * backup archives and the hosting's Imunify folder. Other applications under the root are never read or deleted.
 	 */
 	public static function in_scope( $relative, $is_dir ) {
 		$relative = trim( str_replace( '\\', '/', $relative ), '/' );
@@ -586,6 +592,10 @@ class EMCP_Update_Runtime {
 		foreach ( array( 'wp-content/uploads', 'wp-content/cache', 'wp-content/emcp-backups' ) as $excluded ) {
 			if ( $relative === $excluded || str_starts_with( $relative, $excluded . '/' ) ) { return false; }
 		}
+		// The hosting's Imunify agent owns this one folder: it keeps the files read-only and puts
+		// them back by itself, and no update writes there. Look-alike names stay in scope.
+		$imunify = 'wp-content/imunify-security';
+		if ( ( $relative === $imunify && $is_dir ) || str_starts_with( $relative, $imunify . '/' ) ) { return false; }
 		// Backups moved to wp-content/emcp-backups-{random} in 3.20.0.
 		if ( 1 === preg_match( '#^wp-content/emcp-backups-[a-f0-9]+(/|$)#', $relative ) ) { return false; }
 		// Filesystem tool backups moved to wp-content/emcp-fs-backups-{hex} in 3.22.1.

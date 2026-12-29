@@ -157,7 +157,7 @@ class EMCP_Tools_Atomic_Widget_Abilities {
 		// save the modified $page_data, never the bool (issue #36).
 		$ok = $this->data->insert_element( $page_data, $parent_id, $element, $position );
 		if ( ! $ok ) {
-			return new \WP_Error( 'not_found', "Parent element '{$parent_id}' not found in page {$post_id}." );
+			return new \WP_Error( 'not_found', sprintf( /* translators: 1: element ID, 2: post ID. */ __( 'Parent element \'%1$s\' not found in page %2$d.', 'emcp-tools' ), $parent_id, $post_id ) );
 		}
 
 		$save = $this->data->save_page_data( $post_id, $page_data );
@@ -219,7 +219,7 @@ class EMCP_Tools_Atomic_Widget_Abilities {
 		// bool; save the modified $page_data, never the bool (issue #36).
 		$updated = $this->data->update_element_settings( $page_data, $element_id, $settings );
 		if ( ! $updated ) {
-			return new \WP_Error( 'not_found', "Element '{$element_id}' not found in page {$post_id}." );
+			return new \WP_Error( 'not_found', sprintf( /* translators: 1: element ID, 2: post ID. */ __( 'Element \'%1$s\' not found in page %2$d.', 'emcp-tools' ), $element_id, $post_id ) );
 		}
 
 		$save = $this->data->save_page_data( $post_id, $page_data );
@@ -297,7 +297,7 @@ class EMCP_Tools_Atomic_Widget_Abilities {
 
 					$ok = $this->data->insert_element( $page_data, $parent_id, $element, $position );
 					if ( ! $ok ) {
-						return new \WP_Error( 'not_found', "Parent element '{$parent_id}' not found in page {$post_id}." );
+						return new \WP_Error( 'not_found', sprintf( /* translators: 1: element ID, 2: post ID. */ __( 'Parent element \'%1$s\' not found in page %2$d.', 'emcp-tools' ), $parent_id, $post_id ) );
 					}
 
 					$save = $this->data->save_page_data( $post_id, $page_data );

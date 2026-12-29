@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 			<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: user IDs. */ __( 'These IDs in wp-config.php are not current administrators and get no access: %s', 'emcp-tools' ), implode( ', ', $not_admins ) ) ); ?></p></div>
 		<?php endif; ?>
 	<?php endif; ?>
-	<?php if ( '1' === ( $_GET['saved'] ?? '' ) ) : ?>
+	<?php if ( '1' === sanitize_key( wp_unslash( $_GET['saved'] ?? '' ) ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag. ?>
 		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Management access saved.', 'emcp-tools' ); ?></p></div>
 	<?php endif; ?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

@@ -172,7 +172,7 @@ class EMCP_Tools_OAuth_Store {
 		// Never hand out an id the table does not hold (#209): the app would
 		// cache it and every later sign-in would fail as an unknown app.
 		if ( false === $saved || null === self::get_client( $client_id ) ) {
-			return new WP_Error( 'client_not_saved', 'The client registration could not be saved.' );
+			return new WP_Error( 'client_not_saved', __( 'The client registration could not be saved.', 'emcp-tools' ) );
 		}
 
 		return array(
@@ -1011,8 +1011,8 @@ class EMCP_Tools_OAuth_Store {
 	 */
 	public static function uninstall_cleanup(): void {
 		global $wpdb;
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::clients_table() );
-		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::tokens_table() );
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::clients_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed plugin table name.
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::tokens_table() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed plugin table name.
 		delete_option( self::DB_VERSION_OPTION );
 		delete_transient( self::GC_THROTTLE_OPTION );
 		// Lease rows the lock fallback writes on databases without named locks.

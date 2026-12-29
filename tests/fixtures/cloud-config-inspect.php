@@ -7,6 +7,7 @@ class EMCP_Tools_Cloud {
  const OPTION_SITE_UUID = 'site_uuid';
  public static function identity_conflict() { global $conflict; return $conflict; }
 }
+function __( $text, $domain = 'default' ) { return $text; }
 function current_user_can( $cap ) { global $allowed; return $allowed && 'manage_options' === $cap; }
 function get_option( $key, $default = false ) { global $options, $reads; $reads[] = $key; return $options[$key] ?? $default; }
 function update_option() { throw new Exception('Read-only tool wrote an option'); }

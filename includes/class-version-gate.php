@@ -12,6 +12,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Accepts an integration's tested version and later releases of the same major.
+ */
 final class EMCP_Tools_Version_Gate {
 
 	/**

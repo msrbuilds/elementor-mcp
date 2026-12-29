@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data for the Tools screen and the diff applier its save uses.
+ */
 final class EMCP_Tools_Admin_Tools_Data {
 
 	/** Tabs that follow the standalone builders, in this order (spec 8.3). */

@@ -34,7 +34,7 @@ class EMCP_Tools_Performance_Analyzer {
 	}
 
 	/**
-	 * @param array $input { url?, post_id?, include_page_fetch?, deep_assets? }
+	 * @param array $input { url?, post_id?, include_page_fetch? }
 	 * @return array|\WP_Error
 	 */
 	public function analyze( array $input ) {
@@ -49,7 +49,7 @@ class EMCP_Tools_Performance_Analyzer {
 		$do_fetch = ! isset( $input['include_page_fetch'] ) || (bool) $input['include_page_fetch'];
 		if ( $do_fetch ) {
 			$fetched   = $this->page->fetch( $target['resolved_url'] );
-			$result    = $this->page->analyze( $fetched, ! empty( $input['deep_assets'] ) );
+			$result    = $this->page->analyze( $fetched );
 			$findings  = array_merge( $findings, $result['findings'] );
 			$page_fetch = $result['page_fetch'];
 		}

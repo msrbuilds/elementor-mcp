@@ -3,7 +3,8 @@
  * Astra framework pack.
  *
  * `astra-read`  : get-settings ({ group?, keys? }) — curated Astra settings + metadata
- * `astra-write` : update-settings ({ values }) — allowlisted writes, skipped[] for the rest
+ * `astra-write` : update-settings ({ values }) — allowlisted writes, skipped[] for the rest,
+ *                 rejected{} for refused ones
  *
  * Registers only when Astra is the active theme. Reads/writes the single
  * `astra-settings` option over a curated allowlist (generic get/update shape,
@@ -48,7 +49,7 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		// layout
 		'site-content-width' => array( 'type' => 'number', 'label' => 'Site content width (px)','group' => 'layout' ),
 		'site-layout'        => array( 'type' => 'select', 'label' => 'Site layout',            'group' => 'layout' ),
-		// header / footer
+		// Header / footer: Astra reads these only with its old header and footer, see uses_builder().
 		'header-layouts'     => array( 'type' => 'select', 'label' => 'Header layout',          'group' => 'header-footer' ),
 		'footer-adv'         => array( 'type' => 'select', 'label' => 'Advanced footer layout', 'group' => 'header-footer' ),
 		'footer-sml-layout'  => array( 'type' => 'select', 'label' => 'Footer bar layout',      'group' => 'header-footer' ),
@@ -72,13 +73,13 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_get_settings' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'Read curated Astra settings with value + type/label/group metadata. Optional { group } (colors|typography|layout|header-footer) or { keys: [...] }; no arg returns all.', 'emcp-tools' ),
+				'desc' => __( 'Read curated Astra settings with value + type/label/group metadata. Optional { group } (colors|typography|layout|header-footer) or { keys: [...] }; no arg returns all. Header/footer keys marked in_use: false have no effect on this site.', 'emcp-tools' ),
 			),
 			'update-settings' => array(
 				'mode' => 'write',
 				'run'  => array( $this, 'execute_update_settings' ),
 				'perm' => array( $this, 'can_write' ),
-				'desc' => __( 'Write curated Astra settings ({ values: { key: value } }). Non-allowlisted keys are reported in skipped[].', 'emcp-tools' ),
+				'desc' => __( 'Write curated Astra settings ({ values: { key: value } }). Non-allowlisted keys are reported in skipped[], refused ones in rejected (key => reason). The header-footer keys are refused while Astra\'s Header/Footer Builder is on.', 'emcp-tools' ),
 			),
 		);
 	}
@@ -93,7 +94,9 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		$option = get_option( self::OPTION, array() );
 		$option = is_array( $option ) ? $option : array();
 
-		$out = array();
+		$builder = self::uses_builder();
+		$unused  = false;
+		$out     = array();
 		foreach ( self::ALLOWLIST as $key => $meta ) {
 			if ( '' !== $group && $meta['group'] !== $group ) {
 				continue;
@@ -107,8 +110,31 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 				'label' => $meta['label'],
 				'group' => $meta['group'],
 			);
+			if ( $builder && 'header-footer' === $meta['group'] ) {
+				$out[ $key ]['in_use'] = false;
+				$unused                = true;
+			}
 		}
-		return array( 'settings' => $out );
+		$result = array( 'settings' => $out );
+		if ( $unused ) {
+			$result['note'] = self::builder_message();
+		}
+		return $result;
+	}
+
+	/**
+	 * Whether Astra builds its header and footer with the Header/Footer Builder.
+	 * It then ignores the header-footer keys here, so writing them would report a
+	 * change nobody can see. Astra versions without the builder have no such class.
+	 */
+	private static function uses_builder(): bool {
+		return is_callable( array( 'Astra_Builder_Helper', 'is_header_footer_builder_active' ) )
+			&& (bool) Astra_Builder_Helper::is_header_footer_builder_active();
+	}
+
+	/** Why a header-footer key is refused, and what to use instead. */
+	private static function builder_message(): string {
+		return __( 'Not used on this site: Astra builds its header and footer with the Header/Footer Builder, which ignores this setting. Change the header and footer in the Customizer, or with Astra\'s own tools (astra-update-header-builder, astra-update-footer-builder; Astra 4.12.6 or later). An administrator gets those tools by turning on "Enable Abilities" and "Enable Edit Abilities" under Astra > Settings > MCP and "Include other plugins\' MCP tools" on EMCP\'s Tools screen.', 'emcp-tools' );
 	}
 
 	/**
@@ -139,6 +165,7 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		$option = get_option( self::OPTION, array() );
 		$option = is_array( $option ) ? $option : array();
 
+		$builder  = self::uses_builder();
 		$updated  = array();
 		$skipped  = array();
 		$rejected = array();
@@ -146,6 +173,10 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 			$key = (string) $key;
 			if ( ! isset( self::ALLOWLIST[ $key ] ) ) {
 				$skipped[] = $key;
+				continue;
+			}
+			if ( $builder && 'header-footer' === self::ALLOWLIST[ $key ]['group'] ) {
+				$rejected[ $key ] = self::builder_message();
 				continue;
 			}
 			// Astra prints these into its dynamic CSS and this write bypasses its

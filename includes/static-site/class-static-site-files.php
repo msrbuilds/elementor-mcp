@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Filesystem helpers for the Static Site module.
+ */
 final class EMCP_Tools_Static_Site_Files {
 
 	const HTACCESS = "# EMCP Static Site: generated files are read through WordPress only.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";

@@ -311,6 +311,7 @@ class EMCP_Tools_Atomic_Styles {
 
 		if ( ! preg_match( '/^(?:[a-z][a-z0-9-]*|%)$/i', $unit ) ) {
 			throw new \InvalidArgumentException(
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 				sprintf( 'Invalid unit for "%s": %s', $input_key, $unit )
 			);
 		}
@@ -321,6 +322,7 @@ class EMCP_Tools_Atomic_Styles {
 
 		if ( ! is_string( $value ) ) {
 			throw new \InvalidArgumentException(
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 				sprintf( 'Invalid size value for "%s".', $input_key )
 			);
 		}
@@ -328,6 +330,7 @@ class EMCP_Tools_Atomic_Styles {
 		$value = trim( $value );
 		if ( '' === $value ) {
 			throw new \InvalidArgumentException(
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 				sprintf( 'Size value for "%s" cannot be empty.', $input_key )
 			);
 		}
@@ -336,6 +339,7 @@ class EMCP_Tools_Atomic_Styles {
 			$embedded_unit = $matches[2];
 			if ( $explicit_unit && 'custom' !== strtolower( $unit ) && 0 !== strcasecmp( $unit, $embedded_unit ) ) {
 				throw new \InvalidArgumentException(
+					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 					sprintf( 'Conflicting units for "%s": value uses %s but %s_unit is %s.', $input_key, $embedded_unit, $input_key, $unit )
 				);
 			}
@@ -350,6 +354,7 @@ class EMCP_Tools_Atomic_Styles {
 		if ( self::is_safe_custom_size( $value ) ) {
 			if ( $explicit_unit && 'custom' !== strtolower( $unit ) ) {
 				throw new \InvalidArgumentException(
+					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 					sprintf( 'CSS expression for "%s" requires %s_unit to be "custom" or omitted.', $input_key, $input_key )
 				);
 			}
@@ -358,6 +363,7 @@ class EMCP_Tools_Atomic_Styles {
 		}
 
 		throw new \InvalidArgumentException(
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 			sprintf( 'Invalid size value for "%s": %s', $input_key, $value )
 		);
 	}

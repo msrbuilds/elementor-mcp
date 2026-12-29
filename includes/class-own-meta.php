@@ -162,6 +162,7 @@ class EMCP_Tools_Own_Meta {
 		$key_marks = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		$unique    = bin2hex( random_bytes( 8 ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Core table name and generated placeholders; values are prepared.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$id_marks}) AND meta_key IN ({$key_marks}) ORDER BY meta_id ASC /* emcp {$unique} */",

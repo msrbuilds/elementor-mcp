@@ -3,6 +3,7 @@ define('ABSPATH',__DIR__);
 $GLOBALS['wpdb']=(object)array('options'=>'wp_options');
 class WP_Error {private $code;public function __construct($c,$m){$this->code=$c;}public function get_error_code(){return $this->code;}}
 class EMCP_Tools_Cloud {const OPTION_SITE_UUID='uuid';public static function identity_conflict(){return false;}}
+function __( $text, $domain = 'default' ) { return $text; }
 function current_user_can($c){return $GLOBALS['admin']??true;}
 function get_option($k,$default=null){return $k==='uuid'?'test-site':$default;}
 function wp_json_encode($v,$flags=0){return json_encode($v,$flags);}

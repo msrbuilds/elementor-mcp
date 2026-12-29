@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'EMCP_Tools_Sale' ) ) {
 
+	/**
+	 * Dates and state of the time-limited sale.
+	 */
 	class EMCP_Tools_Sale {
 
 		/** 2026-12-01T00:00:00Z. */

@@ -2,6 +2,9 @@
 /** Operator-run, resumable Cloud onboarding. @package EMCP_Tools */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Resumable Cloud onboarding run by an operator from WP-CLI.
+ */
 class EMCP_Tools_Cloud_Onboarding {
 	/**
 	 * Inspect, prepare Cloud approval, or resume Gateway onboarding.

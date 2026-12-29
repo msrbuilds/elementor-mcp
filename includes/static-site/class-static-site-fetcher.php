@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Bounded HTTP fetcher that checks every redirect hop.
+ */
 final class EMCP_Tools_Static_Site_Fetcher {
 
 	const CAP         = 33554432;

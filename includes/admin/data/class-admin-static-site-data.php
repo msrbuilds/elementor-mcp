@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data for the Static Site screen.
+ */
 final class EMCP_Tools_Admin_Static_Site_Data {
 
 	public static function payload( bool $fresh = false ): array {

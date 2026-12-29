@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST routes for the Connection screen.
+ */
 final class EMCP_Tools_Admin_REST_Connection extends EMCP_Tools_Admin_REST_Controller {
 
 	const CLIENT_ID = '(?P<id>[A-Za-z0-9_.-]+)';

@@ -936,6 +936,7 @@ class EMCP_Tools_Change_Log {
 			$type = sanitize_key( (string) $meta_one( '_elementor_template_type' ) );
 			if ( in_array( $type, EMCP_Tools_Post_Authorization::SITEWIDE_ELEMENTOR_TYPES, true )
 				|| ! empty( $meta_one( '_elementor_conditions' ) )
+				|| ! empty( $meta_one( '_elementor_popup_display_settings' ) )
 				|| ! empty( $meta_one( '_elementor_popup_triggers' ) )
 				|| ! empty( $meta_one( '_elementor_popup_timing' ) ) ) {
 				return current_user_can( 'edit_theme_options' )
@@ -1474,6 +1475,9 @@ class EMCP_Tools_Change_Log {
 					return new WP_Error( 'rollback_failed', __( 'Could not remove the created option.', 'emcp-tools' ) );
 				}
 			} else {
+				if ( 'emcp_tools_disabled_tools' === $name && is_array( $value ) ) {
+					$value = EMCP_Tools_Settings_Sync::current_slugs( $value );
+				}
 				update_option( $name, $value );
 				if ( maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( get_option( $name ) ) ) !== maybe_serialize( EMCP_Tools_Change_Recorder::as_stored( $value ) ) ) {
 					return new WP_Error( 'rollback_failed', __( 'Could not restore the option value.', 'emcp-tools' ) );

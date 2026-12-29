@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The selected page builder and the Gutenberg block packs.
+ */
 class EMCP_Tools_Page_Builders {
 	const OPTION = 'emcp_tools_page_builder';
 	const SETTINGS_GROUP = 'emcp_tools_page_builders';

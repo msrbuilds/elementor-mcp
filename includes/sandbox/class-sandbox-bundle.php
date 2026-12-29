@@ -1,6 +1,9 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Builds, checksums and validates portable sandbox bundles.
+ */
 class EMCP_Tools_Sandbox_Bundle {
 	const SCHEMA_VERSION = 1;
 	const KINDS = array( 'block', 'widget', 'snippet' );

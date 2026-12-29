@@ -1,6 +1,9 @@
 <?php
 /** Free read-only Wordfence dispatcher. */
 defined( 'ABSPATH' ) || exit;
+/**
+ * Registers the read-only Wordfence dispatcher tool.
+ */
 final class EMCP_Tools_Wordfence_Integration {
 	public static function operations(): array { return array( 'status' => array(), 'firewall' => array(), 'scan-status' => array(), 'list-findings' => array( 'status', 'limit', 'offset' ), 'get-finding' => array( 'id' ), 'list-blocks' => array( 'limit', 'offset' ) ); }
 	public static function fields(): array { return array(

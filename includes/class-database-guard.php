@@ -347,7 +347,7 @@ class EMCP_Tools_Database_Guard {
 	public static function unknown_column( string $table, array $keys ) {
 		global $wpdb;
 		$columns = array();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- $table is a validated real table name.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifiers are validated; values are prepared.
 		foreach ( (array) $wpdb->get_results( 'DESCRIBE `' . str_replace( '`', '', $table ) . '`', ARRAY_A ) as $row ) {
 			$columns[ strtolower( (string) ( $row['Field'] ?? '' ) ) ] = true;
 		}
@@ -384,6 +384,7 @@ class EMCP_Tools_Database_Guard {
 			$vals[] = $val;
 		}
 		$sql  = "SELECT * FROM `" . str_replace( '`', '', $table ) . "` WHERE " . implode( ' AND ', $cond ) . ' LIMIT ' . (int) self::BEFORE_IMAGE_CAP;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifiers are validated; values are prepared.
 		$rows = $wpdb->get_results( $vals ? $wpdb->prepare( $sql, $vals ) : $sql, ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}

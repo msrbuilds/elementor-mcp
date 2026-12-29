@@ -28,6 +28,7 @@ return array(
 	'emcp_tools_attention_history' => 'includes/attention/class-attention-checks.php',
 	'emcp_tools_attention_sandbox' => 'includes/attention/class-attention-checks.php',
 	'emcp_tools_attention_server_off' => 'includes/attention/class-attention-checks.php',
+	'emcp_tools_attention_tool_registration' => 'includes/attention/class-attention-checks.php',
 	'emcp_tools_attention_tools' => 'includes/attention/class-attention-checks.php',
 	'emcp_tools_attention_updates' => 'includes/attention/class-attention-checks.php',
 	'emcp_tools_block_pack_integration' => 'includes/abilities/class-block-pack-integration.php',

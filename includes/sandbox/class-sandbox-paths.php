@@ -19,6 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Storage folders and URLs for all sandbox artifacts.
+ */
 class EMCP_Tools_Sandbox_Paths {
 	/** Default folder name, directly under wp-content. */
 	const DEFAULT_FOLDER = 'emcp-sandbox';

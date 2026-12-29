@@ -147,6 +147,7 @@ class EMCP_Tools_Search_Index {
 		} else {
 			$sql = "SELECT object_type,object_id,title,content,meta FROM {$table}"; // phpcs:ignore WordPress.DB
 		}
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above, or a fixed statement with no input.
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
 
 		// One query for the posts the read check below looks at, not one per row.
@@ -240,7 +241,7 @@ class EMCP_Tools_Search_Index {
 	 */
 	private static function clear_type( string $type ): void {
 		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE object_type = %s', $type ) ); // phpcs:ignore WordPress.DB
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE object_type = %s', $type ) ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 	}
 
 	/**

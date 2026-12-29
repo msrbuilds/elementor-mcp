@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * REST routes for the Context screen.
+ */
 final class EMCP_Tools_Admin_REST_Context extends EMCP_Tools_Admin_REST_Controller {
 
 	public function register_routes(): void {

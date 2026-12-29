@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data for the Brand Kits screen, including apply and restore.
+ */
 final class EMCP_Tools_Admin_Brand_Kits_Data {
 
 	const PER_PAGE       = 12;

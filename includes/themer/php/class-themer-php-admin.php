@@ -98,6 +98,7 @@ class EMCP_Tools_Themer_PHP_Admin {
 
 		$args = array(
 			// wp_unslash: the store re-slashes for storage; validation must see raw code.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw PHP template source; the store validates it and escaping would corrupt it.
 			'code'  => isset( $_POST['code'] ) ? (string) wp_unslash( $_POST['code'] ) : '',
 			'title' => isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '',
 		);

@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Assigns collision-safe file names to assets.
+ */
 final class EMCP_Tools_Static_Site_Registry {
 
 	/** @var array<string,string> path => url */

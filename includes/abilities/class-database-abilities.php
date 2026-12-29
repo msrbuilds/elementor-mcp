@@ -94,12 +94,13 @@ class EMCP_Tools_Database_Abilities {
 			return $table;
 		}
 		global $wpdb;
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Identifier is validated, or the statement passed the read-only SQL policy.
 		$cols = $wpdb->get_results( 'DESCRIBE `' . str_replace( '`', '', $table ) . '`', ARRAY_A );
 		return array( 'table' => $table, 'columns' => is_array( $cols ) ? $cols : array() );
 	}
 
 	private function register_query(): void {
-		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
+		$this->ability( 'emcp-tools/query', __( 'Query (read-only)', 'emcp-tools' ), __( 'Run a read-only SQL query (SELECT/SHOW/DESCRIBE/EXPLAIN) on this site\'s WordPress database (MySQL or MariaDB). Writes/DDL and file-access SQL are rejected. Results are capped. The options table is read without the settings of EMCP Tools and stored security keys.', 'emcp-tools' ), 'execute_query', array( 'sql' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer' ) ), array( 'sql' ), true );
 	}
 	public function execute_query( $input ) {
 		$sql = (string) ( $input['sql'] ?? '' );
@@ -144,7 +145,7 @@ class EMCP_Tools_Database_Abilities {
 		// Server-side statement timeout, restored in the finally block below.
 		$restore_timeout = EMCP_Tools_Database_Guard::apply_statement_timeout( $wpdb );
 		try {
-			$rows = $wpdb->get_results( $filtered, ARRAY_A ); // phpcs:ignore WordPress.DB -- validated read-only; admin-authored.
+			$rows = $wpdb->get_results( $filtered, ARRAY_A ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- validated read-only; admin-authored.
 		} finally {
 			if ( is_callable( $restore_timeout ) ) {
 				$restore_timeout();
@@ -514,7 +515,7 @@ class EMCP_Tools_Database_Abilities {
 		$this->ability(
 			'emcp-tools/get-option',
 			__( 'Get Option', 'emcp-tools' ),
-			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes for patch-option. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
+			__( 'Read one wp_options value as JSON, with the MD5 of its stored bytes, which changes when the value does. path returns one part of the value. EMCP refuses secret options (salts, EMCP and licence data). Read-only.', 'emcp-tools' ),
 			'execute_get_option',
 			array(
 				'name' => array( 'type' => 'string', 'description' => __( 'The option name exactly as stored.', 'emcp-tools' ) ),

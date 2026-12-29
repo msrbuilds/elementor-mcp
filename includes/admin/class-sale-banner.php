@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-sale.php';
 
+/**
+ * Seasonal sale strip shown on EMCP admin screens.
+ */
 class EMCP_Tools_Sale_Banner {
 
 	/** User meta recording when this user dismissed this sale's strip. */

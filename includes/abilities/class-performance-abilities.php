@@ -50,7 +50,6 @@ class EMCP_Tools_Performance_Abilities {
 						'url'                => array( 'type' => 'string', 'format' => 'uri', 'description' => __( 'A page on THIS site to analyze. External hosts are rejected. Defaults to the frontpage.', 'emcp-tools' ) ),
 						'post_id'            => array( 'type' => 'integer', 'description' => __( 'Analyze the permalink of this post/page. Ignored when url is set.', 'emcp-tools' ) ),
 						'include_page_fetch' => array( 'type' => 'boolean', 'description' => __( 'Set false to skip the loopback page fetch and run the server/database audit only. Default true.', 'emcp-tools' ) ),
-						'deep_assets'        => array( 'type' => 'boolean', 'description' => __( 'Reserved: when true, sample same-host asset sizes for an estimated page weight. Default false.', 'emcp-tools' ) ),
 					),
 				),
 				'output_schema'       => array(

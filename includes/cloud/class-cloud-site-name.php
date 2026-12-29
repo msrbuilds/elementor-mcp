@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Keeps the site name in EMCP Cloud in step with the WordPress title.
+ */
 class EMCP_Tools_Cloud_Site_Name {
 	/** Single event scheduled after the title changes. */
 	const HOOK = 'emcp_tools_cloud_site_name';

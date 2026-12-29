@@ -36,6 +36,7 @@ $emcp_width   = $emcp_is_loop ? (int) EMCP_Tools_Themer_CPT::loop_preview( $emcp
 <?php
 if ( $emcp_is_loop ) {
 	// A card is narrow; previewing it full-width would misrepresent every Loop Grid.
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $emcp_width is cast to int above.
 	printf( '<div class="emcp-themer-loop-preview" style="max-width:%dpx;">', $emcp_width );
 }
 while ( have_posts() ) :

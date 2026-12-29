@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * HTTP transport for EMCP Cloud that tests can replace.
+ */
 class EMCP_Tools_Cloud_Http {
 	const TIMEOUT = 20;
 

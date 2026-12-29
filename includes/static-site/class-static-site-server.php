@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Serves static pages to visitors and purges them when content changes.
+ */
 final class EMCP_Tools_Static_Site_Server {
 
 	/** @var EMCP_Tools_Static_Site_Storage */

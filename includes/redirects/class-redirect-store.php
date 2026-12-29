@@ -100,7 +100,7 @@ class EMCP_Tools_Redirect_Store {
 		}
 		global $wpdb;
 		$t = self::table();
-		$wpdb->query( "UPDATE IGNORE {$t} SET source_key = SHA1( CONCAT( source_path, '?', source_query ) ) WHERE source_key <> SHA1( CONCAT( source_path, '?', source_query ) )" ); // phpcs:ignore WordPress.DB
+		$wpdb->query( "UPDATE IGNORE {$t} SET source_key = SHA1( CONCAT( source_path, '?', source_query ) ) WHERE source_key <> SHA1( CONCAT( source_path, '?', source_query ) )" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 	}
 
 	/**
@@ -194,8 +194,8 @@ class EMCP_Tools_Redirect_Store {
 	private static function upgrade(): bool {
 		global $wpdb;
 		$t     = self::table();
-		$cols  = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB
-		$keys  = (array) $wpdb->get_col( "SHOW INDEX FROM {$t}", 2 ); // phpcs:ignore WordPress.DB -- column 2 is Key_name.
+		$cols  = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$t}" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
+		$keys  = (array) $wpdb->get_col( "SHOW INDEX FROM {$t}", 2 ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- column 2 is Key_name.
 		$state = array(
 			'has_query_col'  => in_array( 'source_query', $cols, true ),
 			'has_key_col'    => in_array( 'source_key', $cols, true ),
@@ -206,24 +206,24 @@ class EMCP_Tools_Redirect_Store {
 		foreach ( self::upgrade_plan( $state ) as $step ) {
 			switch ( $step ) {
 				case 'add_query_col':
-					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD COLUMN source_query VARCHAR(191) NOT NULL DEFAULT '' AFTER source_path" ); // phpcs:ignore WordPress.DB
+					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD COLUMN source_query VARCHAR(191) NOT NULL DEFAULT '' AFTER source_path" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 					break;
 				case 'add_key_col':
-					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD COLUMN source_key CHAR(40) NOT NULL DEFAULT '' AFTER source_query" ); // phpcs:ignore WordPress.DB
+					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD COLUMN source_key CHAR(40) NOT NULL DEFAULT '' AFTER source_query" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 					break;
 				case 'backfill_keys':
-					$ok = false !== $wpdb->query( "UPDATE {$t} SET source_key = SHA1( CONCAT( source_path, '?', source_query ) ) WHERE source_key <> SHA1( CONCAT( source_path, '?', source_query ) )" ); // phpcs:ignore WordPress.DB
+					$ok = false !== $wpdb->query( "UPDATE {$t} SET source_key = SHA1( CONCAT( source_path, '?', source_query ) ) WHERE source_key <> SHA1( CONCAT( source_path, '?', source_query ) )" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 					break;
 				case 'path_rules':
-					$n       = $wpdb->query( "UPDATE {$t} SET ignore_query = 1 WHERE source_query = '' AND ignore_query <> 1" ); // phpcs:ignore WordPress.DB
+					$n       = $wpdb->query( "UPDATE {$t} SET ignore_query = 1 WHERE source_query = '' AND ignore_query <> 1" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 					$ok      = false !== $n;
 					$changed = (int) $n;
 					break;
 				case 'drop_old_unique':
-					$ok = false !== $wpdb->query( "ALTER TABLE {$t} DROP INDEX source_unique, ADD INDEX source_path (source_path)" ); // phpcs:ignore WordPress.DB
+					$ok = false !== $wpdb->query( "ALTER TABLE {$t} DROP INDEX source_unique, ADD INDEX source_path (source_path)" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 					break;
 				default: // add_key_unique.
-					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD UNIQUE KEY source_key (source_key)" ); // phpcs:ignore WordPress.DB
+					$ok = false !== $wpdb->query( "ALTER TABLE {$t} ADD UNIQUE KEY source_key (source_key)" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 			}
 			if ( ! $ok ) {
 				return false;
@@ -654,7 +654,7 @@ class EMCP_Tools_Redirect_Store {
 	 */
 	public static function get( int $id ): ?array {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return $row ? self::cast( $row ) : null;
 	}
 
@@ -666,7 +666,7 @@ class EMCP_Tools_Redirect_Store {
 	 */
 	public static function find_by_source( string $path ): ?array {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE source_path = %s LIMIT 1', $path ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE source_path = %s LIMIT 1', $path ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return $row ? self::cast( $row ) : null;
 	}
 
@@ -679,7 +679,7 @@ class EMCP_Tools_Redirect_Store {
 	 */
 	public static function find_by_key( string $path, string $query ): ?array {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE source_key = %s LIMIT 1', self::key_for( $path, $query ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE source_key = %s LIMIT 1', self::key_for( $path, $query ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return $row ? self::cast( $row ) : null;
 	}
 
@@ -726,7 +726,7 @@ class EMCP_Tools_Redirect_Store {
 		$sql    = 'SELECT * FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where ) . ' ORDER BY updated_at DESC LIMIT %d OFFSET %d';
 		$params[] = $limit;
 		$params[] = $offset;
-		$rows   = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows   = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		return is_array( $rows ) ? array_map( array( __CLASS__, 'cast' ), $rows ) : array();
 	}
 
@@ -753,9 +753,9 @@ class EMCP_Tools_Redirect_Store {
 		}
 		$sql = 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where );
 		if ( $params ) {
-			return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 		}
-		return (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 	}
 
 	/**
@@ -766,7 +766,7 @@ class EMCP_Tools_Redirect_Store {
 	public static function record_hit( int $id ): void {
 		global $wpdb;
 		$now = function_exists( 'current_time' ) ? current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
-		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . ' SET hits = hits + 1, last_hit = %s WHERE id = %d', $now, $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . ' SET hits = hits + 1, last_hit = %s WHERE id = %d', $now, $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table name; values are prepared.
 	}
 
 	// ---------------------------------------------------------------------

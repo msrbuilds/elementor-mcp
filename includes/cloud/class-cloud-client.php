@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Authenticated REST client for EMCP Cloud with token refresh.
+ */
 class EMCP_Tools_Cloud_Client {
 	const LEEWAY = 60; // refresh this many seconds before expiry.
 

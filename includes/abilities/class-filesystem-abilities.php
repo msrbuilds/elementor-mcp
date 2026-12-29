@@ -608,7 +608,7 @@ class EMCP_Tools_Filesystem_Abilities {
 			'emcp-tools/list-quarantine',
 			array(
 				'label'               => __( 'List Quarantine', 'emcp-tools' ),
-				'description'         => __( 'List files and folders moved into quarantine by quarantine-file: id, original path, size, sha256, times, reason, who and when, where it is stored and whether it was restored. Read-only.', 'emcp-tools' ),
+				'description'         => __( 'List files and folders EMCP moved into quarantine: id, original path, size, sha256, times, reason, who and when, where it is stored and whether it was restored. Read-only.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_quarantine' ),
 				'permission_callback' => array( $this, 'check_permission' ),
@@ -643,7 +643,7 @@ class EMCP_Tools_Filesystem_Abilities {
 			'emcp-tools/list-fs-backups',
 			array(
 				'label'               => __( 'List Filesystem Backups', 'emcp-tools' ),
-				'description'         => __( 'Lists the copies write-file, edit-file and delete-file keep before each change: name, size and time, newest first, with the total size and the retention setting. Read-only.', 'emcp-tools' ),
+				'description'         => __( 'Lists the copies EMCP keeps of a file before it changes or deletes it: name, size and time, newest first, with the total size and the retention setting. Read-only.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_list_fs_backups' ),
 				'permission_callback' => array( $this, 'check_permission' ),

@@ -38,6 +38,7 @@ class EMCP_Tools_Change_WPDB_Transaction {
 		global $wpdb;
 		self::$sending = true;
 		try {
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Only literal transaction statements from this class reach here.
 			return $wpdb->query( $sql );
 		} finally {
 			self::$sending = false;

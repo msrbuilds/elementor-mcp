@@ -2,6 +2,9 @@
 /** Free LiteSpeed Cache tools, shared with the separately packaged Lite edition. */
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the LiteSpeed Cache read and write tools.
+ */
 final class EMCP_Tools_Litespeed_Integration {
 
 	public static function operations(): array {

@@ -92,6 +92,7 @@ class EMCP_Tools_Option_Rows {
 		$row = $wpdb->get_row( $sql, ARRAY_A );
 		if ( '' !== (string) $wpdb->last_error ) {
 			// A failed locking read (lock wait timeout, deadlock) must never look like "no row".
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message for the caller, never printed as HTML; escaping would corrupt it.
 			throw new RuntimeException( 'Reading option ' . $stored . ' failed: ' . $wpdb->last_error );
 		}
 		if ( ! is_array( $row ) ) {

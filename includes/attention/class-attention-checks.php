@@ -146,6 +146,49 @@ final class EMCP_Tools_Attention_Tools extends EMCP_Tools_Attention_Base {
 	}
 }
 
+/** Abilities the MCP Adapter refused to turn into tools (issue #227). */
+final class EMCP_Tools_Attention_Tool_Registration extends EMCP_Tools_Attention_Base {
+
+	/** @var array|null Stored result, for tests. */
+	private $stored;
+
+	public function __construct( ?array $stored = null ) {
+		$this->stored = $stored;
+	}
+
+	private function stored(): array {
+		if ( null !== $this->stored ) {
+			return $this->stored;
+		}
+		if ( ! class_exists( 'EMCP_Tools_MCP_Registration_Monitor' ) ) {
+			require_once EMCP_TOOLS_DIR . 'includes/class-mcp-registration-monitor.php';
+		}
+		return EMCP_Tools_MCP_Registration_Monitor::stored();
+	}
+	public function id(): string {
+		return 'tool-registration';
+	}
+	public function applies(): bool {
+		return array() !== $this->stored();
+	}
+	public function state(): string {
+		$s = $this->stored();
+		return ( $s['count'] ?? 0 ) . ( empty( $s['emptied'] ) ? '' : ':emptied' );
+	}
+	public function item(): array {
+		$s = $this->stored();
+		if ( empty( $s['count'] ) ) {
+			return $this->make( 'warning', 'wrench', __( 'Your AI app received an empty tool list', 'emcp-tools' ), __( 'EMCP offered its tools, but another plugin or custom code removed all of them from the list. Switch off other plugins one by one and reconnect to find it.', 'emcp-tools' ), __( 'Open the MCP Log', 'emcp-tools' ), self::url( '-mcp-log' ) );
+		}
+		$n = (int) $s['count'];
+		/* translators: %d: number of tools. */
+		$title = sprintf( _n( '%d tool may be missing in your AI app', '%d tools may be missing in your AI app', $n, 'emcp-tools' ), $n );
+		/* translators: 1: tool names, 2: reason. */
+		$body = sprintf( __( 'The MCP Adapter could not use: %1$s. Another plugin may be changing tool definitions. First reason: %2$s', 'emcp-tools' ), implode( ', ', array_slice( array_keys( $s['items'] ), 0, 3 ) ), (string) reset( $s['items'] ) );
+		return $this->make( 'warning', 'wrench', $title, $body, __( 'Review tools', 'emcp-tools' ), self::url( '-tools' ) );
+	}
+}
+
 /** Plugin and theme updates from core's update transients. */
 final class EMCP_Tools_Attention_Updates extends EMCP_Tools_Attention_Base {
 	/** @return int[] { plugins, themes } */

@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Parses the bundled CHANGELOG.md for the Changelog screen.
+ */
 final class EMCP_Tools_Changelog_Parser {
 
 	const ISSUES = 'https://github.com/msrbuilds/elementor-mcp/issues/';

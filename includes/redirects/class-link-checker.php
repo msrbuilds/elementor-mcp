@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Checks whether a link found in site content still resolves.
+ */
 class EMCP_Tools_Link_Checker {
 
 	/** Longest wait for one request, in seconds. */
@@ -428,6 +431,27 @@ class EMCP_Tools_Link_Checker {
 		}
 		return ( empty( $b['host'] ) || $host( $a ) === $host( $b ) )
 			&& self::comparable( (string) ( $a['path'] ?? '/' ) ) === self::comparable( (string) ( $b['path'] ?? '/' ) );
+	}
+
+	/**
+	 * The verdict on a link that holds a post ID.
+	 *
+	 * @param int $id Post ID.
+	 * @return array{kind:string,suggestion:string} kind is ok or dead.
+	 */
+	public static function check_id( int $id ): array {
+		if ( self::is_public( $id ) ) {
+			return self::verdict( 'ok' );
+		}
+		$status = get_post_status( $id );
+		return self::verdict(
+			'dead',
+			$status
+				/* translators: 1: post ID, 2: post status. */
+				? sprintf( __( 'This link is stored as post %1$d, and that post is not public (status: %2$s). Publish it, or choose another page in this element\'s setting. Search and replace cannot change it.', 'emcp-tools' ), $id, $status )
+				/* translators: %d: post ID. */
+				: sprintf( __( 'This link is stored as post %d, which no longer exists. Choose another page in this element\'s setting. Search and replace cannot change it.', 'emcp-tools' ), $id )
+		);
 	}
 
 	/** Whether visitors can open a post. */

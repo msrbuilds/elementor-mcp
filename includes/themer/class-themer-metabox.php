@@ -212,6 +212,7 @@ JS;
 			echo '<p style="margin-top:0;"><label for="emcp-themer-php"><strong>' . esc_html__( 'Render with PHP template', 'emcp-tools' ) . '</strong></label><br>';
 			printf(
 				'<select id="emcp-themer-php" name="emcp_themer_php_template" data-attached="%d" style="width:100%%;max-width:340px;%s">',
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $attached is cast to int above.
 				$attached,
 				$has_type ? '' : 'display:none;'
 			);

@@ -11,6 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Data for the Prompts screen.
+ */
 final class EMCP_Tools_Admin_Prompts_Data {
 
 	const PER_PAGE = 12;
