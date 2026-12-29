@@ -43,7 +43,7 @@ class EMCP_Tools_Search_Abilities {
 			'emcp-tools/search-content',
 			array(
 				'label'               => __( 'Search Content', 'emcp-tools' ),
-				'description'         => __( 'Searches an indexed corpus of the site\'s own pages, saved templates, widgets, and global styles by natural-language query, returning the best matches ranked by relevance, which helps to find an existing page, template or widget to reuse. Returns object_type + object_id + title + score + snippet. Filter by types. Results reflect the last index update. Read-only.', 'emcp-tools' ),
+				'description'         => __( 'Searches an indexed corpus of the site\'s own pages, saved templates, widgets, and global styles by natural-language query, returning the best matches ranked by relevance, which helps to find an existing page, template or widget to reuse. Returns object_type + object_id + title + score + snippet. Filter by types. Of pages and posts, only those built with Elementor are indexed. The index starts empty: pages and templates are added when they are saved, and older ones are found only after a full rebuild of the index. Read-only.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_search' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),

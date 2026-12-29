@@ -131,6 +131,17 @@ final class ToolDescriptionWordingTest extends TestCase {
 		$this->assertSame( array(), $found );
 	}
 
+	public function test_post_tools_say_that_elementor_pages_do_not_show_the_content_field(): void {
+		foreach ( array( 'get-post', 'update-post' ) as $tool ) {
+			$this->assertStringContainsString( 'not shown on the front end', self::text( $tool ), $tool );
+		}
+	}
+
+	public function test_search_says_what_the_index_holds(): void {
+		$this->assertStringContainsString( 'The index starts empty', self::text( 'search-content' ) );
+		$this->assertStringContainsString( 'only those built with Elementor', self::text( 'search-content' ) );
+	}
+
 	public function test_query_names_its_database(): void {
 		$this->assertStringContainsString( 'WordPress database (MySQL or MariaDB)', self::text( 'query' ) );
 	}

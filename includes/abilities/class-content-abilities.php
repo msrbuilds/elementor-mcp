@@ -729,7 +729,7 @@ class EMCP_Tools_Content_Abilities {
 			'emcp-tools/get-post',
 			array(
 				'label'               => __( 'Get Post', 'emcp-tools' ),
-				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor, whose layout is stored outside the content field; builder is "enfold" for a page built with the Enfold theme\'s layout builder.', 'emcp-tools' ),
+				'description'         => __( 'Returns a single post/page/CPT: title, content, status, author, dates, terms, non-protected meta, and featured image. The is_elementor flag tells you whether the page is built with Elementor, whose layout is stored outside the content field, so that field is not shown on the front end; builder is "enfold" for a page built with the Enfold theme\'s layout builder.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_get_post' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -878,7 +878,7 @@ class EMCP_Tools_Content_Abilities {
 			'emcp-tools/update-post',
 			array(
 				'label'               => __( 'Update Post', 'emcp-tools' ),
-				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data, so an Elementor page keeps its layout. The content of a page built with Enfold\'s layout builder is refused.', 'emcp-tools' ),
+				'description'         => __( 'Partial update of a post/page/CPT. Only the fields you pass change. terms_mode controls replace/append; meta upserts the given keys; featured_image:null clears it. Does not touch Elementor data: on an Elementor page, new content is saved but not shown on the front end. The content of a page built with Enfold\'s layout builder is refused.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_update_post' ),
 				'permission_callback' => array( $this, 'check_edit_permission' ),
