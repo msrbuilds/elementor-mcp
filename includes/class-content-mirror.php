@@ -253,7 +253,23 @@ class EMCP_Tools_Content_Mirror {
 	}
 
 	/**
+	 * Whether a post holds an Elementor design: a template, a page in builder mode
+	 * (even an empty one), or a page that still has its Elementor data.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return bool
+	 */
+	private static function is_elementor_post( $post ): bool {
+		return 'elementor_library' === $post->post_type
+			|| 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true )
+			|| ! empty( get_post_meta( $post->ID, '_elementor_data', true ) );
+	}
+
+	/**
 	 * Export one post to the mirror.
+	 *
+	 * Refuses a post without an Elementor design, and one whose data can't be read:
+	 * an empty file would look like a backup and replace the good one.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string|WP_Error Absolute file path, or error.
@@ -263,19 +279,22 @@ class EMCP_Tools_Content_Mirror {
 		if ( ! $post ) {
 			return new WP_Error( 'not_found', __( 'Post not found.', 'emcp-tools' ) );
 		}
+		if ( ! self::is_elementor_post( $post ) ) {
+			return new WP_Error( 'not_elementor', __( 'This post is not built with Elementor, so there is no Elementor content to export.', 'emcp-tools' ) );
+		}
 		$type = ( 'elementor_library' === $post->post_type ) ? 'template' : 'page';
 
-		$elements = array();
-		if ( class_exists( 'EMCP_Tools_Data' ) ) {
-			try {
-				$data = new EMCP_Tools_Data();
-				$e    = $data->get_page_data( $post_id );
-				if ( is_array( $e ) ) {
-					$elements = $e;
-				}
-			} catch ( \Throwable $ex ) {
-				$elements = array();
-			}
+		if ( ! class_exists( 'EMCP_Tools_Data' ) ) {
+			return new WP_Error( 'no_data_layer', __( 'The Elementor data layer is unavailable.', 'emcp-tools' ) );
+		}
+		try {
+			$data     = new EMCP_Tools_Data();
+			$elements = $data->get_page_data( $post_id );
+		} catch ( \Throwable $ex ) {
+			$elements = new WP_Error( 'read_failed', __( 'The Elementor content of this post could not be read.', 'emcp-tools' ) );
+		}
+		if ( is_wp_error( $elements ) ) {
+			return $elements;
 		}
 
 		$payload = self::build_export(
