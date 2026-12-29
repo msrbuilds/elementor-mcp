@@ -5,6 +5,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 ## [Unreleased]
 
 - Fixed: **Export Content wrote empty files**. On a page that isn't built with Elementor it reported success, but the file had no content in it. It now says the page has no Elementor content and writes nothing. An export made while Elementor is switched off, or of a page whose Elementor data is damaged, no longer replaces a good file with an empty one.
+- Improved: **Tool descriptions state what each tool does**. The tools that are on by default no longer tell AI clients which other tool to use, which the Claude connectors directory asks for. What the tools do has not changed.
 
 ## [3.24.4] - 2026-12-29
 

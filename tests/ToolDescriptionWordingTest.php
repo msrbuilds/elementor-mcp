@@ -26,7 +26,7 @@ final class ToolDescriptionWordingTest extends TestCase {
 		'clear-cache', 'read-file', 'list-directory', 'search-files', 'list-quarantine', 'list-fs-backups',
 		'list-tables', 'describe-table', 'query', 'get-option', 'scan-security', 'get-hardening-status',
 		'export-sandbox-artifact', 'import-sandbox-artifact', 'search-images', 'sideload-image',
-		'cloud-status', 'cloud-list', 'cloud-backup', 'cloud-pull', 'cloud-config-read', 'cloud-config-inspect',
+		'cloud-status', 'cloud-list', 'cloud-backup', 'cloud-pull', 'cloud-config-read', 'cloud-config-push', 'cloud-settings-apply', 'cloud-config-inspect',
 		'cloud-config-deploy', 'cloud-safe-updates', 'cloud-marketplace-list', 'cloud-marketplace-install',
 	);
 
@@ -109,6 +109,37 @@ final class ToolDescriptionWordingTest extends TestCase {
 		foreach ( self::DEFAULT_TOOLS as $tool ) {
 			$this->assertDoesNotMatchRegularExpression( '/\b(?:is|are) Pro\b|\bupgrade\b|\bnever construct\b|\bprefer\b/i', self::text( $tool ), $tool );
 		}
+	}
+
+	/**
+	 * The directory asks to confirm that descriptions hold no instructions about other tools.
+	 * A text may say which tool a value comes from, and nothing more about it.
+	 */
+	public function test_default_tools_give_no_instructions_about_other_tools(): void {
+		$names = array_filter( array_keys( self::$names ), static fn( $n ) => str_contains( $n, '-' ) );
+		$found = array();
+		foreach ( self::DEFAULT_TOOLS as $tool ) {
+			$others = implode( '|', array_map( 'preg_quote', array_diff( $names, array( $tool ) ) ) );
+			$rest   = preg_replace( "/\b(?:returned|listed|written|produced|accepted) by (?:$others)(?![a-z0-9-])/", '', self::text( $tool ) );
+			if ( preg_match( "/(?<![a-z0-9-])(?:$others)(?![a-z0-9-])/", $rest, $m ) ) {
+				$found[] = "$tool: $m[0]";
+			}
+			if ( preg_match( '/Elementor tools|\bstep \d|\bcall this\b|\buse this\b|\buser asks\b|not instructions/i', $rest, $m ) ) {
+				$found[] = "$tool: $m[0]";
+			}
+		}
+		$this->assertSame( array(), $found );
+	}
+
+	public function test_post_tools_say_that_elementor_pages_do_not_show_the_content_field(): void {
+		foreach ( array( 'get-post', 'update-post' ) as $tool ) {
+			$this->assertStringContainsString( 'not shown on the front end', self::text( $tool ), $tool );
+		}
+	}
+
+	public function test_search_says_what_the_index_holds(): void {
+		$this->assertStringContainsString( 'The index starts empty', self::text( 'search-content' ) );
+		$this->assertStringContainsString( 'only those built with Elementor', self::text( 'search-content' ) );
 	}
 
 	public function test_query_names_its_database(): void {

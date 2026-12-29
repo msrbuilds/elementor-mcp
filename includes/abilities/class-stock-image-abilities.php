@@ -158,7 +158,7 @@ class EMCP_Tools_Stock_Image_Abilities {
 			'emcp-tools/search-images',
 			array(
 				'label'               => __( 'Search Images', 'emcp-tools' ),
-				'description'         => __( 'Searches a stock-photo provider (Unsplash, Pexels, or Pixabay) for high-quality images. Returns image URLs, thumbnails, dimensions, and attribution. sideload-image accepts the returned URLs. Requires a free API key for at least one provider (set on EMCP Tools → Connection).', 'emcp-tools' ),
+				'description'         => __( 'Searches a stock-photo provider (Unsplash, Pexels, or Pixabay) for high-quality images. Returns image URLs, thumbnails, dimensions, and attribution. Requires a free API key for at least one provider (set on EMCP Tools → Connection).', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_search_images' ),
 				'permission_callback' => array( $this, 'check_read_permission' ),
@@ -324,7 +324,7 @@ class EMCP_Tools_Stock_Image_Abilities {
 			'emcp-tools/sideload-image',
 			array(
 				'label'               => __( 'Sideload Image', 'emcp-tools' ),
-				'description'         => __( 'Downloads an external image URL into the WordPress Media Library and returns the local attachment ID and URL. Accepts the `url` of a search-images result exactly as returned; altered image URLs usually fail, and the Unsplash api.unsplash.com/…/download address needs a key. Also takes any file type WordPress allows (PDF, video, audio, documents). The server streams the download with no request-size limit, so files too large for upload-media work here. The file is named from the server\'s Content-Disposition or Content-Type, so download links without an extension work; pass `filename` to choose the name.', 'emcp-tools' ),
+				'description'         => __( 'Downloads an external image URL into the WordPress Media Library and returns the local attachment ID and URL. Accepts any public file URL, including an image URL returned by search-images; altered stock image URLs usually fail, and the Unsplash api.unsplash.com/…/download address needs a key. Also takes any file type WordPress allows (PDF, video, audio, documents). The server streams the download with no request-size limit, so large files work here. The file is named from the server\'s Content-Disposition or Content-Type, so download links without an extension work; pass `filename` to choose the name.', 'emcp-tools' ),
 				'category'            => 'emcp-tools',
 				'execute_callback'    => array( $this, 'execute_sideload_image' ),
 				'permission_callback' => array( $this, 'check_upload_permission' ),
