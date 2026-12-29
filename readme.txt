@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.24.5
+Stable tag: 3.25.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,14 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.25.0 =
+
+Connect Google Search Console directly in Pro to check search performance, indexing and sitemaps.
+
+* New (Pro): Connect your own Google Cloud project under Connection > 3rd-party services. Choose one property, then enable Search Console Read under Tools > Plugins. The tool starts off and only reads data. Compare reports, inspect up to 50 URLs per request and check sitemap errors.
+* Changed (Pro): Existing Site Kit Search Console reports keep working until the next release. Switch saved workflows to search-console-read before disabling the old reporting tool. Once disabled, it stays off. Site Kit setup and module checks remain available.
+* Fixed: Failed Cloud connections, Gateway changes and settings syncs now show a clear error on the Connection screen. Service cards also fit on phones.
 
 = 3.24.5 =
 

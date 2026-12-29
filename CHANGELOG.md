@@ -2,10 +2,10 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
-## [Unreleased]
+## [3.25.0] - 2026-12-30
 
 - New (Pro): **Google Search Console** ([#219](https://github.com/msrbuilds/elementor-mcp/issues/219)). Connect Search Console with a Google Cloud project of your own under Connection, 3rd-party services, and let agents read it with `search-console-read`: clicks, impressions, CTR and position, index status, last crawl, canonicals and rich results of up to 50 pages in one call, and your sitemaps with their errors. It is read-only, reads the one property you choose and ships switched off. Before you connect, the screen says what is read and where the answers go. The sign-in is stored encrypted, a copy of the site does not use it, and you can disconnect at any time.
-- Changed (Pro): **Search Console reports through Site Kit are going away**. `sitekit-search-console-read` works as before where it is switched on, says in every answer that `search-console-read` replaces it, and is removed in the next release. Where it is off it can no longer be switched on. Site Kit Read is not affected.
+- Changed (Pro): **Search Console reports through Site Kit are going away**. `sitekit-search-console-read` works as before where it is switched on, says in every answer that `search-console-read` replaces it, and will be removed in the release after 3.25.0. Where it is off it can no longer be switched on. Site Kit Read is not affected.
 - Fixed: **Failed connections were easy to miss**. On the Connection screen the messages for a failed Cloud connection, Gateway change or settings sync had no colour or icon. The service cards on that screen also fit on phones now.
 
 ## [3.24.5] - 2026-12-29
