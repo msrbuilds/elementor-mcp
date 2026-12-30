@@ -2,6 +2,16 @@
 
 Zip builds, Freemius, updater, release finish, repository topology, packaging traps. The fourth of the "four traps" below (the queried object in Themer elements) is in themer.md.
 
+## Compatibility before packaging
+
+Run the Compatibility workflow for the exact release candidate of each affected edition. Ordinary pull requests test the minimum, reference and upper PHP configurations. Release branch pull requests, pushes to main or release branches, nightly schedules and manual runs test PHP 8.1 through 8.5 against WordPress 6.9, 7.0, 7.1 and 7.2. Check all 20 results per edition. A local branch alone cannot trigger a hosted run. When working locally, record any outstanding hosted checks before publication.
+
+Free and Lite run without submodules. The private Pro workflow checks out the public main branch by default. For a coordinated release, dispatch it on the private revision with the reviewed public commit in `public_sha`. The job checks the public gitlink against the selected private revision before loading Pro. Keep private source, logs and caches out of public workflows. Never pair untrusted PR code with the overlay.
+
+Each job verifies WordPress core, installs the adapter on a fresh site, activates the selected edition, executes the post types ability, checks the MCP route and deactivates the plugin. The PHP 8.3 and WordPress 7.2 job also checks parity, PCOV, the admin build, styles and class maps. Free and Pro also run JS lint and Jest. For Lite run `npm run lint:js` and `npm test -- --ci --runInBand` locally before packaging. Keep the private Lite JS tests and configs out of Git. The Free and Pro integration runs use disposable MySQL 8.4 and a loopback Apache CGI fixture without parallel workers. Never point fixture variables at a development or production database. These source checks complement the exact ZIP, licensed feature, browser, authenticated MCP and Gateway checks below.
+
+## Packaging notes
+
 **Free and Pro active together (3.23.4, local, 2026-12-20).** Free yields before it loads anything, but Pro's Jetpack Autoloader then loads `vendor/autoload_packages.php` of the first active plugin with the latest version, which is the FREE folder when Free is listed first (always, when Free is network-active). Both zips came from one `vendor/`, so the shared namespace hash was a fatal "Cannot declare class ... Autoloader" on every request, in 3.23.3 and older too. Now the committed `vendor/` is `jpEmcpToolsFree` and `build-release.sh` renames the Pro tree to `jpEmcpToolsPro` with `tests/support/set-autoloader-edition.php`; `verify-release-zip.sh` counts the 15 files. After any Composer run that rewrites `vendor/jetpack-autoloader/` run that script with `vendor free` (`FreeProCoexistenceTest` fails otherwise). Lite has its own suffix. `emcp_tools_retire_free_copy()` replaces `emcp_tools_retire_sibling()`, under a new name because an old Free copy defines the old one first; it leaves a network-active Free alone when Pro is active on one site only.
 
 **Four traps this release caught, all silent-failure shaped:**

@@ -112,6 +112,7 @@ function emcp_start( array $args, string $dir, string $root ): array {
 	mkdir( $dir . '/tmp', 0700, true );
 	$log = $dir . '/output.txt';
 	$env = array_merge( getenv(), array( 'TMP' => $dir . '/tmp', 'TEMP' => $dir . '/tmp', 'TMPDIR' => $dir . '/tmp' ) );
+	unset( $env['EMCP_JUNIT_DIR'] ); // Nested runner fixtures must not write to the parent report directory.
 	$io  = array( array( 'file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r' ), array( 'file', $log, 'w' ), array( 'file', $log, 'a' ) );
 	$ini = array( '-d', 'memory_limit=' . ( ini_get( 'memory_limit' ) ?: '-1' ) );
 	$p   = proc_open( array_merge( array( PHP_BINARY ), $ini, $args ), $io, $pipes, $root, $env );
@@ -190,6 +191,14 @@ while ( $emcp_queue || $emcp_running ) {
 		}
 		$emcp_junit = new DOMDocument();
 		if ( is_file( $emcp_job['dir'] . '/junit.xml' ) && @$emcp_junit->load( $emcp_job['dir'] . '/junit.xml' ) ) {
+			// Optional reports for test-by-test comparisons. Normal fast runs keep no logs.
+			$report_dir = getenv( 'EMCP_JUNIT_DIR' );
+			if ( $report_dir ) {
+				$report = $report_dir . '/' . basename( $emcp_job['dir'] ) . '.xml';
+				if ( file_exists( $report ) || ! copy( $emcp_job['dir'] . '/junit.xml', $report ) ) {
+					throw new RuntimeException( 'Cannot save unique JUnit report.' );
+				}
+			}
 			foreach ( $emcp_junit->getElementsByTagName( 'testcase' ) as $emcp_case ) {
 				++$emcp_s['tests'];
 				$emcp_s['assertions'] += (int) $emcp_case->getAttribute( 'assertions' );

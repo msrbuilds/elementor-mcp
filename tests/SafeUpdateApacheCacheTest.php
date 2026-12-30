@@ -28,10 +28,26 @@ final class SafeUpdateApacheCacheTest extends TestCase {
 			file_put_contents( $root . '.htaccess', "RewriteEngine On\nRewriteBase /\nRewriteCond %{REQUEST_METHOD} GET\nRewriteCond %{QUERY_STRING} =\"\"\nRewriteCond \"%{DOCUMENT_ROOT}/wp-content/cache/wp-rocket/%{HTTP_HOST}%{REQUEST_URI}/index.html\" -f\nRewriteRule .* \"/wp-content/cache/wp-rocket/%{HTTP_HOST}%{REQUEST_URI}/index.html\" [L]\n" );
 			$apache_root = str_replace( '\\', '/', dirname( dirname( $apache ) ) ); $cgi_root = str_replace( '\\', '/', dirname( $cgi ) );
 			$config = "ServerRoot \"$apache_root\"\nListen 127.0.0.1:$port\nServerName safe-update-cache.test\nPidFile \"{$root}httpd.pid\"\nErrorLog \"{$root}error.log\"\nLogLevel warn\n";
-			foreach ( array( 'authz_core', 'authz_host', 'dir', 'mime', 'env', 'actions', 'cgi', 'rewrite', 'alias' ) as $module ) { $config .= "LoadModule {$module}_module modules/mod_{$module}.so\n"; }
-			$config .= "DocumentRoot \"$root\"\n<Directory \"$root\">\nOptions FollowSymLinks ExecCGI\nCGIPassAuth On\nAllowOverride All\nRequire all granted\n</Directory>\n<Directory \"$cgi_root\">\nOptions ExecCGI\nCGIPassAuth On\nRequire all granted\n</Directory>\nScriptAlias /php-cgi/ \"$cgi_root/\"\nAddHandler application/x-httpd-php .php\nAction application/x-httpd-php /php-cgi/" . basename( $cgi ) . "\nDirectoryIndex index.php\n";
+			$modules = 'modules';
+			if ( 'Linux' === PHP_OS_FAMILY ) {
+				$modules = '/usr/lib/apache2/modules';
+				$config .= "DefaultRuntimeDir \"$root\"\nTypesConfig /etc/mime.types\nLoadModule mpm_prefork_module $modules/mod_mpm_prefork.so\n";
+				// Never make the host's entire binary directory a CGI endpoint.
+				$cgi_root = $job . '/cgi';
+				mkdir( $cgi_root, 0700 );
+				copy( $cgi, $cgi_root . '/php-cgi' );
+				chmod( $cgi_root . '/php-cgi', 0700 );
+				$cgi = $cgi_root . '/php-cgi';
+			}
+			foreach ( array( 'authz_core', 'authz_host', 'dir', 'mime', 'env', 'actions', 'cgi', 'rewrite', 'alias' ) as $module ) { $config .= "LoadModule {$module}_module {$modules}/mod_{$module}.so\n"; }
+			$config .= "DocumentRoot \"$root\"\n<Directory \"$root\">\nOptions FollowSymLinks ExecCGI\nCGIPassAuth On\nAllowOverride All\nRequire all granted\n</Directory>\n<Directory \"$cgi_root\">\nOptions FollowSymLinks ExecCGI\nCGIPassAuth On\nRequire all granted\n</Directory>\nScriptAlias /php-cgi/ \"$cgi_root/\"\nAddHandler application/x-httpd-php .php\nAction application/x-httpd-php /php-cgi/" . basename( $cgi ) . "\nDirectoryIndex index.php\n";
 			file_put_contents( $root . 'httpd.conf', $config );
-			$server = proc_open( array( $apache, '-f', $root . 'httpd.conf', '-DFOREGROUND' ), array( 0 => array( 'pipe', 'r' ), 1 => array( 'file', $root . 'stdout.log', 'a' ), 2 => array( 'file', $root . 'stderr.log', 'a' ) ), $pipes, null, null, array( 'bypass_shell' => true ) );
+			$command = array( $apache, '-f', $root . 'httpd.conf', '-DFOREGROUND' );
+			if ( 'Linux' === PHP_OS_FAMILY ) {
+				// Apache terminates its process group on shutdown. Keep the test runner outside it.
+				array_unshift( $command, '/usr/bin/setsid' );
+			}
+			$server = proc_open( $command, array( 0 => array( 'pipe', 'r' ), 1 => array( 'file', $root . 'stdout.log', 'a' ), 2 => array( 'file', $root . 'stderr.log', 'a' ) ), $pipes, null, null, array( 'bypass_shell' => true ) );
 			$this->assertIsResource( $server ); fclose( $pipes[0] );
 			$ready = false;
 			for ( $i = 0; $i < 100; $i++ ) { $probe = @stream_socket_client( 'tcp://127.0.0.1:' . $port, $errno, $error, 0.05 ); if ( $probe ) { fclose( $probe ); $ready = true; break; } usleep( 50000 ); }

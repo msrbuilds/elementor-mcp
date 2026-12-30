@@ -1,0 +1,105 @@
+name: Compatibility
+on:
+  pull_request:
+  push:
+    branches: [main, 'release/**']
+  schedule:
+    - cron: '7 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: free / PHP ${{ matrix.php }} / WP ${{ matrix.wp }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      # Short feedback on ordinary PRs. Release PRs, pushes, nightly and dispatch run all 20.
+      matrix: ${{ fromJSON(github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/') && '{"include":[{"php":"8.1","wp":"6.9"},{"php":"8.3","wp":"7.2"},{"php":"8.5","wp":"7.2"}]}' || '{"php":["8.1","8.2","8.3","8.4","8.5"],"wp":["6.9","7.0","7.1","7.2"]}') }}
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: disposable
+          MYSQL_ROOT_HOST: '%'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=4s --health-retries=24
+    defaults:
+      run:
+        working-directory: suite
+        shell: bash
+    env:
+      EDITION: free
+      WP_VERSION: ${{ matrix.wp }}
+      EMCP_WP_ROOT: ${{ github.workspace }}/wordpress
+      EMCP_PHPUNIT: ${{ github.workspace }}/tools/vendor/bin/phpunit
+      DEEP: ${{ matrix.php == '8.3' && matrix.wp == '7.2' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: suite
+          submodules: false
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring, xml, curl, gd, intl, zip, exif, fileinfo, bcmath
+          tools: composer:v2, wp-cli
+          coverage: ${{ env.DEEP == 'true' && 'pcov' || 'none' }}
+          ini-values: memory_limit=1536M, pcov.enabled=0
+      - name: Install locked test tools separately from the shipping autoloader
+        run: |
+          mkdir ../tools
+          cp composer.json composer.lock ../tools/
+          composer install --working-dir=../tools --no-plugins --no-scripts --no-interaction --prefer-dist --no-progress
+          wp core download --path="$EMCP_WP_ROOT" --version="$WP_VERSION" --skip-content
+          wp core verify-checksums --path="$EMCP_WP_ROOT" --version="$WP_VERSION"
+      - name: Activate and exercise the plugin on real WordPress
+        run: bash tests/ci/smoke.sh
+      - name: PHPUnit and skip policy
+        if: env.DEEP != 'true'
+        run: python3 -B tests/ci/verify.py "$EDITION" unit
+      - name: Compare serial and parallel tests and measure coverage
+        if: env.DEEP == 'true'
+        run: |
+          python3 -B tests/ci/test_verify.py
+          python3 -B tests/ci/verify.py "$EDITION" parity
+          python3 -B tests/ci/verify.py "$EDITION" coverage
+      - name: Disposable MySQL, filesystem and native Apache tests
+        if: env.DEEP == 'true'
+        env:
+          EMCP_SAFE_UPDATE_TEST_DB: '127.0.0.1|root|disposable'
+          EMCP_SAFE_UPDATE_TEST_APACHE: /usr/sbin/apache2
+          EMCP_SAFE_UPDATE_TEST_PHP_CGI: /usr/bin/php-cgi8.3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y apache2-bin media-types php8.3-cgi
+          test -x "$EMCP_SAFE_UPDATE_TEST_PHP_CGI"
+          python3 -B tests/ci/verify.py "$EDITION" integration
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: env.DEEP == 'true'
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Admin build, lint and Jest
+        if: env.DEEP == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run size
+          php tests/support/build-class-map.php --check
+          npm run lint:js
+          npm run lint:style
+          npm test -- --ci --maxWorkers=2 --json --outputFile="$RUNNER_TEMP/jest.json"
+          node -e 'const r = require(process.argv[1]); if (r.numPendingTests || r.numTodoTests || r.numPassedTests < 589) process.exit(1)' "$RUNNER_TEMP/jest.json"
+          test -z "$(git status --porcelain --untracked-files=all -- assets/admin/build includes/admin/icons.php)"
