@@ -56,8 +56,15 @@ final class SafeUpdateApacheCacheTest extends TestCase {
 				$headers = "Host: safe-update-cache.test\r\nConnection: close\r\n";
 				if ( $authenticated ) { $headers .= 'Authorization: Bearer ' . $token . "\r\nX-EMCP-Update-Probe: " . $challenge . "\r\n"; }
 				$context = stream_context_create( array( 'http' => array( 'header' => $headers, 'ignore_errors' => true, 'timeout' => 5 ) ) );
-				$body = file_get_contents( 'http://127.0.0.1:' . $port . '/' . $query, false, $context );
-				return array( 'body' => $body, 'headers' => $http_response_header );
+				$stream = fopen( 'http://127.0.0.1:' . $port . '/' . $query, 'rb', false, $context );
+				if ( ! $stream ) {
+					throw new RuntimeException( 'Apache fixture request failed.' );
+				}
+				try {
+					return array( 'body' => stream_get_contents( $stream ), 'headers' => stream_get_meta_data( $stream )['wrapper_data'] );
+				} finally {
+					fclose( $stream );
+				}
 			};
 			$this->assertSame( 'CACHED_BEFORE_MAINTENANCE', $request()['body'] );
 			EMCP_Update_Runtime::advance( $s, array( 'action' => 'tick', 'phase' => 'prepared', 'group' => 0 ) );

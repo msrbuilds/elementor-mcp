@@ -86,6 +86,21 @@ jobs:
           sudo apt-get install -y apache2-bin media-types php8.3-cgi
           test -x "$EMCP_SAFE_UPDATE_TEST_PHP_CGI"
           python3 -B tests/ci/verify.py "$EDITION" integration
+      - name: Verify system-versioned table protection on MariaDB
+        if: env.DEEP == 'true'
+        run: |
+          db=$(docker run --rm -d -p 127.0.0.1::3306 -e MARIADB_ROOT_PASSWORD=disposable mariadb:11.4)
+          trap 'docker stop "$db" >/dev/null' EXIT
+          for attempt in {1..60}; do
+            if docker exec "$db" healthcheck.sh --connect --innodb_initialized; then break; fi
+            if [[ $attempt == 60 ]]; then exit 1; fi
+            sleep 1
+          done
+          host=$(docker port "$db" 3306/tcp)
+          export EMCP_SAFE_UPDATE_TEST_DB="$host|root|disposable"
+          php "$EMCP_PHPUNIT" -c tests/phpunit.xml --do-not-cache-result \
+            --fail-on-deprecation --display-deprecations --fail-on-skipped --fail-on-empty-test-suite \
+            --filter test_system_versioned_tables_are_refused tests/SafeUpdateRuntimeTest.php
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         if: env.DEEP == 'true'
         with:

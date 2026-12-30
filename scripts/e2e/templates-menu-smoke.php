@@ -4,7 +4,6 @@ if(!defined('WP_CLI')) { exit; }
 if(!class_exists('EMCP_Tools_Admin')) { require_once EMCP_TOOLS_DIR.'includes/admin/class-admin.php'; }
 $module=EMCP_Tools_Modules_Registry::instance()->get('templates');
 $method=new ReflectionMethod(EMCP_Tools_Admin::class,'get_submenus');
-$method->setAccessible(true);
 $menus=$method->invoke(new EMCP_Tools_Admin());
 $visible=isset($menus['emcp-tools-templates']);
 $expected=$module && $module->is_active() && $module->is_available();

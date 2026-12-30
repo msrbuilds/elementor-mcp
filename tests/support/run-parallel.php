@@ -164,7 +164,7 @@ foreach ( $emcp_configs as $emcp_i => $emcp_config ) {
 		$emcp_dir = "$emcp_work/$emcp_i-$emcp_n";
 		mkdir( $emcp_dir );
 		$emcp_copy->save( $emcp_dir . '/phpunit.xml' );
-		$emcp_queue[] = array( 'suite' => $emcp_i, 'list' => false, 'dir' => $emcp_dir, 'args' => array( $emcp_phpunit, '-c', $emcp_dir . '/phpunit.xml', '--do-not-cache-result', '--colors=never', '--log-junit', $emcp_dir . '/junit.xml' ) );
+		$emcp_queue[] = array( 'suite' => $emcp_i, 'list' => false, 'dir' => $emcp_dir, 'args' => array( $emcp_phpunit, '-c', $emcp_dir . '/phpunit.xml', '--do-not-cache-result', '--colors=never', '--fail-on-deprecation', '--display-deprecations', '--log-junit', $emcp_dir . '/junit.xml' ) );
 	}
 }
 

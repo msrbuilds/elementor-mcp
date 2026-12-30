@@ -39,8 +39,6 @@ EMCP_Tools_Change_Log::use_storage( new EMCP_Tools_Change_Memory_Storage(), EMCP
 
 $hash  = new ReflectionMethod( EMCP_Tools_Change_Log::class, 'current_hash' );
 $apply = new ReflectionMethod( EMCP_Tools_Change_Log::class, 'apply_rollback' );
-$hash->setAccessible( true );
-$apply->setAccessible( true );
 
 switch ( $argv[1] ) {
 	case 'irreversible-reason':
