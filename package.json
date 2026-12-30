@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Build tooling for the EMCP Tools admin screens.",
   "scripts": {
+    "verify": "node admin-build/verify.mjs",
     "build": "wp-scripts build && node admin-build/build-pro.mjs && node admin-build/generate-php-icons.mjs",
     "start": "wp-scripts start",
     "test": "wp-scripts test-unit-jest --config jest.config.js",

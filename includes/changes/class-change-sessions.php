@@ -31,21 +31,38 @@ final class EMCP_Tools_Change_Sessions {
 	/** @var EMCP_Tools_Change_Store */
 	private $store;
 
+	/** Only set on the short-lived reader for one History payload. */
+	private EMCP_Tools_Change_Storage|EMCP_Tools_Change_Memory_Filter|null $history = null;
+
 	public function __construct( EMCP_Tools_Change_Store $store ) {
 		$this->store = $store;
+	}
+
+	public static function for_history( EMCP_Tools_Change_Store $store ): self {
+		$reader          = new self( $store );
+		$reader->history = $store->history_source();
+		return $reader;
+	}
+
+	private function select( array $args ): array {
+		if ( $this->history instanceof EMCP_Tools_Change_Storage ) {
+			return $this->history->table_select( $args );
+		}
+		return ( $this->history ?? $this->store )->select( $args );
 	}
 
 	/**
 	 * A page of sessions, newest last_seq first.
 	 *
-	 * @param array $args limit (default 20, max 100), cursor (a last_seq), client, user_id.
+	 * @param array $args        limit (default 20, max 100), cursor (a last_seq), client, user_id.
+	 * @param array $row_filters History only. Mark non-matches without changing the cursor.
 	 * @return array{items: array, next_cursor: ?int}
 	 */
-	public function page( array $args ): array {
+	public function page( array $args, array $row_filters = array() ): array {
 		$limit  = max( 1, min( 100, (int) ( $args['limit'] ?? 20 ) ) );
 		$filter = array_intersect_key( $args, array_flip( array( 'client', 'user_id' ) ) );
 		$before = empty( $args['cursor'] ) ? null : (int) $args['cursor'];
-		$items  = array_merge( $this->stamped( $filter, $before, $limit + 1 ), $this->windows( $filter, $before ) );
+		$items  = array_merge( $this->stamped( $filter, $before, $limit + 1, $row_filters ), $this->windows( $filter, $before ) );
 		usort(
 			$items,
 			static function ( $a, $b ) {
@@ -54,26 +71,33 @@ final class EMCP_Tools_Change_Sessions {
 		);
 		$more  = count( $items ) > $limit;
 		$items = array_slice( $items, 0, $limit );
-		foreach ( $items as &$it ) {
-			$it['title'] = $this->title( $it['key'] );
+		// History only needs titles for sessions that make it onto the screen.
+		if ( null === $this->history ) {
+			foreach ( $items as &$it ) {
+				$it['title'] = $this->title( $it['key'] );
+			}
+			unset( $it );
 		}
-		unset( $it );
 		return array(
 			'items'       => $items,
 			'next_cursor' => ( $more && $items ) ? (int) $items[ count( $items ) - 1 ]['last_seq'] : null,
 		);
 	}
 
-	private function stamped( array $filter, ?int $before, int $limit ): array {
-		if ( $this->store->is_table() ) {
+	private function stamped( array $filter, ?int $before, int $limit, array $row_filters ): array {
+		$table = null === $this->history ? $this->store->is_table() : $this->history instanceof EMCP_Tools_Change_Storage;
+		if ( $table ) {
 			$args = $filter + array( 'limit' => $limit );
+			if ( null !== $this->history && $row_filters ) {
+				$args['row_filters'] = $row_filters;
+			}
 			if ( null !== $before ) {
 				$args['before_seq'] = $before;
 			}
 			$groups = $this->store->storage()->table_stamped_sessions( $args );
 		} else {
 			$groups = array();
-			foreach ( $this->store->select( $filter + array( 'order' => 'asc', 'limit' => PHP_INT_MAX ) ) as $r ) {
+			foreach ( $this->select( $filter + array( 'order' => 'asc', 'limit' => PHP_INT_MAX ) ) as $r ) {
 				if ( '' === $r['session'] ) {
 					continue;
 				}
@@ -102,7 +126,7 @@ final class EMCP_Tools_Change_Sessions {
 	 */
 	private function windows( array $filter, ?int $before ): array {
 		$rows = array_reverse(
-			$this->store->select(
+			$this->select(
 				$filter + array(
 					'session' => '',
 					'order'   => 'desc',
@@ -179,12 +203,12 @@ final class EMCP_Tools_Change_Sessions {
 	}
 
 	/** The first change's summary, or its tool when it has none. */
-	private function title( string $key ): string {
-		$first = $this->rows_for( $key, 'asc', 1 );
+	public function title( string $key, ?array $oldest = null ): string {
+		$first = $oldest ?? ( $this->rows_for( $key, 'asc', 1 )[0] ?? null );
 		if ( ! $first ) {
 			return '';
 		}
-		return '' !== $first[0]['summary'] ? $first[0]['summary'] : $first[0]['action'];
+		return '' !== $first['summary'] ? $first['summary'] : $first['action'];
 	}
 
 	/**
@@ -202,7 +226,7 @@ final class EMCP_Tools_Change_Sessions {
 			'limit' => $limit,
 		);
 		if ( 0 === strpos( $key, 's:' ) && strlen( $key ) > 2 ) {
-			return $this->store->select( array( 'session' => substr( $key, 2 ) ) + $extra + $base );
+			return $this->select( array( 'session' => substr( $key, 2 ) ) + $extra + $base );
 		}
 		if ( preg_match( '/^w:(\d+)-(\d+):(\d+):(.*)$/', $key, $m ) ) {
 			$args          = array(
@@ -212,10 +236,13 @@ final class EMCP_Tools_Change_Sessions {
 			) + $extra + $base;
 			$args['since'] = max( (int) $m[1], (int) ( $extra['since'] ?? 0 ) );
 			$args['until'] = isset( $extra['until'] ) ? min( (int) $m[2], (int) $extra['until'] ) : (int) $m[2];
-			return $this->store->select( $args );
+			return $this->select( $args );
 		}
 		if ( 0 === strpos( $key, 'c:' ) && strlen( $key ) > 2 ) {
-			$row = $this->store->find( substr( $key, 2 ) );
+			$id  = substr( $key, 2 );
+			$row = $this->history instanceof EMCP_Tools_Change_Storage
+				? $this->history->table_find( $id )
+				: ( $this->history ?? $this->store )->find( $id );
 			if ( ! $row ) {
 				return null;
 			}

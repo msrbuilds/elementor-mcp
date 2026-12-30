@@ -377,6 +377,10 @@ final class ProcessToolsTest extends TestCase {
 		$this->assertSame( array(), $inspector->signals );
 	}
 
+	// Exercise the wrapper without History regardless of which tests ran first.
+	// The next test loads the real ledger with its own in-memory store.
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
 	public function test_kill_ability_requires_confirm_and_valid_signal(): void {
 		list( , $inspector ) = $this->site_tree();
 		$tools = new EMCP_Tools_Process_Abilities( $inspector );
@@ -388,6 +392,7 @@ final class ProcessToolsTest extends TestCase {
 
 		$out = $tools->execute_kill_process( array( 'pid' => 4242, 'start_time' => 900000, 'confirm' => true ) );
 		$this->assertTrue( $out['gone'] );
+		$this->assertSame( '', $out['change_id'] );
 		$this->assertFalse( $out['undoable'] );
 	}
 

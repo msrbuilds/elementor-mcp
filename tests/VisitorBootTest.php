@@ -80,26 +80,45 @@ class VisitorBootTest extends TestCase {
 	 * @dataProvider free_boots
 	 */
 	public function test_every_callback_can_be_called_without_the_pro_files( string $request, string $mode ): void {
+		$previous = getenv( 'EMCP_BOOT_DIR' );
+		putenv( 'EMCP_BOOT_DIR=' . self::free_tree() );
+		try {
+			$out = $this->boot( $request, $mode, 'free' );
+		} finally {
+			putenv( false === $previous ? 'EMCP_BOOT_DIR' : 'EMCP_BOOT_DIR=' . $previous );
+		}
+		$this->assertGreaterThan( 30, count( $out['files'] ) );
+		$this->assertSame( array(), $out['not_callable'] );
+	}
+
+	/** Share only the read-only Free copy. Each request still boots in a fresh process. */
+	private static ?string $free_tree = null;
+
+	private static function free_tree(): string {
+		if ( null !== self::$free_tree ) {
+			return self::$free_tree;
+		}
 		$copy = sys_get_temp_dir() . '/emcp-free-' . bin2hex( random_bytes( 6 ) );
 		$from = dirname( __DIR__ ) . '/includes';
 		mkdir( $copy . '/includes', 0777, true );
+		self::$free_tree = realpath( $copy ) ?: $copy; // Resolve the Windows short name.
 		$all = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST );
 		foreach ( $all as $item ) {
 			$to = $copy . '/includes/' . substr( $item->getPathname(), strlen( $from ) + 1 );
 			$item->isDir() ? mkdir( $to ) : copy( $item->getPathname(), $to );
 		}
-		putenv( 'EMCP_BOOT_DIR=' . realpath( $copy ) ); // Windows hands out a short name.
-		try {
-			$out = $this->boot( $request, $mode, 'free' );
-		} finally {
-			putenv( 'EMCP_BOOT_DIR' );
+		return self::$free_tree;
+	}
+
+	public static function tearDownAfterClass(): void {
+		$copy = self::$free_tree;
+		self::$free_tree = null;
+		if ( null !== $copy ) {
 			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $copy, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) as $item ) {
 				$item->isDir() ? rmdir( $item->getPathname() ) : unlink( $item->getPathname() );
 			}
 			rmdir( $copy );
 		}
-		$this->assertGreaterThan( 30, count( $out['files'] ) );
-		$this->assertSame( array(), $out['not_callable'] );
 	}
 
 	public static function free_boots(): array {

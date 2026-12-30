@@ -125,8 +125,12 @@ final class EMCP_Tools_MCP_Log_Recorder {
 				$session = is_scalar( $value ) ? (string) $value : '';
 			}
 		}
+		// Ordinary routed calls have no new session. Avoid decoding their arguments again.
+		if ( '' === $session ) {
+			return;
+		}
 		$message = json_decode( $body, true );
-		if ( '' === $session || ! is_array( $message ) || 'initialize' !== ( $message['method'] ?? '' ) ) {
+		if ( ! is_array( $message ) || 'initialize' !== ( $message['method'] ?? '' ) ) {
 			return;
 		}
 		$id = $message['id'] ?? '';

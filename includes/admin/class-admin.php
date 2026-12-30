@@ -581,10 +581,8 @@ class EMCP_Tools_Admin {
 			'widgets' => class_exists( 'EMCP_Tools_Admin_Sandbox_Data' ) ? EMCP_Tools_Admin_Sandbox_Data::flagged_count() : 0,
 		);
 		// Cached reads only: the frame must never make a remote call (spec 5.1).
-		foreach ( $this->get_dashboard_stats( true ) as $stat ) {
-			if ( isset( $stat['key'], $stat['value'] ) && in_array( $stat['key'], array( 'prompts', 'templates', 'brand-kits' ), true ) ) {
-				$counts[ $stat['key'] ] = (int) $stat['value'];
-			}
+		foreach ( $this->library_stats( true ) as $stat ) {
+			$counts[ $stat['key'] ] = (int) $stat['value'];
 		}
 		set_transient( 'emcp_tools_nav_counts', $counts, 300 );
 		return $counts;
@@ -843,10 +841,11 @@ class EMCP_Tools_Admin {
 				}
 			}
 		}
-		$stats = array(
+		$counts = $this->get_tool_counts();
+		$stats  = array(
 			array( 'key' => 'tools', 'value' => count( $catalog_tools ), 'label' => __( 'Catalog Tools', 'emcp-tools' ) ),
-			array( 'key' => 'site', 'value' => $this->get_total_tool_count(), 'label' => __( 'Shown in Tools', 'emcp-tools' ) ),
-			array( 'key' => 'active', 'value' => $this->get_enabled_tool_count(), 'label' => __( 'Enabled Tools', 'emcp-tools' ) ),
+			array( 'key' => 'site', 'value' => $counts['total'], 'label' => __( 'Shown in Tools', 'emcp-tools' ) ),
+			array( 'key' => 'active', 'value' => $counts['enabled'], 'label' => __( 'Enabled Tools', 'emcp-tools' ) ),
 			array( 'key' => 'pro', 'value' => count( $pro_tools ), 'label' => __( 'EMCP Pro Tools', 'emcp-tools' ) ),
 		);
 
@@ -860,6 +859,12 @@ class EMCP_Tools_Admin {
 			$stats[] = array( 'key' => 'modules', 'value' => $active_modules, 'label' => __( 'Active Modules', 'emcp-tools' ) );
 		}
 
+		return array_merge( $stats, $this->library_stats( $cached_only ) );
+	}
+
+	/** Library badges also used by the sidebar, which already has its tool count. */
+	private function library_stats( bool $cached_only ): array {
+		$stats = array();
 		// Count prompts. For Pro sites with a synced bundle, use the actual
 		// premium-library count (matches the Prompts tab). Otherwise count the
 		// bundled sample files in prompts/.
@@ -1085,14 +1090,25 @@ class EMCP_Tools_Admin {
 	 * @return int Number of enabled tools.
 	 */
 	public function get_enabled_tool_count(): int {
-		$all = $this->get_available_tool_slugs();
+		return $this->get_tool_counts()['enabled'];
+	}
 
+	/**
+	 * Both counts from the same visible catalog, local to this call.
+	 *
+	 * @return array{total:int,enabled:int}
+	 */
+	public function get_tool_counts(): array {
+		$all      = $this->get_available_tool_slugs();
 		$disabled = get_option( self::OPTION_DISABLED_TOOLS, array() );
 		if ( ! is_array( $disabled ) ) {
 			$disabled = array();
 		}
 
-		return count( array_diff( $all, $disabled ) );
+		return array(
+			'total'   => count( $all ),
+			'enabled' => count( array_diff( $all, $disabled ) ),
+		);
 	}
 
 	/**

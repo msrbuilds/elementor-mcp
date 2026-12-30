@@ -31,6 +31,15 @@ final class EMCP_Tools_Change_Memory_Filter {
 		$this->rows = array_values( $rows );
 	}
 
+	public function find( string $id ): ?array {
+		foreach ( $this->rows as $row ) {
+			if ( $row['id'] === $id ) {
+				return $row;
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * @param array $r Row.
 	 * @param array $a Arguments.

@@ -54,6 +54,9 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 	public $rows = array();
 	/** @var int */
 	public $next_seq = 1;
+	/** History read budgets, excluding counts and grouped queries. */
+	public int $option_reads = 0;
+	public int $table_reads  = 0;
 	/** @var bool */
 	public $exists = false;
 	/** @var bool Can the table be created (false simulates no CREATE). */
@@ -143,6 +146,7 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 	}
 
 	public function option_raw(): ?string {
+		++$this->option_reads;
 		$v = get_option( EMCP_Tools_Change_Names::option(), null );
 		return null === $v ? null : serialize( $v ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
 	}
@@ -286,6 +290,7 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 	}
 
 	public function table_select( array $args ): array {
+		++$this->table_reads;
 		return ( new EMCP_Tools_Change_Memory_Filter( $this->rows ) )->select( $args );
 	}
 
@@ -353,7 +358,19 @@ final class EMCP_Tools_Change_Memory_Storage implements EMCP_Tools_Change_Storag
 		}
 		$groups = array_values( array_filter( $groups, static fn( $g ) => ! isset( $args['before_seq'] ) || $g['last_seq'] < (int) $args['before_seq'] ) );
 		usort( $groups, static fn( $x, $y ) => $y['last_seq'] <=> $x['last_seq'] );
-		return array_slice( $groups, 0, max( 1, (int) ( $args['limit'] ?? 50 ) ) );
+		$groups = array_slice( $groups, 0, max( 1, (int) ( $args['limit'] ?? 50 ) ) );
+		if ( ! empty( $args['row_filters'] ) ) {
+			$matches = array();
+			foreach ( $this->rows as $row ) {
+				if ( EMCP_Tools_Change_Memory_Filter::matches( $row, $args['row_filters'] ) ) {
+					$matches[ $row['session'] ] = true;
+				}
+			}
+			foreach ( $groups as $i => $group ) {
+				$groups[ $i ]['has_match'] = isset( $matches[ $group['session'] ] );
+			}
+		}
+		return $groups;
 	}
 
 	public function sleep( float $seconds ): void {

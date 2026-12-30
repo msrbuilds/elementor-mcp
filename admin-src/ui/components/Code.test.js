@@ -1,7 +1,26 @@
-import { act, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { copyText, CopyButton, CopyField, CodeBlock } from './Code';
+
+const browserProperties = [
+	[ window, 'isSecureContext' ],
+	[ navigator, 'clipboard' ],
+	[ document, 'execCommand' ],
+].map( ( [ target, key ] ) => [
+	target,
+	key,
+	Object.getOwnPropertyDescriptor( target, key ),
+] );
+
+afterEach( () => {
+	for ( const [ target, key, descriptor ] of browserProperties ) {
+		if ( descriptor ) {
+			Object.defineProperty( target, key, descriptor );
+		} else {
+			delete target[ key ];
+		}
+	}
+} );
 
 function setSecure( secure, clipboard ) {
 	Object.defineProperty( window, 'isSecureContext', {
@@ -42,25 +61,28 @@ describe( 'CopyButton', () => {
 	afterEach( () => jest.useRealTimers() );
 
 	it( 'shows Copied for 2 seconds', async () => {
-		setSecure( true, { writeText: jest.fn().mockResolvedValue() } );
-		const user = userEvent.setup( {
-			advanceTimers: jest.advanceTimersByTime,
-		} );
+		const writeText = jest.fn().mockResolvedValue();
+		setSecure( true, { writeText } );
 		render( <CopyButton text="x" label="Copy" /> );
-		await user.click( screen.getByRole( 'button', { name: 'Copy' } ) );
+		// Flush the async clipboard result before starting the two-second check.
+		await act( async () => {
+			fireEvent.click( screen.getByRole( 'button', { name: 'Copy' } ) );
+		} );
+		expect( writeText ).toHaveBeenCalledWith( 'x' );
 		expect( screen.getByRole( 'button' ) ).toHaveTextContent( 'Copied' );
-		act( () => jest.advanceTimersByTime( 2000 ) );
+		act( () => jest.advanceTimersByTime( 1999 ) );
+		expect( screen.getByRole( 'button' ) ).toHaveTextContent( 'Copied' );
+		act( () => jest.advanceTimersByTime( 1 ) );
 		expect( screen.getByRole( 'button' ) ).toHaveTextContent( 'Copy' );
 	} );
 
 	it( 'shows Copy failed when nothing could copy', async () => {
 		setSecure( false, undefined );
 		document.execCommand = jest.fn().mockReturnValue( false );
-		const user = userEvent.setup( {
-			advanceTimers: jest.advanceTimersByTime,
-		} );
 		render( <CopyButton text="x" label="Copy" /> );
-		await user.click( screen.getByRole( 'button', { name: 'Copy' } ) );
+		await act( async () => {
+			fireEvent.click( screen.getByRole( 'button', { name: 'Copy' } ) );
+		} );
 		expect( screen.getByRole( 'button' ) ).toHaveTextContent(
 			'Copy failed'
 		);

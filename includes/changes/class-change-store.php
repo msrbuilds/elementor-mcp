@@ -57,6 +57,19 @@ final class EMCP_Tools_Change_Store {
 		return 'table' === $this->s->flag() && $this->s->table_exists();
 	}
 
+	/**
+	 * Resolve the read source once for one History screen scan. Never retain it
+	 * on the shared store or use it for undo. Table publication is one-way.
+	 */
+	public function history_source(): EMCP_Tools_Change_Storage|EMCP_Tools_Change_Memory_Filter {
+		if ( $this->is_table() ) {
+			return $this->s;
+		}
+		$rows = $this->option_list();
+		// Cutover may have published the table and removed the option during the read.
+		return $this->is_table() ? $this->s : new EMCP_Tools_Change_Memory_Filter( $rows );
+	}
+
 	private function busy(): WP_Error {
 		return new WP_Error( 'history_busy', __( 'History is busy, try again in a moment.', 'emcp-tools' ), array( 'status' => 409 ) );
 	}

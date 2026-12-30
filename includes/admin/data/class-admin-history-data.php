@@ -82,7 +82,7 @@ final class EMCP_Tools_Admin_History_Data {
 	 * @return array{0: array, 1: ?int}
 	 */
 	private function sessions( array $f ): array {
-		$helper = new EMCP_Tools_Change_Sessions( EMCP_Tools_Change_Log::store() );
+		$helper = EMCP_Tools_Change_Sessions::for_history( EMCP_Tools_Change_Log::store() );
 		$out    = array();
 		$cursor = $f['cursor'] ? $f['cursor'] : null;
 		$pages  = 0;
@@ -95,18 +95,21 @@ final class EMCP_Tools_Admin_History_Data {
 			if ( '' !== $f['client'] ) {
 				$args['client'] = $f['client'];
 			}
-			$page = EMCP_Tools_Change_Log::sessions( $args );
+			$page = $helper->page( $args, $extra );
 			foreach ( $page['items'] as $s ) {
 				if ( $f['from'] && $s['last_ts'] < $f['from'] ) {
 					return array( $out, null ); // Everything further back is older still.
 				}
-				if ( $f['to'] && $s['first_ts'] > $f['to'] ) {
+				if ( ( $f['to'] && $s['first_ts'] > $f['to'] ) || ! ( $s['has_match'] ?? true ) ) {
 					continue;
 				}
 				// Filters run in the row query, before the row cap.
 				$rows = (array) $helper->rows_for( $s['key'], 'desc', self::ROWS + 1, $extra );
 				if ( $rows ) {
-					$out[] = self::session( $s, $rows );
+					// Only a complete, unfiltered result is sure to include the oldest change.
+					$oldest     = ! $extra && count( $rows ) <= self::ROWS ? end( $rows ) : null;
+					$s['title'] = $helper->title( $s['key'], $oldest );
+					$out[]      = self::session( $s, $rows );
 				}
 				if ( count( $out ) >= $f['limit'] ) {
 					return array( $out, (int) $s['last_seq'] );

@@ -145,9 +145,16 @@ class EMCP_Tools_Page_Builders {
 
 	/** Hide inactive standalone builder categories, retaining the canonical catalog. */
 	public static function visible_categories( array $categories ): array {
-		return array_filter( $categories, static function ( array $category ): bool {
+		// Several categories can share a builder. Recheck on the next call, including after a settings save.
+		$platforms = self::catalog() + self::block_packs();
+		$visible   = array();
+		foreach ( $categories as $key => $category ) {
 			$platform = $category['platform'] ?? 'elementor';
-			return (! isset( self::catalog()[ $platform ] ) && ! isset(self::block_packs()[$platform])) || self::enabled( $platform );
-		} );
+			$visible[ $platform ] ??= ! isset( $platforms[ $platform ] ) || self::enabled( $platform );
+			if ( ! $visible[ $platform ] ) {
+				unset( $categories[ $key ] );
+			}
+		}
+		return $categories;
 	}
 }

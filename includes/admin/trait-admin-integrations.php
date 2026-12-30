@@ -72,9 +72,12 @@ trait EMCP_Tools_Admin_Integrations_Trait {
 
 	/** Tabs belonging to integrations that can currently expose tools. */
 	public static function visible_platform_tabs(): array {
-		return array_filter( self::platform_tabs(), static function ( string $id ): bool {
-			return (! isset( EMCP_Tools_Page_Builders::catalog()[ $id ] ) && ! isset( EMCP_Tools_Page_Builders::block_packs()[ $id ] )) || EMCP_Tools_Page_Builders::enabled( $id );
-		}, ARRAY_FILTER_USE_KEY );
+		$platforms = EMCP_Tools_Page_Builders::catalog() + EMCP_Tools_Page_Builders::block_packs();
+		return array_filter(
+			self::platform_tabs(),
+			static fn( string $id ): bool => ! isset( $platforms[ $id ] ) || EMCP_Tools_Page_Builders::enabled( $id ),
+			ARRAY_FILTER_USE_KEY
+		);
 	}
 
 	/**

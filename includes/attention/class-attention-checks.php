@@ -125,8 +125,8 @@ final class EMCP_Tools_Attention_Tools extends EMCP_Tools_Attention_Base {
 			EMCP_Tools_Bootstrap::require_admin_classes();
 		}
 		if ( class_exists( 'EMCP_Tools_Admin' ) ) {
-			$admin = new EMCP_Tools_Admin();
-			return max( 0, $admin->get_total_tool_count() - $admin->get_enabled_tool_count() );
+			$counts = ( new EMCP_Tools_Admin() )->get_tool_counts();
+			return max( 0, $counts['total'] - $counts['enabled'] );
 		}
 		return count( (array) get_option( 'emcp_tools_disabled_tools', array() ) );
 	}

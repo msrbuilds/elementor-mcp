@@ -423,10 +423,18 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 		$limit  = max( 1, min( 500, (int) ( $args['limit'] ?? 50 ) ) );
 		$sql    = 'SELECT session, client, user_id, MAX(user_login) AS user_login, MIN(seq) AS first_seq, MAX(seq) AS last_seq, MIN(ts) AS first_ts, MAX(ts) AS last_ts, COUNT(*) AS count, SUM(rolled_back = 0) AS open FROM '
 			. $this->table() . ' WHERE ' . implode( ' AND ', $where ) . ' GROUP BY session, client, user_id' . $having . " ORDER BY last_seq DESC LIMIT {$limit}";
-		$rows   = $db->get_results( $vals ? $db->prepare( $sql, $vals ) : $sql, ARRAY_A );
-		$out    = array();
+		if ( ! empty( $args['row_filters'] ) ) {
+			// Check only the bounded page. Filtering before grouping would change
+			// counts and cursors. Like rows_for('s:...'), match the session id alone.
+			list( $match, $params ) = $this->where( $args['row_filters'] );
+			$sql  = 'SELECT g.*, EXISTS (SELECT 1 FROM ' . $this->table()
+				. " WHERE session = g.session AND {$match}) AS has_match FROM ({$sql}) g ORDER BY g.last_seq DESC";
+			$vals = array_merge( $params, $vals );
+		}
+		$rows = $db->get_results( $vals ? $db->prepare( $sql, $vals ) : $sql, ARRAY_A );
+		$out  = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $r ) {
-			$out[] = array(
+			$group = array(
 				'session'    => (string) $r['session'],
 				'client'     => (string) $r['client'],
 				'user_id'    => (int) $r['user_id'],
@@ -438,6 +446,10 @@ final class EMCP_Tools_Change_WPDB_Storage implements EMCP_Tools_Change_Storage 
 				'count'      => (int) $r['count'],
 				'open'       => (int) $r['open'],
 			);
+			if ( isset( $r['has_match'] ) ) {
+				$group['has_match'] = (bool) $r['has_match'];
+			}
+			$out[] = $group;
 		}
 		return $out;
 	}

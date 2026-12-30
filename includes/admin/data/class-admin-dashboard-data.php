@@ -217,8 +217,9 @@ final class EMCP_Tools_Admin_Dashboard_Data {
 		$abilities = function_exists( 'wp_register_ability' );
 		$online   = (bool) get_option( 'emcp_tools_server_enabled', true ) && $abilities;
 		$clients  = self::clients_from_log( class_exists( 'EMCP_Tools_MCP_Request_Log' ) ? EMCP_Tools_MCP_Request_Log::all() : array(), $now );
-		$enabled  = $this->admin ? $this->admin->get_enabled_tool_count() : 0;
-		$total    = $this->admin ? $this->admin->get_total_tool_count() : 0;
+		$counts   = $this->admin ? $this->admin->get_tool_counts() : null;
+		$enabled  = $counts['enabled'] ?? 0;
+		$total    = $counts['total'] ?? 0;
 		$disabled = max( 0, $total - $enabled );
 		$ver      = class_exists( 'EMCP_Tools_GitHub_Updater' )
 			? EMCP_Tools_GitHub_Updater::current_update_status()

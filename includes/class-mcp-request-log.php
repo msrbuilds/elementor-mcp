@@ -96,7 +96,13 @@ class EMCP_Tools_MCP_Request_Log {
 	 */
 	public static function all(): array {
 		wp_cache_delete( self::OPTION, 'options' );
-		wp_cache_delete( 'notoptions', 'options' );
+		// On a web request with core's local cache, keep unrelated option misses
+		// warm. A cached miss for this log must still be cleared before reading.
+		// Keep full invalidation for long-lived clients and shared object caches.
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ! function_exists( 'wp_using_ext_object_cache' )
+			|| wp_using_ext_object_cache() || isset( wp_cache_get( 'notoptions', 'options' )[ self::OPTION ] ) ) {
+			wp_cache_delete( 'notoptions', 'options' );
+		}
 		$log = get_option( self::OPTION, array() );
 		return is_array( $log ) ? array_values( $log ) : array();
 	}
