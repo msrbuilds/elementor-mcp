@@ -4,6 +4,7 @@ All notable changes to MCP Tools for WordPress & Page Builders are documented in
 
 ## [3.25.1] - 2026-12-30
 
+- Added: The Free dashboard shows a one-time invitation to review EMCP Lite on WordPress.org after successful tool calls more than three days apart.
 - Improved: **History opens and searches faster.** EMCP checks matching sessions in batches and reads titles only for sessions it shows. Sites using the older History storage also avoid loading the same changes repeatedly.
 - Improved: **Less work in the WordPress admin.** The sidebar, Dashboard and Connection screen reuse tool counts. The Pro backup reminder checks the last successful backup without loading running jobs.
 - Improved: **Lower memory use when logging large MCP requests.** EMCP skips a second read of the request body when there is no new session to record.

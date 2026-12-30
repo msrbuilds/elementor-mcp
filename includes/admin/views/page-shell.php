@@ -41,6 +41,14 @@ $emcp_closed    = EMCP_Tools_Admin_Frame::closed_groups(
 			<div class="eui-frame__content" id="emcp-main">
 				<?php // Core moves admin notices to just after this marker. ?>
 				<hr class="wp-header-end">
+				<?php if ( EMCP_Tools_Activity_Stats::claim_review_notice( $active_tab ) ) : ?>
+					<div class="notice notice-info is-dismissible" id="emcp-review-notice">
+						<p>
+							<?php esc_html_e( 'Have you also used EMCP Lite? Share your experience with the WordPress.org edition.', 'emcp-tools' ); ?>
+							<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/emcp-lite/reviews/#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Review EMCP Lite on WordPress.org', 'emcp-tools' ); ?></a>
+						</p>
+					</div>
+				<?php endif; ?>
 				<?php if ( 'management' === $active_tab ) : ?>
 					<?php EMCP_Tools_Management_Access_Admin::render(); ?>
 				<?php elseif ( null !== $emcp_screen ) : ?>

@@ -21,6 +21,44 @@ final class EMCP_Tools_Activity_Stats {
 	const TOP_RANGE = 10;
 	const DAY       = 86400;
 
+	/** Keep one site-specific value per user. Never derive usage from installation age. */
+	private static function review_key(): string {
+		return 'emcp_tools_review_' . get_current_blog_id();
+	}
+
+	/** Exclude even unlicensed Pro packages and development overlays. */
+	private static function free_build(): bool {
+		static $free = null;
+		return $free ??= ! file_exists( EMCP_TOOLS_DIR . '.emcp-pro' ) && ! EMCP_Tools_Pro_Loader::is_present();
+	}
+
+	/** Require successful tool calls more than 72 hours apart, even across log rotation. */
+	private static function note_tool_use( int $now ): void {
+		$user = get_current_user_id();
+		if ( ! $user ) {
+			return;
+		}
+		$key   = self::review_key();
+		$first = get_user_meta( $user, $key, true );
+		if ( '' === $first ) {
+			add_user_meta( $user, $key, $now, true );
+		} elseif ( (int) $first > 0 && $now - (int) $first > 3 * self::DAY ) {
+			// A long-lived MCP worker may still have the timestamp cached after dismissal.
+			update_user_meta( $user, $key, 'ready', $first );
+		}
+	}
+
+	/** Claim the single display on the user's own EMCP dashboard, even across concurrent tabs. */
+	public static function claim_review_notice( string $tab ): bool {
+		if ( 'dashboard' !== $tab || ! self::free_build() ) {
+			return false;
+		}
+		$user = get_current_user_id();
+		$key  = self::review_key();
+		return $user && 'ready' === get_user_meta( $user, $key, true )
+			&& update_user_meta( $user, $key, 'shown', 'ready' );
+	}
+
 	/**
 	 * Count one request.
 	 *
@@ -43,6 +81,9 @@ final class EMCP_Tools_Activity_Stats {
 			++$day['errors'];
 		}
 		if ( '' !== $tool ) {
+			if ( ! $error && self::free_build() ) {
+				self::note_tool_use( $now );
+			}
 			$tool                  = substr( $tool, 0, 100 );
 			$day['tools'][ $tool ] = (int) ( $day['tools'][ $tool ] ?? 0 ) + 1;
 			if ( count( $day['tools'] ) > self::TOP_TOOLS ) {

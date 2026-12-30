@@ -227,6 +227,7 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 
 History opens and searches faster, and the admin screens do less work.
 
+* Added: The Free dashboard shows a one-time invitation to review EMCP Lite on WordPress.org after successful tool calls more than three days apart.
 * Improved: History checks sessions in batches and avoids repeated reads of older History data.
 * Improved: The sidebar, Dashboard and Connection screen reuse tool counts. Pro backup reminders query less data.
 * Improved: Logging large MCP requests uses less memory.
