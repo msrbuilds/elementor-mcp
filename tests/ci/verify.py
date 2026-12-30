@@ -80,7 +80,8 @@ def main():
         junit = temp / "serial.xml"
         command = ["php", "-d", "memory_limit=1536M", os.getenv("EMCP_PHPUNIT") or "vendor/bin/phpunit",
                    "-c", config, "--no-progress", "--do-not-cache-result",
-                   "--fail-on-empty-test-suite", "--log-junit", str(junit)]
+                   "--fail-on-empty-test-suite", "--fail-on-deprecation", "--display-deprecations",
+                   "--log-junit", str(junit)]
         if args.mode == "coverage":
             command[1:1] = ["-d", "pcov.enabled=1", "-d", f"pcov.directory={Path.cwd()}"]
             command += ["--coverage-filter", "includes",
