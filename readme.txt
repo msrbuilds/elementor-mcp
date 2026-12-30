@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.25.0
+Stable tag: 3.25.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,15 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.25.1 =
+
+History opens and searches faster, and the admin screens do less work.
+
+* Improved: History checks sessions in batches and avoids repeated reads of older History data.
+* Improved: The sidebar, Dashboard and Connection screen reuse tool counts. Pro backup reminders query less data.
+* Improved: Logging large MCP requests uses less memory.
+* Compatibility (Pro): Existing Site Kit Search Console reports keep working in this patch. Move saved workflows to search-console-read before disabling the old tool.
 
 = 3.25.0 =
 

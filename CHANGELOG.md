@@ -2,6 +2,13 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.25.1] - 2026-12-30
+
+- Improved: **History opens and searches faster.** EMCP checks matching sessions in batches and reads titles only for sessions it shows. Sites using the older History storage also avoid loading the same changes repeatedly.
+- Improved: **Less work in the WordPress admin.** The sidebar, Dashboard and Connection screen reuse tool counts. The Pro backup reminder checks the last successful backup without loading running jobs.
+- Improved: **Lower memory use when logging large MCP requests.** EMCP skips a second read of the request body when there is no new session to record.
+- Compatibility (Pro): **Existing Site Kit Search Console reports still work in 3.25.1.** This patch extends the transition announced in 3.25.0. Switch saved workflows to `search-console-read` before turning off the old tool. Once disabled, it stays off.
+
 ## [3.25.0] - 2026-12-30
 
 - New (Pro): **Google Search Console** ([#219](https://github.com/msrbuilds/elementor-mcp/issues/219)). Connect Search Console with a Google Cloud project of your own under Connection, 3rd-party services, and let agents read it with `search-console-read`: clicks, impressions, CTR and position, index status, last crawl, canonicals and rich results of up to 50 pages in one call, and your sitemaps with their errors. It is read-only, reads the one property you choose and ships switched off. Before you connect, the screen says what is read and where the answers go. The sign-in is stored encrypted, a copy of the site does not use it, and you can disconnect at any time.
