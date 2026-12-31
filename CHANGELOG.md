@@ -2,6 +2,13 @@
 
 All notable changes to MCP Tools for WordPress & Page Builders are documented in this file.
 
+## [3.25.2] - 2027-01-01
+
+- Improved: **Safe Updates restores a site in far fewer steps**. When an update fails or is cancelled, EMCP puts the site back from its snapshot. It now does as much as it can in each request, and leaves files alone that did not change. In a test with 217 tables a restore took 5 requests instead of 487, so the site spends less time in maintenance. Everything is still checked before the first table is replaced, and an interrupted restore continues where it stopped. This applies to runs you start after updating EMCP.
+- Improved: **Safe Updates says which update failed and why**. A failed run only said `update_failed`. It now names the plugin or theme and gives the reason from WordPress when there is one, for example `update_failed at WooCommerce (download_failed: Forbidden)`. Download addresses and licence keys are left out. This too applies to runs you start after updating.
+- Fixed (Pro): MailPoet, TablePress and AI Chat image uploads no longer cause deprecation messages on PHP 8.5.
+- Removed: The Winter Sale notice, now that the sale has ended. If you dismissed it, no other upgrade banner takes its place.
+
 ## [3.25.1] - 2026-12-30
 
 - Added: The Free dashboard shows a one-time invitation to review EMCP Lite on WordPress.org after successful tool calls more than three days apart.

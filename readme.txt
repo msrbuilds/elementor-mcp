@@ -3,7 +3,7 @@ Contributors: mianshahzadraza
 Tags: elementor, mcp, ai, page-builder, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 3.25.1
+Stable tag: 3.25.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -222,6 +222,15 @@ EMCP Tools works on your own site. It contacts the services below only in the si
 2. Connection configuration page with copy-paste configs.
 
 == Changelog ==
+
+= 3.25.2 =
+
+Safe Updates restores a site in far fewer steps and says why an update failed.
+
+* Improved: When an update fails or is cancelled, Safe Updates restores the site in far fewer requests, so it spends less time in maintenance. Files that did not change are left alone. Applies to runs started after updating EMCP.
+* Improved: A failed Safe Updates run names the plugin or theme and gives the reason from WordPress when there is one.
+* Fixed (Pro): MailPoet, TablePress and AI Chat image uploads no longer cause deprecation messages on PHP 8.5.
+* Removed: The Winter Sale notice, now that the sale has ended.
 
 = 3.25.1 =
 
