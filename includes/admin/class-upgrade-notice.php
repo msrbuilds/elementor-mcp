@@ -14,8 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-sale-banner.php';
-
 /**
  * Dismissible "Upgrade to Pro" notice for other wp-admin screens.
  */
@@ -28,10 +26,10 @@ class EMCP_Tools_Upgrade_Notice {
 	const META_KEY = 'emcp_tools_upgrade_notice_dismissed';
 
 	/**
-	 * Set when this user dismissed the Black Friday 2026 banner, which promised
-	 * that no regular banner would take its place.
+	 * Set when this user dismissed a past sale banner (Black Friday 2026, Winter
+	 * Sale 2026). Both promised that no regular banner would take their place.
 	 */
-	const BFCM_META_KEY = 'emcp_tools_bfcm2026_notice_dismissed';
+	const SALE_META_KEYS = array( 'emcp_tools_bfcm2026_notice_dismissed', 'emcp_tools_winter2026_notice_dismissed' );
 
 	/**
 	 * AJAX nonce action name.
@@ -45,60 +43,47 @@ class EMCP_Tools_Upgrade_Notice {
 	}
 
 	/**
-	 * Which banner to show: nothing once the sale strip was dismissed (no other
-	 * banner replaces it), 'sale' while the sale runs, else 'upgrade' unless that
-	 * one was dismissed, else ''.
+	 * Whether the user dismissed this banner or a past sale banner.
 	 *
-	 * @param bool     $dismissed      The regular upgrade banner was dismissed.
-	 * @param bool     $sale_dismissed The sale strip was dismissed.
-	 * @param int|null $now            Unix time; defaults to now.
+	 * @param int $user User ID.
 	 */
-	public static function variant( bool $dismissed, bool $sale_dismissed, ?int $now = null ): string {
-		if ( $sale_dismissed ) {
-			return '';
+	public static function dismissed( int $user ): bool {
+		foreach ( array_merge( array( self::META_KEY ), self::SALE_META_KEYS ) as $key ) {
+			if ( get_user_meta( $user, $key, true ) ) {
+				return true;
+			}
 		}
-		if ( EMCP_Tools_Sale::active( $now ) ) {
-			return 'sale';
-		}
-		return $dismissed ? '' : 'upgrade';
+		return false;
 	}
 
 	/**
-	 * The banner for the current request: '', 'upgrade' or 'sale'.
+	 * Whether the banner shows on the current request.
 	 */
-	private function current_variant(): string {
+	private function should_show(): bool {
 		// Admins only — non-managers can't act on the CTA anyway.
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return '';
+			return false;
 		}
 
 		// Hide for sites with an active Pro license.
 		if ( function_exists( 'emcp_tools_fs' ) && emcp_tools_fs()->can_use_premium_code() ) {
-			return '';
+			return false;
 		}
 
-		// Hide on the EMCP Tools own admin screens: the sale strip and the
-		// announcement bar are there already.
+		// Hide on the EMCP Tools own admin screens: the announcement
+		// bar is there already.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 		if ( '' !== $page && 0 === strpos( $page, 'emcp-tools' ) ) {
-			return '';
+			return false;
 		}
 
-		$user = get_current_user_id();
-		return self::variant(
-			get_user_meta( $user, self::META_KEY, true ) || get_user_meta( $user, self::BFCM_META_KEY, true ),
-			EMCP_Tools_Sale_Banner::dismissed()
-		);
+		return ! self::dismissed( get_current_user_id() );
 	}
 
 	/** Loads the banner's style and dismiss script only where it shows. */
 	public function enqueue(): void {
-		$variant = $this->current_variant();
-		if ( 'sale' === $variant ) {
-			EMCP_Tools_Sale_Banner::enqueue_assets();
-		}
-		if ( 'upgrade' !== $variant ) {
+		if ( ! $this->should_show() ) {
 			return;
 		}
 		wp_enqueue_style( 'emcp-tools-upgrade-notice', EMCP_TOOLS_URL . 'assets/css/upgrade-notice.css', array(), EMCP_TOOLS_VERSION );
@@ -106,16 +91,13 @@ class EMCP_Tools_Upgrade_Notice {
 	}
 
 	public function maybe_render(): void {
-		$variant = $this->current_variant();
-		if ( 'sale' === $variant ) {
-			EMCP_Tools_Sale_Banner::render_card();
-		} elseif ( 'upgrade' === $variant ) {
+		if ( $this->should_show() ) {
 			$this->render_upgrade();
 		}
 	}
 
 	/**
-	 * The regular "Upgrade to Pro" banner, shown outside the sale.
+	 * The regular "Upgrade to Pro" banner.
 	 */
 	private function render_upgrade(): void {
 		$upgrade_url = function_exists( 'emcp_tools_upgrade_url' )

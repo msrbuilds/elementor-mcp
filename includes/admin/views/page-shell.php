@@ -30,7 +30,6 @@ $emcp_closed    = EMCP_Tools_Admin_Frame::closed_groups(
 ?>
 <div class="wrap emcp-app eui-frame<?php echo $emcp_collapsed ? ' is-collapsed' : ''; ?>">
 	<?php
-	EMCP_Tools_Sale_Banner::render_in_frame();
 	// Every Frame method returns markup assembled from escaped parts.
 	echo EMCP_Tools_Admin_Frame::promo( EMCP_Tools_Admin_Frame::announcements( ! $emcp_premium ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>

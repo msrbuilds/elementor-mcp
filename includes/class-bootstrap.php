@@ -965,7 +965,6 @@ class EMCP_Tools_Bootstrap {
 
 		require_once EMCP_TOOLS_DIR . 'includes/admin/class-upgrade-notice.php';
 		( new EMCP_Tools_Upgrade_Notice() )->init();
-		( new EMCP_Tools_Sale_Banner() )->init();
 
 	}
 
