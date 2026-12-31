@@ -1033,6 +1033,52 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		$this->assertSame( 'restoring', $this->state['phase'] );
 		$this->assertSame( 'update_interrupted', $this->state['code'] );
 	}
+	public function test_an_interrupted_update_names_the_item(): void {
+		$this->state['phase'] = 'updating'; $this->state['snapshot_ready'] = true; $this->state['item_name'] = 'WooCommerce';
+		$this->command( 'tick' );
+		$this->assertSame( 'update_interrupted at WooCommerce', $this->state['code'] );
+		$this->assertArrayNotHasKey( 'item_name', EMCP_Update_Runtime::receipt( $this->state ), 'Cloud refuses a receipt with an unknown key' );
+	}
+	/** Plugin_Upgrader returns an empty result for a failed download and tells only its skin why (ticket 230). */
+	public function test_a_failed_update_names_the_item_and_the_reason(): void {
+		$cases = array(
+			'download'    => array( 'WooCommerce', '$this->skin->error( new WP_Error( "download_failed", "Download failed.", "Forbidden" ) ); return array();', 'update_failed at WooCommerce (download_failed: Forbidden)' ),
+			'first error' => array( 'WooCommerce', '$this->skin->error( new WP_Error( "folder_exists", "Folder exists." ) ); $this->skin->error( new WP_Error( "later", "Later" ) ); return false;', 'update_failed at WooCommerce (folder_exists: Folder exists.)' ),
+			'text only'   => array( 'WooCommerce', '$this->skin->error( "up_to_date" ); return false;', 'update_failed at WooCommerce (up_to_date)' ),
+			'returned'    => array( 'WooCommerce', 'return new WP_Error( "remove_old_failed", "Could not remove the old plugin." );', 'updater_remove_old_failed at WooCommerce (Could not remove the old plugin.)' ),
+			'no reason'   => array( 'WooCommerce', 'return null;', 'update_failed at WooCommerce' ),
+			'version'     => array( 'WooCommerce', '$GLOBALS["version"] = "1.5"; return true;', 'update_failed at WooCommerce (found version 1.5)' ),
+			'no secrets'  => array( 'WooCommerce', '$this->skin->error( new WP_Error( "download_failed", "x", "No https://api.example.com/a.zip?authorization=FSLA:secret in " . ABSPATH . "tmp token abcdefghijklmnopqrstuvwxyz0123456789" ) ); return false;', 'update_failed at WooCommerce (download_failed: No in tmp token)' ),
+			'no name'     => array( "\u{65e5}\u{672c}", 'return false;', 'update_failed at a' ),
+		);
+		foreach ( $cases as $label => list( $name, $body, $expected ) ) { $this->assertSame( $expected, $this->failed_update( $name, $body ), $label ); }
+		// Cloud refuses a code over 100 characters, which would stop the recovery itself.
+		$long = $this->failed_update( str_repeat( 'Name ', 30 ), '$this->skin->error( new WP_Error( "download_failed", "x", str_repeat( "why ", 60 ) ) ); return false;' );
+		$this->assertLessThanOrEqual( 100, strlen( $long ) );
+		$this->assertMatchesRegularExpression( '/^update_failed at Name (Name )*\(download_failed: why .*\)$/', $long );
+	}
+	/** Runs one plugin update in a fresh process against a stand-in WordPress; returns the journalled code. */
+	private function failed_update( string $name, string $upgrade ): string {
+		@mkdir( $this->root . 'wp-admin/includes', 0700, true );
+		foreach ( array( 'file', 'misc', 'plugin', 'update' ) as $file ) { file_put_contents( $this->root . 'wp-admin/includes/' . $file . '.php', '<?php' ); }
+		file_put_contents( $this->root . 'wp-load.php', '<?php define( "ABSPATH", __DIR__ . "/" ); define( "WP_PLUGIN_DIR", ABSPATH ); $GLOBALS["version"] = "1.0";
+			function get_filesystem_method() { return "direct"; } function get_option( $name, $default = false ) { return $default; } function add_filter() {}
+			function get_plugin_data() { return array( "Version" => $GLOBALS["version"] ); }
+			class WP_Error { function __construct( public $code, public $message, public $data = "" ) {} function get_error_code() { return $this->code; } function get_error_message() { return $this->message; } function get_error_data() { return $this->data; } }
+			function is_wp_error( $value ) { return $value instanceof WP_Error; }' );
+		file_put_contents( $this->root . 'wp-admin/includes/class-wp-upgrader.php', '<?php class Automatic_Upgrader_Skin { public function error( $errors ) {} }
+			class Plugin_Upgrader { public function __construct( public $skin ) {} public function upgrade() { ' . $upgrade . ' } }' );
+		$this->state['phase'] = 'applying'; $this->state['snapshot_ready'] = true; $this->state['item_index'] = 0;
+		unset( $this->state['code'] );
+		$this->state['groups'][0][0] = array( 'id' => 'plugin:a/a.php', 'kind' => 'plugin', 'name' => $name, 'from' => '1.0', 'to' => '2.0', '_source' => array( 'key' => 'a/a.php', 'offer' => array() ) );
+		EMCP_Update_Runtime::write( $this->state['dir'] . '/state.php', $this->state );
+		copy( dirname( __DIR__ ) . '/includes/cloud/safe-update-runtime.php', $this->state['dir'] . '/runtime.php' );
+		file_put_contents( $this->state['dir'] . '/drive.php', '<?php require __DIR__ . "/runtime.php"; $s = EMCP_Update_Runtime::read( __DIR__ . "/state.php" ); EMCP_Update_Runtime::advance( $s, array( "action" => "tick", "phase" => "applying", "group" => 0 ) );' );
+		$output = $this->php( $this->state['dir'] . '/drive.php' );
+		$state = EMCP_Update_Runtime::read( $this->state['dir'] . '/state.php' );
+		$this->assertSame( 'restoring', $state['phase'], $output );
+		return $state['code'];
+	}
 	public function test_deadline_causes_recovery_instead_of_another_update(): void {
 		$this->state['phase'] = 'applying'; $this->state['snapshot_ready'] = true; $this->state['deadline'] = time() - 1;
 		$this->command( 'tick' ); $this->assertSame( 'restoring', $this->state['phase'] );

@@ -190,12 +190,13 @@ class EMCP_Update_Runtime {
 				case 'snapshot': self::snapshot( $s ); break;
 				case 'applying': self::apply( $s ); break;
 				case 'updating': // Previous PHP process stopped with an uncertain write. Never replay it.
-					$s['code'] = 'update_interrupted'; self::begin_restore( $s ); break;
+					$s['code'] = self::failure_code( 'update_interrupted', $s['item_name'] ?? '' ); self::begin_restore( $s ); break;
 				case 'restoring': self::restore( $s ); break;
 			}
 			self::save( $s );
 		} catch ( Throwable $error ) {
 			$s['code'] = preg_match( '/^[a-z_]+$/D', $error->getMessage() ) ? $error->getMessage() : 'operation_failed';
+			if ( 'updating' === $s['phase'] ) { $s['code'] = self::failure_code( $s['code'], $s['item_name'] ?? '', $s['item_reason'] ?? '' ); }
 			$s['diagnostic'] = array( 'class' => get_class( $error ), 'file' => basename( $error->getFile() ), 'line' => $error->getLine(), 'errno' => (int) $error->getCode() );
 			if ( 'restoring' === $s['phase'] ) { $s['phase'] = 'manual_recovery'; self::save( $s ); }
 			elseif ( ! empty( $s['snapshot_ready'] ) ) { self::begin_restore( $s ); self::save( $s ); }
@@ -854,7 +855,7 @@ class EMCP_Update_Runtime {
 
 	private static function apply( &$s ) {
 		if ( ! empty( $s['core_migration'] ) ) {
-			$s['phase'] = 'updating'; self::save( $s );
+			$s['phase'] = 'updating'; $s['item_name'] = 'WordPress'; unset( $s['item_reason'] ); self::save( $s );
 			self::boot( $s );
 			if ( $GLOBALS['wp_version'] !== $s['core_migration'] ) { throw new RuntimeException( 'core_version_mismatch' ); }
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -864,7 +865,7 @@ class EMCP_Update_Runtime {
 		}
 		if ( $s['item_index'] >= count( $s['groups'][ $s['group'] ] ) ) { $s['phase'] = 'verify'; return; }
 		$item = $s['groups'][ $s['group'] ][ $s['item_index'] ];
-		$s['phase'] = 'updating'; self::save( $s );
+		$s['phase'] = 'updating'; $s['item_name'] = self::item_name( $item ); unset( $s['item_reason'] ); self::save( $s );
 		// WordPress deliberately skips regular plugins and themes while installing.
 		// This allows the second half of a dependency group to update after the first half would fatal.
 		self::boot( $s );
@@ -877,7 +878,7 @@ class EMCP_Update_Runtime {
 		// host's, while every file this job writes was checked to be writable before it started.
 		if ( self::core_is_linked( $s['root'] ) ) { add_filter( 'filesystem_method', static fn() => 'direct' ); }
 		if ( 'direct' !== get_filesystem_method() ) { throw new RuntimeException( 'direct_filesystem_required' ); }
-		$skin = new Automatic_Upgrader_Skin(); $offer = $item['_source']['offer']; $key = $item['_source']['key'];
+		$skin = self::upgrader_skin(); $offer = $item['_source']['offer']; $key = $item['_source']['key'];
 		$active_before = get_option( 'active_plugins', array() );
 		$stylesheet_before = get_option( 'stylesheet' ); $template_before = get_option( 'template' );
 		ob_start();
@@ -901,6 +902,7 @@ class EMCP_Update_Runtime {
 				$s['core_migration'] = $item['to'];
 				$after = $item['to']; // Disk version checked by a fresh process before health verification.
 			}
+			$s['item_reason'] = self::upgrade_reason( $result, $skin->first_error, $after, $item );
 			if ( is_wp_error( $result ) ) { throw new RuntimeException( 'updater_' . substr( preg_replace( '/[^a-z_]/', '', (string) $result->get_error_code() ), 0, 60 ) ); }
 			if ( ! $result || $after !== $item['to'] ) { throw new RuntimeException( 'update_failed' ); }
 			// The native upgrader can silently deactivate a broken plugin. Restore the original
@@ -910,6 +912,41 @@ class EMCP_Update_Runtime {
 		} finally { ob_end_clean(); }
 		if ( function_exists( 'opcache_reset' ) ) { opcache_reset(); }
 		$s['item_index']++; $s['phase'] = 'applying';
+	}
+	/** WordPress tells only the skin why a download or unpack failed; the upgrader itself then returns an empty result. */
+	private static function upgrader_skin() {
+		return new class() extends Automatic_Upgrader_Skin {
+			public $first_error = null;
+			public function error( $errors ) { $this->first_error = $this->first_error ?? $errors; parent::error( $errors ); }
+		};
+	}
+	private static function upgrade_reason( $result, $error, $after, $item ) {
+		if ( is_wp_error( $result ) ) { return self::plain( $result->get_error_message() ); }
+		if ( is_wp_error( $error ) ) {
+			$data = $error->get_error_data();
+			return self::plain( $error->get_error_code() . ': ' . ( is_string( $data ) && '' !== $data ? $data : $error->get_error_message() ) );
+		}
+		if ( is_string( $error ) && '' !== $error ) { return self::plain( $error ); }
+		return $result && $after !== $item['to'] ? self::plain( 'found version ' . $after ) : '';
+	}
+	private static function item_name( $item ) {
+		$name = self::plain( $item['name'] ?? '' );
+		return '' !== $name ? $name : self::plain( strtok( $item['_source']['key'] ?? '', '/' ) );
+	}
+	/** Short printable ASCII for the receipt, without addresses (they can carry a licence token), long tokens or the site's path. */
+	private static function plain( $text ) {
+		$text = preg_replace( '#[a-z]+://\S+#i', '', strip_tags( (string) $text ) );
+		if ( defined( 'ABSPATH' ) ) { $text = str_replace( array( ABSPATH, str_replace( '\\', '/', ABSPATH ) ), '', $text ); }
+		$text = preg_replace( array( '/[A-Za-z0-9+=_-]{25,}/', '/[^\x20-\x7E]+/', '/\s+/' ), array( '', ' ', ' ' ), $text );
+		return trim( $text );
+	}
+	/** Cloud shows this text as it is and refuses more than 100 characters, so name and reason are cut to fit. */
+	private static function failure_code( $code, $name, $reason = '' ) {
+		$code = substr( $code, 0, 60 );
+		if ( '' === $name ) { return $code; }
+		$code .= ' at ' . rtrim( substr( $name, 0, 30 ) );
+		$room = 100 - strlen( $code ) - 3;
+		return '' === $reason || $room < 10 ? substr( $code, 0, 100 ) : $code . ' (' . rtrim( substr( $reason, 0, $room ) ) . ')';
 	}
 	private static function boot( $s ) {
 		define( 'EMCP_UPDATE_INTERNAL', true ); define( 'WP_INSTALLING', true ); define( 'DISABLE_WP_CRON', true );
