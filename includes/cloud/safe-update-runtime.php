@@ -12,7 +12,7 @@ class EMCP_Update_Runtime {
 	public static $tick_bytes = 33554432;
 	/** Function that reports free space; tests stand in for a host that disables it. */
 	public static $disk_free_function = 'disk_free_space';
-	public static $tick_rows = 5000;
+	public static $tick_rows = 50000;
 	public static $tick_seconds = 5;
 	public static $scan_entries = 2000;
 	public static $inspection_seconds = 3;
@@ -962,14 +962,18 @@ class EMCP_Update_Runtime {
 			self::prune( $s );
 			$s['restore_pruned'] = true; return;
 		}
-		$budget = 0;
-		for ( ; $s['restore_step'] < count( $s['files'] ) && $budget < self::$tick_bytes; $s['restore_step']++ ) {
-			$i = $s['restore_step']; $file = $s['files'][ $i ];
+		$budget = 0; $start = microtime( true );
+		for ( ; $s['restore_step'] < count( $s['files'] ) && $budget < self::$tick_bytes && microtime( true ) - $start < self::$tick_seconds; $s['restore_step']++ ) {
+			$i = $s['restore_step']; $file = $s['files'][ $i ]; $target = $s['root'] . $file['path'];
+			// An update touches few files. Only equal content counts as unchanged, never size or time.
+			if ( ! is_link( $target ) && is_file( $target ) && hash_equals( $file['hash'], (string) @hash_file( 'sha256', $target ) ) ) {
+				if ( ( fileperms( $target ) & 0777 ) !== $file['mode'] ) { chmod( $target, $file['mode'] ); }
+				$budget += 4096; continue;
+			}
 			$bytes = file_get_contents( $dir . '/file-' . $i . '.php' );
 			if ( false === $bytes || ! str_starts_with( $bytes, self::GUARD ) ) { throw new RuntimeException( 'snapshot_corrupt' ); }
 			$bytes = substr( $bytes, strlen( self::GUARD ) );
 			if ( ! hash_equals( $file['hash'], hash( 'sha256', $bytes ) ) ) { throw new RuntimeException( 'snapshot_corrupt' ); }
-			$target = $s['root'] . $file['path'];
 			if ( ! is_dir( dirname( $target ) ) && ! mkdir( dirname( $target ), 0755, true ) ) { throw new RuntimeException( 'restore_directory_failed' ); }
 			self::atomic( $target, $bytes ); chmod( $target, $file['mode'] );
 			$budget += strlen( $bytes ) + 4096;
@@ -978,62 +982,20 @@ class EMCP_Update_Runtime {
 		if ( empty( $s['restore_swept'] ) ) {
 			// A write killed mid-request can leave a temporary copy behind; sweep again once every file is back.
 			self::prune( $s );
-			$s['restore_swept'] = true; self::save( $s );
+			// On a slow disk this walk is long, so the database starts in a request of its own.
+			$s['restore_swept'] = true; return;
 		}
 		$db = self::db( $s ); $db->query( 'SET FOREIGN_KEY_CHECKS=0' );
 		try {
-			if ( ! self::reset_restore_schema( $s, $db, $dir ) ) { return; }
-			if ( $s['restore_db'] < count( $s['tables'] ) ) {
-				$i = $s['restore_db']; $backup = self::table_backup( $s, $dir, $i ); $table = self::ident( $s['tables'][ $i ] );
-				$chunked = 2 === ( $backup['format'] ?? 1 );
-				if ( ( $s['restore_created'] ?? -1 ) !== $i ) {
-					// Baseline triggers are refused at snapshot time. Any trigger here was
-					// introduced after that baseline and DROP TABLE must roll it back too.
-					self::recovery_privileges( $db, $s['db']['name'], $backup['create'] );
-					$db->query( 'DROP TABLE IF EXISTS ' . $table ); $db->query( $backup['create'] );
-					$s['restore_created'] = $i; self::save( $s );
-				}
-				// Each INSERT commits atomically (InnoDB, autocommit) and only this job writes the
-				// recreated table, so its row count is exactly how far an interrupted restore got.
-				$done = (int) $db->query( 'SELECT COUNT(*) FROM ' . $table )->fetch_row()[0];
-				$total = $chunked ? $backup['rows'] : count( $backup['rows'] );
-				if ( $done > $total ) { throw new RuntimeException( 'restore_count_mismatch' ); }
-				$base = 0; $data = $chunked ? array() : $backup['rows'];
-				if ( $chunked && $done < $total ) {
-					foreach ( $backup['chunks'] as $chunk => $info ) {
-						if ( $done < $base + $info['rows'] ) {
-							$path = $dir . '/table-' . $i . '-chunk-' . $chunk . '.php';
-							$data = self::read_table_chunk( $path, $info ); break;
-						}
-						$base += $info['rows'];
-					}
-				}
-				$limit = min( 1048576, intdiv( (int) $db->query( 'SELECT @@max_allowed_packet' )->fetch_row()[0], 2 ) );
-				$types = array_column( $db->query( 'SHOW FULL COLUMNS FROM ' . $table )->fetch_all( MYSQLI_ASSOC ), 'Type', 'Field' );
-				$batch = array(); $batch_bytes = 0; $columns = null; $rows = 0; $bytes = 0;
-				$flush = static function () use ( $db, $table, &$batch, &$batch_bytes, &$columns ) {
-					if ( $batch ) { $db->query( 'INSERT INTO ' . $table . ' (' . $columns . ') VALUES ' . implode( ',', $batch ) ); }
-					$batch = array(); $batch_bytes = 0;
-				};
-				$start = microtime( true );
-				for ( $r = $done - $base; $r < count( $data ) && $rows < self::$tick_rows && $bytes < self::$tick_bytes && microtime( true ) - $start < self::$tick_seconds; $r++ ) {
-					$row = $data[ $r ];
-					$cols = implode( ',', array_map( array( self::class, 'ident' ), array_keys( $row ) ) );
-					$values = array();
-					foreach ( self::restore_row( $row, $backup['numeric_columns'] ?? array() ) as $column => $value ) {
-						if ( null === $value ) { $values[] = 'NULL'; }
-						elseif ( in_array( $column, $backup['numeric_columns'] ?? array(), true ) || preg_match( '/^bit\(/i', $types[ $column ] ?? '' ) ) {
-							$values[] = self::unsigned_value( $value );
-						} else { $values[] = "'" . $db->real_escape_string( $value ) . "'"; }
-					}
-					$values = '(' . implode( ',', $values ) . ')';
-					if ( $batch && ( $cols !== $columns || $batch_bytes + strlen( $values ) > $limit ) ) { $flush(); }
-					$columns = $cols; $batch[] = $values; $batch_bytes += strlen( $values ) + 1;
-					$rows++; $bytes += strlen( $values );
-				}
-				$flush();
-				if ( $base + $r >= $total ) { $s['restore_db']++; unset( $s['restore_created'], $s['restore_validation'], $s['restore_validated'] ); }
-				return;
+			// Every request costs a round trip to Cloud, so do as many of these small steps as fit in one.
+			for ( $steps = 1; ! self::reset_restore_schema( $s, $db, $dir ); $steps++ ) {
+				if ( $steps >= self::$tick_rows || microtime( true ) - $start >= self::$tick_seconds ) { return; }
+			}
+			$rows = 0; $bytes = 0; $counted = array();
+			while ( $s['restore_db'] < count( $s['tables'] ) ) {
+				if ( $rows >= self::$tick_rows || $bytes >= self::$tick_bytes || microtime( true ) - $start >= self::$tick_seconds ) { return; }
+				list( $added, $size ) = self::restore_table_step( $s, $db, $dir, self::$tick_rows - $rows, $counted );
+				$rows += $added; $bytes += $size;
 			}
 			foreach ( $db->query( 'SHOW TABLE STATUS' ) as $row ) {
 				$table = $row['Name'];
@@ -1045,6 +1007,63 @@ class EMCP_Update_Runtime {
 		if ( function_exists( 'opcache_reset' ) ) { opcache_reset(); }
 		if ( is_file( $s['root'] . '.maintenance' ) ) { unlink( $s['root'] . '.maintenance' ); }
 		$s['phase'] = 'verify_restore';
+	}
+	/**
+	 * Recreates the next table if needed and adds one chunk to it. Returns the rows and bytes it wrote.
+	 * $counted holds the row count per table within this request only; it is never journalled.
+	 */
+	private static function restore_table_step( &$s, $db, $dir, $max_rows, &$counted ) {
+		$i = $s['restore_db']; $backup = self::table_backup( $s, $dir, $i ); $table = self::ident( $s['tables'][ $i ] );
+		$chunked = 2 === ( $backup['format'] ?? 1 );
+		if ( ( $s['restore_created'] ?? -1 ) !== $i ) {
+			// Baseline triggers are refused at snapshot time. Any trigger here was
+			// introduced after that baseline and DROP TABLE must roll it back too.
+			self::recovery_privileges( $db, $s['db']['name'], $backup['create'] );
+			$db->query( 'DROP TABLE IF EXISTS ' . $table ); $db->query( $backup['create'] );
+			$s['restore_created'] = $i; self::save( $s );
+		}
+		// Each INSERT commits atomically (InnoDB, autocommit) and only this job writes the
+		// recreated table, so its row count is exactly how far an interrupted restore got.
+		$done = $counted[ $i ] ?? (int) $db->query( 'SELECT COUNT(*) FROM ' . $table )->fetch_row()[0];
+		$total = $chunked ? $backup['rows'] : count( $backup['rows'] );
+		if ( $done > $total ) { throw new RuntimeException( 'restore_count_mismatch' ); }
+		$base = 0; $data = $chunked ? array() : $backup['rows'];
+		if ( $chunked && $done < $total ) {
+			foreach ( $backup['chunks'] as $chunk => $info ) {
+				if ( $done < $base + $info['rows'] ) {
+					$path = $dir . '/table-' . $i . '-chunk-' . $chunk . '.php';
+					$data = self::read_table_chunk( $path, $info ); break;
+				}
+				$base += $info['rows'];
+			}
+		}
+		$limit = min( 1048576, intdiv( (int) $db->query( 'SELECT @@max_allowed_packet' )->fetch_row()[0], 2 ) );
+		$types = array_column( $db->query( 'SHOW FULL COLUMNS FROM ' . $table )->fetch_all( MYSQLI_ASSOC ), 'Type', 'Field' );
+		$batch = array(); $batch_bytes = 0; $columns = null; $rows = 0; $bytes = 0;
+		$flush = static function () use ( $db, $table, &$batch, &$batch_bytes, &$columns ) {
+			if ( $batch ) { $db->query( 'INSERT INTO ' . $table . ' (' . $columns . ') VALUES ' . implode( ',', $batch ) ); }
+			$batch = array(); $batch_bytes = 0;
+		};
+		$start = microtime( true );
+		for ( $r = $done - $base; $r < count( $data ) && $rows < $max_rows && $bytes < self::$tick_bytes && microtime( true ) - $start < self::$tick_seconds; $r++ ) {
+			$row = $data[ $r ];
+			$cols = implode( ',', array_map( array( self::class, 'ident' ), array_keys( $row ) ) );
+			$values = array();
+			foreach ( self::restore_row( $row, $backup['numeric_columns'] ?? array() ) as $column => $value ) {
+				if ( null === $value ) { $values[] = 'NULL'; }
+				elseif ( in_array( $column, $backup['numeric_columns'] ?? array(), true ) || preg_match( '/^bit\(/i', $types[ $column ] ?? '' ) ) {
+					$values[] = self::unsigned_value( $value );
+				} else { $values[] = "'" . $db->real_escape_string( $value ) . "'"; }
+			}
+			$values = '(' . implode( ',', $values ) . ')';
+			if ( $batch && ( $cols !== $columns || $batch_bytes + strlen( $values ) > $limit ) ) { $flush(); }
+			$columns = $cols; $batch[] = $values; $batch_bytes += strlen( $values ) + 1;
+			$rows++; $bytes += strlen( $values );
+		}
+		$flush();
+		$counted[ $i ] = $base + $r;
+		if ( $base + $r >= $total ) { $s['restore_db']++; unset( $s['restore_created'], $s['restore_validation'], $s['restore_validated'] ); }
+		return array( $rows, $bytes );
 	}
 	private static function table_backup( $s, $dir, $i ) {
 		$path = $dir . '/table-' . $i . '.php';
@@ -1081,7 +1100,7 @@ class EMCP_Update_Runtime {
 			}
 			self::recovery_privileges( $db, $s['db']['name'], $backup['create'] );
 			self::restore_constraint_scope( $s, $db, $backup['create'] );
-			$reset['checked']++; unset( $s['restore_validation'], $s['restore_validated'] ); self::save( $s );
+			$reset['checked']++; unset( $s['restore_validation'], $s['restore_validated'] );
 			return false;
 		}
 		self::recovery_privileges( $db, $s['db']['name'] );

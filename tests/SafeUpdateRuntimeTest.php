@@ -1514,6 +1514,76 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		$this->assertFileDoesNotExist( $this->root . 'b.php' );
 	}
 
+	/** An update changes few files, so a restore leaves files with the same content alone; size and time prove nothing. */
+	public function test_restore_writes_only_files_whose_content_changed(): void {
+		$this->state['phase'] = 'restoring'; $this->state['snapshot'] = 'snapshot-0'; $this->state['restore_step'] = 0; $this->state['restore_db'] = 0;
+		$this->state['restore_pruned'] = true; $this->state['tables'] = array();
+		mkdir( $this->state['dir'] . '/snapshot-0', 0700 ); $old = time() - 5000;
+		foreach ( array( 'same' => 'body', 'edited' => 'edit', 'gone' => null ) as $name => $live ) {
+			$this->state['files'][] = array( 'path' => $name . '.php', 'mode' => 0644, 'hash' => hash( 'sha256', 'body' ) );
+			file_put_contents( $this->state['dir'] . '/snapshot-0/file-' . ( count( $this->state['files'] ) - 1 ) . '.php', EMCP_Update_Runtime::GUARD . 'body' );
+			if ( null !== $live ) { file_put_contents( $this->root . $name . '.php', $live ); chmod( $this->root . $name . '.php', 0600 ); touch( $this->root . $name . '.php', $old ); }
+		}
+		$this->command( 'tick' ); clearstatcache();
+		$this->assertSame( 3, $this->state['restore_step'] );
+		foreach ( array( 'same', 'edited', 'gone' ) as $name ) {
+			$this->assertSame( 'body', file_get_contents( $this->root . $name . '.php' ), $name );
+			if ( '\\' !== DIRECTORY_SEPARATOR ) { $this->assertSame( 0644, fileperms( $this->root . $name . '.php' ) & 0777, $name ); }
+		}
+		$this->assertSame( $old, filemtime( $this->root . 'same.php' ) );
+		$this->assertNotSame( $old, filemtime( $this->root . 'edited.php' ) );
+	}
+
+	/** One table per request made a site with hundreds of tables wait more than an hour (ticket 230). */
+	public function test_many_tables_restore_in_few_requests_and_survive_a_killed_process(): void {
+		$db = $this->scratch_database();
+		try {
+			$tables = array();
+			for ( $t = 0; $t < 40; $t++ ) {
+				$tables[] = $name = sprintf( 'wp_t%02d', $t );
+				$db->query( "CREATE TABLE $name (id INT PRIMARY KEY, v VARCHAR(200)) ENGINE=InnoDB" );
+				$values = array(); $rows = 0 === $t % 4 ? 2500 : 3;
+				for ( $r = 0; $r < $rows; $r++ ) { $values[] = "($r,'" . str_repeat( dechex( $r ), 20 ) . "')"; }
+				$db->query( "INSERT INTO $name VALUES " . implode( ',', $values ) );
+			}
+			$sums = static fn() => $db->query( 'CHECKSUM TABLE ' . implode( ',', $tables ) )->fetch_all();
+			$before = $sums();
+			$this->state['phase'] = 'snapshot'; $this->install_gate();
+			for ( $n = 0; $n < 60 && 'snapshot' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'applying', $this->state['phase'], $this->state['code'] ?? '' );
+
+			$this->command( 'rollback' );
+			for ( $n = 0; $n < 100 && 'restoring' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'verify_restore', $this->state['phase'], $this->state['code'] ?? '' );
+			$this->assertLessThan( 20, $n, 'More than one table fits in a request' );
+			$this->assertSame( $before, $sums() );
+
+			// Again, killing the process while it is refilling tables.
+			$db->query( 'DELETE FROM wp_t00' ); $db->query( 'DROP TABLE wp_t20' );
+			$this->state['phase'] = 'applying'; $this->command( 'rollback' );
+			copy( dirname( __DIR__ ) . '/includes/cloud/safe-update-runtime.php', $this->state['dir'] . '/runtime.php' );
+			file_put_contents( $this->state['dir'] . '/drive.php', '<?php require __DIR__ . "/runtime.php"; for ( $n = 0; $n < 100; $n++ ) { $s = EMCP_Update_Runtime::read( __DIR__ . "/state.php" ); if ( "restoring" !== $s["phase"] ) { exit; } EMCP_Update_Runtime::advance( $s, array( "action" => "tick", "phase" => "restoring", "group" => 0 ) ); }' );
+			$kills = 0;
+			foreach ( array( 5, 18, 31 ) as $target ) {
+				$process = proc_open( array( PHP_BINARY, $this->state['dir'] . '/drive.php' ), array( 1 => array( 'file', $this->state['dir'] . '/out.php', 'w' ), 2 => array( 'file', $this->state['dir'] . '/err.php', 'w' ) ), $pipes );
+				$until = microtime( true ) + 30;
+				// Watch the database, not the journal: on Windows an open reader makes the journal's rename fail.
+				do {
+					usleep( 2000 );
+					$live = array_column( $db->query( 'SHOW TABLES' )->fetch_all(), 0 );
+				} while ( microtime( true ) < $until && proc_get_status( $process )['running'] && ( in_array( 'wp_t39', $live, true ) || ! in_array( sprintf( 'wp_t%02d', $target ), $live, true ) ) );
+				if ( proc_get_status( $process )['running'] ) { proc_terminate( $process, 9 ); $kills++; }
+				proc_close( $process );
+			}
+			$this->assertSame( 3, $kills, (string) file_get_contents( $this->state['dir'] . '/err.php' ) );
+			$this->state = EMCP_Update_Runtime::read( $this->state['dir'] . '/state.php' );
+			$this->assertSame( 'restoring', $this->state['phase'], $this->state['code'] ?? '' );
+			for ( $n = 0; $n < 100 && 'restoring' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'verify_restore', $this->state['phase'], $this->state['code'] ?? '' );
+			$this->assertSame( $before, $sums() );
+		} finally { $this->drop_scratch_database( $db ); }
+	}
+
 	/** Files left by an interrupted write (such as a temporary copy) are swept before the database is restored. */
 	public function test_restore_sweeps_files_left_by_interrupted_writes(): void {
 		$this->state['phase'] = 'restoring'; $this->state['snapshot'] = 'snapshot-0'; $this->state['restore_step'] = 0; $this->state['restore_db'] = 0;
