@@ -1,5 +1,5 @@
 {
-  "minimum_tests": 903,
+  "minimum_tests": 908,
   "allowed_skips": {
     "unit": [
       "SafeUpdateApacheCacheTest::test_static_rocket_hits_stop_before_baseline_and_authenticated_probes_still_boot",
@@ -25,6 +25,7 @@
       "SafeUpdateRuntimeTest::test_keyless_float_snapshots_preserve_close_values_and_duplicate_counts",
       "SafeUpdateRuntimeTest::test_large_table_snapshot_and_interrupted_restore_are_bounded_and_exact",
       "SafeUpdateRuntimeTest::test_legacy_enum_set_text_snapshots_keep_numeric_looking_labels_as_text",
+      "SafeUpdateRuntimeTest::test_many_tables_restore_in_few_requests_and_survive_a_killed_process",
       "SafeUpdateRuntimeTest::test_native_invisible_columns_and_generated_key_restore_when_mysql_eight_is_available",
       "SafeUpdateRuntimeTest::test_overlapping_schema_grants_cannot_manufacture_recovery_permissions",
       "SafeUpdateRuntimeTest::test_primary_key_cursors_preserve_large_integers_collations_and_enum_order",
@@ -33,6 +34,7 @@
       "SafeUpdateRuntimeTest::test_readiness_validates_predefined_tenweb_cache_paths_in_fresh_processes",
       "SafeUpdateRuntimeTest::test_recovery_probe_replays_each_ddl_crash_boundary_without_orphans",
       "SafeUpdateRuntimeTest::test_renamed_foreign_key_tables_restore_after_interrupted_schema_reset",
+      "SafeUpdateRuntimeTest::test_restore_survives_a_crash_at_every_schema_and_refill_step",
       "SafeUpdateRuntimeTest::test_standalone_rollback_restores_broken_mu_plugin_and_database_preserving_host_marker",
       "SafeUpdateRuntimeTest::test_swapped_baseline_tables_cannot_keep_each_others_foreign_key_names",
       "SafeUpdateRuntimeTest::test_system_versioned_tables_are_refused",
