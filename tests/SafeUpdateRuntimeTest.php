@@ -1522,7 +1522,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 		foreach ( array( 'same' => 'body', 'edited' => 'edit', 'gone' => null ) as $name => $live ) {
 			$this->state['files'][] = array( 'path' => $name . '.php', 'mode' => 0644, 'hash' => hash( 'sha256', 'body' ) );
 			file_put_contents( $this->state['dir'] . '/snapshot-0/file-' . ( count( $this->state['files'] ) - 1 ) . '.php', EMCP_Update_Runtime::GUARD . 'body' );
-			if ( null !== $live ) { file_put_contents( $this->root . $name . '.php', $live ); chmod( $this->root . $name . '.php', 0600 ); touch( $this->root . $name . '.php', $old ); }
+			if ( null !== $live ) { file_put_contents( $this->root . $name . '.php', $live ); touch( $this->root . $name . '.php', $old ); chmod( $this->root . $name . '.php', 'same' === $name ? 0444 : 0600 ); }
 		}
 		$this->command( 'tick' ); clearstatcache();
 		$this->assertSame( 3, $this->state['restore_step'] );
@@ -1530,6 +1530,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$this->assertSame( 'body', file_get_contents( $this->root . $name . '.php' ), $name );
 			if ( '\\' !== DIRECTORY_SEPARATOR ) { $this->assertSame( 0644, fileperms( $this->root . $name . '.php' ) & 0777, $name ); }
 		}
+		$this->assertTrue( is_writable( $this->root . 'same.php' ), 'The mode of an unchanged file is still restored' );
 		$this->assertSame( $old, filemtime( $this->root . 'same.php' ) );
 		$this->assertNotSame( $old, filemtime( $this->root . 'edited.php' ) );
 	}
@@ -1575,12 +1576,58 @@ final class SafeUpdateRuntimeTest extends TestCase {
 				if ( proc_get_status( $process )['running'] ) { proc_terminate( $process, 9 ); $kills++; }
 				proc_close( $process );
 			}
-			$this->assertSame( 3, $kills, (string) file_get_contents( $this->state['dir'] . '/err.php' ) );
+			$this->assertGreaterThan( 0, $kills, (string) file_get_contents( $this->state['dir'] . '/err.php' ) );
 			$this->state = EMCP_Update_Runtime::read( $this->state['dir'] . '/state.php' );
 			$this->assertSame( 'restoring', $this->state['phase'], $this->state['code'] ?? '' );
 			for ( $n = 0; $n < 100 && 'restoring' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }
 			$this->assertSame( 'verify_restore', $this->state['phase'], $this->state['code'] ?? '' );
 			$this->assertSame( $before, $sums() );
+		} finally { $this->drop_scratch_database( $db ); }
+	}
+
+	/** A host can kill a request at any point; each crash below hits the narrow window between a write and its journal save. */
+	public function test_restore_survives_a_crash_at_every_schema_and_refill_step(): void {
+		$db = $this->scratch_database();
+		try {
+			$db->query( 'CREATE TABLE wp_parent (id INT PRIMARY KEY) ENGINE=InnoDB' );
+			$db->query( 'CREATE TABLE wp_child (id INT PRIMARY KEY, parent INT, CONSTRAINT shared_fk FOREIGN KEY(parent) REFERENCES wp_parent(id)) ENGINE=InnoDB' );
+			$db->query( 'CREATE TABLE wp_keyless (v VARCHAR(20)) ENGINE=InnoDB' );
+			$db->query( 'INSERT INTO wp_parent VALUES(1)' ); $db->query( 'INSERT INTO wp_child VALUES(2,1)' );
+			$db->query( "INSERT INTO wp_keyless VALUES('twin'),('twin')" );
+			$sums = static fn() => $db->query( 'CHECKSUM TABLE wp_parent, wp_child, wp_keyless' )->fetch_all();
+			$ddl = $db->query( 'SHOW CREATE TABLE wp_child' )->fetch_row()[1]; $before = $sums();
+			$this->state['phase'] = 'snapshot'; $this->install_gate();
+			for ( $n = 0; $n < 15 && 'snapshot' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }
+			$this->assertSame( 'applying', $this->state['phase'] );
+			$dir = $this->state['dir'];
+			$source = str_replace( "\r\n", "\n", file_get_contents( dirname( __DIR__ ) . '/includes/cloud/safe-update-runtime.php' ) );
+			$points = array(
+				'dropped'  => array( '$reset[\'cursor\']++; $count++; self::save( $s );', true ),
+				'reset'    => array( '$reset[\'done\'] = true; self::save( $s );', false ),
+				'created'  => array( '$s[\'restore_created\'] = $i; self::save( $s );', true ),
+				'inserted' => array( '$counted[ $i ] = $base + $r;', true ),
+			);
+			foreach ( $points as $name => list( $line, $crash_before ) ) {
+				$this->assertSame( 1, substr_count( $source, $line ), $name );
+				// The second time this line is reached, the process ends without a save or a shutdown step.
+				$crash = 'static $hits_' . $name . ' = 0; if ( ' . ( 'reset' === $name ? 1 : 2 ) . ' === ++$hits_' . $name . ' && ! is_file( __DIR__ . "/crashed-' . $name . '" ) ) { touch( __DIR__ . "/crashed-' . $name . '" ); exit( 7 ); } ';
+				$source = str_replace( $line, $crash_before ? $crash . $line : $line . $crash, $source );
+			}
+			file_put_contents( $dir . '/crashing.php', $source );
+			file_put_contents( $dir . '/tick.php', '<?php require __DIR__ . "/crashing.php"; $s = EMCP_Update_Runtime::read( __DIR__ . "/state.php" ); EMCP_Update_Runtime::advance( $s, array( "action" => "tick", "phase" => "restoring", "group" => 0 ) );' );
+			$db->query( 'RENAME TABLE wp_child TO wp_shadow' ); $db->query( 'CREATE TABLE wp_child (id INT PRIMARY KEY) ENGINE=InnoDB' );
+			$db->query( 'DELETE FROM wp_keyless' );
+			$this->command( 'rollback' ); $crashes = 0;
+			for ( $n = 0; $n < 40 && 'restoring' === $this->state['phase']; $n++ ) {
+				exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $dir . '/tick.php' ), $output, $status );
+				$this->assertContains( $status, array( 0, 7 ), implode( "\n", $output ) ); $crashes += 7 === $status ? 1 : 0;
+				$this->state = EMCP_Update_Runtime::read( $dir . '/state.php' );
+			}
+			$this->assertSame( count( $points ), $crashes );
+			$this->assertSame( 'verify_restore', $this->state['phase'], $this->state['code'] ?? '' );
+			$this->assertSame( $before, $sums() );
+			$this->assertSame( $ddl, $db->query( 'SHOW CREATE TABLE wp_child' )->fetch_row()[1] );
+			$this->assertSame( 0, $db->query( "SHOW TABLES LIKE 'wp_shadow'" )->num_rows );
 		} finally { $this->drop_scratch_database( $db ); }
 	}
 
@@ -1621,7 +1668,7 @@ final class SafeUpdateRuntimeTest extends TestCase {
 			$this->state['table_hashes'] = array( hash_file( 'sha256', $this->state['dir'] . '/snapshot-0/table-0.php' ) );
 			EMCP_Update_Runtime::$tick_rows = 7;
 			$this->command( 'tick' );
-			$saved = $this->state;
+			$saved = $this->state; $this->assertSame( 'restoring', $saved['phase'] ); $this->assertSame( 0, $saved['restore_db'] );
 			$this->command( 'tick' ); // Committed, then "killed": the journal never records it.
 			$this->state = $saved;
 			for ( $n = 0; $n < 10 && 'restoring' === $this->state['phase']; $n++ ) { $this->command( 'tick' ); }

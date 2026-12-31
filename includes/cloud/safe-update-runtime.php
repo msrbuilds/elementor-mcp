@@ -994,7 +994,7 @@ class EMCP_Update_Runtime {
 			$rows = 0; $bytes = 0; $counted = array();
 			while ( $s['restore_db'] < count( $s['tables'] ) ) {
 				if ( $rows >= self::$tick_rows || $bytes >= self::$tick_bytes || microtime( true ) - $start >= self::$tick_seconds ) { return; }
-				list( $added, $size ) = self::restore_table_step( $s, $db, $dir, self::$tick_rows - $rows, $counted );
+				list( $added, $size ) = self::restore_table_step( $s, $db, $dir, self::$tick_rows - $rows, $counted, $start );
 				$rows += $added; $bytes += $size;
 			}
 			foreach ( $db->query( 'SHOW TABLE STATUS' ) as $row ) {
@@ -1010,9 +1010,10 @@ class EMCP_Update_Runtime {
 	}
 	/**
 	 * Recreates the next table if needed and adds one chunk to it. Returns the rows and bytes it wrote.
+	 * $start is when the request began, so all its steps share one time limit; at least one row is always added.
 	 * $counted holds the row count per table within this request only; it is never journalled.
 	 */
-	private static function restore_table_step( &$s, $db, $dir, $max_rows, &$counted ) {
+	private static function restore_table_step( &$s, $db, $dir, $max_rows, &$counted, $start ) {
 		$i = $s['restore_db']; $backup = self::table_backup( $s, $dir, $i ); $table = self::ident( $s['tables'][ $i ] );
 		$chunked = 2 === ( $backup['format'] ?? 1 );
 		if ( ( $s['restore_created'] ?? -1 ) !== $i ) {
@@ -1044,8 +1045,7 @@ class EMCP_Update_Runtime {
 			if ( $batch ) { $db->query( 'INSERT INTO ' . $table . ' (' . $columns . ') VALUES ' . implode( ',', $batch ) ); }
 			$batch = array(); $batch_bytes = 0;
 		};
-		$start = microtime( true );
-		for ( $r = $done - $base; $r < count( $data ) && $rows < $max_rows && $bytes < self::$tick_bytes && microtime( true ) - $start < self::$tick_seconds; $r++ ) {
+		for ( $r = $done - $base; $r < count( $data ) && $rows < $max_rows && $bytes < self::$tick_bytes && ( ! $rows || microtime( true ) - $start < self::$tick_seconds ); $r++ ) {
 			$row = $data[ $r ];
 			$cols = implode( ',', array_map( array( self::class, 'ident' ), array_keys( $row ) ) );
 			$values = array();
